@@ -1,0 +1,17 @@
+{
+  "code": "610205",
+  "slug": "advanced-wireless-communication",
+  "title": "Advanced Wireless Communication",
+  "semester": 1,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "The wireless medium and how networks use it — radio propagation and channel modeling, medium access, cellular fundamentals, GSM/CDMA and mobile data, WLAN/WPAN standards, WiMAX, VLC and Bluetooth.",
+  "outline": "Wireless Medium: Air Interface Design, Radio propagation mechanism, Path-loss modeling and Signal Coverage, Effect of Multipath and Doppler, Channel Measurement and Modelling, Simulation of Radio Channel. Wireless Medium Access: Fixed Assignment Access for Voice Networks, Random Access for Data Networks, Integration of Voice and Data traffic. Wireless Network Operation: Wireless Network Topologies, Cellular Topology, Cell fundamentals, Signal to Interference Ratio, Capacity Expansion, Mobility Management, Resources and Power Management, Security in Wireless Networks. Wireless WAN: GSM and TDMA Technology, Mobile Environment, CDMA Technology, IS95, IMT2000, Mobile Data Networks, CDPD Networks, GPRS, Mobile Application Protocol. Wireless LANs and HiperLANs: Introduction to wireless LANs, IEEE 802.11, WPAN IEEE 802.15 - Mobile Ad Hoc Networks (MANET) - Principle and operation. IEEE 802.16: WiMAX, IEEE 802.21: MIH (Media Independent Handover), IEEE 802.15.7: Visible Light Communication, IEEE 802.15.3c: High rate WPAN, WiMedia. Wireless Home Networking, Concepts of Bluetooth Technology.",
+  "books": [
+    "Andreas F. Molisch — Wireless Communications, 2nd Edition (Wiley, 2011)",
+    "Savo G. Glisic — Advanced Wireless Communications: 4G Cognitive and Cooperative Broadband Technology, 2nd Edition (Wiley-Interscience, 2007)"
+  ],
+  "hasContent": false,
+  "icon": "Radio"
+}

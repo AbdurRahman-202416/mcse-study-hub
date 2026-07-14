@@ -1,0 +1,17 @@
+{
+  "code": "610227",
+  "slug": "information-security",
+  "title": "Information Security",
+  "semester": 2,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "Security principles and practice — risk and policy, threats and vulnerabilities, cryptography and PKI, firewalls and intrusion detection, wireless security, incident analysis and forensics.",
+  "outline": "Introduction to information security: Security architecture, nature of information security risk, Principles of information security, security management process, information security policy, asset analysis, risk analysis. Internet protocol and security: IP address, TCP/IP protocol suite, port number, www, e-mail, DNS. Threat: Vulnerability Exploitation, Denial of service, Spoofing, Eavesdropping, Password cracking, Malware (Viruses, Worm, Spyware, Rootkit, Bot, Botnet), Targeted attack, SPAM Messaging, Phishing Attack, Unintended Information disclosure. Vulnerability: buffer/stack/heap overflow, SQL injection, command injection, XSS; SSL, TLS. Security technologies: Cryptography basics, Public Key Infrastructure, Digital signature, Communication encryption, Authentication, Challenge and response, Firewall/Intrusion detection, intrusion prevention system, anti-malware, Quarantine network, backup and restore, web application firewall, secure network system, penetration testing. Wireless security: threats on wireless LAN, countermeasures, ESS-ID exposure, MAC address authentication weaknesses, WEP, PSK mode, EAP. Incident analysis: case studies on system log files (apache, postfix, OpenSSH, mysql, PostgreSQL, ftp, pop3, irc, proxy, Microsoft IIS, firewall). Forensics: network, hard drive. Network monitoring: iptraf, MRTG/RRDTool, wireshark, tcpdump/snoop. Case Study: CSIRT Activities.",
+  "books": [
+    "Mark Stamp — Information Security Principles and Practice (John Wiley & Sons)",
+    "Michael E. Whitman, Herbert J. Mattord — Principles of Information Security"
+  ],
+  "hasContent": false,
+  "icon": "ShieldCheck"
+}

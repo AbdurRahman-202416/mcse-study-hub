@@ -1,0 +1,17 @@
+{
+  "code": "610207",
+  "slug": "system-administration",
+  "title": "System Administration",
+  "semester": 1,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "Running Unix/Linux systems — accounts, file systems and permissions, processes and scheduling, disks and RAID, networking services, shell automation, monitoring, security and backups.",
+  "outline": "What is System Administration? System Administration Roles, Basics of Unix/Linux, History, System Administration Topics. Basic Info and Account Management, File and Directory layout, File Systems, File permissions. Basic Linux/Unix Commands and tools, Command Line vs. GUI, Start up (booting) and Shutdown, Task Manager, More Account Management. System Processes, Scheduling jobs (scheduler/cron), job monitoring (event viewer/ps), start and stop jobs, At command vs. Scheduled Tasks, GUI tool, More Task Manager. Disk administration: File systems/partitions, Disk Defragmentation, RAID, Basic client/server file sharing. Files, Directories and Memory Management, Permissions. Networking: TCP/IP, DNS, DHCP, Domains/NIS, File Sharing, Client/Server, Setting up a file server, Ethernet Addresses, Hostnames. Automating System Admin Tasks, Scripts, Shell programming, Perl programming. Performance Monitoring and Optimization. Misc. and Advanced Topics. Security and Backups: Patches, passwords, kerberos, enigma, Tools (tcpwrappers and others), Backup methods. Installing/upgrading hardware/software, email server, web server, dns/dhcp server, telnet/ftp/ssh, Unix-Windows interoperability (samba), user communications and documentation, problems resolution and solutions, raid, san, nas.",
+  "books": [
+    "Evi Nemeth, Garth Snyder, Trent R. Hein, Ben Whaley, Dan Mackin — UNIX and Linux System Administration Handbook",
+    "Wale Soyinka — Linux Administration: A Beginner's Guide, 7th Edition"
+  ],
+  "hasContent": false,
+  "icon": "Terminal"
+}

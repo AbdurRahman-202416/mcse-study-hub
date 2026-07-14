@@ -1,0 +1,17 @@
+{
+  "code": "610225",
+  "slug": "data-and-web-mining",
+  "title": "Data and Web Mining",
+  "semester": 2,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "From data warehousing and OLAP to association analysis, classification, clustering — and mining the web: search engines, social media, sentiment analysis and big-data platforms.",
+  "outline": "Introduction, Data warehousing and OLAP technology for data mining; Data preprocessing; Data mining primitives, languages and systems; Descriptive data mining: characterization and comparison; Association analysis; Classification and prediction; Cluster analysis; Mining complex types of data; Applications and trends in data mining. Web Mining: Web 1.0, 2.0, 3.0, Search engines: ranking, search logs, search algorithms, Deep web spidering: forums, IRCs, dark web, Social media and crowdsourcing systems: wisdom of the crowd, sentiment analysis, Web systems and computing: web services, APIs, and mesh-ups. Cloud computing and big data analytics: Hadoop, MapReduce, Mahout, Spark. Emerging research in major data and web mining conferences and industry research labs; emerging applications: health informatics, security informatics.",
+  "books": [
+    "Charu C. Aggarwal — Data Mining: The Textbook (Springer)",
+    "Jiawei Han, Micheline Kamber, Jian Pei — Data Mining: Concepts and Techniques, 3rd Edition"
+  ],
+  "hasContent": false,
+  "icon": "Pickaxe"
+}

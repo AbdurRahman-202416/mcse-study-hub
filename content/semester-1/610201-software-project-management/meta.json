@@ -1,0 +1,17 @@
+{
+  "code": "610201",
+  "slug": "software-project-management",
+  "title": "Software Project Management",
+  "semester": 1,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "Managing real software projects — organization and staffing, planning and scheduling, risk, configuration, pricing, quality assurance and the business/legal context of software work.",
+  "outline": "Foundations of software project management; organization structure and staffing; motivation, authority and influence; conflict management; proposal preparation; a large engineering software system management; client management; managing software project teams; project planning and scheduling; risk management; configuration management; pricing estimation and cost control; quality assurance and accreditation; factors affecting software quality; software quality assurance plans; business context and legal issues for software projects; software measurement: testing, upgrading and maintenance; network systems; and international project management.",
+  "books": [
+    "Pankaj Jalote — Software Project Management in Practice (Addison-Wesley Professional)",
+    "Adolfo Villafiorita — Introduction to Software Project Management (Auerbach Publications, CRC Press)"
+  ],
+  "hasContent": false,
+  "icon": "SquareKanban"
+}

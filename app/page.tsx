@@ -1,65 +1,105 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, GraduationCap } from "lucide-react";
 
-export default function Home() {
+import { ExamCountdownWidget } from "@/components/dashboard/exam-countdown-widget";
+import { StreakWidget } from "@/components/dashboard/streak-widget";
+import { ContinueReading } from "@/components/subject/continue-reading";
+import { SubjectCard } from "@/components/subject/subject-card";
+import { getChapterSummaries, getSubjects } from "@/lib/content";
+
+export default function DashboardPage() {
+  const subjects = getSubjects();
+  const semester1 = subjects.filter((s) => s.semester === 1);
+  const semester2 = subjects.filter((s) => s.semester === 2);
+
+  const chapterSlugs = Object.fromEntries(
+    subjects.map((s) => [
+      s.code,
+      s.hasContent ? getChapterSummaries(s.code).map((c) => c.slug) : [],
+    ]),
+  );
+  const chapterTitles = Object.fromEntries(
+    subjects
+      .filter((s) => s.hasContent)
+      .flatMap((s) =>
+        getChapterSummaries(s.code).map((c) => [
+          `${s.code}/${c.slug}`,
+          `${c.title} — ${s.title}`,
+        ]),
+      ),
+  );
+  const subjectTitles = Object.fromEntries(
+    subjects.map((s) => [s.code, s.title]),
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mx-auto max-w-7xl px-4 py-10">
+      <section className="mb-10">
+        <p className="code-plate text-primary flex items-center gap-2 text-sm font-semibold tracking-widest">
+          <GraduationCap className="size-4" aria-hidden />
+          NATIONAL UNIVERSITY · MCSE
+        </p>
+        <h1 className="font-display mt-3 max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+          Master of CSE, made readable.
+        </h1>
+        <p className="text-muted-foreground mt-4 max-w-xl text-lg">
+          The full syllabus as an interactive eBook — teacher notes, reference
+          books and real exam papers merged into chapters you can search, quiz
+          and revise.
+        </p>
+      </section>
+
+      <section className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <ContinueReading chapterTitles={chapterTitles} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <StreakWidget />
+        <ExamCountdownWidget subjectTitles={subjectTitles} />
+      </section>
+
+      <section className="mb-12">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold">Semester 1</h2>
+          <Link
+            href="/semester/1/"
+            className="text-primary flex items-center gap-1 text-sm font-medium hover:underline"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            View all <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {semester1
+            .filter((s) => s.hasContent)
+            .map((s) => (
+              <SubjectCard
+                key={s.code}
+                subject={s}
+                chapterSlugs={chapterSlugs[s.code]}
+              />
+            ))}
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold">Semester 2</h2>
+          <Link
+            href="/semester/2/"
+            className="text-primary flex items-center gap-1 text-sm font-medium hover:underline"
+          >
+            View all <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {semester2.slice(0, 4).map((s) => (
+            <SubjectCard
+              key={s.code}
+              subject={s}
+              chapterSlugs={chapterSlugs[s.code]}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          ))}
         </div>
-      </main>
+      </section>
     </div>
   );
 }

@@ -1,0 +1,17 @@
+{
+  "code": "610229",
+  "slug": "cloud-computing",
+  "title": "Cloud Computing",
+  "semester": 2,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "Cloud models and architecture — IaaS/PaaS/SaaS, public/private/hybrid clouds, virtualization, data centers, scalability and QoS, security and privacy, capacity planning and disaster recovery.",
+  "outline": "Enabling Technologies and System Models for Cloud Computing, Introduction to Cloud Computing including benefits, challenges, and risks, Cloud Computing Models including Infrastructure/Platform/Software-as-a-service, Public cloud, private cloud and hybrid clouds, Cloud OS, Cloud Architectures including Federated Clouds, Scalability, Performance, QoS, Data centers for Cloud Computing, Principles of Virtualization platforms, Security and Privacy issues in the Cloud, VMware ESX Memory Management, Capacity Planning and Disaster Recovery in Cloud Computing.",
+  "books": [
+    "Thomas Erl, Ricardo Puttini, Zaigham Mahmood — Cloud Computing: Concepts, Technology & Architecture (Prentice Hall)",
+    "Ray J Rafaels — Cloud Computing: From Beginning to End"
+  ],
+  "hasContent": false,
+  "icon": "Cloud"
+}

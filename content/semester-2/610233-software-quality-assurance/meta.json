@@ -1,0 +1,17 @@
+{
+  "code": "610233",
+  "slug": "software-quality-assurance",
+  "title": "Software Quality Assurance",
+  "semester": 2,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "Quality by design — requirements and specifications, verification, inspections and reviews, white/black-box testing, coverage criteria, TQM, SQA planning, audits and standards.",
+  "outline": "Overview of Software Quality Assurance (SQA), Defining quality: requirements and specifications, Security as a fundamental aspect of quality, Quality by design: building in quality, Program verification technologies and methods, Inspections and code reviews, Testing methods - white box, black box, control flow, data flow, software development processes & maturity; software quality management process: total quality management, improvement cycle, SQA planning and management, organizing the SQA effort; software verification & validation; typical software development errors; Fagan inspections; software audit; software testing: testing objectives and testing fundamentals, testing theory, coverage criteria, equivalence class testing, value-based testing, Standards for software quality assurance.",
+  "books": [
+    "Kshirasagar Naik, Priyadarshi Tripathy — Software Testing and Quality Assurance: Theory and Practice",
+    "Jerry Gao, H.-S. J. Tsao, Ye Wu — Testing and Quality Assurance for Component-based Software"
+  ],
+  "hasContent": false,
+  "icon": "ClipboardCheck"
+}

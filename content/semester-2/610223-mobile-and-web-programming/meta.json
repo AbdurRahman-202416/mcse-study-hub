@@ -1,0 +1,17 @@
+{
+  "code": "610223",
+  "slug": "mobile-and-web-programming",
+  "title": "Mobile and Web Programming",
+  "semester": 2,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "Building for mobile — Android application frameworks, activities and intents, services and data persistence, asynchronous work, publishing, plus an introduction to iOS development.",
+  "outline": "Mobile Phones and Network Technologies, History of mobile devices and mobile operating systems, Modern mobile operating systems and their architecture, Introduction to Android Programming, Android Application Frameworks, Building a Simple User Interface, Activities and Intents, Case Study: Calculator App - Design Challenges, Services, Broadcast Receivers, Data Persistence, Processes and Threads, Asynchronous Tasks, Internet Resources, App Publishing and Business Models, Introduction to iOS platform, Application Development in iOS, Building a Simple User Interface in iOS, Course Project.",
+  "books": [
+    "Paul Wellens — Practical Web Development (Packt Publishing)",
+    "Maximiliano Firtman — Programming the Mobile Web (O'Reilly Media)"
+  ],
+  "hasContent": false,
+  "icon": "Smartphone"
+}

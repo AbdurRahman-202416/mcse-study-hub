@@ -1,0 +1,16 @@
+{
+  "code": "610231",
+  "slug": "distributed-database-management-system",
+  "title": "Distributed Database Management System",
+  "semester": 2,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "Distributed databases end to end — fragmentation and transparency, distributed design, query translation and optimization, transactions, concurrency control, reliability and administration.",
+  "outline": "Distributed Database: An Overview, Features of Distributed versus Centralized Databases, Necessity of Distributed Database, DDBMSs. Levels of Distribution Transparency: Reference Architecture, Types of Data Fragmentation, Distribution Transparency for Read-Only and Update Applications, Distributed Database Access Primitives, Integrity Constraints. Distributed Database Design: A Framework, Design of Database Fragmentation, Allocation of Fragments. Translation of Global Queries to Fragment Queries: Equivalence Transformation for Queries, Distributed Grouping and Aggregate Function Evaluation, Parametric Queries. Optimization of Access Strategies: A Framework for Query Optimization, Join Queries, General Queries. The Management of Distributed Transactions: A Framework for Transaction Management, Supporting Atomicity, Concurrency Control for Distributed Transactions. Concurrency Control: Foundations, Distributed Deadlocks, Timestamp-based Concurrency Control. Reliability: Basic Concepts, Nonblocking Commitment Protocols, Reliability and Concurrency Control, Detection and Resolution of Inconsistency, Checkpoints and Cold Restart. Distributed Database Administration: Catalog Management, Authorization and Protection.",
+  "books": [
+    "Stefano Ceri, Giuseppe Pelagatti — Distributed Databases: Principles and Systems (McGraw-Hill International Editions)"
+  ],
+  "hasContent": false,
+  "icon": "Server"
+}
