@@ -1,1 +1,6 @@
-[{"topic": "Information System planning and development", "chapters": ["missing-chapter"]}]
+[
+  {
+    "topic": "Information System planning and development",
+    "chapters": ["information-systems-fundamentals"]
+  }
+]
