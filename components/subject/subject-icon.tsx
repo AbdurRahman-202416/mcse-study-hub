@@ -38,6 +38,13 @@ const ICONS: Record<string, LucideIcon> = {
   Wifi,
 };
 
-export function subjectIcon(name: string): LucideIcon {
-  return ICONS[name] ?? Network;
+export function SubjectIcon({
+  name,
+  className,
+}: {
+  name: string;
+  className?: string;
+}) {
+  const Icon = ICONS[name] ?? Network;
+  return <Icon className={className} aria-hidden />;
 }

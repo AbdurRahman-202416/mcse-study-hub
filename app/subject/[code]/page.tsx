@@ -11,6 +11,7 @@ import {
   ScrollText,
 } from "lucide-react";
 
+import { SubjectIcon } from "@/components/subject/subject-icon";
 import { SyllabusChecklist } from "@/components/subject/syllabus-checklist";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,7 +21,6 @@ import {
   getSubjects,
   getSyllabusMap,
 } from "@/lib/content";
-import { subjectIcon } from "@/lib/subject-icons";
 
 export const dynamicParams = false;
 
@@ -57,7 +57,6 @@ export default async function SubjectPage({
   const syllabusMap = subject.hasContent ? getSyllabusMap(code) : [];
   const questions = subject.hasContent ? getQuestions(code) : [];
   const officialCount = questions.filter((q) => q.provenance === "official").length;
-  const Icon = subjectIcon(subject.icon);
   const totalMinutes = chapters.reduce((n, c) => n + c.readingMinutes, 0);
 
   return (
@@ -65,7 +64,7 @@ export default async function SubjectPage({
       <header className="mb-10">
         <div className="flex items-start gap-4">
           <div className="bg-primary/10 text-primary rounded-xl p-3">
-            <Icon className="size-7" aria-hidden />
+            <SubjectIcon name={subject.icon} className="size-7" />
           </div>
           <div>
             <p className="code-plate text-primary text-sm font-semibold tracking-widest">

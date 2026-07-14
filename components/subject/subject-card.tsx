@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ProgressRing } from "@/components/subject/progress-ring";
 import { Badge } from "@/components/ui/badge";
+import { SubjectIcon } from "@/components/subject/subject-icon";
 import { useProgressMap } from "@/hooks/use-reading-progress";
-import { subjectIcon } from "@/lib/subject-icons";
 import type { SubjectMeta } from "@/types/content";
 
 interface SubjectCardProps {
@@ -15,7 +15,6 @@ interface SubjectCardProps {
 
 export function SubjectCard({ subject, chapterSlugs }: SubjectCardProps) {
   const [progress] = useProgressMap();
-  const Icon = subjectIcon(subject.icon);
 
   const completed = chapterSlugs.filter(
     (slug) => progress[`${subject.code}/${slug}`]?.completedAt,
@@ -30,7 +29,7 @@ export function SubjectCard({ subject, chapterSlugs }: SubjectCardProps) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="bg-primary/10 text-primary rounded-lg p-2.5">
-          <Icon className="size-5" aria-hidden />
+          <SubjectIcon name={subject.icon} className="size-5" />
         </div>
         {subject.hasContent ? (
           <ProgressRing
