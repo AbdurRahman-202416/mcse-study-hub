@@ -1,0 +1,170 @@
+/**
+ * Content gatekeeper. Fails the build when:
+ *  - any meta/chapter/JSON file fails its zod schema
+ *  - a syllabus topic maps to no existing chapter (coverage guarantee)
+ *  - a subject with hasContent has chapters not referenced by the syllabus map
+ *    duplicate chapter slugs or orders exist
+ *  - an internal markdown link points at a route that will not exist
+ *  - quiz/flashcard/glossary chapterSlug references are broken
+ */
+import {
+  getChapters,
+  getFlashcards,
+  getGlossary,
+  getQuestions,
+  getQuiz,
+  getSubjects,
+  getSyllabusMap,
+  getViva,
+} from "../lib/content";
+
+interface Problem {
+  subject: string;
+  kind: string;
+  detail: string;
+}
+
+const problems: Problem[] = [];
+
+function check(subject: string, kind: string, ok: boolean, detail: string) {
+  if (!ok) problems.push({ subject, kind, detail });
+}
+
+function main(): void {
+  // getSubjects/getChapters/etc. throw on schema errors; catch per subject so
+  // we report everything at once.
+  const subjects = getSubjects();
+  const knownRoutes = new Set<string>([
+    "/",
+    "/search/",
+    "/glossary/",
+    "/bookmarks/",
+    "/exam-mode/",
+    "/planner/",
+    "/about/",
+    "/semester/1/",
+    "/semester/2/",
+  ]);
+  for (const s of subjects) {
+    knownRoutes.add(`/subject/${s.code}/`);
+    for (const sub of ["quiz", "flashcards", "questions", "viva", "revision"]) {
+      knownRoutes.add(`/subject/${s.code}/${sub}/`);
+    }
+  }
+
+  for (const s of subjects) {
+    try {
+      const chapters = getChapters(s.code);
+      for (const c of chapters) knownRoutes.add(`/subject/${s.code}/${c.slug}/`);
+    } catch (e) {
+      problems.push({ subject: s.code, kind: "schema", detail: String(e) });
+    }
+  }
+
+  for (const s of subjects) {
+    let chapters;
+    try {
+      chapters = getChapters(s.code);
+      // Trigger schema parsing of every JSON bank.
+      getQuestions(s.code);
+      getQuiz(s.code);
+      getFlashcards(s.code);
+      getGlossary(s.code);
+      getViva(s.code);
+    } catch (e) {
+      problems.push({ subject: s.code, kind: "schema", detail: String(e) });
+      continue;
+    }
+
+    const slugs = new Set(chapters.map((c) => c.slug));
+    check(
+      s.code,
+      "duplicate-slug",
+      slugs.size === chapters.length,
+      "duplicate chapter slugs",
+    );
+    const orders = new Set(chapters.map((c) => c.order));
+    check(
+      s.code,
+      "duplicate-order",
+      orders.size === chapters.length,
+      "duplicate chapter order values",
+    );
+
+    if (s.hasContent) {
+      check(s.code, "no-chapters", chapters.length > 0, "hasContent but no chapters");
+
+      const map = getSyllabusMap(s.code);
+      check(s.code, "no-syllabus-map", map.length > 0, "hasContent but no syllabus-map.json");
+      const mapped = new Set<string>();
+      for (const topic of map) {
+        for (const slug of topic.chapters) {
+          mapped.add(slug);
+          check(
+            s.code,
+            "unmapped-topic-target",
+            slugs.has(slug),
+            `syllabus topic "${topic.topic}" maps to missing chapter "${slug}"`,
+          );
+        }
+      }
+      for (const slug of slugs) {
+        check(
+          s.code,
+          "orphan-chapter",
+          mapped.has(slug),
+          `chapter "${slug}" is not referenced by any syllabus topic`,
+        );
+      }
+
+      for (const bank of [
+        { name: "quiz", refs: getQuiz(s.code).map((q) => q.chapterSlug) },
+        { name: "flashcards", refs: getFlashcards(s.code).map((f) => f.chapterSlug) },
+        { name: "glossary", refs: getGlossary(s.code).map((g) => g.chapterSlug) },
+      ]) {
+        for (const ref of bank.refs) {
+          if (ref !== undefined) {
+            check(
+              s.code,
+              "broken-chapter-ref",
+              slugs.has(ref),
+              `${bank.name} references missing chapter "${ref}"`,
+            );
+          }
+        }
+      }
+
+      // Internal links inside chapter bodies.
+      for (const c of chapters) {
+        for (const m of c.body.matchAll(/\]\((\/[^)#\s]*)(?:#[^)\s]*)?\)/g)) {
+          let target = m[1];
+          if (!target.endsWith("/")) target += "/";
+          check(
+            s.code,
+            "broken-link",
+            knownRoutes.has(target),
+            `chapter "${c.slug}" links to unknown route ${m[1]}`,
+          );
+        }
+      }
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error(`\nvalidate-content: ${problems.length} problem(s)\n`);
+    for (const p of problems) {
+      console.error(`  [${p.subject}] ${p.kind}: ${p.detail}`);
+    }
+    console.error();
+    process.exit(1);
+  }
+  const chapterCount = subjects.reduce(
+    (n, s) => n + getChapters(s.code).length,
+    0,
+  );
+  console.log(
+    `validate-content: OK — ${subjects.length} subjects, ${chapterCount} chapters, all syllabus topics covered.`,
+  );
+}
+
+main();
