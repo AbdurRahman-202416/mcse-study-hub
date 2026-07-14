@@ -1,0 +1,549 @@
+[
+  {
+    "id": "610211-quiz-001",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which of the following is NOT one of the five basic types of information system introduced in the course?",
+    "options": ["Transaction Processing System", "Decision Support System", "Expert System", "Customer Relationship Management System"],
+    "answerIndex": 3,
+    "answerText": "Customer Relationship Management System",
+    "explanation": "The five core IS types from the notes are Transaction Processing System, Management Information System, Executive Information System, Decision Support System and Expert System. CRM is a business application built on top of ERP/TPS, not one of the five core IS types.",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-002",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which type of information system is primarily used by mid-level management to generate reports?",
+    "options": ["Transaction Processing System", "Management Information System", "Executive Information System", "Expert System"],
+    "answerIndex": 1,
+    "answerText": "Management Information System (MIS)",
+    "explanation": "The notes define MIS as the system that generates reports for managers, used mainly by mid-level management, in contrast to TPS (operational level) and EIS (top management).",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-003",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: An Executive Information System (EIS) is designed mainly to record whether individual business transactions occurred.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Recording whether a transaction occurred is the job of a Transaction Processing System (TPS). An EIS instead delivers summarized, forward-looking critical information for top management.",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-004",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "The information system that keeps a record of transactions (e.g. whether a sale was completed) at the operational level is called the ____ system.",
+    "answerText": "Transaction Processing System (TPS)",
+    "explanation": "The notes list the Transaction Processing System (TPS) as the type that records transactions at the operational level, forming the base of the IS pyramid that feeds MIS, DSS and EIS.",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-005",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "List the four historical eras of information systems in business management given in the notes, with their approximate decades.",
+    "answerText": "1) Data Processing (1950s-1960s); 2) Management Reporting (1960s-1970s); 3) Decision Support (1970s-1980s); 4) Strategic and End-user Support (1980s-1990s).",
+    "explanation": "Each era added a new capability on top of the last: electronic record-keeping, then pre-specified management reports, then interactive decision support, then end-user computing, EIS, expert systems and strategic IS.",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-006",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "In the decision-making pyramid from the notes, which management level deals mainly with unstructured decisions?",
+    "options": ["Operational management", "Tactical management", "Strategic management", "Supervisory management"],
+    "answerIndex": 2,
+    "answerText": "Strategic management",
+    "explanation": "The pyramid places unstructured, ad-hoc, forward-looking, external, wide-scope decisions at the top with strategic (top) management; structured, detailed, routine decisions sit with operational management at the bottom.",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-007",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "According to the mid-term MCQ answer key in the notes, making a decision on the basis of experience, feelings and accumulated judgement is called:",
+    "options": ["Programmed decision making", "Intuitive decision making", "Structured problem solving", "Linear prediction"],
+    "answerIndex": 1,
+    "answerText": "Intuitive decision making",
+    "explanation": "The mid-term answer key defines intuitive decision making as deciding from experience, feelings and accumulated judgement — typical of unstructured, top-management decisions.",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-008",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: Structured decisions are routine, repetitive and follow a known, low-risk procedure.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "Structured decisions have pre-specified procedures and are described in the notes as 'routine and noncomplex', made mostly at the operational level.",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-009",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "According to the mid-term answer key, non-programmed decisions are most likely to be made by ____ management.",
+    "answerText": "top",
+    "explanation": "Non-programmed (unstructured) decisions involve judgement and novelty, so they are handled by top/strategic management rather than supervisory or lower management.",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-010",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Differentiate between structured and unstructured decisions, giving one example of each.",
+    "answerText": "Structured decisions are routine, repetitive, follow a known procedure, and are made at the operational level, e.g. inventory reorder when stock hits a threshold. Unstructured decisions are novel, rely on judgement and insight, and are made at the strategic level, e.g. deciding whether to launch a new business line.",
+    "explanation": "The distinction drives which type of information system applies: MIS/TPS can automate structured decisions, while DSS and EIS are needed for unstructured ones.",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-011",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "A telecom company facing falling market share runs three different small-scale promotions in three different cities to see which works best before a nationwide rollout. Which mechanism for influencing a complex situation (from the notes) does this best illustrate?",
+    "answerText": "Amplification — trying a variety of actions to determine which one succeeds.",
+    "explanation": "The notes list amplification as a mechanism where a variety of actions are tried to determine which succeeds, distinct from sense-and-response (pure observation) or simplification (reducing complexity).",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-012",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which of the following is NOT one of the core components shown in the DSS schematic (database, model base, knowledge base, GUI, user)?",
+    "options": ["Model base", "Knowledge base", "Database", "Payroll processing module"],
+    "answerIndex": 3,
+    "answerText": "Payroll processing module",
+    "explanation": "Payroll processing is a TPS/ERP function. The DSS schematic in the notes consists of a database, model base, knowledge base, a GUI, and the user who interacts through it.",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-013",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Compared with MIS, a DSS is mainly designed to support:",
+    "options": ["Only structured decisions", "Semi-structured and unstructured decisions", "Only strategic-level reporting", "Only payroll transactions"],
+    "answerIndex": 1,
+    "answerText": "Semi-structured and unstructured decisions",
+    "explanation": "The notes state a DSS 'deals mostly unstructured or semi-structured decision while MIS deals structured decisions', using analytical models, specialized databases and the manager's own judgement.",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-014",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: In a spreadsheet-based DSS, the database, model base and knowledge base are all reached by the user through a single GUI.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "Fig. 24.1 in the notes shows the database, model base and knowledge base all feeding into a GUI, through which the user interacts with the DSS.",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-015",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Name the five resource categories that make up a DSS according to the notes.",
+    "answerText": "Hardware resources, software resources, data resources, model resources (a library of mathematical/analytical models stored as programs), and people resources (managers, staff and specialists).",
+    "explanation": "These five resource types mirror the general components of an information system but add a dedicated model base, which is what distinguishes a DSS from a plain reporting system.",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-016",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Using the DSS input-process-output model from the notes, describe how a bank loan-approval DSS would work from the client's application to the manager's decision.",
+    "answerText": "Input: the client's loan application form data (income, credit history, amount requested) is entered into the DSS. Process: the DSS applies its model base (e.g. a credit-scoring or risk model) plus the manager's own judgement and insight to evaluate alternatives (approve, reject, approve with conditions). Output: the DSS presents a study of alternatives and their implications, and the bank manager compares and picks one — approve or reject the loan.",
+    "explanation": "This mirrors the notes' own example: 'A client applied loan to bank manager by filling up a form. Information from the form will be input to DSS and the DSS will assist the bank manager whether the client should pay loan or not', following the Input -> Process(System) -> Output flow.",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-017",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Information System Planning (ISP), as described in the notes, was originally developed as a structured approach by which company?",
+    "options": ["Microsoft", "IBM", "Oracle", "SAP"],
+    "answerIndex": 1,
+    "answerText": "IBM",
+    "explanation": "The notes define ISP as 'a structured approach developed by IBM to assist organizations in establishing a plan to satisfy their short and long-term information requirements.'",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-018",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which system-implementation conversion strategy runs the old and new systems side by side before fully switching over?",
+    "options": ["Plunge (direct cutover)", "Pilot", "Parallel", "Phased"],
+    "answerIndex": 2,
+    "answerText": "Parallel conversion",
+    "explanation": "Parallel conversion runs old and new systems simultaneously — safest but most costly. Pilot tests at one site first, phased rolls out module by module, and plunge switches all at once.",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-019",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: System investigation is the final stage of the system development life cycle described in the notes.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "System investigation is the first stage. The five stages are: system investigation, system analysis, system design, system implementation, and system maintenance and review.",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-020",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "The system-development stage that specifies the user interface, data design and process design needed to meet users' information needs is called system ____.",
+    "answerText": "design",
+    "explanation": "System design 'specifies how the system will accomplish the objective of meeting the information need of users', covering user interface design, data design and process design.",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-021",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "List, in order, the five stages of the system development life cycle (SDLC) given in the notes.",
+    "answerText": "1) System investigation, 2) System analysis, 3) System design, 4) System implementation, 5) System maintenance and review.",
+    "explanation": "Each stage feeds the next: investigation checks feasibility, analysis studies requirements, design specifies UI/data/process, implementation acquires and deploys the system (with conversion strategies), and maintenance keeps it running and reviews performance against goals.",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-022",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which of Porter's competitive forces refers to alternative products or services that could replace what a company offers?",
+    "options": ["Rivalry among existing competitors", "Threat of substitute products and services", "Bargaining power of suppliers", "Threat of new entrants"],
+    "answerIndex": 1,
+    "answerText": "Threat of substitute products and services",
+    "explanation": "The five competitive forces in the notes are rivalry among competitors, threats of new firms, threats of substitute products/services, bargaining power of suppliers, and bargaining power of customers.",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-023",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "A company that competes mainly by becoming the lowest-cost producer in its industry is following a:",
+    "options": ["Differentiation strategy", "Cost leadership strategy", "Innovation strategy", "Alliance strategy"],
+    "answerIndex": 1,
+    "answerText": "Cost leadership strategy",
+    "explanation": "The notes define cost leadership as 'becoming a low cost product producer', one of five competitive strategies alongside differentiation, innovation, growth and alliance.",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-024",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: A Strategic Information System (SIS) can be any kind of information system — TPS, MIS or DSS — that helps an organization gain competitive advantage.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "The notes state a strategic IS 'can be any kind of Information System (TPS, MIS, DSS etc) that helps organization gain competitive advantage or meet other strategic enterprise objectives.'",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-025",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "List the six strategic business objectives that, according to the notes, firms invest heavily in information systems to achieve.",
+    "answerText": "1) Operational excellence, 2) New products, services and business models, 3) Customer and supplier intimacy, 4) Improved decision making, 5) Competitive advantage, 6) Survival.",
+    "explanation": "These six objectives explain why IS investment pays off beyond cost-cutting — they cover efficiency, innovation, relationships, decisions, competition and legal survival.",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-026",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Explain, with reference to Apple's transformation of music distribution, how information systems can deliver the 'new products, services and business models' strategic objective.",
+    "answerText": "Apple used its iPod technology platform and iTunes online distribution model to replace the old model of music sold on vinyl records, tapes and CDs. This let Apple create a continuing stream of innovations (iTunes music service, iPad, iPhone) built on an IT platform, turning a declining physical distribution business into a thriving digital one.",
+    "explanation": "This is the notes' own example under the 'new products, services and business models' strategic objective — a business model reinvented through an information technology platform rather than incremental product tweaks.",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-027",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "ERP systems evolved in the 1970s from which earlier class of systems?",
+    "options": ["Customer Relationship Management (CRM) systems", "Materials Requirement Planning (MRP) systems", "Expert systems", "Groupware systems"],
+    "answerIndex": 1,
+    "answerText": "Materials Requirement Planning (MRP) systems",
+    "explanation": "The notes state '1970 ERP system evolved from materials requirement planning(MRP) systems', which tied together production planning, inventory control and purchasing for manufacturers.",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-028",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which of the following is a challenge/disadvantage of ERP implementation, according to the notes?",
+    "options": ["Improved access to data for decision making", "Elimination of costly legacy systems", "Risk of implementation failure", "Upgrade of technology infrastructure"],
+    "answerIndex": 2,
+    "answerText": "Risk of implementation failure",
+    "explanation": "The notes list ERP disadvantages as expense and time in implementation, difficulty implementing change, difficulty integrating with other systems, risk in using one vendor, and risk of implementation failure. The other three options are listed as advantages.",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-029",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: TPS activities include capturing and processing transaction data, updating databases, and producing reports.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "The notes list exactly these three TPS activities: capture and process data describing fundamental business transactions, update databases, and produce a variety of reports.",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-030",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "In the TPS life cycle diagram, data that fails the data-editing check ('bad data') is routed to data ____ before being fed back into the cycle.",
+    "answerText": "correction",
+    "explanation": "The TPS life cycle flows: original data -> data collection -> data editing -> bad data goes to data correction (looping back) while good data goes to data manipulation -> data storage -> TPS reports/document production.",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-031",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "List, in order, the stages of the Transaction Processing System (TPS) life cycle from original data to reports, as shown in the notes.",
+    "answerText": "Original data -> Data collection -> Data editing -> (bad data goes to Data correction, looping back; good data goes to) Data manipulation -> Data storage -> TPS reports and Document production.",
+    "explanation": "This life cycle ensures only validated data updates the shared ERP database, so every downstream report and document is built on 'good data'.",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-032",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which of the following is NOT one of the five stages of Supply Chain Management described in the notes?",
+    "options": ["Sourcing", "Making", "Delivery", "Advertising"],
+    "answerIndex": 3,
+    "answerText": "Advertising",
+    "explanation": "The five SCM stages in the notes are: operational (planning), sourcing, making, delivery, and returns/warehousing. Advertising belongs to the marketing functional subsystem, not SCM's five stages.",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-033",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Supply chain value is best described in the notes as:",
+    "options": ["The total revenue of the manufacturer alone", "The difference between what the final product is worth to the customer and the effort the supply chain expends filling the request", "The cost of raw materials only", "The number of suppliers involved in the chain"],
+    "answerIndex": 1,
+    "answerText": "The difference between what the final product is worth to the customer and the effort the supply chain expends filling the customer request",
+    "explanation": "The notes explicitly define supply chain value this way and note that value correlates with supply chain profitability — the gap between revenue from the customer and the overall cost across the chain.",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-034",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: DSS support for supply chain management operates across three verticals — strategic, tactical and execution.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "The notes state 'DSS has 3 verticals: 1. Strategic 2. Tactical 3 Execution', matching the three supply chain decision phases of strategy/design, planning and operation.",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-035",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "Besides physical products, what two other things flow in both directions along a supply chain, according to the notes?",
+    "answerText": "Information and funds (money).",
+    "explanation": "The notes diagram shows information, products and funds all flowing in both directions between supplier and customer, not just one-way movement of goods.",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-036",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Explain the three decision phases of supply chain management (strategy/design, planning, operation) with one example activity for each.",
+    "answerText": "1) Supply Chain Strategy/Design — long-term decisions such as choosing supplier locations or manufacturing sites (e.g. which factory to build in Gazipur). 2) Supply Chain Planning — medium-term decisions such as production and inventory scheduling to meet forecast demand. 3) Supply Chain Operation — day-to-day execution such as processing a specific customer order and routing its delivery.",
+    "explanation": "The notes list 'Supply Chain strategy/Design, Supply Chain Planning, Supply Chain operation' as the three decision phases; they map to strategic, tactical and operational management respectively, each needing a different type of DSS support.",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-037",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "An Expert System is best described as:",
+    "options": ["A report-generation tool for mid-level managers", "A knowledge-based information system that gives expert advice to end users", "A network transport optimization model", "A spreadsheet template for budgeting"],
+    "answerIndex": 1,
+    "answerText": "A knowledge-based information system that gives expert advice to end users",
+    "explanation": "The notes call the Expert System a 'knowledge base system' used by top management and describe it as 'the practical Application of AI' — a knowledge-based information system.",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-038",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which set of characteristics best matches the information an Executive Information System (EIS) delivers, per the decision pyramid?",
+    "options": ["Detailed, historical, internal, narrow focus", "Summarized, forward-looking, external, wide scope", "Frequent, prespecified, scheduled reports only", "Structured and routine only"],
+    "answerIndex": 1,
+    "answerText": "Summarized, forward-looking, external, wide scope",
+    "explanation": "The pyramid diagram assigns ad-hoc, unstructured, summarized, forward-looking, external, wide-scope information to strategic/top management (served by EIS), while operational management gets prespecified, scheduled, detailed, frequent, historical, internal, narrow-focus information.",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-039",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: Knowledge acquisition is considered a bottleneck in expert system development because expert time is scarce and much expert knowledge is tacit.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "Because knowledge acquisition depends on interviewing and observing busy human experts and translating often-unspoken expertise into rules, it is widely recognized as the slowest, hardest step in building an expert system.",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-040",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "The property of an intelligent agent that lets it operate without step-by-step human control is called ____.",
+    "answerText": "autonomy",
+    "explanation": "Autonomy is a defining feature of intelligent agents, alongside reactivity, proactiveness, learning/adaptivity and the ability to communicate or cooperate with users and other agents.",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-041",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "List the five major activities of knowledge management, in the logical order they would occur.",
+    "answerText": "1) Knowledge acquisition/creation, 2) Organization and storage, 3) Sharing and dissemination, 4) Application (using it in decisions), 5) Evaluation and updating.",
+    "explanation": "This flow captures how KM turns scattered expertise into something usable: first capture it, then structure it in a repository, share it via groupware, apply it in decisions like DSS/expert systems, and finally keep it current.",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-042",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Compare an Expert System and a Decision Support System in terms of purpose and the role of the user's own judgement.",
+    "answerText": "An Expert System is result-oriented: it encodes an expert's rules/knowledge and issues a recommendation or diagnosis directly, with limited need for the end user's own judgement. A DSS instead supports the manager's own analysis — it supplies models, data and alternatives, but the manager applies personal insight and judgement to make the final choice. Both can draw on knowledge bases, but a DSS is explicitly interactive and decision-maker-centred, while an expert system aims to substitute for the expert.",
+    "explanation": "The notes describe the expert system as 'Result oriented DSS' and knowledge-based, while a DSS depends on 'decision maker's own insights and judgement' as one of its four defining elements.",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-043",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "In the calculator-factory optimization problem, what are the decision variables?",
+    "options": ["The cost of scientific and graphing calculators", "The number of days Factory A and Factory B operate", "The number of factories located in Gazipur", "The profit earned per calculator"],
+    "answerIndex": 1,
+    "answerText": "A = number of days Factory A operates; B = number of days Factory B operates",
+    "explanation": "The notes define the decision variables explicitly: 'Decisions variables A= no of day required to operate factory A and B= no of day required to operate factory B.'",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-044",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "In an Artificial Neural Network (ANN) architecture, the layer(s) of processing elements (PEs) that sit between the input and output layers are called the:",
+    "options": ["Input layer", "Hidden layer(s)", "Output layer", "Knowledge layer"],
+    "answerIndex": 1,
+    "answerText": "Hidden layer(s)",
+    "explanation": "The notes' ANN diagram shows an input layer (3 neurons) feeding hidden layer 1 (4 PEs) and hidden layer 2 (3 PEs), which feed an output layer (2 neurons) — the hidden layers are where most of the internal pattern learning happens.",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-045",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "For the calculator problem (Factory A: 140 scientific and 25 graphing calculators/day at Tk 60,000/day; Factory B: 6 scientific and 90 graphing calculators/day at Tk 45,000/day; order: 400 scientific, 340 graphing), which inequality correctly represents the scientific-calculator requirement in terms of days A and B?",
+    "options": ["25A + 90B >= 400", "140A + 6B >= 400", "6A + 140B >= 400", "60000A + 45000B >= 400"],
+    "answerIndex": 1,
+    "answerText": "140A + 6B >= 400",
+    "explanation": "Factory A makes 140 scientific calculators per day and Factory B makes 6 per day, so over A days and B days total scientific output is 140A + 6B, which must meet or exceed the order of 400. The graphing constraint is 25A + 90B >= 340, and the objective (not a constraint) is minimizing 60000A + 45000B.",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-046",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: A global maximum is the single highest value a function reaches across its entire domain, while a local maximum can be a peak elsewhere that is not the highest overall.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "The notes define 'Global Maxima/Minima: The highest positive/negative value' and 'Local maxima/minima: Other than global maxima/minima', with 'Absolute maxima/minima if only one maxima or minima' exists.",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-047",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "In an optimization model, the function that represents what we want to maximize or minimize (such as cost or profit) is called the ____ function.",
+    "answerText": "objective",
+    "explanation": "The objective function, together with decision variables and constraints, is one of the three building blocks of every optimization model in the notes (e.g. minimize cost f(A,B) = 60000A + 45000B).",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-048",
+    "type": "broad",
+    "difficulty": "medium",
+    "prompt": "What is dynamic programming? Explain, using the Fibonacci series example from the notes, how memoization avoids repeated computation.",
+    "answerText": "Dynamic programming is a multi-stage decision process that solves a problem by breaking it into overlapping subproblems with optimal substructure. In the naive recursive Fibonacci calculation f(n) = f(n-1) + f(n-2), the same sub-values (e.g. f(2), f(1)) get recomputed many times as the recursion tree branches. Memoization stores each computed f(n) in an array (initialized to -1) the first time it is calculated, so later calls simply look up the stored value instead of recomputing it, turning an exponential recursive tree into linear-time computation.",
+    "explanation": "The notes' Fibonacci example shows the recursive top-down call tree exploding with repeated subcalls, then the same values stored in a memo array from n=0 upward — the core idea behind all dynamic-programming DSS models such as the shortest-route salesman problem.",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-049",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "A carpenter makes large bookcases (6 hours to build, $50 profit) and small bookcases (2 hours, $20 profit). He has only 24 hours a week and must make at least 2 large and 3 small bookcases each week. Formulate the decision variables, constraints and objective function to maximize his weekly profit.",
+    "answerText": "Decision variables: l = number of large bookcases, s = number of small bookcases. Constraints: l >= 2, s >= 3, 6l + 2s <= 24, l >= 0, s >= 0. Objective function: maximize profit f(l,s) = 50l + 20s.",
+    "explanation": "This is the carpenter problem from the notes: the time constraint (6l + 2s <= 24) caps total hours, the minimum-order constraints (l>=2, s>=3) guarantee the required mix, and the objective function sums profit across both products.",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-050",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "Write pseudocode (or Java-style code) for a brute-force search over Factory A and Factory B operating days (0 to 10 each) that finds the minimum-cost combination satisfying the calculator order constraints (140A + 6B >= 400 and 25A + 90B >= 340).",
+    "answerText": "int minCost = Integer.MAX_VALUE, bestA = -1, bestB = -1;\nfor (int A = 0; A <= 10; A++) {\n  for (int B = 0; B <= 10; B++) {\n    if (140*A + 6*B >= 400 && 25*A + 90*B >= 340) {\n      int cost = 60000*A + 45000*B;\n      if (cost < minCost) {\n        minCost = cost; bestA = A; bestB = B;\n      }\n    }\n  }\n}\nSystem.out.println(\"Min cost = \" + minCost + \" at A=\" + bestA + \", B=\" + bestB);",
+    "explanation": "This automates the DSS development steps from the notes (study, design, optimize, choose hardware/software, program, test, finalize): the nested loop enumerates feasible integer day-combinations and keeps the one with lowest total cost — exactly the decision the exam question asks a program to support.",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-051",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "For the RMC Inc. problem (fuel additive needs 2/5 ton material-1 and 3/5 ton material-3 per ton; solvent additive needs 1/2 ton material-1, 1/5 ton material-2 and 3/10 ton material-3 per ton; available material: 20, 5, 21 tons; profit $40/ton fuel additive, $30/ton solvent additive), write the objective function and constraint set as they would be encoded for a linear-programming solver.",
+    "answerText": "Maximize Z = 40*x1 + 30*x2\nSubject to:\n  0.4*x1 + 0.5*x2 <= 20   (material-1)\n  0.2*x2 <= 5             (material-2)\n  0.6*x1 + 0.3*x2 <= 21   (material-3)\n  x1 >= 0, x2 >= 0\nwhere x1 = tons of fuel additive, x2 = tons of solvent additive.",
+    "explanation": "This is the RMC Inc. problem from the notes: x1 and x2 are the decision variables, each raw-material row becomes one constraint using the per-ton requirement fractions (2/5=0.4, 1/2=0.5, 1/5=0.2, 3/5=0.6, 3/10=0.3), and the objective sums profit per ton across both products for a solver such as an LP simplex routine.",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-052",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Groupware is best defined as:",
+    "options": ["Hardware used to network separate offices together", "Software that supports communication, collaboration and coordination among people working on a common task", "A type of expert system for group psychology", "A database management system for HR records"],
+    "answerIndex": 1,
+    "answerText": "Software that supports communication, collaboration and coordination among people working on a common task",
+    "explanation": "The suggestion-sheet answer defines groupware exactly this way: software supporting groupwork through communication, collaboration and coordination facilities, e.g. email, shared documents and workflow tools.",
+    "chapterSlug": "groupware-and-collaboration"
+  },
+  {
+    "id": "610211-quiz-053",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which time/place category of groupware includes tools like email and discussion forums?",
+    "options": ["Same time, same place", "Same time, different place", "Different time, same place", "Different time, different place"],
+    "answerIndex": 3,
+    "answerText": "Different time, different place (asynchronous)",
+    "explanation": "Email, discussion forums, workflow systems and wikis let people collaborate without being online at the same moment or in the same location, unlike video conferencing (same time, different place) or a shared meeting room (same time, same place).",
+    "chapterSlug": "groupware-and-collaboration"
+  },
+  {
+    "id": "610211-quiz-054",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: A Group Decision Support System (GDSS) is a type of groupware designed specifically to support group decision making, such as brainstorming and voting in meetings.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "GDSS is the decision-focused branch of groupware/multi-participant DSS, supporting activities like generating alternatives, ranking options and voting when a computer-based system supports multiple decision makers together.",
+    "chapterSlug": "groupware-and-collaboration"
+  },
+  {
+    "id": "610211-quiz-055",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "Name the three functions ('three C's') that groupware supports among members of a group.",
+    "answerText": "Communication, Collaboration, and Coordination.",
+    "explanation": "Groupware tools are usually grouped into these three functions: communication (email, chat, video calls), collaboration (shared documents, whiteboards), and coordination (workflow routing, shared calendars, project tracking).",
+    "chapterSlug": "groupware-and-collaboration"
+  }
+]

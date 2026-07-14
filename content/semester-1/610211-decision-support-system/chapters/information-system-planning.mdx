@@ -1,0 +1,224 @@
+---
+title: Information System Planning and Development
+slug: information-system-planning
+order: 4
+description: Why planning matters before building an information system, the types and stages of IS planning, strategic IS planning for stakeholders, the SDLC, and a disaster-recovery case study.
+objectives:
+  - Explain why planning and design are important when developing an information system
+  - List the types of information system planning with an example of each
+  - Describe the components and stages of the information system planning model
+  - Explain how strategic information system planning is developed to meet stakeholder expectations
+  - Describe the SDLC steps used to develop an information system and the implementation activities that follow
+  - Explain business continuity planning and disaster recovery using a case study
+prerequisites:
+  - Information Systems Fundamentals (types of information system)
+tags: [information-system-planning, sdlc, strategic-information-system-planning, business-continuity, disaster-recovery, system-development]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-5, Lec-27, Lec-29, Lec-37, Lec-38, Lec-40, Lec-41), MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211 (Information System Planning and Development; Case Study of Selected Large Disaster Planning and Recovery)
+  - type: ai-generated
+    citation: Disaster-recovery case study and SDLC detail compiled from standard IS references
+---
+
+Chapter 2 of the syllabus — Information System Planning and Development — is literally the first topic the course outline names, and it is the topic that decides whether the DSS an organization eventually builds actually solves the right problem. This chapter also carries the syllabus's explicit "case study of selected large disaster planning and recovery", which shows up as a short note or a full question almost every year.
+
+## In simple terms
+
+Before anyone writes a line of code, someone has to decide *what system to build, why, with what resources, and by when* — that whole exercise is information system planning. Skipping it is why so many IT projects deliver a system nobody asked for, over budget and late. Planning also has a defensive half: even a perfectly planned system can be taken down by a fire, a flood, or a server room disaster, so planning must include how the organization keeps running when that happens. <Bn>সহজভাবে, সিস্টেম বানানোর আগে ভাবতে হয় — কী বানাবো, কেন বানাবো, কী রিসোর্স লাগবে, আর বিপর্যয় হলে কীভাবে ব্যবসা চালু রাখবো। এটাই ইনফরমেশন সিস্টেম প্ল্যানিং।</Bn>
+
+## Why planning and design matter in developing an information system
+
+Suggestion Q15 (6 marks) asks this directly. A system built without planning tends to fail in predictable ways, and planning exists to prevent exactly those failures:
+
+- **Aligns the system with business goals** — otherwise a system may be technically impressive but solve the wrong problem.
+- **Controls cost and time** — budget and schedule are estimated before money is committed, instead of the true cost surfacing halfway through.
+- **Surfaces requirements from every stakeholder** — managers, end users, customers — before design starts, so the system meets real needs.
+- **Reduces risk** — technical, organizational and financial risks are caught early, when they are cheap to fix.
+- **Enables deliberate resource allocation** — hardware, software, data, people and money are assigned on purpose, not improvised under deadline pressure.
+- **Provides a basis for evaluation** — a planned system has stated goals to measure success against; an unplanned one has no yardstick.
+
+<Definition term="Information System Planning">Information System Planning (ISP) is a structured approach — originally developed by IBM — that helps an organization establish a plan to satisfy its short-term and long-term information requirements, screening and prioritizing potential information systems for development.</Definition>
+
+## Types of information system planning
+
+Suggestion Q13 (10 marks) asks for the types with examples. The lecture notes (Lecture 29.3, from Business System Planning — BSP, a method of analyzing, defining and designing an organization's information architecture) identify four types:
+
+| Type | What it covers | Example |
+|---|---|---|
+| **Strategic planning** | Long-range IS goals aligned with the organization's overall strategy; typically a 3-5 year horizon | A bank's five-year plan to move all branches onto a shared core-banking platform |
+| **Tactical planning** | Medium-term plans that translate strategy into concrete projects for a business unit | The IT department's plan to roll out a new CRM module to the marketing unit this year |
+| **Operational planning** | Short-term, day-to-day plans — the annual operating budget and individual project/development budgets | Scheduling this month's server maintenance and the current quarter's software bug-fix releases |
+| **Contingency planning** | Plans for handling disruptions — system failure, disaster, security breach — so the organization is not caught unprepared | A hospital's plan to switch to a backup data center if the primary one loses power (see the disaster-recovery case study below) |
+
+## Components of information system planning
+
+Suggestion Q23 asks for the components with an example. Lecture 38 of the notes draws information system planning as a chain running from organizational strategy down to two parallel structures that must stay in step with each other:
+
+<Mermaid caption="Components of information system planning: strategic planning drives both the business structure and the IT structure" chart={`flowchart TB
+  SP["Strategic Planning<br/>1. Organizational goals<br/>2. Strategy<br/>3. Business plan"]
+  BS["Business Structure<br/>Organizational structure and policies<br/>Human resource<br/>Capital resource<br/>Control system"]
+  ITS["IT Structure<br/>Application portfolio<br/>Data architecture<br/>Network architecture<br/>Hardware and software platform"]
+  SP --> BS
+  SP --> ITS
+  BS <--> ITS`} />
+
+The components, read from this diagram:
+
+1. **Strategic planning component** — organizational goals, the organization's competitive strategy, and its business plan. This is the starting point every other component must trace back to.
+2. **Business structure component** — the organizational structure and policies, human resources, capital resources, and control systems that the plan must work within.
+3. **IT structure component** — the application portfolio (which systems exist or are needed), data architecture (how data is organized and shared), network architecture, and the hardware/software platform that will run everything.
+4. **Alignment between business structure and IT structure** — the double arrow in the diagram: an IS plan fails if the IT structure is built without matching the real business structure, or vice versa.
+
+Example: a garment exporter's strategic goal is "cut order-to-shipment time by 30%". The business structure component asks who currently owns each step of that process; the IT structure component asks what application (an order-tracking system), what data (order status, shipment dates) and what network (factory-to-head-office connectivity) are needed to support the goal.
+
+## Stages of the IS planning model
+
+NU 2023 (Q5c, 5 marks) and the 2025 suggestion sheet (Q46, 6 marks) both ask for the stages of the IS planning model. Combining the notes' own steps for strategic information systems planning (Lecture 37: establishing the IS goal; eliciting and prioritizing IS project requirements; assessing IS resources) with the operational planning stage that follows it (Lecture 38: preparing the annual operating budget and individual project development budgets) gives a clean four-stage model:
+
+<Mermaid caption="Stages of the information system planning model" chart={`flowchart LR
+  A["1. Strategic planning<br/>Establish IS goals aligned<br/>with organizational strategy"] --> B["2. Requirement / information analysis<br/>Elicit and prioritize<br/>IS project requirements"]
+  B --> C["3. Resource allocation<br/>Assess IS resources;<br/>set operating and project budgets"]
+  C --> D["4. Project planning<br/>Plan individual system<br/>development projects"]`} />
+
+1. **Strategic planning** — establish the information system's goals so they support the organization's overall strategy and business plan.
+2. **Requirement / information analysis** — elicit (interact with stakeholders to draw out) and prioritize the information system project requirements; this stage also assesses the organization's current and projected information requirements.
+3. **Resource allocation** — assess the IS resources available (people, hardware, software, budget) and allocate them, including preparing the annual operating budget.
+4. **Project planning** — plan the individual system development project(s) and their development budgets, handing off into the SDLC covered below.
+
+<Bn>প্ল্যানিং মডেলের ধাপগুলো মনে রাখার সহজ উপায়: আগে লক্ষ্য ঠিক করো (Strategic), তারপর কী দরকার তা বুঝো (Requirement analysis), তারপর রিসোর্স বরাদ্দ করো (Resource allocation), শেষে প্রজেক্ট পরিকল্পনা করো (Project planning)।</Bn>
+
+## Strategic Information System Planning and stakeholder expectations
+
+<Definition term="Strategic Information System Planning">The process of formulating policies, objectives and strategies for delivering information services and allocating information system resources, studying how the information system function can contribute to the goals in the organization's overall strategic plan, and starting from an assessment of current and projected information requirements.</Definition>
+
+Suggestion Q19 and NU 2023 (Q7c, 5 marks) both ask how strategic information system planning (SISP) is developed to meet stakeholder expectations — not just what SISP is (that side of the topic, including its core functions and Porter-style competitive goals, is covered in the [business and strategic information systems](/subject/610211/business-and-strategic-information-systems/) chapter). The development process that keeps stakeholders satisfied has five parts:
+
+1. **Identify the stakeholders** — top management (who set the strategic plan), department heads and end users (daily users), the IT department (who build and run it), and sometimes customers or regulators.
+2. **Elicit requirements directly from each stakeholder group**, rather than assuming what they need — through interviews, workshops or requirement documents.
+3. **Prioritize requirements against business value**, since no organization can fund every request; stakeholders should see and agree with the ranking.
+4. **Assess and transparently allocate resources**, so stakeholders understand what is feasible within the budget and timeline.
+5. **Validate the plan with stakeholders before implementation, and review it periodically** — expectations drift as the business changes, so SISP is a recurring cycle back to strategic planning, not a one-time document.
+
+Done this way, SISP is developed *for* stakeholders, not *around* them: their goals set direction, their priorities decide what gets built first, and their sign-off validates the plan.
+
+## How an information system is developed: the SDLC
+
+Suggestion Q26 (12 marks) and Q48 (10 marks) both ask how an information system is developed. The lecture notes (Lecture 27) give the classic System Development Life Cycle (SDLC) in five stages:
+
+<Steps>
+
+### Step 1 — System investigation
+
+The current situation is examined: is there really a problem or opportunity worth a new system, and is a new system feasible (technically, economically, operationally)? This stage decides whether the project proceeds at all.
+
+### Step 2 — System analysis
+
+The existing system and its problems are studied in depth, and the requirements for the new system are gathered and documented — what the new system must do, not yet how it will do it.
+
+### Step 3 — System design
+
+The analysis is turned into a blueprint: user interface design, data design and process design (the same three-part split used for spreadsheet-based DSS design in the earlier chapter) specify exactly how the system will meet the information needs identified in analysis.
+
+### Step 4 — System implementation
+
+The designed system is built (or acquired), tested and put into operation — the implementation activities described below happen here.
+
+### Step 5 — System maintenance and review
+
+Once live, the system is monitored, corrected and improved; this stage also covers security, privacy and ethical issues and the security-and-control measures the notes list right alongside maintenance — a system is never really "finished".
+
+</Steps>
+
+### Implementation activities of an information system
+
+Suggestion Q21 (6 marks) asks specifically for the implementation activities. Lecture 38 lists five, all happening inside SDLC Step 4:
+
+- **Acquisition of hardware, software and services** — buying or provisioning what the design calls for.
+- **Software development or modification** — building custom software, or modifying a purchased package to fit local requirements.
+- **End-user training** — without which even a well-built system fails in practice.
+- **System documentation** — recording how the system works, for users and future maintainers.
+- **Conversion** — switching from the old system to the new one: **parallel** (both run together until confidence is high), **pilot** (tried in one branch/department first), **phased** (rolled out module by module), or **plunge** (old system switched off, new one goes live at once — fastest but riskiest).
+
+### How information system planning helps plan production in an industry
+
+Suggestion Q23/Q33 also touch this angle: a well-planned IS feeds directly into production planning. Requirement analysis identifies what production information is needed (demand forecasts, machine capacity, material availability); resource allocation funds the systems that supply it (an ERP module tying together production planning, inventory control and purchasing — see the [ERP chapter](/subject/610211/erp-and-transaction-processing/)); and project planning can include small optimization DSS tools — like the carpenter and calculator-factory problems in the [optimization chapter](/subject/610211/optimization-and-neural-network-dss/) — that compute the minimum-cost or maximum-profit schedule once constraints are known. IS planning does not just plan the *system*; done well, it plans the *production decisions* the system will support.
+
+## Case study: disaster planning and recovery
+
+The syllabus names this explicitly — "Case Study of Selected Large Disaster Planning and Recovery" — so it deserves treatment as its own topic, not a footnote to SDLC maintenance.
+
+<Definition term="Business Continuity Plan">A Business Continuity Plan (BCP) is an organization-wide plan describing how critical business functions will keep operating — or resume within an acceptable time — during and after a disruptive event such as a fire, flood, cyberattack or hardware failure.</Definition>
+
+<Definition term="Disaster Recovery">Disaster recovery (DR) is the subset of business continuity that focuses specifically on restoring IT infrastructure and data — servers, networks, databases, applications — after a disaster, so that the systems the business depends on are available again.</Definition>
+
+A disaster recovery plan is normally built around two numbers every stakeholder must agree on in advance:
+
+| Term | Meaning | Example target |
+|---|---|---|
+| **RTO — Recovery Time Objective** | How long the organization can tolerate a system being down | Core banking system must be back up within 4 hours |
+| **RPO — Recovery Point Objective** | How much data loss (measured in time) is acceptable | No more than 15 minutes of transactions may be lost |
+
+Common backup and recovery strategies, from least to most expensive: **regular backups** (daily/hourly, off-site or cloud — the baseline for any organization); a **cold site** (empty facility with power and network but no live equipment — cheapest, recovery takes days); a **warm site** (hardware plus periodically-updated data, ready to go — recovery takes hours); and a **hot site**/real-time replication (a fully mirrored data center that takes over almost instantly — most expensive, used where RTO is minutes).
+
+### Constructed case study: a bank branch data-center flood in Dhaka
+
+Consider a mid-sized private bank whose primary data center, located in a basement in Dhaka, is flooded during a severe monsoon downpour that overwhelms the drainage system. Servers hosting the core banking application go offline at 9:40 AM, mid-transaction for thousands of customers. Because the bank had a disaster recovery plan, the following sequence — the pattern any real DR plan follows — plays out:
+
+1. **Detection and declaration.** Monitoring alerts the IT team within minutes; the incident is formally declared a "disaster" under the BCP, triggering the pre-agreed response chain instead of ad hoc improvisation.
+2. **Failover to the warm site.** A warm-site data center on higher ground outside the city, kept updated by nightly and hourly replication, is activated. Because the RPO was 15 minutes, only the last 15 minutes of transactions need manual reconciliation from transaction logs.
+3. **Communication.** Branch staff and the call center follow a prepared script, and ATM/mobile banking channels are redirected to the warm site — the business-continuity half of the plan, keeping customer-facing services running.
+4. **Restoration.** Once the flooded facility is pumped out and assessed, damaged servers are replaced and data is resynchronised back to the (rebuilt) primary center.
+5. **Post-incident review.** The bank documents what worked (the warm site met its RTO) and what did not (a basement data center in a flood-prone city was a poor choice), and updates the BCP accordingly.
+
+This mirrors real practice: Bangladeshi and international banks are required by IT-security guidelines (and standards such as ISO 22301 for business continuity) to maintain a tested DR site and rehearse failover at least annually — a real disaster is the worst time to discover a backup was never tested.
+
+## Real-life example
+
+A university's student-records system offers a smaller-scale version of the same case study. The registrar plans a new online result-publishing system: strategic planning sets the goal ("publish results within 48 hours, securely"); requirement analysis gathers what the registrar, department heads and students each need; resource allocation funds a small team and a cloud server; project planning schedules the SDLC stages. Once live, the system is backed up nightly to a separate cloud region — a lightweight version of the bank's DR strategy, built on the same planning logic but scaled to a much smaller RTO/RPO.
+
+## Key points
+
+<KeyPoints>
+- Planning aligns the system with business goals, controls cost/time, surfaces real requirements, reduces risk, and enables deliberate resource allocation.
+- Four types of IS planning: strategic, tactical, operational, contingency.
+- Components: strategic planning (goals, strategy, business plan) driving an aligned business structure and IT structure.
+- Four-stage planning model: strategic planning → requirement/information analysis → resource allocation → project planning.
+- SISP meets stakeholders by identifying them, eliciting requirements directly, prioritizing by business value, allocating resources transparently, and validating the plan on a recurring cycle.
+- SDLC: investigation → analysis → design → implementation → maintenance and review.
+- Implementation activities: acquisition, development/modification, training, documentation, conversion (parallel, pilot, phased or plunge).
+- BCP keeps critical functions running; DR is the IT-focused subset, measured by RTO (downtime tolerance) and RPO (data-loss tolerance).
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Treating "types of IS planning" and "stages of the IS planning model" as the same list — types are strategic/tactical/operational/contingency; stages are the strategic-to-project-planning sequence.
+- Naming only three SDLC steps instead of all five: investigation, analysis, design, implementation, maintenance and review.
+- Answering "implementation activities" with generic SDLC steps instead of the five specific activities (acquisition, development/modification, training, documentation, conversion).
+- Describing conversion as a single strategy — there are four (parallel, pilot, phased, plunge), each a different risk/speed trade-off.
+- Confusing BCP with DR. BCP is the whole-organization continuity plan; DR is specifically restoring IT systems and data, and is one part of BCP.
+- Presenting a disaster-recovery answer with no numbers — RTO and RPO turn a vague "we have backups" into an actual plan.
+- Forgetting that SISP is a recurring cycle, not a one-time document — meeting stakeholder expectations requires ongoing validation.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Why plan**: alignment, cost/time control, real requirements, lower risk, deliberate resources, a basis for evaluation.
+- **4 types**: strategic, tactical, operational, contingency.
+- **Components**: strategic planning → business structure + IT structure (must stay aligned).
+- **4 planning stages**: strategic planning → requirement/information analysis → resource allocation → project planning.
+- **SISP meets stakeholders**: identify → elicit → prioritize → allocate transparently → validate and repeat.
+- **SDLC (5 steps)**: investigation → analysis → design → implementation → maintenance and review.
+- **Implementation activities**: acquisition, development/modification, training, documentation, conversion (parallel/pilot/phased/plunge).
+- **BCP** = whole-business continuity plan. **DR** = IT-focused restoration, measured by RTO (downtime) and RPO (data loss).
+- **Case study**: Dhaka bank data-center flood — detect → failover to warm site → communicate → restore → review.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter directly answers: **NU 2023** Q5(c) (stages of the information system planning model, 5 marks) and Q7(c) (how strategic information system is developed to meet stakeholder expectations, 5 marks). From the **2025 suggestion sheet**: Q13 (types of IS planning with examples, 10 marks), Q15 (why planning and design matter, 6 marks), Q19 (what is SISP and how it meets stakeholder expectations, 10 marks), Q21 (implementation activities of an IS, 6 marks), Q23 (components of IS planning / how IS helps plan production, 10 marks), Q26 (how an IS is developed, 12 marks), Q46 (stages of the IS planning model, 6 marks) and Q48 (how an IS is developed for management, with example, 10 marks). The disaster-recovery case study answers the syllabus's own named topic — "Case Study of Selected Large Disaster Planning and Recovery" — expect it as either a short note or a full descriptive question; anchor your answer on BCP vs DR, RTO/RPO, and a concrete failover sequence like the one above.
+</ExamTip>

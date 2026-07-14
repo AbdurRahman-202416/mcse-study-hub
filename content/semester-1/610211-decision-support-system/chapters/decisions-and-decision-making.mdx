@@ -1,0 +1,274 @@
+---
+title: Decisions and Decision Making
+slug: decisions-and-decision-making
+order: 2
+description: What a decision is, the three management levels that make different kinds of decisions, structured versus semi-structured versus unstructured decisions, Simon's decision-making process, and decision trees.
+objectives:
+  - Define a decision and give real examples at each management level
+  - Recreate and read the decision-structure pyramid linking management level to information characteristics
+  - Distinguish structured, semi-structured and unstructured decisions with one example of each
+  - Explain how computers support semi-structured and unstructured decision making
+  - Describe Simon's intelligence-design-choice-implementation model of decision making
+  - Explain how a decision tree is used in decision making and what a decision variable is
+prerequisites:
+  - Information Systems Fundamentals (types of information system)
+tags: [decisions, decision-making, decision-levels, structured-decisions, semi-structured-decisions, unstructured-decisions, decision-tree, simons-model, decision-variables]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-1, Lec-4, Lec-7, Lec-23, Lec-28), MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211
+  - type: ai-generated
+    citation: Sections on Simon's model and decision trees compiled from standard DSS references
+---
+
+Before any system can "support" a decision, you need to know what a decision actually is, who makes which kind, and why some decisions are easy to hand to a computer while others are not. This chapter is the foundation the rest of the course builds on — the pyramid diagram here is the single most recognisable figure in the whole syllabus, and structured/semi-structured/unstructured decisions are asked in almost every paper in one form or another.
+
+## In simple terms
+
+A decision is simply a choice you make on purpose to reach a goal — what to build, whom to hire, whether to approve a loan. Some decisions are so routine that a rulebook (or a computer) can make them alone; some are so novel that only human judgement will do; and most real decisions sit somewhere in between. Organizations stack these decisions into a pyramid: routine, detailed, frequent decisions at the bottom made by operational staff, and rare, big-picture, judgement-heavy decisions at the top made by top management. <Bn>সহজ কথায়, ডিসিশন মানে একটা লক্ষ্য অর্জনের জন্য সচেতনভাবে একটা পথ বেছে নেওয়া। কিছু সিদ্ধান্ত রুটিন কাজ বলে কম্পিউটার একাই নিতে পারে, আবার কিছু সিদ্ধান্ত এত নতুন ও জটিল যে শুধু মানুষের বিচার-বুদ্ধিই কাজ করে।</Bn>
+
+## What is a decision?
+
+The lecture notes define it in one line: **a decision is a choice about a course of action, a choice leading to a certain desired objective.**
+
+<Definition term="Decision">A choice about a course of action that leads to a desired objective — selecting one alternative out of several possible ones after weighing their consequences.</Definition>
+
+Every decision shares the same skeleton: a set of alternatives, a way to study their implications, and a final choice.
+
+```
+Alternative-1
+Alternative-2
+Alternative-3
+Alternative-4 ---- Study ---- Implication ---- Compare and pick one (Decision)
+.
+.
+Alternative-N
+```
+
+Examples from everyday life and business:
+- A student decides which elective course to register for (an alternative among several offered sections).
+- A bank manager decides whether to approve a client's loan application (approve, reject, or approve with conditions).
+- A telecom operator decides whether to launch a new service in a new district (expand now, expand later, or not at all).
+
+## Decision levels and structure
+
+Not every decision in an organization is made by the same person, and not every decision uses the same kind of information. The course's signature diagram — drawn twice in the lecture notes (Lecture 1 and again in Lecture 36) — stacks three ideas on top of one another: **decision structure** (how routine the decision is), **management level** (who makes it), and **information characteristics** (what kind of information that level needs).
+
+<Figure caption="Decision structure, management level and information characteristics stacked as a pyramid (recreated from Lecture 1 of the course notes)">
+<svg viewBox="0 0 960 480" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pyramid diagram showing decision structure, management level and information characteristics from unstructured strategic decisions at the top to structured operational decisions at the bottom">
+  <text x="480" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">Decision structure vs management level vs information characteristics</text>
+
+  <polygon points="500,40 417.5,190 582.5,190" fill="#c2410c" stroke="#ffffff" strokeWidth="1.5" />
+  <polygon points="417.5,190 582.5,190 654,320 346,320" fill="#7e22ce" stroke="#ffffff" strokeWidth="1.5" />
+  <polygon points="346,320 654,320 720,440 280,440" fill="#1d4ed8" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="500" y="150" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">STRATEGIC</text>
+  <text x="500" y="172" textAnchor="middle" fontSize="10" fill="#ffffff">(Top Management)</text>
+
+  <text x="500" y="245" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">TACTICAL</text>
+  <text x="500" y="265" textAnchor="middle" fontSize="10" fill="#ffffff">(Unit Managers /</text>
+  <text x="500" y="280" textAnchor="middle" fontSize="10" fill="#ffffff">Self-Directed Teams)</text>
+
+  <text x="500" y="375" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">OPERATIONAL</text>
+  <text x="500" y="395" textAnchor="middle" fontSize="10" fill="#ffffff">(Operating Managers /</text>
+  <text x="500" y="410" textAnchor="middle" fontSize="10" fill="#ffffff">Self-Directed Teams)</text>
+
+  <text x="25" y="240" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" transform="rotate(-90 25 240)">DECISION STRUCTURE</text>
+
+  <text x="250" y="112" textAnchor="end" fontSize="13" fontWeight="700" fill="currentColor">UNSTRUCTURED</text>
+  <line x1="255" y1="115" x2="458" y2="115" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+
+  <text x="250" y="252" textAnchor="end" fontSize="13" fontWeight="700" fill="currentColor">SEMI-STRUCTURED</text>
+  <line x1="255" y1="255" x2="382" y2="255" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+
+  <text x="250" y="377" textAnchor="end" fontSize="13" fontWeight="700" fill="currentColor">STRUCTURED</text>
+  <line x1="255" y1="380" x2="313" y2="380" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+
+  <text x="935" y="240" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor" transform="rotate(90 935 240)">INFORMATION CHARACTERISTICS</text>
+
+  <line x1="540" y1="113" x2="740" y2="113" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+  <text x="745" y="72" fontSize="12" fill="currentColor">Ad hoc</text>
+  <text x="745" y="90" fontSize="12" fill="currentColor">Unstructured</text>
+  <text x="745" y="108" fontSize="12" fill="currentColor">Summarized</text>
+  <text x="745" y="126" fontSize="12" fill="currentColor">Forward-looking</text>
+  <text x="745" y="144" fontSize="12" fill="currentColor">External</text>
+  <text x="745" y="162" fontSize="12" fill="currentColor">Wide scope</text>
+
+  <line x1="690" y1="386" x2="740" y2="386" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+  <text x="745" y="336" fontSize="12" fill="currentColor">Prespecified</text>
+  <text x="745" y="354" fontSize="12" fill="currentColor">Scheduled</text>
+  <text x="745" y="372" fontSize="12" fill="currentColor">Detailed</text>
+  <text x="745" y="390" fontSize="12" fill="currentColor">Frequent</text>
+  <text x="745" y="408" fontSize="12" fill="currentColor">Historical</text>
+  <text x="745" y="426" fontSize="12" fill="currentColor">Internal</text>
+  <text x="745" y="444" fontSize="12" fill="currentColor">Narrow focus</text>
+</svg>
+</Figure>
+
+Read the pyramid top to bottom:
+
+- **Strategic management (top), by top management** — decisions here are **unstructured**. The information that supports them is ad hoc (requested as needed, not on a fixed schedule), summarized, forward-looking, drawn from external sources as much as internal ones, and wide in scope (whole industry, whole company).
+- **Tactical management (middle), by unit managers or self-directed teams** — decisions here are **semi-structured**, mixing rules with judgement, and the information is a blend of both extremes.
+- **Operational management (bottom), by operating managers or self-directed teams** — decisions here are **structured**. The information is prespecified (fixed report formats decided in advance), scheduled, detailed, frequent, historical, internal, and narrow in focus (one machine, one shift, one product line).
+
+Notice the pattern: as you climb the pyramid, decisions get less routine and information gets less detailed but more forward-looking; as you descend, decisions get more routine and information gets more detailed but more backward-looking. This single idea answers a whole family of exam questions about decision levels, information requirements at each level, and why a Decision Support System (DSS) is most useful in the middle and top of the pyramid.
+
+## Structured, semi-structured and unstructured decisions
+
+The 2025 suggestion sheet (Q8, 6 marks) asks for a definition and one example of each — this is one of the most reliable questions in the whole course.
+
+<Definition term="Structured Decision">A routine, repetitive decision for which a clear procedure or rule exists, so that all three phases of the decision — recognizing the problem, evaluating alternatives, and implementing the choice — are, or can be, automated. Herbert Simon calls these programmed decisions.</Definition>
+
+<Definition term="Semi-structured Decision">A decision where some phases are well-defined and rule-based (so a computer can help) while other phases depend on the manager's own judgement and experience (so a computer cannot decide alone). This is the zone a DSS is built for.</Definition>
+
+<Definition term="Unstructured Decision">A novel, non-routine decision with no established procedure, unclear alternatives, and outcomes that cannot be predicted with certainty. Herbert Simon calls these non-programmed decisions.</Definition>
+
+| Structure | Example | Who typically decides |
+|---|---|---|
+| Structured | Reordering stock when inventory falls below a fixed reorder point (inventory control) | Operating managers, at the operational level |
+| Semi-structured | Deciding a customer's credit limit — company policy sets a formula, but the officer can adjust it for a borderline case (credit management) | Unit managers, at the tactical level |
+| Unstructured | Deciding whether to enter a new country market, merge with another company, or relocate a factory site (new business planning, mergers, site location) | Top management, at the strategic level |
+
+<Bn>স্ট্রাকচার্ড ডিসিশন মানে নিয়ম মেনে হিসাব করলেই চলে; আনস্ট্রাকচার্ড ডিসিশন মানে কোনো বাঁধা নিয়ম নেই, পুরোটাই মানুষের বিচার-বুদ্ধির ওপর নির্ভর করে; সেমি-স্ট্রাকচার্ড মাঝামাঝি — কিছুটা নিয়ম, কিছুটা বিচার।</Bn>
+
+The lecture notes' own table (Lecture 35) maps this exactly onto the three management levels: unstructured decisions include cash management (operational surprises), business process reengineering and new business planning (tactical/strategic); semi-structured decisions include credit management, production scheduling and daily work assignment (tactical) and product planning, mergers/acquisitions and site location (strategic); structured decisions include inventory control and program control (operational). The same three-way split is also called **programmed versus non-programmed decisions** in the class mid-term: a programmed (structured) decision is characterized as "routine and non-complex", while a non-programmed (unstructured) decision — the mid-term's example is an investment decision — is most likely made by top management.
+
+<QuestionCard provenance="practice" marks={10} source="DSS class mid-term exam (MCQ, Lec-23)">Mid-term MCQ items test this vocabulary directly: a programmed decision is routine and non-complex; deciding purely on experience, feelings and judgement is intuitive decision making; an investment decision is non-programmed (unstructured), most likely made by top management. Rational decision making assumes preferences are clear, the problem is unambiguous, and the final choice maximizes payoff — "all of the above".</QuestionCard>
+
+## How computers support semi-structured and unstructured decisions
+
+A pure structured decision can be fully automated — no manager needed once the rule is coded. A pure unstructured decision cannot be automated at all — it needs human judgement from end to end. The interesting, exam-relevant question (suggestion Q10, 6 marks) is what a computer can still do for the messy middle and top of the pyramid, where a DSS lives:
+
+- **Organize and retrieve data fast.** The data management subsystem pulls internal (TPS/MIS) and external (market, economic) data in seconds, so the manager starts from facts, not memory.
+- **Run analytical models on the structured slice.** Even an unstructured problem usually has a structured core — a model can compute that part precisely (e.g. a debt-burden ratio inside a loan decision) while leaving judgement to the manager.
+- **Support what-if and scenario analysis.** "What if the interest rate rises by 2%?" gets an immediate answer, narrowing an unstructured problem into a small set of comparable alternatives.
+- **Apply stored knowledge and rules.** The knowledge-based subsystem encodes expert rules ("flag as high risk if X") so the system contributes expertise, not just numbers.
+- **Present, not decide.** The user-interface subsystem lays out alternatives and results clearly, leaving the final choice — the part needing insight and accountability — with the human.
+- **Support group decisions.** For the most unstructured strategic problems, computers help several decision makers reach consensus through shared models and groupware (see the chapter on groupware).
+
+In short: a computer cannot make the unstructured part of the decision, but it can shrink the problem down to a manageable set of well-analysed alternatives, which is exactly what the [decision support system](/subject/610211/decision-support-systems/) chapter develops in full.
+
+## The decision-making process: Simon's model
+
+Herbert Simon, whose vocabulary (programmed/non-programmed decisions) already appears above, also gave the classic four-stage model of how any decision — structured or not — actually gets made.
+
+<Steps>
+
+### Step 1 — Intelligence
+
+The decision maker searches the environment for conditions calling for a decision: a problem, an opportunity, or a discrepancy between "what is" and "what should be". This is the stage where raw data becomes a recognized decision situation — in the mid-term's language, organizing goals and identifying the gap to be closed.
+
+### Step 2 — Design
+
+Alternative courses of action are invented, developed and analysed. Predicting the outcome of each alternative — what the mid-term calls "making prediction" — belongs here. A DSS is most useful in this stage, generating and evaluating alternatives faster than manual analysis.
+
+### Step 3 — Choice
+
+One alternative is actually selected. For a structured decision this can be a simple rule ("pick the lowest cost option"); for an unstructured decision it requires judgement, weighing trade-offs the model cannot fully capture.
+
+### Step 4 — Implementation
+
+The chosen alternative is put into effect, communicated to the people who must carry it out, and monitored. Many textbooks add a fifth, feedback stage — evaluating performance against the goal — which closes the loop back into Intelligence for the next decision cycle.
+
+</Steps>
+
+<Bn>সাইমনের মডেল অনুযায়ী প্রতিটি সিদ্ধান্ত চারটি ধাপে হয়: প্রথমে সমস্যাটা চেনা (Intelligence), তারপর বিকল্প বানানো ও বিশ্লেষণ করা (Design), তারপর একটি বিকল্প বেছে নেওয়া (Choice), এবং শেষে সেটি বাস্তবায়ন করা (Implementation)।</Bn>
+
+## Issues to consider in decision making in a complex situation
+
+NU 2023 (Q6a, 6 marks) asks for the issues to weigh when a decision is made inside a genuinely complex situation — many interacting factors, incomplete information, and no single correct answer. The lecture notes (Lecture 28) list six:
+
+1. **Laying the groundwork.** Anticipating a decision means guessing what will happen as a result of it — groundwork must be prepared before acting.
+2. **Understanding and exploring the complex situation** — mapping out its parts and how they interact before alternatives can even be listed.
+3. **Human/additive factors** — people's behaviour, incentives and reactions add complexity that pure data cannot capture.
+4. **Preparing the decision process itself** — deciding who is consulted, what information is gathered, and what timeline is followed.
+5. **Mechanisms for influencing the complex situation** (see below).
+6. **Challenge** — accepting that some risk and uncertainty remain even after the best possible analysis.
+
+The notes give eight concrete mechanisms for influencing a complex situation (point 5), useful as a stand-alone short note:
+
+- **Structural adaptation** — reshaping the organization's structure to fit the situation.
+- **Boundary management** — controlling or adjusting the situation's boundaries.
+- **Absorption** — merging two organizations to bring a source of complexity inside your control.
+- **Optimum complexity** — keeping the system only as complex as necessary, no more.
+- **Simplification** — reducing the situation to its essential factors.
+- **Sense and response** — observe the situation, then react to what is observed.
+- **Amplification** — try a variety of actions, then scale up whichever succeeds.
+- **Seeding** — nurture an emergent, culture-dependent solution rather than impose one.
+
+## Decision trees
+
+<Definition term="Decision Tree">A branching, tree-shaped diagram that lays out a sequence of decisions and the chance events that follow them, with a payoff or outcome at the end of every branch — used to compare alternatives when a decision unfolds in stages and involves uncertainty.</Definition>
+
+NU 2023 (Q1c, 6 marks) asks what a decision tree is and how it is used. A decision tree has two kinds of nodes: **decision nodes** (drawn as squares in most textbooks, shown here as diamonds), where the decision maker chooses a branch, and **chance/outcome nodes**, where the result depends on something outside the decision maker's control (a customer's creditworthiness, a market's response). Reading the tree left to right shows every path a decision can take; reading it right to left (working backward from each leaf's payoff) lets the decision maker compute which branch, on average, gives the best outcome — the basis of what many textbooks call "rolling back" the tree.
+
+<Mermaid caption="A small decision tree for a bank loan-approval decision, following the DSS chapter's loan example" chart={`flowchart LR
+  A{"Applicant income above threshold?"} -->|Yes| B{"Credit history clean?"}
+  A -->|No| C["Reject application"]
+  B -->|Yes| D["Approve loan"]
+  B -->|No| E{"Collateral available?"}
+  E -->|Yes| F["Approve with higher interest"]
+  E -->|No| G["Reject application"]`} />
+
+Why decision trees matter for decision making:
+
+- They make a multi-stage decision **visible** — every alternative and every consequence is on the page, instead of hidden in someone's head.
+- They separate the parts the decision maker controls (branches at decision nodes) from the parts that are uncertain (branches at chance nodes), which is exactly the boundary a semi-structured decision needs to make explicit.
+- When probabilities and payoffs are attached to each branch, the tree can be evaluated numerically (expected value at each node), turning "what should I do?" into a calculation a spreadsheet or small program can perform — a natural fit for a DSS's model base.
+- They scale to sequential decisions — a decision now, followed by a different decision later depending on how the first one turns out — which a simple table or single what-if calculation cannot represent.
+
+## Decision variables
+
+<Definition term="Decision Variable">A quantity that is under the decision maker's control and whose value the decision process must determine — the "unknowns" of a decision problem, such as how many units to produce or how many days to run a factory.</Definition>
+
+The lecture notes introduce decision variables through the carpenter example: if a carpenter must decide how many large (`l`) and small (`s`) bookcases to build this week, then `l` and `s` are the decision variables — everything else (hours available, profit per unit) is a fixed constraint or objective coefficient, not something being decided. Identifying the decision variables is always the first step in turning a real decision into something a DSS can compute; the full worked treatment — objective functions, constraints, and solving small linear programming problems — is developed in the [optimization models](/subject/610211/optimization-and-neural-network-dss/) chapter.
+
+## Real-life example
+
+A microfinance NGO branch in Rangpur illustrates all three decision levels in one afternoon. At the **operational** level, the branch accountant decides whether today's cash-in-hand has fallen below the fixed float and needs replenishing — a structured, rule-based decision made the same way every day. At the **tactical** level, the branch manager reviews small-loan applications; policy gives a formula for the maximum loan against savings history, but a thin-credit-history borrower needs judgement — a semi-structured decision, exactly the zone a loan-appraisal DSS is built for. At the **strategic** level, the NGO's head office in Dhaka is deciding whether to open ten new branches in a neighbouring district next year — unstructured, weighed against forward-looking, external information: local economy, competitor NGOs, and government microfinance policy. Same organization, three decisions, three different points on the pyramid.
+
+## Key points
+
+<KeyPoints>
+- A decision is a choice about a course of action leading to a desired objective; every decision has alternatives, a study of their implications, and a final choice.
+- The pyramid links three ideas: decision structure (unstructured/semi-structured/structured), management level (strategic/tactical/operational), and information characteristics (ad hoc, summarized, forward-looking, external, wide scope at the top; prespecified, scheduled, detailed, frequent, historical, internal, narrow focus at the bottom).
+- Structured = programmed, routine, rule-based (inventory control). Semi-structured = part rule, part judgement (credit management). Unstructured = non-programmed, novel, judgement-heavy (new business planning, mergers, investment decisions).
+- Computers cannot decide the unstructured part of a problem, but they organize data, run models on the structured core, support what-if analysis, apply stored rules, and present alternatives clearly — shrinking a hard problem to a manageable one.
+- Simon's decision-making process has four stages: Intelligence (recognize the problem) → Design (generate and predict alternatives) → Choice (select one) → Implementation (act and monitor).
+- Complex-situation decision making must consider: laying groundwork, understanding the situation, human factors, preparing the process, mechanisms of influence (structural adaptation, boundary management, absorption, optimum complexity, simplification, sense-and-response, amplification, seeding), and accepting the challenge of residual uncertainty.
+- A decision tree lays out decision nodes and chance nodes with payoffs at each leaf; reading it backward (rolling back) finds the best-expected-value branch.
+- A decision variable is a quantity the decision maker controls and must determine — the starting point of every optimization model.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Drawing the pyramid with the labels in the wrong order — unstructured/strategic/ad hoc information always sits at the top; structured/operational/detailed information always sits at the bottom. Mixing these up loses the whole diagram's marks.
+- Saying a DSS handles "all three" decision types equally. A DSS's home ground is semi-structured and unstructured; structured decisions are handled directly by MIS/TPS rules.
+- Confusing "semi-structured" with "50% automated, 50% manual" — it actually means some phases of the same decision are rule-based while others need judgement, not that the decision is split down the middle.
+- Forgetting that "programmed" and "non-programmed" are Simon's own terms for structured and unstructured decisions — examiners sometimes ask the question using this vocabulary instead.
+- Listing Simon's stages out of order, or stopping at three stages — the standard model is Intelligence, Design, Choice, Implementation (four stages, sometimes with a fifth feedback stage).
+- Answering "issues in complex-situation decision making" with a generic list of DSS benefits instead of the notes' six specific issues (groundwork, understanding, human factors, preparing the process, mechanisms of influence, challenge).
+- Drawing a decision tree with only decision nodes and no chance nodes — a real decision tree needs both, otherwise it is just a flowchart.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Decision** = a choice about a course of action leading to a desired objective.
+- **Pyramid**: Strategic/Top mgmt/Unstructured/ad hoc, summarized, forward-looking, external, wide scope — Tactical/Unit mgrs/Semi-structured — Operational/Operating mgrs/Structured/prespecified, scheduled, detailed, frequent, historical, internal, narrow focus.
+- **Structured** = programmed, rule-based (inventory control). **Semi-structured** = part rule + part judgement (credit management). **Unstructured** = non-programmed, novel (mergers, new business planning, investment decisions).
+- **Computers support semi/unstructured decisions** by: organizing data, modelling the structured core, what-if analysis, applying stored rules, presenting alternatives — never by deciding the judgement part.
+- **Simon's model**: Intelligence → Design → Choice → Implementation (+ feedback).
+- **Complex-situation issues**: groundwork, understanding the situation, human factors, preparing the process, mechanisms of influence, challenge.
+- **8 mechanisms**: structural adaptation, boundary management, absorption, optimum complexity, simplification, sense-and-response, amplification, seeding.
+- **Decision tree** = decision nodes + chance nodes + payoffs; roll back from the leaves to find the best branch.
+- **Decision variable** = the unknown(s) the decision maker controls, e.g. `l` and `s` in the carpenter problem.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter directly answers: **NU 2023** Q1(c) (what is a decision tree and how is it used, 6 marks) and Q6(a) (issues to consider in decision making in a complex situation, 6 marks). From the **2025 suggestion sheet**: Q8 (define structured, semi-structured and unstructured decisions with an example of each, 6 marks), Q10 (how computers support semi-/unstructured decisions, 6 marks), and Q27 (what are decision variables, 4 marks). The class mid-term (transcribed in the teacher's notes) is also full of MCQ material on this exact chapter — programmed versus non-programmed decisions, intuitive decision making, and the assumptions of rational decision making — so re-read the "How computers support" and "Structured/semi/unstructured" sections closely; they cover roughly 20+ marks across the papers seen so far. Practise redrawing the pyramid from memory in under two minutes — it anchors both this chapter and the DSS structure chapter.
+</ExamTip>

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "610211-viva-001",
+    "question": "What is the difference between data and information?",
+    "answer": "Data are raw, unprocessed facts (e.g. a list of numbers), while information is data that has been processed, organized or structured to be meaningful and useful for decision making. An information system exists to turn data into information products.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-002",
+    "question": "Why is a DSS said to be a major category of MIS?",
+    "answer": "Because DSS shares the same underlying data and reporting infrastructure as MIS but adds analytical models, specialized databases and interactive what-if capability to tackle the semi-structured and unstructured decisions that MIS reports alone cannot resolve.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-003",
+    "question": "What is the practical application of AI mentioned in the notes?",
+    "answer": "The development of Expert Systems — knowledge-based information systems that capture expert knowledge and provide expert advice to end users.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-004",
+    "question": "Give one real example of a semi-structured decision.",
+    "answer": "Production scheduling or credit management — these follow some standard procedure but also require managerial judgement for exceptions, unlike a fully automatic reorder rule.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-005",
+    "question": "What is the role of the model base in a DSS?",
+    "answer": "It stores a library of mathematical models and analytical techniques as programs, which the DSS applies to data to generate and evaluate decision alternatives for the user.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-006",
+    "question": "Name one conversion strategy for implementing a new system and its main risk.",
+    "answer": "Plunge/direct cutover switches everything at once — cheap and fast but very risky if the new system fails, since there is no fallback to the old system.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-007",
+    "question": "How does an ERP system keep data consistent across departments?",
+    "answer": "All ERP modules share one integrated database, so a transaction recorded in one module (e.g. a sale) instantly updates related records in inventory, accounting and production.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-008",
+    "question": "What is the purpose of supply chain analytics?",
+    "answer": "It improves visibility across the chain, helps manage demand volatility, and reduces functional cost, making the chain more robust, smarter and more efficient — usually through a data-driven DSS.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-009",
+    "question": "What distinguishes a hidden layer in an ANN from the input and output layers?",
+    "answer": "The hidden layer's processing elements are not directly connected to the outside world; they combine and transform weighted signals from the input layer before passing results toward the output layer, enabling the network to learn non-linear patterns.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-010",
+    "question": "What is the difference between a programmed and a non-programmed decision?",
+    "answer": "A programmed decision is routine, structured and non-complex, usually automated by rules; a non-programmed decision is unique, complex and typically made by top management using judgement.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-011",
+    "question": "Why is knowledge acquisition considered a bottleneck in expert system development?",
+    "answer": "Because it depends on scarce expert time and much of an expert's knowledge is tacit (hard to articulate), making it slow and difficult to convert into explicit rules for a knowledge base.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-012",
+    "question": "What are the three C's of groupware?",
+    "answer": "Communication, Collaboration and Coordination — the three functions groupware tools provide to support people working together on a shared task.",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-013",
+    "question": "Compare Information Reporting Systems (IRS) and Decision Support Systems (DSS) in terms of the type of decisions each supports.",
+    "answer": "IRS/MIS supports structured, routine decisions in operational and tactical planning/control using pre-specified reports; DSS supports semi-structured and unstructured decisions using analytical models, specialized databases and the manager's judgement in an interactive process. DSS is described as a major category of MIS that extends beyond fixed reporting.",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-014",
+    "question": "Explain the five stages of Supply Chain Management with one activity for each.",
+    "answer": "Operational/planning — forecasting demand; Sourcing — selecting and ordering from suppliers; Making — production/manufacturing; Delivery — logistics and distribution to customers; Returns/warehousing — handling reverse logistics and storage.",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-015",
+    "question": "Discuss the four types of Information System Planning (strategic, tactical, operational, contingency) with one example each.",
+    "answer": "Strategic — a long-term IS roadmap such as committing to build an ERP over five years; Tactical — this year's application/project portfolio; Operational — the annual operating budget and individual system schedules; Contingency — a disaster recovery plan with a backup data centre.",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-016",
+    "question": "What is the role of a knowledge base in both an Expert System and a DSS?",
+    "answer": "In an Expert System, the knowledge base stores expert rules/facts that the inference engine applies to give direct advice. In a DSS, the knowledge base is one of three resources (with database and model base) that supports the manager's own analysis rather than replacing their judgement.",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-017",
+    "question": "Explain the mechanism 'boundary management' for influencing a complex decision situation, with an example.",
+    "answer": "Boundary management influences a complex situation by controlling or adjusting the boundaries of what is included in the decision scope — e.g. a company narrowing its market focus to a specific region to reduce the complexity of a pricing decision.",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-018",
+    "question": "Describe how Artificial Neural Networks differ from traditional optimization models (like Linear Programming) as decision-support tools.",
+    "answer": "LP requires an explicit mathematical objective function and constraints defined by the analyst; ANN instead learns the input-output relationship directly from historical data through training, making it suited to unstructured problems (e.g. forecasting) where no clean formula exists, at the cost of being less transparent (a 'black box').",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-019",
+    "question": "What business value does Customer Relationship Management (CRM) add within an ERP system?",
+    "answer": "CRM helps the company manage all aspects of customer encounters — marketing/advertising, sales, after-sale customer service, and loyalty programs — improving customer intimacy, one of the six strategic IS objectives, and feeding data back into the shared ERP database.",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-020",
+    "question": "How does Business Development Planning use Situation Analysis to set direction for an organization's IS investment?",
+    "answer": "Situation analysis gathers external factors (environment, economy, industry, competitors) and internal factors (employees, profits, cost per acquisition, customer data) using tools like SWOT and KPIs; this analysis identifies opportunities and gaps that IS investment (new systems, DSS, analytics) is then planned to close.",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-021",
+    "question": "In a systems analyst interview, you're asked: 'How would you decide whether a business problem needs a full ERP module or just a spreadsheet-based DSS?'",
+    "answer": "Explain the trade-off: a spreadsheet DSS is fast to build, cheap and fine for a single decision-maker doing what-if analysis on a narrow, well-understood problem; a full ERP module is justified when the same data must be shared, updated in real time and audited across multiple departments long-term. Scope the decision's complexity, data-sharing needs and lifespan before recommending a technology.",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-022",
+    "question": "An interviewer asks you to explain the trade-offs of choosing a single-vendor ERP versus a suite of integrated best-of-breed tools.",
+    "answer": "A single-vendor ERP gives tight integration and one shared database but creates vendor lock-in and implementation risk; a best-of-breed suite gives flexibility and can pick the strongest tool per function but adds integration cost and risk of inconsistent data. Frame the answer around the ERP benefits/challenges from the syllabus (cost, integration difficulty, vendor risk).",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-023",
+    "question": "You're asked in a data-analyst interview to describe a time you used a decision tree or LP model to solve a business cost problem.",
+    "answer": "Use the calculator-factory style example as a template: define decision variables (units/days per resource), constraints (capacity and demand), and objective function (minimize cost or maximize profit); explain how you validated the model against real numbers and presented the recommended plan to a non-technical stakeholder.",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-024",
+    "question": "An interviewer for a BI/analytics role asks how you would set up supply chain analytics to reduce cost for a retailer.",
+    "answer": "Describe building visibility (real-time data sharing with suppliers), a data-driven DSS that flags demand volatility, and dashboards tracking the sourcing-making-delivery-returns stages; tie the answer to reducing functional cost and increasing 'supply chain value' as defined in SCM theory.",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-025",
+    "question": "In a product-management interview, you're asked how executive dashboards (EIS-style tools) should differ from a standard manager's report.",
+    "answer": "Explain that executive-facing tools need summarized, forward-looking, external and wide-scope information with drill-down, unlike detailed, historical, internal, narrow-focus operational reports — because executives make unstructured, strategic decisions, not routine ones.",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-026",
+    "question": "You're asked to explain how you'd introduce a knowledge-management system (KMS) in a company where senior engineers are retiring soon.",
+    "answer": "Describe a knowledge-acquisition plan: interview departing experts, capture their decision rules and cases into a shared knowledge base via groupware, validate the captured knowledge against real past decisions, and make it searchable so junior staff and future expert-system/DSS tools can reuse it.",
+    "category": "interview"
+  }
+]
