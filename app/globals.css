@@ -316,6 +316,111 @@
   max-width: var(--reader-measure);
 }
 
+/* Hand-tuned prose typography for MDX chapter bodies. */
+.reader-prose h2 {
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 2.2em 0 0.8em;
+  scroll-margin-top: 6rem;
+  letter-spacing: -0.01em;
+}
+.reader-prose h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 1.8em 0 0.6em;
+  scroll-margin-top: 6rem;
+}
+.reader-prose h4 {
+  font-weight: 600;
+  margin: 1.5em 0 0.5em;
+  scroll-margin-top: 6rem;
+}
+.reader-prose p {
+  margin: 0.9em 0;
+}
+.reader-prose ul,
+.reader-prose ol {
+  margin: 0.9em 0;
+  padding-inline-start: 1.5em;
+}
+.reader-prose ul {
+  list-style: disc;
+}
+.reader-prose ol {
+  list-style: decimal;
+}
+.reader-prose li {
+  margin: 0.35em 0;
+}
+.reader-prose li > ul,
+.reader-prose li > ol {
+  margin: 0.3em 0;
+}
+.reader-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--primary) 40%, transparent);
+}
+.reader-prose a:hover {
+  text-decoration-color: var(--primary);
+}
+.reader-prose strong {
+  font-weight: 650;
+}
+.reader-prose blockquote {
+  border-inline-start: 3px solid var(--border);
+  color: var(--muted-foreground);
+  font-style: italic;
+  margin: 1.2em 0;
+  padding-inline-start: 1em;
+}
+.reader-prose hr {
+  border-color: var(--border);
+  margin: 2.5em auto;
+  width: 40%;
+}
+.reader-prose code:not(pre code) {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.3em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+}
+.reader-prose table {
+  border-collapse: collapse;
+  font-size: 0.925em;
+  width: 100%;
+}
+.reader-prose th {
+  background: var(--muted);
+  font-weight: 600;
+  text-align: start;
+}
+.reader-prose th,
+.reader-prose td {
+  border: 1px solid var(--border);
+  padding: 0.55em 0.8em;
+  vertical-align: top;
+}
+.reader-prose figure.code-block {
+  font-size: 0.875em;
+}
+
+/* shiki dual-theme switching: dark-family themes flip to the dark palette */
+.code-block .shiki,
+.code-block .shiki span {
+  background-color: transparent !important;
+  color: var(--shiki-light);
+}
+.dark .code-block .shiki span,
+.oled .code-block .shiki span {
+  color: var(--shiki-dark);
+}
+
 [data-mode~="reading"] .reader-prose {
   font-family: var(--font-serif);
 }
