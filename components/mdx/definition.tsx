@@ -1,4 +1,4 @@
-import { headingId } from "@/lib/content";
+import { headingId } from "@/lib/slug";
 
 interface DefinitionProps {
   term: string;
