@@ -1,0 +1,249 @@
+---
+title: Easy Subnetting
+slug: easy-subnetting
+order: 3
+description: Why we subnet, the block-size shortcut method, and a full worked breakdown of Class C and Class B subnetting with tables, binary walkthroughs, and a runnable subnet calculator.
+objectives:
+  - Explain why networks are subnetted instead of left as one flat broadcast domain
+  - Apply the 2^n subnets and 2^n-2 hosts formulas, and know when all-zeros/all-ones subnets are usable
+  - Convert a subnet mask to CIDR notation and back
+  - Use the "256 minus the mask octet" block-size shortcut to find subnets, ranges, and broadcast addresses fast
+  - Work a complete Class C and a complete Class B subnetting example by hand
+  - Write a short program that computes network, broadcast, and usable host range from an IP/CIDR input
+prerequisites:
+  - Introduction to TCP/IP (IPv4 address classes, binary-to-decimal conversion, default masks)
+tags: [subnetting, cidr, subnet-mask, block-size, ipv4, classful-addressing, broadcast-address]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 4 (Easy Subnetting)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610203
+---
+
+Subnetting is the single most exam-tested skill in this course, and it is also the one skill you will use in every networking job you ever have. Nearly every routing, switching, VLAN, ACL, and troubleshooting question later in the syllabus assumes you can look at an address and a mask and instantly know the subnet, the broadcast address, and the valid host range. This chapter builds that skill from the ground up using the fast, arithmetic-only method Todd Lammle teaches, so you never have to write out full binary for every question.
+
+## In simple terms
+
+Subnetting means borrowing bits from the host part of an IP address and using them to create smaller, separate networks out of one big one. Imagine one large hallway with 254 doors (a /24 network) versus four smaller hallways with about 60 doors each — the second layout is easier to manage, contains problems to a smaller area, and doesn't waste doors that will never be used. <Bn>সাবনেটিং মানে একটা বড় নেটওয়ার্ককে হোস্ট বিটের কিছু অংশ ধার করে ছোট ছোট কয়েকটি নেটওয়ার্কে ভাগ করা, যাতে ব্রডকাস্ট ডোমেইন ছোট হয় এবং ঠিকানা নষ্ট না হয়।</Bn>
+
+## Why we subnet
+
+A flat, unsubnetted network address (e.g. one Class C, 192.168.10.0/24, used as a single network) puts every host in one broadcast domain. That has three real costs:
+
+1. **Wasted addresses.** If a department needs only 6 host addresses but you hand it an entire Class C network, 248 addresses sit unused. Subnetting lets you size the network to the actual number of hosts.
+2. **One giant broadcast domain.** Every ARP request, DHCP discover, and broadcast frame from any of the 254 hosts reaches every other host. As the network grows, broadcast traffic alone can degrade performance.
+3. **No organizational or security boundary.** Without subnets, you cannot put the sales LAN on one segment and the server room on another and control traffic between them with a router or ACL.
+
+Subnetting fixes all three: it carves one network address into several smaller ones, each with its own broadcast domain, so growth, security policy, and address usage can all be managed segment by segment.
+
+<Definition term="Subnet">A logically separated portion of a larger IP network, created by using some of the host bits as additional network bits, each with its own network address, broadcast address, and range of usable host addresses.</Definition>
+
+## The subnetting formulas
+
+Two formulas do almost all the work. Both depend on counting bits, so the powers of 2 (2, 4, 8, 16, 32, 64, 128, 256 …) are worth memorizing cold.
+
+- **Number of subnets = 2ⁿ**, where *n* is the number of bits borrowed from the host portion (the mask bits that are turned on beyond the classful default).
+- **Number of usable hosts per subnet = 2ʸ − 2**, where *y* is the number of host bits left unmasked. The "− 2" removes the all-zeros address (the subnet/network address itself) and the all-ones address (the broadcast address) from each subnet, because neither can be assigned to a device.
+
+<Callout variant="note" title="The all-zeros / all-ones subnet question">
+Older textbooks taught that the very first subnet (all subnet bits 0) and the very last subnet (all subnet bits 1) could not be used, giving a "2ⁿ − 2" formula for subnets too. That restriction is obsolete: modern IOS enables the `ip subnet-zero` command by default (since Cisco IOS 12.x), which explicitly allows the first and last subnets. For the CCNA-level exam and in real modern networks, use **2ⁿ subnets** and treat every subnet — including the "zero" subnet and the last one — as usable. Only mention the older 2ⁿ − 2 convention if a question explicitly says subnet-zero is disabled.
+</Callout>
+
+The host formula always loses 2, regardless of `ip subnet-zero`, because within *any* subnet the first address is that subnet's own network address and the last is that subnet's broadcast address — those two are structural, not a subnet-zero artifact.
+
+## CIDR notation
+
+<Definition term="CIDR">Classless Inter-Domain Routing — a way of writing a subnet mask as a slash followed by the count of 1-bits in the mask (e.g. /26), instead of writing the mask in dotted-decimal. It also refers to the general practice of allocating address blocks without regard to the old Class A/B/C boundaries.</Definition>
+
+A subnet mask is 32 bits of 1s followed by 0s — the 1s mark the network (and subnet) portion, the 0s mark the host portion. CIDR notation just counts the 1s. `255.255.255.192` has 26 bits turned on (11111111.11111111.11111111.11000000), so it is written `/26`. The maximum is /32 (a single host, all bits network), and for the CCNA-level exam the largest mask you'll normally use is /30, because a working subnet needs at least 2 host bits.
+
+<Definition term="Subnet Mask">A 32-bit value, matched octet-for-octet against an IP address, whose 1-bits mark the network/subnet portion of the address and whose 0-bits mark the host portion — it tells a device exactly which part of an address to treat as "network" and which part to treat as "host."</Definition>
+
+| Subnet mask | CIDR | Subnet mask | CIDR |
+|---|---|---|---|
+| 255.0.0.0 | /8 | 255.255.128.0 | /17 |
+| 255.128.0.0 | /9 | 255.255.192.0 | /18 |
+| 255.192.0.0 | /10 | 255.255.224.0 | /19 |
+| 255.224.0.0 | /11 | 255.255.240.0 | /20 |
+| 255.240.0.0 | /12 | 255.255.248.0 | /21 |
+| 255.248.0.0 | /13 | 255.255.252.0 | /22 |
+| 255.252.0.0 | /14 | 255.255.254.0 | /23 |
+| 255.254.0.0 | /15 | 255.255.255.0 | /24 |
+| 255.255.0.0 | /16 | 255.255.255.128 – .252 | /25 – /30 |
+
+/8–/15 only make sense subnetting a Class A address, /16–/23 can subnet Class A or B, and /24–/30 can subnet Class A, B, or C — which is exactly why large organizations often prefer Class A space: it gives them the most subnetting flexibility.
+
+## The magic number: the block-size shortcut
+
+This is the method that makes subnetting fast instead of painful. Instead of writing out full binary every time, use one subtraction.
+
+<Callout variant="tip" title="The shortcut">
+**Block size = 256 − (the mask value in the interesting octet).** The "interesting octet" is the one where the mask stops being 255 and stops being 0 — that's where your subnet numbers live. Starting from 0, count upward in increments of the block size; every one of those numbers is a subnet address.
+</Callout>
+
+Three quick-recall examples:
+
+- Mask `.192` → 256 − 192 = **64**. Block size **64**. Subnets: 0, 64, 128, 192.
+- Mask `.224` → 256 − 224 = **32**. Subnets: 0, 32, 64, 96, 128, 160, 192, 224.
+- Mask `.240` → 256 − 240 = **16**. Subnets: 0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240.
+
+Once you know the block size for a subnet, three more facts fall out for free:
+
+- The **broadcast address** of any subnet is always one less than the next subnet number (all host bits on).
+- The **valid host range** is everything strictly between the subnet address and its broadcast address.
+- The **number of usable hosts** is always block size − 2 — you never need to recompute 2ʸ − 2 separately once you have the block size.
+
+<Definition term="Block Size">The fixed numeric interval between consecutive subnet addresses in the octet being subnetted, equal to 256 minus the decimal value of the subnet mask in that octet — it is simultaneously the answer to "how far apart are my subnets" and "how many total addresses (usable + 2) does each subnet contain."</Definition>
+
+<Bn>ব্লক সাইজ বের করার সহজ উপায়: ২৫৬ থেকে মাস্কের সংখ্যাটি বিয়োগ করলেই ব্লক সাইজ পাওয়া যায়, আর সেটা দিয়েই সব সাবনেট, ব্রডকাস্ট ও হোস্ট রেঞ্জ বের করা যায়।</Bn>
+
+<Definition term="Broadcast Address">Within a specific subnet, the highest address in that subnet's range (all host bits set to 1) — the address a device uses to reach every host on that one subnet. It is one less than the next subnet's network address, and it is never assignable to a host.</Definition>
+
+## Binary walkthrough: how the mask bits carve the host bits
+
+Take the Class C address 192.168.10.0 with mask 255.255.255.192 (/26). In binary, the mask's fourth octet is:
+
+```
+Mask (4th octet):   1 1 0 0 0 0 0 0
+Position value:    128 64 32 16 8 4 2 1
+```
+
+Two bits are borrowed from the host portion (the two leftmost 1s beyond the default /24), leaving 6 bits for hosts. Because subnet bits are always the leftmost bits of the host portion and are never skipped, those two borrowed bits can form four combinations: `00`, `01`, `10`, `11` — decimal 0, 64, 128, 192. That is exactly the block-size-64 list you get from 256 − 192 = 64. The remaining six 0-bits are the host bits: 2⁶ = 64 total addresses per subnet, minus the network and broadcast address = 62 usable hosts, matching 2⁶ − 2 = 62.
+
+This is the whole trick: **subnet bits (1s in the mask beyond the default) decide how many subnets you get (2ⁿ); host bits (0s left in the mask) decide how many hosts each subnet holds (2ʸ − 2).** Every worked example below is just this pattern applied to a different mask.
+
+## Full worked example: Class C — 192.168.10.0/26
+
+Mask 255.255.255.192, borrowed bits n = 2, host bits y = 6.
+
+- Subnets = 2² = 4
+- Hosts per subnet = 2⁶ − 2 = 62
+- Block size = 256 − 192 = 64 → subnets start at 0 and count by 64: 0, 64, 128, 192
+
+| Subnet | First usable host | Last usable host | Broadcast address |
+|---|---|---|---|
+| 192.168.10.**0** | 192.168.10.1 | 192.168.10.62 | 192.168.10.63 |
+| 192.168.10.**64** | 192.168.10.65 | 192.168.10.126 | 192.168.10.127 |
+| 192.168.10.**128** | 192.168.10.129 | 192.168.10.190 | 192.168.10.191 |
+| 192.168.10.**192** | 192.168.10.193 | 192.168.10.254 | 192.168.10.255 |
+
+Read the table left to right for any subnet: write the subnet number, add the block size to get the next subnet, subtract 1 from that to get this subnet's broadcast, and everything between the subnet number and the broadcast is a valid host.
+
+## Full worked example: Class B — 172.16.0.0/20
+
+A Class B address has 16 default network bits and 16 default host bits (default mask 255.255.0.0). A /20 mask is 255.255.240.0, which borrows 4 bits from the third octet (the "interesting octet" here, since that's where the mask stops being 255 and stops being 0), leaving 12 host bits split across the rest of the third octet and all of the fourth octet.
+
+- Borrowed bits n = 4 → subnets = 2⁴ = 16
+- Host bits y = 12 → hosts per subnet = 2¹² − 2 = 4,094
+- Block size = 256 − 240 = 16, applied in the **third** octet; the fourth octet always runs its full 0–255 range within each subnet
+
+| Subnet | First usable host | Last usable host | Broadcast address |
+|---|---|---|---|
+| 172.16.**0**.0 | 172.16.0.1 | 172.16.15.254 | 172.16.15.255 |
+| 172.16.**16**.0 | 172.16.16.1 | 172.16.31.254 | 172.16.31.255 |
+| 172.16.**32**.0 | 172.16.32.1 | 172.16.47.254 | 172.16.47.255 |
+| 172.16.**48**.0 | 172.16.48.1 | 172.16.63.254 | 172.16.63.255 |
+| … | … | … | … |
+| 172.16.**224**.0 | 172.16.224.1 | 172.16.239.254 | 172.16.239.255 |
+| 172.16.**240**.0 | 172.16.240.1 | 172.16.255.254 | 172.16.255.255 |
+
+The pattern to notice: Class B subnetting in the third octet uses **exactly the same block-size numbers** as Class C subnetting in the fourth octet (16, 32, 64…) — you're just applying them one octet to the left, and the fourth octet simply rides along from `.0` (network) to `.255` (broadcast) inside each subnet. This is why Lammle's advice to "memorize the block-size pattern once" works for every class of address: only the octet you apply it in changes.
+
+<Bn>ক্লাস বি সাবনেটিং-এর নিয়ম ক্লাস সি-এর মতোই, শুধু হিসাবটা তৃতীয় অক্টেটে হয় আর চতুর্থ অক্টেট প্রতিটি সাবনেটের ভেতরে .0 থেকে .255 পর্যন্ত পুরোটা ব্যবহার হয়।</Bn>
+
+## Subnetting in your head
+
+Once block size clicks, you don't need tables for quick lookups — just count. Example: what subnet and broadcast address does 192.168.10.174/28 belong to? Mask /28 = 255.255.255.240, block size = 256 − 240 = 16. Counting by 16 — 0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176 — 174 falls between 160 and 176, so the subnet is 192.168.10.160, the broadcast is 192.168.10.175 (one less than the next subnet, 176), and the valid host range is .161–.174. No binary required once you trust the shortcut.
+
+## Real-life example
+
+A small ISP in Dhaka leases 192.168.20.0/24 to a client running a branch office with four departments: Accounts (25 hosts), Sales (12 hosts), IT (6 hosts), and a point-to-point link back to head office (2 hosts). Rather than handing over the whole /24 unsplit, the network engineer subnets it with a /27 (block size 32, 30 usable hosts) for Accounts and Sales, keeps IT on a /28 (block size 16, 14 usable hosts), and reserves a /30 (block size 4, 2 usable hosts) for the WAN link — mirroring exactly the block-size table above. Each department gets its own broadcast domain, a router interface separates them, and the client can add two more /27 subnets later without renumbering anything, because the block-size boundaries were respected from day one. This exact "match the block size to the actual need" thinking is the seed of VLSM, covered in the next chapter.
+
+## A subnet calculator you can run
+
+Working through the arithmetic by hand builds the intuition; this small script reinforces it and lets you check your manual answers instantly.
+
+```python filename="subnet_calculator.py"
+import ipaddress
+
+
+def subnet_info(ip_cidr: str) -> dict:
+    """Given 'IP/CIDR' (e.g. '192.168.10.130/26'), return network,
+    broadcast, first/last usable host, and usable host count."""
+    iface = ipaddress.ip_interface(ip_cidr)
+    network = iface.network  # network object for the containing subnet
+
+    network_addr = network.network_address
+    broadcast_addr = network.broadcast_address
+    total_hosts = network.num_addresses
+
+    if network.prefixlen >= 31:
+        # /31 and /32 have no usable host range in the classic sense
+        first_host = last_host = None
+        usable_hosts = 0 if network.prefixlen == 32 else total_hosts
+    else:
+        first_host = network_addr + 1
+        last_host = broadcast_addr - 1
+        usable_hosts = total_hosts - 2
+
+    return {
+        "input": ip_cidr,
+        "network_address": str(network_addr),
+        "broadcast_address": str(broadcast_addr),
+        "first_usable_host": str(first_host) if first_host else "n/a",
+        "last_usable_host": str(last_host) if last_host else "n/a",
+        "usable_hosts": usable_hosts,
+    }
+
+
+if __name__ == "__main__":
+    for example in ["192.168.10.130/26", "172.16.50.10/20", "192.168.10.17/30"]:
+        result = subnet_info(example)
+        print(f"\n{result['input']}")
+        for key, value in result.items():
+            if key != "input":
+                print(f"  {key:>18}: {value}")
+```
+
+Running it on `192.168.10.130/26` should confirm what the block-size table already tells you: network 192.168.10.128, broadcast 192.168.10.191, usable range .129–.190, 62 usable hosts. If your hand calculation and the script ever disagree, trust the script and go find the arithmetic mistake — that mismatch is exactly the kind of error that costs marks under exam time pressure.
+
+## Key points
+
+<KeyPoints>
+- Subnetting borrows bits from the host portion to create smaller, separate broadcast domains — it saves addresses, contains broadcast traffic, and creates security/organizational boundaries.
+- Subnets = 2ⁿ (n = borrowed/masked bits); usable hosts per subnet = 2ʸ − 2 (y = remaining host bits). Modern Cisco IOS enables `ip subnet-zero` by default, so all 2ⁿ subnets are usable, not just 2ⁿ − 2 of them.
+- CIDR notation (/n) simply counts the 1-bits in the mask; /24–/30 work with Class A, B, or C, but /8–/15 only make sense on Class A.
+- The block-size shortcut — 256 minus the mask value in the interesting octet — gives you the subnet list, and from it the broadcast (next subnet − 1) and host range (everything between) for free.
+- Class B and Class A subnetting use the identical block-size numbers as Class C; only the octet they're applied in changes.
+- The number of usable hosts is always block size − 2, so once you know the block size you never need to redo the 2ʸ − 2 arithmetic.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Forgetting to subtract 2 for the network and broadcast addresses when counting usable hosts per subnet — a /28 gives a block size of 16, not 16 usable hosts (it's 14).
+- Applying the block size to the wrong octet — always use the "interesting octet," the one where the mask value is not 255 and not 0.
+- Assuming the "zero subnet" (all subnet bits 0) is unusable — that restriction only applies if `ip subnet-zero` is explicitly disabled, which is not the default on modern IOS.
+- Mixing up subnet mask and broadcast address — 255.255.255.255 is an all-1s broadcast, never a valid subnet mask assignment on an interface.
+- Computing the broadcast address as "subnet number + block size" instead of "next subnet number − 1" — for a block size of 64 starting at 128, the broadcast is 191 (192 − 1), not 192.
+- Treating a Class B .255.0 mask (255.255.255.0 on a 172.16.x.x address) as "a Class C mask" — it's a valid Class B subnet mask with 8 bits of subnetting; the class of the address and the mask you apply to it are separate things.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Subnets = 2ⁿ**, **hosts/subnet = 2ʸ − 2**, where n = borrowed bits, y = remaining host bits.
+- **Block size = 256 − mask value** in the interesting octet; count from 0 in steps of the block size.
+- **Broadcast = next subnet − 1**; **valid hosts = between subnet and broadcast**.
+- CIDR /n = count of 1-bits in the mask; /24–/30 usable on any class, /8–/15 Class A only, /16–/23 Class A/B.
+- 192.168.10.0/26 → 4 subnets of 62 hosts each, block size 64 (0, 64, 128, 192).
+- 172.16.0.0/20 → 16 subnets of 4,094 hosts each, block size 16 applied in the third octet.
+- Class B and Class A subnetting reuse the exact same block-size list as Class C — only the octet changes.
+- `ip subnet-zero` is on by default in modern IOS: all 2ⁿ subnets are usable, including the first and last.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+Subnetting questions are near-guaranteed on this course's paper, typically as a mix of short "find the subnet/broadcast/host range for this address and mask" items and a longer design question. Practice the block-size shortcut until you can answer a /26, /27, or /28 question in under 30 seconds without writing binary — that speed is what separates a comfortable pass from a rushed, error-prone attempt. Be ready to show your working as a table (subnet, first host, last host, broadcast) exactly as done above, since partial marks are usually awarded per correct row. Also expect at least one question that mixes Class B or Class A with an unusual mask (like /20 or /22) specifically to test whether you default to "the fourth octet" out of habit — always identify the interesting octet first. Treat any example questions in this chapter as practice guidance only; no official past paper for 610203 was available to cite directly.
+</ExamTip>

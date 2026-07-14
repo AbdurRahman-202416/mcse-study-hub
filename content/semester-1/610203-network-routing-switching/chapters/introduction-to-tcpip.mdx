@@ -1,0 +1,262 @@
+---
+title: Introduction to TCP/IP
+slug: introduction-to-tcpip
+order: 2
+description: The DoD model, the four-layer TCP/IP protocol suite, IPv4 addressing (classes, subnet masks, private ranges), the TCP three-way handshake and port numbers — the foundation every later chapter on subnetting, routing and switching builds on.
+objectives:
+  - Explain the historical origin and purpose of the DoD (TCP/IP) model
+  - Identify the four layers of the DoD model and map key protocols to each layer
+  - Convert an IPv4 address between binary and dotted-decimal notation
+  - Classify an IPv4 address as Class A, B, C, D or E and state its default subnet mask
+  - Distinguish public from private (RFC 1918) address ranges, including the loopback range
+  - Describe the TCP three-way handshake and compare TCP with UDP
+prerequisites:
+  - Basic familiarity with the OSI reference model and Ethernet framing (Ethernet Networking and Data Encapsulation chapter)
+tags: [tcpip, dod-model, ip-addressing, ipv4, tcp, udp, arp, rarp, port-numbers, three-way-handshake, icmp]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 3 (Introduction to TCP/IP)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+---
+
+Every device on the internet — your phone, a Cisco router, a Dhaka ISP's core switch — speaks the same family of rules to find, address and talk to every other device. That family is TCP/IP, and this chapter is the foundation the rest of the subject is built on: you cannot subnet, route or troubleshoot a network without first knowing how an IP address is structured and how TCP and UDP move data. Expect this material to show up not as one isolated question but woven into almost every routing, switching and troubleshooting answer for the rest of the syllabus.
+
+## In simple terms
+
+TCP/IP is a stack of four layers, each doing one job, that together move data from an application on one computer to an application on another computer anywhere in the world. The bottom layer worries about wires and frames on the local network; the layer above worries about which network a device is on and how to route toward it; the layer above that worries about getting data there reliably (or not, if speed matters more); the top layer is where actual applications — a browser, an email client, a file-transfer tool — live. An IP address is simply the "postal address" every device gets so the network layer knows where to route each packet. <Bn>TCP/IP হলো চারটি স্তরের একটি কাঠামো — প্রতিটি স্তর নির্দিষ্ট কাজ করে, সব মিলিয়ে ডেটা এক কম্পিউটার থেকে অন্যটিতে পৌঁছে দেয়।</Bn>
+
+## A brief history of TCP/IP
+
+TCP/IP grew out of Cold War-era research, not a corporate product launch. The US Department of Defense's Advanced Research Projects Agency (ARPA) built ARPANET, an early experimental network, in 1957 partly in reaction to the Soviet Union's launch of Sputnik. The protocol that became TCP first appeared in 1973 and split into TCP and IP in 1978. By 1983 TCP/IP had formally replaced the older Network Control Protocol (NCP) as ARPANET's official transport standard. Much of the practical development happened outside the military, at UC Berkeley, where researchers bundled TCP/IP into their Berkeley Software Distribution (BSD) version of Unix — this is how the suite spread through academia and became the foundation of the modern internet.
+
+Two design goals explain why TCP/IP still dominates networking. First, the DoD wanted a network that could survive partial destruction, so the design avoids single points of failure — if one path fails, data finds another way through. Second, once the US government began certifying that new standards met open, non-proprietary criteria, no single vendor could lock the protocol down with private extensions. That open-systems approach is why a Cisco router, a Linux server and a Windows laptop can all exchange data on the same network without needing to know anything about each other.
+
+## The DoD model and the TCP/IP protocol suite
+
+The DoD model is a condensed, four-layer version of the seven-layer OSI model you studied earlier — the same journey of data through a network, split at different boundaries. Cisco exam material often uses "Transport layer" and "Host-to-Host layer" interchangeably, so get comfortable with both names.
+
+| DoD model layer | Roughly equivalent OSI layer(s) | Job |
+|---|---|---|
+| Process/Application | Application, Presentation, Session | Defines protocols for application-to-application communication and the user-interface specifications |
+| Host-to-Host (Transport) | Transport | Sets up the level of service (reliable or fast), handles sequencing and end-to-end delivery |
+| Internet | Network | Handles logical (IP) addressing and routes packets between networks |
+| Network Access (Link) | Data Link, Physical | Handles hardware addressing and the physical transmission of bits on the local network |
+
+<Definition term="IP Address">A 32-bit software (logical) address, written in dotted-decimal form (e.g. 172.16.30.56), that identifies a device's network and its unique position (node) on that network. Unlike a hardware (MAC) address burned into a NIC, an IP address can be reassigned and is used for routing between different networks.</Definition>
+
+The Network Access layer only understands the local wire; it has no idea a destination might be three networks away. The Internet layer gives every application a single, consistent way to reach any host on any network regardless of the local link — Ethernet, Wi-Fi, or otherwise — so developers write to IP once instead of writing separate "hooks" per physical technology.
+
+Mapped onto these four layers, the protocol suite you need for the exam looks like this:
+
+| Layer | Protocols covered in this chapter |
+|---|---|
+| Process/Application | Telnet, FTP, TFTP, SMTP, DNS, DHCP/BOOTP, HTTP/HTTPS, SNMP |
+| Host-to-Host (Transport) | TCP, UDP |
+| Internet | IP, ICMP, ARP, RARP |
+| Network Access | Ethernet and other framing/media protocols (covered in the previous chapter) |
+
+## Process/Application layer protocols
+
+These are the protocols users and administrators actually interact with, each solving a specific need:
+
+- **Telnet** — one of the oldest Internet standards (1969); opens a virtual terminal session on a remote host's command line. Sends everything, including passwords, in clear text — production networks use SSH instead.
+- **FTP** — connection-oriented (over TCP), transfers files between hosts; requires login (or "anonymous") and can browse remote directories, but cannot execute remote files.
+- **TFTP** — a stripped-down FTP: no directory browsing, no authentication, runs over UDP. Fast and simple — why Cisco devices use it to copy IOS images and configs.
+- **SMTP** — pushes email from a sending client to a mail server and between mail servers.
+- **DNS** — resolves names (www.example.com) into IP addresses, since routers only forward using IP addresses; UDP for ordinary lookups, TCP for large responses or zone transfers.
+- **DHCP/BOOTP** — DHCP automatically assigns an IP address, subnet mask, gateway and DNS server. BOOTP, its ancestor, needs each hardware address manually mapped in a table; DHCP does this dynamically and can reclaim leases.
+- **HTTP/HTTPS** — HTTP moves web pages between browser and server; HTTPS encrypts the same conversation (TLS) so logins and payments cannot be read in transit.
+- **SNMP** — lets a management station poll devices for status, and lets devices push unsolicited alerts (traps) when something fails, like a downed interface.
+
+## The Host-to-Host (Transport) layer: TCP vs UDP
+
+Every conversation crossing the Internet layer must decide, at the transport layer, whether it is worth paying for reliability. TCP and UDP are the two answers, and their trade-off is one of the most heavily tested ideas in this chapter.
+
+<Definition term="TCP">Transmission Control Protocol — a connection-oriented, reliable Host-to-Host layer protocol. It breaks data into numbered segments, opens a session before sending (the three-way handshake), acknowledges every segment, and retransmits anything lost, guaranteeing data arrives complete and in order.</Definition>
+
+<Definition term="UDP">User Datagram Protocol — a connectionless, unreliable (no delivery guarantee) Host-to-Host layer protocol. It sends segments with minimal overhead and no acknowledgment, sequencing or flow control, trusting the application above to handle any reliability it needs.</Definition>
+
+| Feature | TCP | UDP |
+|---|---|---|
+| Connection type | Connection-oriented (virtual circuit set up first) | Connectionless (no setup, just send) |
+| Reliability | Reliable — acknowledges and retransmits | Unreliable — fire and forget |
+| Sequencing | Segments numbered and reassembled in order | No sequencing; delivered in whatever order they arrive |
+| Flow control | Yes — windowing | None |
+| Overhead | Higher (20–24-byte header, handshake, acks) | Lower (8-byte header) |
+| Typical use cases | Web (HTTP/HTTPS), file transfer (FTP), email (SMTP), remote login (Telnet, SSH) | DNS lookups, DHCP, TFTP, streaming video, VoIP, SNMP |
+
+Neither protocol is "better" in an absolute sense — the right choice depends on what the application needs. <Bn>TCP নির্ভরযোগ্য কিন্তু ধীর, UDP দ্রুত কিন্তু নির্ভরযোগ্যতার নিশ্চয়তা নেই — অ্যাপ্লিকেশনের প্রয়োজন অনুযায়ী প্রোটোকল বাছাই করতে হয়।</Bn> A web page or bank transaction cannot tolerate a dropped, out-of-order packet, so it uses TCP despite the extra round trips; a VoIP call would rather drop a fraction of a second of audio than pause for a retransmission, so it uses UDP — the same trade-off as a phone call (TCP) versus a postcard (UDP: no confirmation it ever arrived).
+
+### The TCP three-way handshake
+
+Before any data flows, the two TCP stacks must agree to open a virtual circuit — this negotiation is the three-way handshake, and it is why TCP is described as connection-oriented.
+
+<Definition term="Three-Way Handshake">The three-step exchange TCP uses to open a reliable connection: the client sends a SYN segment with an initial sequence number; the server replies with a SYN-ACK, acknowledging the client's number and sending its own; the client replies with an ACK. Only after all three succeed is the connection established and data transfer begins.</Definition>
+
+<Mermaid caption="TCP three-way handshake between a client and a server before any application data is sent." chart={`sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C->>S: SYN (seq=100)
+    S->>C: SYN, ACK (seq=300, ack=101)
+    C->>S: ACK (ack=301)
+    Note over C,S: Connection established — data transfer can begin
+    C->>S: Data segment
+    S->>C: ACK`} />
+
+Reading the diagram: the client picks a starting sequence number (100) and sends a SYN-only segment. The server responds with its own starting number (300) and, in the same segment, acknowledges the client by setting ack = 101 — the combined segment is why step two is called "SYN-ACK". The client then acknowledges the server with ack = 301. Both sides now know each other's starting sequence number, so every later segment can be tracked, reordered if needed, and confirmed. Teardown works symmetrically: each side sends a FIN and receives an ACK. <Bn>থ্রি-ওয়ে হ্যান্ডশেক মানে সংযোগ স্থাপনের আগে SYN, SYN-ACK, ACK — এই তিনটি বার্তা আদান-প্রদান, যাতে দুজনেই নিশ্চিত হয় যে অপরপক্ষ প্রস্তুত।</Bn>
+
+### TCP segment format basics
+
+A TCP segment's header carries everything the receiving stack needs to reassemble and acknowledge the data stream:
+
+- **Source/destination port** (16 bits each) — identify which application on each host the segment belongs to (detailed below).
+- **Sequence number** (32 bits) — position of this segment's first data byte within the stream; reorders out-of-order segments and detects missing data.
+- **Acknowledgment number** (32 bits) — the sequence number the sender next expects, confirming "I got everything up to this point."
+- **Window size / code bits** — window size drives flow control; code bits (SYN, ACK, FIN, RST) manage the session life cycle.
+
+UDP's header, by contrast, has only source port, destination port, length and checksum — no sequence number, acknowledgment number, or window, which is exactly why it cannot reorder or confirm anything.
+
+### Port numbers
+
+<Definition term="Port Number">A 16-bit number, carried in the TCP or UDP header, that identifies which application or service a segment belongs to on a given host — letting one IP address support many simultaneous conversations. Well-known ports (0–1023) are reserved for standard services; the source host typically picks a dynamic port above 1023.</Definition>
+
+TCP and UDP use port numbers because the Transport layer has no concept of hardware or logical addresses — only ports. The source host dynamically assigns its own source port (1024–65535) so the destination can tell simultaneous sessions apart; the destination port tells the receiving host which service the segment is meant for.
+
+| Port | Protocol | Transport |
+|---|---|---|
+| 20, 21 | FTP (data, control) | TCP |
+| 23 | Telnet | TCP |
+| 25 | SMTP | TCP |
+| 53 | DNS | TCP/UDP |
+| 67, 68 | DHCP/BOOTP (server, client) | UDP |
+| 80 | HTTP | TCP |
+| 110 | POP3 | TCP |
+| 443 | HTTPS | TCP |
+
+Notice DNS appears on both transports — UDP for ordinary lookups (fast, low overhead, and the resolver just retries if a reply is lost), TCP when the response is too large for one UDP datagram or for zone transfers.
+
+<QuestionCard provenance="practice" marks={2} source="MCSE Study Hub practice bank">A packet capture shows destination port 23. Which protocol generated it, and is it secure for production use? — Answer sketch: Port 23 is Telnet; it sends everything, including passwords, in clear text — not recommended for production; use SSH (port 22) instead.</QuestionCard>
+
+## The Internet layer: IP, ICMP, ARP and RARP
+
+The Internet layer exists for two reasons: routing packets between networks, and giving every upper-layer protocol one consistent network interface regardless of the physical medium underneath.
+
+- **IP (Internet Protocol)** is effectively the Internet layer itself — every other protocol here supports it. IP reads a packet's destination address and, using a routing table, picks the best next hop.
+- **ICMP (Internet Control Message Protocol)** is IP's diagnostics service, reporting problems like "destination unreachable" or "time exceeded" (TTL hit zero before arrival). `ping` and `traceroute` are built on ICMP.
+- **ARP (Address Resolution Protocol)** finds the hardware (MAC) address for a known IP address on the local network.
+- **RARP (Reverse ARP)** does the opposite — given a known hardware address, it asks for the corresponding IP address, historically used by diskless workstations, a job DHCP performs today.
+
+### How ARP resolves an IP address to a MAC address
+
+<Definition term="ARP">Address Resolution Protocol — an Internet layer protocol that discovers the hardware (MAC) address associated with a known IP address on the local network by broadcasting a request and caching the reply for future use.</Definition>
+
+<Mermaid caption="ARP resolving the MAC address for 10.1.1.2 before Host A can send it a frame." chart={`sequenceDiagram
+    participant A as Host A (10.1.1.1)
+    participant LAN as Local network (broadcast domain)
+    participant B as Host B (10.1.1.2)
+    A->>LAN: ARP Request (broadcast, dest MAC FF:FF:FF:FF:FF:FF): Who has 10.1.1.2?
+    LAN->>B: Every NIC on the LAN reads the broadcast
+    B-->>A: ARP Reply (unicast): 10.1.1.2 is at 45:AC:24:E3:60:A5
+    Note over A: Host A caches the mapping in its ARP table`} />
+
+Before Host A can send Host B a frame, it needs a hardware address for the destination field — an IP address alone is useless at layer 2. Host A checks its ARP cache first; if there is no entry for 10.1.1.2, it broadcasts an ARP request to the LAN (destination FF:FF:FF:FF:FF:FF). Every NIC reads the frame, but only Host B — whose IP matches — replies with a unicast ARP reply carrying its MAC address, which Host A then caches.
+
+## IP addressing fundamentals
+
+<Definition term="Subnet Mask">A 32-bit value, paired with an IP address, that marks which bits identify the network portion of the address and which bits identify the host portion. Written in the same dotted-decimal form as an IP address (e.g. 255.255.255.0), a binary 1 in the mask means "this bit belongs to the network," and a binary 0 means "this bit belongs to the host."</Definition>
+
+An IPv4 address is 32 bits long, split into four 8-bit octets, written in dotted-decimal (172.16.30.56), binary (10101100.00010000.00011110.00111000) or, less commonly, hexadecimal. IP addressing is hierarchical, not one flat identifier: part of the address names the network, the rest names the specific node — like a phone number's area code narrowing to a specific line.
+
+### Converting binary to decimal
+
+Each octet is 8 bits, each position worth a power of two, left to right: 128, 64, 32, 16, 8, 4, 2, 1. Add the place values of every 1-bit to convert binary to decimal; to go the other way, repeatedly subtract the largest value that still fits.
+
+| Bit weights | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 | Binary octet | Decimal |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Example 1 | 1 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 10101100 | 128+32+8+4 = **172** |
+| Example 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 00010000 | 16 = **16** |
+| Example 3 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 0 | 00011110 | 16+8+4+2 = **30** |
+| Example 4 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 00100100 | 32+4 = **36** |
+
+Reading the four rows together gives 172.16.30.36 in dotted-decimal — the same method applies to every octet of any IPv4 address; practise it in both directions without a calculator.
+
+### Address classes, ranges and default masks
+
+The designers of IPv4 grouped addresses into five classes by reserving specific leading bit patterns in the first octet, so a router could tell a packet's class just by reading its first one to three bits.
+
+| Class | First octet range | Leading bits | Default subnet mask | Purpose |
+|---|---|---|---|---|
+| A | 1–126 | 0 | 255.0.0.0 (/8) | Few networks, huge numbers of hosts each |
+| B | 128–191 | 10 | 255.255.0.0 (/16) | Medium networks |
+| C | 192–223 | 110 | 255.255.255.0 (/24) | Many networks, few hosts each |
+| D | 224–239 | 1110 | — (no host/network split) | Multicast |
+| E | 240–255 | 1111 | — | Reserved for research/experimental use |
+
+Only classes A, B and C address ordinary hosts; class D (e.g. 224.0.0.10, used by EIGRP) addresses groups of subscribed routers, and class E is not used on the public Internet. Notice 127 is deliberately excluded from the Class A range — the entire 127.0.0.0/8 block is reserved for loopback.
+
+Worked example: 172.16.30.56 falls in the Class B range (first octet 128–191), so its default mask is 255.255.0.0 — 172.16 identifies the network, 30.56 identifies the host. Splitting networks into smaller subnets is the subject of the next chapter, [Easy Subnetting](/subject/610203/easy-subnetting/).
+
+### Private vs public addresses and the loopback range
+
+Not every address is meant to be routed across the public Internet. RFC 1918 reserves one block from each of Class A, B and C for private networks — home routers, office LANs and data centres reuse these ranges internally, and Network Address Translation (NAT) lets many private hosts share a small number of real public addresses to reach the internet.
+
+| Class | Private range (RFC 1918) |
+|---|---|
+| A | 10.0.0.0 – 10.255.255.255 |
+| B | 172.16.0.0 – 172.31.255.255 |
+| C | 192.168.0.0 – 192.168.255.255 |
+
+Any address outside these three blocks is public and, in principle, routable across the internet. The 127.0.0.0/8 range is reserved for loopback: 127.0.0.1 is the classic example, used to test a host's own IP stack without generating real network traffic. Windows hosts unable to reach a DHCP server may self-assign an Automatic Private IP Addressing (APIPA) address in the 169.254.0.1–169.254.255.254 range — a strong sign the DHCP server is unreachable.
+
+## Real-life example
+
+Picture a small ISP branch office in Dhaka setting up a LAN for 40 staff computers. Rather than requesting 40 public IP addresses, the branch router gets one or two real public addresses from the ISP, and every workstation is assigned a private address from 192.168.10.0/24, with the router's LAN interface as the default gateway. When a staff member opens a browser, DNS (UDP/53) resolves the site's name to a public IP, ARP resolves the router's MAC address on the local segment, and NAT on the router rewrites the private source address to its own public address before the packet leaves the building — so all 40 machines appear to the internet as one public IP, the RFC 1918 mechanism above doing real work. If the same LAN runs a phone system, call setup might use TCP (reliability) while voice itself streams over UDP (speed) — the same TCP/UDP trade-off from earlier, now live.
+
+## Key points
+
+<KeyPoints>
+- TCP/IP originated from DoD-funded ARPANET research (1950s–80s); its open, non-proprietary design is why it dominates modern networking.
+- DoD model, four layers: Process/Application, Host-to-Host (Transport), Internet, Network Access — roughly matching OSI's seven.
+- Application layer protocols covered: Telnet, FTP, TFTP, SMTP, DNS, DHCP/BOOTP, HTTP/HTTPS, SNMP.
+- TCP: connection-oriented, reliable, sequenced, windowed. UDP: connectionless, unreliable, unsequenced, no flow control — pick per application need.
+- Three-way handshake (SYN, SYN-ACK, ACK) establishes a TCP connection before data flows.
+- Ports (0–1023 well-known; 1024+ dynamic) let one IP support many sessions — memorize FTP 20/21, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, HTTP 80, POP3 110, HTTPS 443.
+- Internet layer: IP (routing), ICMP (diagnostics), ARP (IP→MAC), RARP (MAC→IP).
+- IPv4 = 32 bits, four octets. Class A 1–126 (/8), B 128–191 (/16), C 192–223 (/24), D 224–239 (multicast), E 240–255 (research).
+- RFC 1918 private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16; everything else is potentially public.
+- 127.0.0.0/8 is loopback (127.0.0.1); APIPA self-assigns 169.254.0.1–169.254.255.254 when DHCP is unreachable.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Confusing "unreliable" (UDP's technical meaning: no delivery guarantee) with "useless" — UDP is the correct, deliberate choice for DNS, DHCP, streaming and VoIP.
+- Forgetting that 127 is excluded from the usable Class A range because the entire 127.0.0.0/8 block is reserved for loopback.
+- Mixing up ARP and RARP — ARP finds a MAC address from a known IP address; RARP does the reverse (finds an IP address from a known MAC address).
+- Writing the three-way handshake as only two steps (forgetting that the server's SYN-ACK is really two flags combined in one segment, and that the client must still send the final ACK).
+- Misremembering DNS as UDP-only — it uses UDP for normal lookups but TCP for large responses and zone transfers.
+- Treating "Host-to-Host layer" and "Transport layer" as different things — Cisco exam material uses both names interchangeably for the same DoD-model layer.
+- Assuming any address that "looks private" (like 172.33.x.x) is inside the RFC 1918 block — the Class B private range only covers 172.16.0.0 through 172.31.255.255, so 172.32.x.x and above are public.
+- Getting FTP's ports backwards — 21 is the control connection, 20 is the data connection; both belong to FTP, not just one port.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- DoD model: Process/Application → Host-to-Host (Transport) → Internet → Network Access. Born from 1950s–80s DoD/ARPANET research; open standard, no single vendor lock-in.
+- Application layer protocols: Telnet (23, cleartext), FTP (20/21), TFTP (UDP, no auth), SMTP (25), DNS (53, TCP/UDP), DHCP/BOOTP (67/68, UDP), HTTP (80)/HTTPS (443), SNMP (UDP).
+- TCP = connection-oriented, reliable, sequenced, windowed. UDP = connectionless, unreliable, unsequenced, no flow control.
+- Three-way handshake: SYN → SYN-ACK → ACK, then data flows.
+- Internet layer: IP routes; ICMP reports errors (ping/traceroute); ARP finds MAC from IP; RARP finds IP from MAC.
+- Binary octet value = sum of place values (128-64-32-16-8-4-2-1) where the bit is 1.
+- Classes: A 1–126 (/8), B 128–191 (/16), C 192–223 (/24), D 224–239 (multicast), E 240–255 (research). 127.x is loopback, excluded from A.
+- RFC 1918 private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
+- APIPA self-assigned range: 169.254.0.1–169.254.255.254 (means DHCP failed).
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No local past papers exist for 610203 yet, so treat every item below as practice-style, not a transcribed official question — but this material recurs across CCNA-aligned university papers on TCP/IP because it underlies every later topic (subnetting, routing, NAT, ACLs). Likely angles: short notes on the DoD model's four layers and OSI equivalents; "classify this address and give its default mask"; binary-decimal conversion of an octet, often embedded in a subnetting question; a TCP vs UDP comparison table from memory; the three-way handshake's steps and flags; matching well-known ports to protocols; explaining ARP's broadcast/reply exchange; and identifying private (RFC 1918) vs public addresses. Practising the binary-decimal table and redrawing both Mermaid diagrams from memory covers most of these at once.
+</ExamTip>

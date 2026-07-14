@@ -1,0 +1,227 @@
+---
+title: IP Routing
+slug: ip-routing
+order: 7
+description: How a router decides where a packet should go and gets it there — routing tables, static vs dynamic routing, administrative distance, and the three families of dynamic routing protocols.
+objectives:
+  - Explain the two jobs of a router — path determination and packet switching
+  - Trace how a packet is forwarded hop-by-hop across multiple routers
+  - Differentiate static and dynamic routing and weigh their tradeoffs
+  - Compare distance-vector, link-state and hybrid dynamic routing protocols
+  - Explain administrative distance and state the default AD of common route sources
+  - Configure a static route and a default route, and read show ip route output
+prerequisites:
+  - Cisco's Internetworking Operating System (IOS) (Chapter 5)
+  - Managing a Cisco Internetwork (Chapter 6)
+tags: [ip-routing, routing-table, static-route, default-route, administrative-distance, dynamic-routing, distance-vector, link-state]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 8 (IP Routing)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+---
+
+Every packet that leaves your laptop for a server on another network owes its arrival to one repeated decision: a router looking at a destination address and asking "which way now?" IP routing underpins almost everything else in this course — switching, VLANs, NAT, ACLs, WANs all exist to get packets to a router or control what a router does with them. Master routing tables, static and dynamic routing, and administrative distance here, and OSPF in the next chapter becomes a natural continuation rather than a new mountain.
+
+## In simple terms
+
+A router does two things, repeated for every packet: work out the best path to the destination network, and physically move the packet out the right interface. Think of it as a postal sorting office — it does not care about your exact street address (that is the local delivery van's job, i.e. Layer 2/MAC addressing), only your city or district (the network address). It checks its map (the routing table), picks the outgoing route that gets the parcel closest to that district, and hands it off. Every sorting office along the way repeats this independently, using its own map. <Bn>রাউটারকে একজন ডাক বাছাইকারী কর্মী হিসেবে চিন্তা করো — সে শুধু গন্তব্য নেটওয়ার্ক দেখে পথ ঠিক করে, প্রতিটি রাউটার নিজের রুটিং টেবিল অনুযায়ী স্বাধীনভাবে সিদ্ধান্ত নেয়।</Bn>
+
+## What a router actually does
+
+A router performs two distinct functions on every packet: **path determination** (consult the routing table, decide the best route and exit interface) and **packet switching** (re-frame the packet with new Layer 2 header information and push it out that interface). To do this it must always know: the destination address, which neighbor routers it can learn remote networks from, the possible routes to each remote network, the single best route to each, and how to keep that information current. Directly connected networks need none of this — the router already knows them. Everything else must be learned, either typed in by hand (static routing) or discovered automatically by a routing protocol (dynamic routing).
+
+<Definition term="Routing Table">A routing table is the map a router keeps of the internetwork — known destination networks, the mask for each, the next hop or exit interface to reach them, and how trustworthy and "far" each route is. Only routes present here can be used to forward a packet; anything else is dropped.</Definition>
+
+## How a packet crosses two or three routers
+
+The key habit for exams: trace a packet hop by hop and ask, at each router, "what does *this* router's own table say?" Two facts matter: the **source and destination IP addresses never change** from sending host to receiving host, but the **source and destination MAC addresses are rewritten at every hop**, since MAC addressing is only ever local to one physical segment.
+
+<Mermaid caption="A packet from Host A to Host B crosses two routers. IP addresses stay the same the whole way; MAC addresses are rewritten at every hop, and each router makes its own independent routing-table lookup." chart={`flowchart LR
+  A["Host A<br/>172.16.1.10"] -->|"dst MAC = R1 Fa0/0"| R1{"R1: lookup 172.16.3.0/24<br/>next hop 10.0.12.2 via S0/0"}
+  R1 -->|"dst MAC = R2 S0/0"| R2{"R2: lookup 172.16.3.0/24<br/>directly connected Fa0/1"}
+  R2 -->|"dst MAC = Host B NIC"| B["Host B<br/>172.16.3.20"]`} />
+
+<Steps>
+
+### Step 1 — Host A sends to its default gateway
+
+Host A sees Host B is remote, so it frames the packet to its **default gateway**, R1, using R1's MAC address (resolved via ARP). The IP packet's source and destination addresses are set once and never change again.
+
+### Step 2 — R1 makes an independent lookup
+
+R1 strips the frame and searches its own table using the **longest match rule** — the most specific matching entry always wins. It finds 172.16.3.0/24 via next-hop 10.0.12.2 out S0/0, builds a fresh Layer 2 header for that link, and forwards. R1 only needs to know the *next* hop, not the whole remaining path.
+
+### Step 3 — R2 repeats the process
+
+R2 discards the old header, runs its own longest-match lookup, finds 172.16.3.0/24 directly connected, and re-frames the packet a final time with Host B's real MAC address.
+
+### Step 4 — Host B receives it
+
+Host B recognises its MAC address, hands the payload up to IP, and confirms the destination address is its own. A reply repeats the whole process in reverse — and if even one router on the *return* path lacks a route back, the reply is silently dropped there, a classic cause of "one-way ping" confusion.
+
+</Steps>
+
+With three routers instead of two nothing changes conceptually — step 2/3 simply repeats once more. A router never looks past the very next hop.
+
+## Static vs dynamic routing
+
+<Definition term="Static Route">A static route is a path to a remote network typed into a router's configuration by hand. It never changes until someone edits it.</Definition>
+
+<Definition term="Dynamic Routing">Dynamic routing is the use of a routing protocol that automatically discovers remote networks by exchanging information with neighbors, and automatically updates every router's table when the topology changes.</Definition>
+
+| Aspect | Static routing | Dynamic routing |
+|---|---|---|
+| Setup effort | Manual, one line per network, on every router | A few commands enable automatic discovery |
+| CPU / bandwidth overhead | None | Ongoing updates consume both |
+| Reacts to topology change | No — must be edited by hand | Yes — automatic |
+| Security | Tighter — explicit control | Looser by default |
+| Scalability | Poor beyond a few routers | Scales to large, changing networks |
+| Typical use | Stub sites, backup routes | Core/backbone networks |
+
+<Bn>ছোট, একমুখী নেটওয়ার্কে স্ট্যাটিক/ডিফল্ট রুট যথেষ্ট; বড়, পরিবর্তনশীল নেটওয়ার্কে ডায়নামিক রাউটিং প্রোটোকল ছাড়া চলা কঠিন।</Bn>
+
+## The three classes of dynamic routing protocols
+
+**Distance-vector** protocols judge the best path by "distance" (commonly hop count) and direction. A distance-vector router trusts what its neighbors report about their own tables and periodically re-broadcasts its *entire* table to them. RIP is the classic example — it counts hops, treats 16 as unreachable, and floods its table every 30 seconds regardless of change.
+
+**Link-state** protocols work differently: every router builds its own complete map of the area (the link-state database) from flooded LSAs, then independently runs the Dijkstra shortest-path-first (SPF) algorithm on that map. Updates fire only when something changes, not on a timer. OSPF — next chapter — is the standard example.
+
+**Hybrid / advanced distance-vector** protocols blend both: a distance-vector-style relationship with neighbors, but a richer composite metric and near-link-state convergence speed. EIGRP is Cisco's example, though Cisco itself calls it "advanced distance-vector" rather than a true hybrid.
+
+| Characteristic | Distance-vector (RIP) | Link-state (OSPF) | Hybrid / advanced DV (EIGRP) |
+|---|---|---|---|
+| What each router knows | Only neighbor reports | Full topology of its area | Neighbors plus a richer view via DUAL |
+| Metric type | Hop count | Cost (from bandwidth) | Composite (bandwidth, delay, etc.) |
+| Update style | Entire table, every 30s | Only changes, event-triggered | Only changes, event-triggered |
+| Convergence | Slow | Fast | Very fast |
+| CPU / memory use | Low | Higher | Moderate |
+
+<Definition term="Convergence">Convergence is the process — and the time it takes — for every router in a network to agree on a consistent, up-to-date routing table after a topology change. Faster convergence means less time spent forwarding on stale or looping paths.</Definition>
+
+## Administrative distance
+
+Metric alone cannot settle every disagreement, because different protocols compute incompatible metrics — RIP's hop count and OSPF's cost cannot be compared. Cisco solves this with a separate, protocol-independent ranking: administrative distance.
+
+<Definition term="Administrative Distance">Administrative distance (AD) is an integer from 0 to 255 rating how trustworthy a source of routing information is. Lower means more trusted. When a router learns about the *same* destination network from two different sources, it always prefers the lower-AD route, regardless of what each source's own metric says.</Definition>
+
+<Definition term="Metric">A metric is the value a routing protocol uses to measure and compare paths *within its own protocol* — e.g. RIP's hop count or OSPF's cost. Metrics are never compared across different protocols.</Definition>
+
+This matters whenever a static route backs up a routing protocol, or two protocols run during a migration. The router resolves a conflict in strict order: **AD first** (lowest wins outright), **metric second** (only if AD ties), **load balancing third** (only if both tie).
+
+| Route source | Default AD |
+|---|---|
+| Directly connected interface | 0 |
+| Static route | 1 |
+| EIGRP | 90 |
+| OSPF | 110 |
+| RIP | 120 |
+| Unknown / unreachable | 255 (never used) |
+
+A static route (AD 1) is always preferred over any dynamic protocol unless deliberately raised — a common trick for a "floating" backup route that only appears if the dynamic protocol's route disappears.
+
+## Configuring a static route and a default route
+
+```text
+ip route [destination-network] [subnet-mask] [next-hop-address | exit-interface] [administrative-distance] [permanent]
+```
+
+- **next-hop-address** — the next router's IP, on a directly connected network; it normally must be pingable or the route will not appear in the table.
+- **exit-interface** — used instead of a next hop; shows up as directly connected.
+- **administrative-distance** — optional; overrides the default of 1 (0 with an exit interface).
+- **permanent** — optional; keeps the route even if the next hop becomes unreachable.
+
+A default route uses network/mask 0.0.0.0 0.0.0.0, matching "anything not found elsewhere." It is also the **gateway of last resort**, ideal on a **stub network** — one with only a single way out, where typing individual routes for every remote network is pointless.
+
+```text
+! HQ router (Dhaka) — static route to the Branch LAN
+HQ(config)#ip route 192.168.2.0 255.255.255.0 10.0.0.2
+HQ(config)#do show ip route static
+S    192.168.2.0/24 [1/0] via 10.0.0.2
+
+! Branch router (Chattogram) — one exit only, so a default route
+! is simpler than a static route to every remote network
+Branch(config)#ip route 0.0.0.0 0.0.0.0 10.0.0.1
+Branch(config)#do show ip route
+Gateway of last resort is 10.0.0.1 to network 0.0.0.0
+     192.168.2.0/24 is directly connected, FastEthernet0/0
+S*   0.0.0.0/0 [1/0] via 10.0.0.1
+```
+
+`S*` marks the default route as the candidate gateway of last resort. Default routes must be placed carefully — pointing two routers' default routes at each other creates a loop.
+
+## Routing table anatomy — reading show ip route
+
+```text
+Corp#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, O - OSPF
+Gateway of last resort is 10.0.0.1 to network 0.0.0.0
+
+     172.16.0.0/30 is subnetted, 1 subnets
+C       172.16.10.0 is directly connected, Serial0/0
+L       172.16.10.1/32 is directly connected, Serial0/0
+S       192.168.2.0/24 [1/0] via 10.0.0.2
+R       192.168.30.0/24 [120/2] via 172.16.10.2, 00:00:23, Serial0/0
+S*   0.0.0.0/0 [1/0] via 10.0.0.1
+```
+
+- **Code letter** — the source: `C` connected, `L` a local /32 route IOS auto-generates for the router's own address, `S` static, `R` RIP, `O` OSPF (next chapter).
+- **Network/mask** — the destination this entry matches.
+- **[AD/metric]** — first number is administrative distance, second is that protocol's metric. `[120/2]` means "RIP, AD 120, 2 hops away."
+- **via next-hop-address** — the neighbor this route was learned from.
+- **Gateway of last resort** — whether a default route is active and where it points.
+
+Only networks present in this table are usable; anything else is dropped, with an ICMP "destination unreachable" sent back. When several entries could match, the **longest match rule** decides: the most specific entry wins.
+
+## Real-life example
+
+A small ISP in Dhaka runs a head-office router (Corp) connected to stub sites in Chattogram and Sylhet, each with a single WAN link home. Each stub router carries one default route back to Corp instead of individual routes for every network — near-zero configuration effort, matching the "single way out" definition of a stub. On Corp itself, three static routes point to the sites with AD manually raised to 150. When the company later runs OSPF across the core, those static routes stay harmlessly in place: OSPF's default AD of 110 beats the raised static AD of 150, so OSPF is preferred day to day, but the moment OSPF fails, the static routes silently take over as a safety net — exactly what administrative distance is for.
+
+## Key points
+
+<KeyPoints>
+- A router does two jobs per packet: path determination (routing table lookup) and packet switching (re-frame and forward).
+- IP addresses stay the same end-to-end; MAC addresses are rewritten at every hop; every router makes its own longest-match lookup.
+- Static routing needs no overhead but does not adapt or scale; dynamic routing adapts automatically at the cost of CPU and bandwidth.
+- Distance-vector (RIP) trusts neighbor summaries and counts hops; link-state (OSPF) builds a full topology map and runs SPF; hybrid/advanced DV (EIGRP) blends both with a composite metric.
+- Administrative distance (0–255, lower = more trusted) is the first tiebreaker when a network is learned from multiple sources; metric only matters if AD ties.
+- Default AD: connected = 0, static = 1, EIGRP = 90, OSPF = 110, RIP = 120.
+- A default route (0.0.0.0 0.0.0.0) is the gateway of last resort — ideal for stub sites.
+- show ip route: code letter = source, [AD/metric], via = next hop; longest match decides between multiple matches.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Believing the destination MAC address travels end-to-end like the IP address — it is rewritten at every hop; only IP addresses are constant.
+- Confusing a routing protocol (RIP/OSPF/EIGRP, used between routers to build tables) with a routed protocol (IP/IPv6, used to carry user data).
+- Forgetting AD is checked before metric — a worse-metric route with a lower AD still wins.
+- Swapping the AD numbers — a common trap is mixing up EIGRP's 90 and OSPF's 110, or forgetting static beats both at 1.
+- Typing a static route to an unpingable next hop and not understanding why it stays out of show ip route — it remains configured but uninstalled unless the permanent keyword is used.
+- Pointing two directly connected routers' default routes at each other, creating a loop.
+- Treating "up/up" in show ip interface brief as proof of Layer 3 reachability — it only confirms Physical/Data Link status.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Router's two jobs: **path determination** + **packet switching**. Longest match rule always wins.
+- Static: manual, no overhead, no adaptation. Dynamic: automatic, uses CPU/bandwidth, adapts.
+- Three classes: **distance-vector** (RIP, hop count, slow), **link-state** (OSPF, cost via SPF, fast), **hybrid/advanced DV** (EIGRP, composite metric, very fast).
+- AD: connected **0**, static **1**, EIGRP **90**, OSPF **110**, RIP **120**, unknown **255**. AD beats metric.
+- `ip route [network] [mask] [next-hop | exit-interface] [AD] [permanent]`.
+- Default route: `ip route 0.0.0.0 0.0.0.0 [next-hop]` — gateway of last resort, best for stub sites.
+- `show ip route`: code letter + network/mask + `[AD/metric]` + `via` next hop; check "Gateway of last resort".
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+IP routing surfaces both as a direct topic (static vs dynamic, the AD table, the three protocol classes) and indirectly inside almost any OSPF/EIGRP question, since every protocol is judged against these same AD and metric rules. Be ready to write the static-route and default-route syntax from memory, reproduce the AD table without hesitation, and read an unfamiliar `show ip route` output correctly. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU CCNA-based papers">
+Differentiate between static and dynamic routing. What is administrative distance, and why is it needed when a router learns the same network from more than one source?
+
+**Answer sketch:** Define static routing (manual, no overhead, no adaptation) and dynamic routing (protocol-driven, automatic, costs CPU/bandwidth) with a short tradeoff comparison. Define administrative distance as the 0–255 trust rating used to choose between routes to the *same* destination from different sources, since metrics across protocols cannot be compared; give the default AD table (connected 0, static 1, EIGRP 90, OSPF 110, RIP 120) and the resolution order — AD first, metric second, load balancing if both tie.
+</QuestionCard>

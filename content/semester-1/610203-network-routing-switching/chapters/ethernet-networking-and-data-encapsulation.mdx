@@ -1,0 +1,255 @@
+---
+title: Ethernet Networking and Data Encapsulation
+slug: ethernet-networking-and-data-encapsulation
+order: 1
+description: Why networks need to be segmented, the OSI and TCP/IP reference models layer by layer, how Ethernet actually puts bits on a wire, and how a message is wrapped and unwrapped as it travels from one application to another.
+objectives:
+  - Explain why LANs are segmented and define collision domain and broadcast domain
+  - List the seven OSI layers in order, state each layer's job, and name its PDU
+  - Compare the OSI model with the TCP/IP (DoD) four-layer model
+  - Describe CSMA/CD and the difference between half-duplex and full-duplex Ethernet
+  - Identify straight-through, crossover, and rollover cables and when each is used
+  - Trace the encapsulation and de-encapsulation of data from application to bits and back
+prerequisites: []
+tags: [ethernet, osi-model, tcpip-dod-model, encapsulation, mac-address, csma-cd, collision-domain, broadcast-domain, ethernet-cabling, ethernet-frame]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 1–2 (Internetworking; Ethernet Networking and Data Encapsulation)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+---
+
+This is the first chapter of the course for a reason: everything else — TCP/IP, subnetting, IOS, routing, OSPF, VLANs — is built on top of the ideas here. Almost every paper for this subject opens with a question on the OSI model, PDU names, or collision/broadcast domains, because an examiner can test your entire foundation with one diagram. Get comfortable drawing the seven layers with their PDUs and tracing a message from an application down to the wire, and a large share of "define/explain/differentiate" questions become easy marks.
+
+## In simple terms
+
+A network is just a way for computers to share things — files, printers, a printer queue, an internet connection — without everyone being crammed into the same room. As soon as more than a couple of devices are involved, two problems show up: too many devices trying to talk on the same wire at once (a collision problem), and too many devices hearing announcements meant for someone else (a broadcast problem). Hubs make both problems worse, switches fix the first one, and only routers fix the second one. On top of that physical problem, computers from different vendors needed an agreed, layered way to talk to each other — that agreement is the OSI model, and the practical, four-layer version actually used on the Internet is the TCP/IP (DoD) model. Ethernet is simply the most common technology that implements the bottom two of those layers. <Bn>এই অধ্যায়ে দুটো জিনিস মনে রাখতে হবে: (১) নেটওয়ার্ক ডিভাইস (হাব/সুইচ/রাউটার) কীভাবে ভিড় কমায়, আর (২) ডেটা কীভাবে ধাপে ধাপে প্যাকেট মুড়ে (encapsulate) তারের মধ্য দিয়ে পাঠানো হয় এবং আবার খুলে (de-encapsulate) আসল বার্তায় ফিরিয়ে আনা হয়।</Bn>
+
+## Why we segment networks
+
+A **LAN** (local area network) connects nearby devices — one office, building or campus — usually owned by a single organisation. A **WAN** (wide area network) connects LANs that are geographically far apart, typically leased from a provider over a serial or fibre link. An **internetwork** forms the moment two or more networks are connected through a router with a logical addressing scheme such as IP.
+
+The simplest network is a handful of hosts on a **hub** — a multi-port repeater that receives a signal on one port and blindly regenerates it out every other port, without reading any address. Every device on the hub shares one collision domain and one broadcast domain: if one host talks, every other host must stop and listen, whether the message was for it or not.
+
+<Definition term="Collision Domain">A network segment on which only one device can transmit at a time without its signal colliding with another device's signal. Every port on a hub belongs to the same collision domain; every port on a switch is its own separate collision domain.</Definition>
+
+<Definition term="Broadcast Domain">A group of devices that all receive each other's broadcast frames — messages addressed to "everyone" on the segment. Switches and bridges do not break up broadcast domains (they forward broadcasts everywhere by default); only a router, or a VLAN boundary, creates a new broadcast domain.</Definition>
+
+As a LAN grows, the fix is **segmentation** — splitting one big, noisy network into smaller, quieter ones using the right device at the right layer:
+
+- **Hubs** (layer 1) do not segment anything; they just extend one collision domain and one broadcast domain over more cable.
+- **Bridges and switches** (layer 2) read the hardware address in each frame and forward it only toward the segment where the destination lives. Each switch port becomes its own collision domain, but broadcasts still go to every port, so the switched network stays one broadcast domain by default. A switch is essentially a bridge with far more ports and intelligence, built on fast ASIC hardware.
+- **Routers** (layer 3) look at logical (IP) addresses. Because they do not forward broadcasts by default, every router interface creates a new broadcast domain — and, being its own segment, a new collision domain too.
+
+Exam rule of thumb: **switches multiply collision domains; only routers multiply broadcast domains.** Worked example: a hub segment (1) + a 3-port bridge (3) + a 5-port switch (5), all off a router with 3 interfaces, gives 9 collision domains but only 3 broadcast domains — one per router interface.
+
+## The OSI reference model
+
+The **Open Systems Interconnection (OSI)** model was published by the ISO in the late 1970s so equipment from different vendors could interoperate. It is a logical, conceptual blueprint, not a physical thing — no cable "is" the Physical layer, but every cable implements what that layer specifies. The seven layers split into two halves: the top three (Application, Presentation, Session) govern how applications talk to each other and the user; the bottom four (Transport, Network, Data Link, Physical) govern how the bits actually get from one host to another.
+
+<Definition term="OSI Model">A seven-layer conceptual framework (Application, Presentation, Session, Transport, Network, Data Link, Physical) that standardises how data moves from an application on one host, through the network, to an application on another host, so that hardware and software from different vendors can interoperate.</Definition>
+
+<Mermaid caption="The seven OSI layers, what each one is responsible for, and the PDU (protocol data unit) name used at each layer" chart={`flowchart TB
+  L7["Layer 7 — Application<br/>User-facing services: file transfer, email, browsing<br/>PDU: Data"]
+  L6["Layer 6 — Presentation<br/>Formats, compresses, encrypts/decrypts data (e.g. ASCII/EBCDIC)<br/>PDU: Data"]
+  L5["Layer 5 — Session<br/>Opens, manages and closes dialogues between hosts<br/>PDU: Data"]
+  L4["Layer 4 — Transport<br/>End-to-end delivery; TCP (reliable) or UDP (unreliable); windowing, flow control<br/>PDU: Segment"]
+  L3["Layer 3 — Network<br/>Logical (IP) addressing and routing between networks<br/>PDU: Packet"]
+  L2["Layer 2 — Data Link<br/>MAC addressing and framing for the local medium; switches and bridges live here<br/>PDU: Frame"]
+  L1["Layer 1 — Physical<br/>Voltage, wire speed, connectors; puts raw bits on the medium<br/>PDU: Bits"]
+  L7 --> L6 --> L5 --> L4 --> L3 --> L2 --> L1`} />
+
+A quick tour of each layer, top to bottom:
+
+- **Application (7):** where the user's request touches the network — email, file transfer, remote access. Ordinary programs (e.g. a word processor) don't live here; they interface with Application-layer protocols only when they need the network.
+- **Presentation (6):** the translator — converts data into a common format (e.g. EBCDIC to ASCII) and handles compression/encryption so the peer Application layer can read it.
+- **Session (5):** opens, manages and tears down the dialogue between two hosts, keeping different applications' conversations separate. Defines **simplex** (one-way), **half-duplex** (two-way, one direction at a time) and **full-duplex** (both directions at once).
+- **Transport (4):** breaks the data stream into segments (or reassembles them), providing connection-oriented, reliable delivery (TCP — handshake, sequencing, acknowledgments, windowing, flow control) or connectionless, best-effort delivery (UDP).
+- **Network (3):** adds logical (IP) addressing and picks the best path — routers work here, consulting a routing table to choose an exit interface.
+- **Data Link (2):** wraps the packet in a frame with source/destination MAC addresses for local delivery; error *detection* (not correction) via a checksum. Two sublayers: **LLC** (identifies the Network-layer protocol) and **MAC** (controls access to the shared medium).
+- **Physical (1):** converts frames into bits, encoded as electrical, light or radio signals — voltage, wire speed, connector pinouts.
+
+<Bn>মনে রাখার সহজ কৌশল (mnemonic): "All People Seem To Need Data Processing" — Application, Presentation, Session, Transport, Network, Data Link, Physical। উপরের তিন লেয়ার অ্যাপ্লিকেশন নিয়ে কাজ করে, নিচের চার লেয়ার ডেটা প্রকৃতপক্ষে গন্তব্যে পৌঁছে দেয়।</Bn>
+
+## The TCP/IP (DoD) model
+
+The OSI model is a teaching and design reference; the network that actually runs the Internet was built around a simpler, four-layer scheme originally developed for the US Department of Defense (DoD), usually just called the **TCP/IP model**. It compresses the seven OSI layers into four:
+
+| TCP/IP (DoD) layer | Rough OSI equivalent | Job | Example protocols |
+|---|---|---|---|
+| Process/Application | Application + Presentation + Session | User-facing services, formatting, session dialogue | HTTP, FTP, DNS, Telnet, SMTP |
+| Host-to-Host (Transport) | Transport | End-to-end, reliable or unreliable delivery between processes | TCP, UDP |
+| Internet | Network | Logical addressing and routing across networks | IP, ICMP, ARP |
+| Network Access (Link) | Data Link + Physical | Framing and physical delivery on the local medium | Ethernet, Wi-Fi (802.11) |
+
+The mapping is not perfectly one-to-one — the top DoD layer alone absorbs three OSI layers — but nothing is missing functionally, it is just organised into fewer names. Remember: **Ethernet operates at the bottom TCP/IP layer**, spanning the OSI Data Link and Physical layers — exactly where this chapter's subject matter (MAC addressing, framing, cabling) lives.
+
+## Ethernet fundamentals
+
+Ethernet is a **contention-based** media access method: every host shares the same bandwidth and competes for a turn to transmit, rather than getting a reserved time slot. It is popular for being simple to implement, easy to troubleshoot, and scalable across mixed 100 Mbps/1 Gbps/10 Gbps segments.
+
+### CSMA/CD
+
+**Carrier Sense Multiple Access with Collision Detection (CSMA/CD)** is the rule Ethernet uses on a shared, half-duplex medium to decide who talks: (1) a host wanting to send first **listens** — if quiet, it sends; (2) it keeps listening while sending, and an overlapping signal means a **collision**; (3) it sends a **jam signal** telling every device to stop; (4) each device runs a **random backoff timer** before retrying, with equal priority afterward. A device failing 15 straight attempts times out. Heavy collisions mean delay, low throughput and congestion — CSMA/CD manages the damage, it doesn't prevent it.
+
+<Bn>CSMA/CD মূলত "কথা বলার আগে শোনো, বলতে বলতেও শোনো" — কেউ কথা বলার সময় লাইনে অন্য কারও সিগন্যাল পেলে সংঘর্ষ (collision) হয়েছে ধরে নিয়ে সবাই থেমে যায় এবং এলোমেলো সময় অপেক্ষা করে আবার চেষ্টা করে।</Bn>
+
+### Half-duplex vs full-duplex
+
+**Half-duplex** uses a single wire pair, sends or receives but not both at once, needs CSMA/CD, tops out around 30–40% real efficiency, and is mandatory whenever a hub is anywhere in the path. **Full-duplex** uses two wire pairs — one to transmit, one to receive — so both ends talk simultaneously with no collisions and no CSMA/CD needed; it requires a genuine point-to-point link (switch↔host, switch↔switch, switch↔router, router↔router, host↔host) and is never possible through a hub. Ports auto-negotiate speed and duplex; if that fails, both fall back to 10 Mbps half-duplex — one reason engineers hard-set speed/duplex on important links.
+
+### Ethernet cabling
+
+Three UTP (unshielded twisted-pair) wirings cover almost every Cisco lab scenario, all using the same RJ45 connector but different pin mappings at each end:
+
+| Cable type | Pins connected | Used to connect |
+|---|---|---|
+| Straight-through | 1↔1, 2↔2, 3↔3, 6↔6 (same pin both ends) | Host to switch/hub; router to switch/hub |
+| Crossover | 1↔3, 2↔6 (transmit pins on one end to receive pins on the other) | Switch↔switch; hub↔hub; host↔host; router↔router; router direct to host |
+| Rolled (rollover) | All 8 pins reversed end to end (1↔8, 2↔7, …) | PC to a router/switch **console** port — configuration only, never Ethernet data |
+
+Rule of thumb: **like device to like device → crossover; unlike device to unlike device → straight-through** (switch-to-router is the classic exception — still straight-through). The rolled cable is only for out-of-band console management (9600 bps, 8 data bits, no parity, no flow control). Gigabit wiring (1000Base-T) uses all four pairs instead of two but follows the same logic. Fibre-optic cabling (single-mode for long runs, multimode for shorter campus runs) replaces copper wherever distance or interference makes UTP unsuitable.
+
+## MAC addressing
+
+Every Ethernet NIC is burned with a globally unique **MAC address** — 48 bits (6 bytes), written in hex (e.g. `00:0C:29:3E:7F:DD`). The first 24 bits are the **OUI (Organizationally Unique Identifier)**, IEEE-assigned to the manufacturer; the last 24 bits are the vendor-assigned serial part. Two bits matter for the exam: the **I/G bit** (0 = individual device, 1 = broadcast/multicast) and the **U/L bit** (0 = globally IEEE-assigned, 1 = locally administered).
+
+<Definition term="MAC Address">A 48-bit hexadecimal address burned into a network interface card, made of a 24-bit vendor OUI (assigned by the IEEE) plus a 24-bit vendor-assigned serial number, used at the Data Link layer to identify a device on its local network segment. The all-1s address (FF:FF:FF:FF:FF:FF) is the Ethernet broadcast address.</Definition>
+
+MAC addresses only need to be unique on their local segment (switches build a MAC-address/port table from them); IP addresses are what let a packet be routed across different networks.
+
+## The Ethernet frame
+
+At the Data Link layer, Ethernet packages data into a **frame** before it can be placed on the wire.
+
+<Definition term="Ethernet Frame">The Data Link layer PDU used on an Ethernet network: a Preamble and Start Frame Delimiter for clock synchronisation, followed by destination and source MAC addresses, a Type field, the encapsulated data (46–1500 bytes), and a trailing Frame Check Sequence used for error detection.</Definition>
+
+<Figure caption="The Ethernet_II frame format: field names, sizes in bytes, and what each field is for">
+<svg viewBox="0 0 1000 210" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an Ethernet II frame showing the Preamble, Start Frame Delimiter, Destination Address, Source Address, Type, Data and Pad, and Frame Check Sequence fields with their sizes in bytes">
+  <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">Ethernet_II frame</text>
+
+  <text x="65" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Preamble</text>
+  <text x="132" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">SFD</text>
+  <text x="230" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Destination MAC</text>
+  <text x="400" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Source MAC</text>
+  <text x="525" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Type</text>
+  <text x="725" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Data and Pad</text>
+  <text x="925" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">FCS</text>
+
+  <rect x="20" y="70" width="90" height="80" fill="#64748b" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="110" y="70" width="35" height="80" fill="#475569" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="145" y="70" width="170" height="80" fill="#2563eb" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="315" y="70" width="170" height="80" fill="#7c3aed" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="485" y="70" width="80" height="80" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="565" y="70" width="320" height="80" fill="#d97706" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="885" y="70" width="80" height="80" fill="#dc2626" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="65" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">1010...</text>
+  <text x="230" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">dest.</text>
+  <text x="400" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">src.</text>
+  <text x="725" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">IP packet</text>
+
+  <text x="65" y="168" textAnchor="middle" fontSize="11" fill="currentColor">7 bytes</text>
+  <text x="132" y="168" textAnchor="middle" fontSize="11" fill="currentColor">1 byte</text>
+  <text x="230" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="400" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="525" y="168" textAnchor="middle" fontSize="11" fill="currentColor">2 bytes</text>
+  <text x="725" y="168" textAnchor="middle" fontSize="11" fill="currentColor">46–1500 bytes</text>
+  <text x="925" y="168" textAnchor="middle" fontSize="11" fill="currentColor">4 bytes</text>
+
+  <line x1="565" y1="185" x2="885" y2="185" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+  <text x="725" y="200" textAnchor="middle" fontSize="11" fill="currentColor">= the Network-layer packet handed down from IP</text>
+</svg>
+</Figure>
+
+- **Preamble (7B) + Start Frame Delimiter (1B):** an alternating 1-0 pattern giving the receiver a clock to lock onto, ending in `10101011` so it knows exactly where the real frame begins.
+- **Destination / Source address (6B each):** the receiving and sending MAC addresses. All-Fs destination = broadcast; broadcast/multicast is never legal as a source.
+- **Type (2B):** identifies the Network-layer protocol inside (`0x0800` = IPv4, `0x86DD` = IPv6). This is what makes it an "Ethernet_II" frame; the older 802.3 frame used a Length field here and couldn't self-identify its protocol.
+- **Data and Pad (46–1500B):** the packet from the Network layer, padded to the 46-byte minimum if needed so collisions stay reliably detectable.
+- **FCS (4B):** a CRC computed over the frame; the receiver recomputes and compares it, discarding a mismatch. This is error **detection**, not **correction** — a damaged frame is dropped, never repaired or resent here.
+
+## Data encapsulation: how a message actually travels
+
+**Encapsulation** wraps data with the right control information at every layer going down the stack; stripping it back off, layer by layer, going up at the receiver is called **de-encapsulation**. Each layer only ever talks to its matching peer layer on the other host — it need not understand what layers above or below it are doing, which is exactly what makes the layered model useful.
+
+<Definition term="Encapsulation">The process of wrapping data with a header (and sometimes a trailer) at each layer of the OSI model as it moves down the stack from the Application layer to the Physical layer, so that each layer's control information can be read and removed by the matching peer layer on the receiving host.</Definition>
+
+<Mermaid caption="Encapsulation on the sending host and de-encapsulation on the receiving host, with the PDU name changing at every layer" chart={`flowchart TB
+  subgraph SEND["Sender: Host A"]
+    A1["Application: user data"] --> A2["Transport adds a header → Data becomes a SEGMENT"]
+    A2 --> A3["Network adds a header with source/destination IP → Segment becomes a PACKET"]
+    A3 --> A4["Data Link adds a header (dest/source MAC) and trailer (FCS) → Packet becomes a FRAME"]
+    A4 --> A5["Physical encodes the frame → FRAME becomes BITS"]
+  end
+  A5 --> WIRE[["Bits travel across the medium: copper, fibre, or radio"]]
+  WIRE --> B5
+  subgraph RECV["Receiver: Host B"]
+    B5["Physical decodes the signal → BITS become a FRAME"] --> B4["Data Link checks the FCS, strips its header/trailer → Frame becomes a PACKET"]
+    B4 --> B3["Network checks the destination IP, strips its header → Packet becomes a SEGMENT"]
+    B3 --> B2["Transport reassembles the stream, strips its header → Segment becomes DATA"]
+    B2 --> B1["Application: user data delivered"]
+  end`} />
+
+In words, using the exact PDU names Cisco expects: **Data** (Application/Presentation/Session prepare the user's information, e.g. a browser request) → **Segment** (Transport adds source/destination port and, for TCP, negotiates a **three-way handshake**: SYN → SYN/ACK → ACK) → **Packet** (Network adds source/destination IP; ARP resolves the destination's MAC if local, or the default gateway's MAC if remote) → **Frame** (Data Link adds source/destination MAC and Type header plus an FCS trailer) → **Bits** (Physical encodes the frame as signals on the wire).
+
+At every router hop this cycle partially repeats: the frame is stripped to a packet, the router decides where to send it, and a **brand-new frame** with new MAC addresses is built around the same, unmodified packet — IP addresses never change end to end, only the Layer 2 framing changes hop by hop. At the final destination the receiver reverses the whole process, layer by layer, until the original data reaches the waiting application.
+
+<Bn>মনে রাখার ছক: Data → Segment → Packet → Frame → Bits — উপর থেকে নিচে নামার সময় প্রতিটি লেয়ার একটা করে হেডার (দরকার হলে ট্রেইলারও) জুড়ে দেয়; রিসিভারের দিকে নিচ থেকে উপরে ওঠার সময় প্রতিটি লেয়ার নিজের হেডার/ট্রেইলার খুলে ফেলে আসল ডেটা বের করে আনে।</Bn>
+
+## Real-life example
+
+Picture a small ISP office in Uttara, Dhaka. A support engineer's laptop opens a ticket on a helpdesk server two floors up, on a different VLAN. Clicking "Submit" hands form data down the stack: Transport wraps it into TCP segments and shakes hands with the server's port 443; Network stamps the laptop's IP as source and the server's IP as destination, then — since the server is on a different subnet — resolves the *default gateway's* MAC address instead of the server's; Data Link frames the packet with the laptop's MAC as source and the gateway's MAC as destination; Physical turns it into signals on the CAT6 straight-through cable to the wall jack, through a switch, to the router. At the router, the frame is stripped to the packet, a fresh frame is built for the next hop, and the cycle repeats until the packet reaches the server, where it is de-encapsulated back to the original form data for the helpdesk application to process.
+
+## Key points
+
+<KeyPoints>
+- A LAN is local, a WAN spans distance; an internetwork forms when routers connect networks with a logical addressing scheme.
+- Hubs create 1 collision domain + 1 broadcast domain; switches/bridges break up collision domains only; only routers break up broadcast domains too.
+- OSI's 7 layers (Application, Presentation, Session, Transport, Network, Data Link, Physical) use PDUs Data, Data, Data, Segment, Packet, Frame, Bits.
+- TCP/IP (DoD) compresses OSI into 4 layers: Process/Application, Host-to-Host, Internet, Network Access.
+- CSMA/CD: sense, send, detect collision, jam, random backoff, retry with equal priority.
+- Full-duplex needs a point-to-point link and two wire pairs; no collisions, no CSMA/CD, never through a hub.
+- Straight-through = unlike devices; crossover = like devices; rolled/rollover = console configuration only.
+- MAC address = 48 bits: 24-bit IEEE OUI + 24-bit vendor serial, in hex.
+- Ethernet_II frame = Preamble + SFD + Dest MAC + Src MAC + Type + Data/Pad (46–1500B) + FCS; FCS is detection, not correction.
+- Encapsulation: Data → Segment → Packet → Frame → Bits going down; reversed (de-encapsulation) at the receiver.
+- A packet's IP addresses stay constant end to end; a frame's MAC addresses change at every router hop.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Saying switches break up broadcast domains — they don't; only routers (or VLAN boundaries) do.
+- Mixing up the PDU order — always Data, Segment, Packet, Frame, Bits; a "packet" never contains MAC addresses and a "segment" never contains IP addresses.
+- Forgetting that any port attached to a hub must stay half-duplex, so collisions can still be detected.
+- Assuming a straight-through cable works between two switches — that link needs a crossover cable (CCNA objectives don't credit auto-MDIX).
+- Confusing error detection with error correction — the FCS/CRC only detects and discards a bad frame; it never repairs or resends it (that's TCP's job, at Transport).
+- Thinking a router forwards the same frame it received — it builds a brand-new frame with new MAC addresses each hop; only the packet inside stays untouched.
+- Treating TCP/IP layer names as identical to OSI's — Process/Application is not "the same as" OSI's Application layer; it absorbs Presentation and Session too.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Devices:** Hub = 1 collision domain (CD) + 1 broadcast domain (BD). Switch/Bridge = many CDs, still 1 BD. Router = new CD + BD per interface.
+- **OSI + PDU (top→bottom):** App–Data, Presentation–Data, Session–Data, Transport–Segment, Network–Packet, Data Link–Frame, Physical–Bits. Mnemonic: All People Seem To Need Data Processing.
+- **TCP/IP 4 layers:** Process/App ↔ (App+Pres+Sess); Host-to-Host ↔ Transport; Internet ↔ Network; Network Access ↔ (Data Link+Physical).
+- **CSMA/CD:** sense → send → detect collision → jam → random backoff → equal-priority retry.
+- **Duplex:** Half = 1 pair, CSMA/CD, hub-compatible. Full = 2 pairs, no collisions, point-to-point only.
+- **Cabling:** Straight-through = unlike devices. Crossover = like devices. Rolled = console only.
+- **MAC:** 48 bits = 24-bit OUI + 24-bit vendor serial, hex; all-Fs = broadcast.
+- **Frame:** Preamble(7)+SFD(1)+DestMAC(6)+SrcMAC(6)+Type(2)+Data/Pad(46–1500)+FCS(4).
+- **Encapsulation:** Data→Segment→Packet→Frame→Bits down, reversed up. IP stays constant end to end; MAC changes per hop.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+There is no local past paper on record for 610203 yet, so treat this as **AI-generated practice guidance on likely angles**, not a guarantee — cross-check against your teacher's suggestion sheet if one is issued. Expect some combination of: (1) define/differentiate collision domain vs broadcast domain, often via a hub/switch/router diagram to count domains; (2) draw/label the 7 OSI layers with PDU names, or a matching/fill-in-the-blank table; (3) compare OSI and TCP/IP layer by layer; (4) explain CSMA/CD, or contrast half- vs full-duplex; (5) name the cable type connecting a given pair of devices; (6) label the Ethernet frame fields with byte sizes; (7) trace Data→Segment→Packet→Frame→Bits and explain what changes at each router hop.
+
+<QuestionCard provenance="practice" marks={10}>Draw the seven layers of the OSI model, name the PDU at each layer, and state each layer's main job. — Use the Mermaid diagram and bullet list in "The OSI reference model" above.</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6}>A hub with 4 hosts connects to one switch port; two other hosts connect to their own switch ports on the same switch; the switch connects to a router, which also connects to a second switch with 3 hosts. How many collision and broadcast domains exist? — 1 (hub) + 1 + 1 (two direct switch ports) + 3 (second switch) = 6 collision domains; 2 broadcast domains (one per router interface).</QuestionCard>
+
+Practise drawing the frame format and the encapsulation flow from memory in under three minutes each — together they anchor most of the angles above.
+</ExamTip>

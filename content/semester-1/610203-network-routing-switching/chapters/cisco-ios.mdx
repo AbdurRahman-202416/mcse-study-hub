@@ -1,0 +1,202 @@
+---
+title: Cisco's Internetworking Operating System (IOS)
+slug: cisco-ios
+order: 5
+description: What the Cisco IOS actually is, how a router or switch boots itself up, and how to move around the command-line interface — EXEC modes, prompts, help features, and where each piece of configuration actually lives in memory.
+objectives:
+  - Define the Cisco IOS and list what it is responsible for on a router or switch
+  - Explain the boot sequence from POST through loading the IOS and the configuration
+  - Distinguish user EXEC, privileged EXEC, global configuration, interface configuration, and line configuration modes by their prompts
+  - Use the CLI help, tab-completion, history, and editing features confidently
+  - Describe what RAM, ROM, flash, and NVRAM each store and why that placement matters
+prerequisites:
+  - Ethernet Networking and Data Encapsulation
+  - Introduction to TCP/IP
+tags: [cisco-ios, cli, exec-mode, boot-sequence, nvram, flash, running-config, startup-config]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 6 (Cisco's Internetworking Operating System (IOS))
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610203 (Cisco's Internetworking Operating System (IOS))
+---
+
+Every Cisco router and switch you will ever touch — in the lab, in an ISP's server room, or in the exam's Packet Tracer file — is brought to life by one piece of software: the Cisco IOS. Before you can configure a single interface, you need to know how the device wakes up and how to talk to it through its command line. This chapter builds that foundation — boot sequence, EXEC modes, prompts, and help features — that every later chapter on routing, switching, and security assumes you already have.
+
+## In simple terms
+
+Think of a Cisco router or switch as a small, dedicated computer. It needs an operating system to run at all — that is the IOS, playing the same role Windows plays on a laptop, just built for moving packets instead of running apps. When you power the device on, it runs a quick self-check, finds and loads that operating system from its own storage, then loads its saved settings. After that, you talk to it entirely through typed commands, and the prompt itself changes shape to tell you exactly what kind of commands it will accept next. <Bn>সিসকো রাউটার বা সুইচ চালু হওয়ার সাথে সাথে প্রথমে নিজের হার্ডওয়্যার পরীক্ষা করে, তারপর IOS (তার নিজস্ব অপারেটিং সিস্টেম) লোড করে, এরপর আগে সেভ করা কনফিগারেশন লোড করে — তারপরই আপনি কমান্ড লাইন দিয়ে ডিভাইসটির সাথে কথা বলতে পারেন।</Bn>
+
+## What Cisco IOS Is and Does
+
+<Definition term="IOS">The Internetwork Operating System (IOS) is Cisco's proprietary operating system — the kernel — that runs on Cisco routers and on all current Catalyst switches. A kernel is the core part of an operating system that allocates hardware resources, manages low-level hardware interfaces, and enforces security; without it the device is just inert metal.</Definition>
+
+Cisco's IOS, first written in 1986, is responsible for practically everything a router or switch does: carrying the protocols and functions that move data, switching high-speed traffic between interfaces, adding security to control access, providing scalability as the network grows, and supplying the reliability other devices depend on.
+
+You can reach the IOS three ways: the **console port** (a direct cable connection, the usual first contact on a new device), the **auxiliary port** on a router (a console port that can also accept a dial-up modem for out-of-band access — switches lack this port), and **in-band** through Telnet or SSH once the device has an IP address. Any of these opens what Cisco calls an EXEC session.
+
+## The Router and Switch Boot Sequence
+
+When you power up a Cisco device, it does not simply "turn on" — it runs through a fixed sequence every time. Knowing this sequence is what lets you reason about *where* a fault occurred when a device misbehaves.
+
+1. **POST (power-on self-test).** Run from ROM, POST checks that the hardware is sound and inventories which interfaces are physically present.
+2. **Bootstrap.** Also held in ROM, the bootstrap program locates and loads the Cisco IOS, looking in flash memory by default.
+3. **Load the IOS from flash.** If a valid image is present, the bootstrap loads it and expands it into RAM, where it runs. (Flash succeeding is the normal case; if it fails, the device falls back to a TFTP server, then a minimal IOS in ROM.)
+4. **Load the configuration from NVRAM.** Once the IOS is running, it looks in NVRAM for a saved configuration file called the startup-config.
+5. **Copy startup-config into RAM as the running-config.** If found, it is copied into RAM and, from that moment, called the running-config — the configuration actually governing the device right now.
+
+If no valid startup-config exists, the device tries the network, and when that fails too (almost always), it drops into an interactive **setup mode** dialog. Worth seeing once out of curiosity, but real configuration work should always use the CLI directly.
+
+<Mermaid caption="Router/switch boot sequence: POST, bootstrap, IOS from flash, then config from NVRAM" chart={`flowchart TD
+    A["Power on"] --> B["POST: ROM tests hardware<br/>and inventories interfaces"]
+    B --> C["Bootstrap (in ROM) locates<br/>and loads the IOS"]
+    C --> D{"Valid IOS<br/>in flash?"}
+    D -- "Yes (normal case)" --> E["IOS loads from flash,<br/>expands into RAM"]
+    D -- "No" --> F["Fall back: search TFTP,<br/>then mini-IOS in ROM"]
+    E --> G{"Valid startup-config<br/>in NVRAM?"}
+    G -- "Yes" --> H["Copy startup-config into RAM<br/>as the running-config"]
+    G -- "No" --> I["Try network config,<br/>then enter setup mode"]
+`} />
+
+Each step protects the one after it: POST guarantees the hardware can run software at all, the bootstrap guarantees the correct IOS is found, and the NVRAM lookup guarantees the device comes back up exactly as last configured — not blank, not guessing.
+
+<Definition term="NVRAM">Nonvolatile RAM (NVRAM) is a small block of memory that holds the router or switch configuration and is not erased when the device reloads or loses power. It does not store the IOS itself, only the configuration and the configuration register.</Definition>
+
+<Definition term="Startup Configuration">The startup-config is the saved configuration file stored in NVRAM. It is only present if an administrator has previously copied the running-config into NVRAM, and it is what the device loads and applies every time it boots.</Definition>
+
+<Definition term="Running Configuration">The running-config is the configuration currently active in RAM — the settings the device is actually using right now. Any command you type in configuration mode changes the running-config immediately; it is lost on reload unless it is explicitly saved back to NVRAM as the startup-config.</Definition>
+
+<Bn>এখানে সবচেয়ে গুরুত্বপূর্ণ কথা: আপনি যখন কমান্ড লাইনে কোনো কনফিগারেশন পরিবর্তন করেন, সেটা সাথে সাথে running-config (RAM-এ) পরিবর্তন হয়ে যায় — কিন্তু ডিভাইস রিবুট হলে সেই পরিবর্তন হারিয়ে যাবে, যদি না আপনি সেটা startup-config হিসেবে NVRAM-এ সেভ করেন।</Bn>
+
+## Router and Switch Memory at a Glance
+
+Four kinds of memory work together inside every router and switch. Knowing which is which explains *why* a `reload` wipes some things but not others.
+
+| Memory | What it holds | Erased on reload/power loss? |
+|---|---|---|
+| RAM (random access memory) | The running-config, plus packet buffers, the ARP cache, routing tables, and the expanded, currently executing copy of the IOS | Yes — everything in RAM is lost |
+| ROM (read-only memory) | The POST routine, the bootstrap program, and a small backup "mini-IOS" for emergencies | No — it is fixed at manufacture |
+| Flash memory (EEPROM) | The Cisco IOS image itself, by default | No — flash survives reloads |
+| NVRAM (nonvolatile RAM) | The startup-config and the configuration register (a value that controls how the device boots) | No — that is the entire point of NVRAM |
+
+The single most exam-relevant fact in this table: **running-config lives in RAM and startup-config lives in NVRAM.** They are two separate files that usually match only because you told the device to copy one onto the other.
+
+## Moving Through the Cisco CLI
+
+The Cisco CLI is organized as a set of nested **modes**, and the most reliable habit you can build is reading the prompt before typing — it tells you exactly what kind of commands will be accepted.
+
+| Mode | Prompt looks like | What you can do here |
+|---|---|---|
+| User EXEC | `Switch>` | Limited to basic monitoring — you cannot change anything |
+| Privileged EXEC | `Switch#` | Full view access, plus the gateway into configuration modes |
+| Global configuration | `Switch(config)#` | Commands that affect the whole device, entered once |
+| Interface configuration | `Switch(config-if)#` | Commands that affect only the specific interface you selected |
+| Line configuration | `Switch(config-line)#` | Commands that affect only a specific access line (console, vty) |
+
+<Definition term="Privileged EXEC Mode">Privileged EXEC mode (reached from user EXEC mode with the `enable` command, signaled by the `#` prompt) is the mode that provides access to all other router or switch commands, including the entry point into every configuration mode. It is often protected with an enable password or enable secret because of the power it grants.</Definition>
+
+Here is what moving between these modes looks like at the terminal:
+
+```text
+Switch>enable
+Switch#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)#interface fastEthernet 0/1
+Switch(config-if)#exit
+Switch(config)#line console 0
+Switch(config-line)#exit
+Switch(config)#end
+Switch#disable
+Switch>logout
+```
+
+Reading it line by line: `enable` takes you from user EXEC (`>`) to privileged EXEC (`#`). `configure terminal` (often `config t`) drops you into global configuration mode, marked `(config)#`. `interface fastEthernet 0/1` narrows the scope to that one interface, changing the prompt to `(config-if)#` — commands typed here, such as speed or duplex, affect only that port. `exit` backs out one level at a time; `end` (or `Ctrl+Z`) jumps straight back to privileged EXEC from any depth in one move. `disable` demotes you to user EXEC, and `logout` ends the session.
+
+<Bn>মনে রাখবেন: `exit` শুধু এক ধাপ পেছনে যায় (interface mode থেকে global config-এ), কিন্তু `end` বা `Ctrl+Z` সরাসরি privileged EXEC-এ ফিরিয়ে নিয়ে যায়, আপনি যত গভীরেই থাকুন না কেন।</Bn>
+
+## Getting Help: The Command-Line Assistance Features
+
+The IOS CLI rarely requires memorizing a command in full. Four features do almost all the work:
+
+**The question mark (`?`).** Typed alone at any prompt, it lists every command available from that prompt. Typed right after a partial word with no space — `c?` — it lists every command starting with that letter and redisplays your partial command so you can keep typing. Typed after a complete command and a space — `clock ?` — it lists the valid next parameters. Keep chaining `command space ?` until the only option left is `<cr>` (carriage return), meaning the command is complete.
+
+**Tab completion.** Pressing Tab after typing enough letters to make a command unambiguous finishes typing it for you — fast, and avoids typos on long keywords like `configure` or `fastethernet`.
+
+**Command history.** `show history` lists the last commands entered (20 by default); `show terminal` shows the current buffer size, and `terminal history size` changes it (up to 256). Up arrow / `Ctrl+P` redisplays the previous command, Down arrow / `Ctrl+N` moves forward again — handy when a command comes back `% Incomplete command` and you just want to continue it with another `?`.
+
+**Editing shortcuts.** These are inherited straight from old Unix conventions:
+
+| Shortcut | What it does |
+|---|---|
+| Ctrl+A | Jump to the beginning of the line |
+| Ctrl+E | Jump to the end of the line |
+| Ctrl+B / Ctrl+F | Move back / forward one character |
+| Esc+B / Esc+F | Move back / forward one word |
+| Ctrl+D / Backspace | Delete one character |
+| Ctrl+W | Erase one word |
+| Ctrl+U | Erase the whole line |
+| Ctrl+R | Redisplay the current line |
+| Tab | Complete the command |
+
+A classic trick: press Up to recall the last command, **Ctrl+A** to jump to its start, type `no` and a space, then Enter — this negates the last command without retyping it. Not every command supports this, but it saves real time on the ones that do.
+
+Two error messages are worth recognizing on sight. `% Invalid input detected at '^' marker` — the caret marks exactly where the command stopped making sense, often a typo (`sh fastethernet 0/0` fails because the real command is `show interface fastethernet 0/0`). `% Ambiguous command` — more than one valid command starts with what you typed; follow it with `?` to see the candidates.
+
+## Real-life example
+
+A junior technician unboxes a brand-new Catalyst switch for a client's office. She connects a console cable, powers it on, and watches the boot messages: POST completes, the bootstrap finds the IOS in flash and loads it, and because NVRAM has no startup-config on this never-configured switch, it offers her the setup-mode dialog. She presses Ctrl+C to abort it, because the CLI is the right tool for real work, not the guided dialog.
+
+At `Switch>` she types `enable`, reaching `Switch#`. She runs `configure terminal`, sets `hostname SylhetSW1`, drops into `interface gigabitEthernet 0/1` to set the uplink port, then types `end` to jump straight back to privileged EXEC. Before leaving, she runs `show history` to review what she typed — and, remembering this change lives only in RAM, she knows a power cut overnight would send the switch back to a blank configuration unless she saves it, exactly the subject of the next chapter.
+
+## Key points
+
+<KeyPoints>
+- Cisco IOS is the proprietary kernel running Cisco routers and Catalyst switches — protocols, switching/routing, security, scalability, reliability.
+- Reach the IOS via console, auxiliary port (routers only, supports modem dial-in), or in-band via Telnet/SSH — any of these opens an EXEC session.
+- Boot sequence: POST (ROM) → bootstrap (ROM) locates and loads the IOS → IOS loads from flash into RAM → looks for startup-config in NVRAM → copies it into RAM as the running-config.
+- No startup-config found → tries the network → falls into setup mode — useful to see once, not for real work.
+- RAM = running-config + buffers/ARP/routing tables + executing IOS; ROM = POST/bootstrap/mini-IOS; flash = IOS image; NVRAM = startup-config + config register. Only RAM and NVRAM are reload-sensitive.
+- EXEC prompts: user EXEC (`>`), privileged EXEC (`#`), global config (`(config)#`), interface config (`(config-if)#`), line config (`(config-line)#`).
+- `enable` → privileged EXEC; `configure terminal` → global config; `exit` backs out one level; `end`/Ctrl+Z jumps straight to privileged EXEC from any depth.
+- Help: `?` for command lists, Tab completion, `show history`/arrows for recall, Ctrl/Esc editing shortcuts.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Confusing running-config and startup-config — a change only "sticks" once copied from RAM into NVRAM; otherwise a reload erases it.
+- Assuming the IOS is stored in NVRAM. It is not — NVRAM holds only the configuration and configuration register; the IOS image lives in flash.
+- Typing configuration commands without checking the prompt first — a command meant for global config typed at an interface prompt either fails or applies to the wrong scope.
+- Thinking `exit` and `end` do the same thing. `exit` moves back one level at a time; `end`/Ctrl+Z returns straight to privileged EXEC regardless of depth.
+- Forgetting that switches have no auxiliary port — only routers do, for the modem dial-in use case that port exists for.
+- Believing setup mode is the normal way to configure a device. It is only a fallback dialog for when no startup-config exists; real work uses the CLI directly.
+- Mixing up POST and the bootstrap — POST checks hardware, the bootstrap finds and loads the IOS; two separate steps stored in the same ROM.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **IOS** = Cisco's kernel; runs routers and Catalyst switches; access via console, aux (routers only), or Telnet/SSH.
+- **Boot sequence**: POST → bootstrap (ROM) → load IOS from flash → find startup-config in NVRAM → copy into RAM as running-config. No startup-config → try network → setup mode.
+- **Memory**: RAM = running-config + buffers/ARP/routing tables (volatile) • ROM = POST/bootstrap/mini-IOS (fixed) • Flash = IOS image (survives reload) • NVRAM = startup-config + config register (survives reload).
+- **Prompts**: `>` user EXEC → `#` privileged EXEC (via `enable`) → `(config)#` global config (via `configure terminal`) → `(config-if)#` / `(config-line)#` for specific scopes.
+- **Navigation**: `exit` = back one level. `end` / Ctrl+Z = straight to privileged EXEC.
+- **Help**: `?` (alone, mid-word, or after a command), Tab completion, `show history`, Up/Down arrows, Ctrl+A (start of line) / Ctrl+E (end of line) / Ctrl+W (erase word).
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No official past papers exist locally for this subject yet, so treat the two questions below as practice guidance on the kind of thing examiners typically ask from this material — not a transcription of any specific paper. Expect the boot sequence, the memory table, and the EXEC-mode prompts to be tested either as short definitions or as a "trace the sequence/label the prompt" style question; know the order POST → bootstrap → flash → NVRAM cold, and be able to say instantly which memory type holds which file.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of MCSE 610203">
+Describe the boot sequence of a Cisco router or switch, and explain where the running-config and startup-config are each stored.
+
+**Answer sketch:** POST (in ROM) checks hardware and interfaces → bootstrap (in ROM) locates and loads the IOS, by default from flash memory → the IOS expands into RAM → the IOS then looks in NVRAM for a startup-config → if found, it is copied into RAM and becomes the running-config. Startup-config lives in NVRAM (survives reload); running-config lives in RAM (lost on reload unless saved back to NVRAM).
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6} source="Practice question in the style of MCSE 610203">
+List the Cisco IOS CLI modes with their prompts, and explain how to move between global configuration mode and interface configuration mode.
+
+**Answer sketch:** User EXEC (`>`), privileged EXEC (`#`, via `enable`), global configuration (`(config)#`, via `configure terminal`), interface configuration (`(config-if)#`, via `interface <type> <number>` from global config), line configuration (`(config-line)#`, via `line <type> <number>` from global config). `exit` moves back one level; `end`/Ctrl+Z returns directly to privileged EXEC.
+</QuestionCard>

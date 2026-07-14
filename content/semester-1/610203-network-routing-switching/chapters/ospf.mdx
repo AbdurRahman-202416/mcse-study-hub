@@ -1,0 +1,257 @@
+---
+title: Open Shortest Path First (OSPF)
+slug: ospf
+order: 8
+description: How OSPF's link-state design builds a full topology map instead of trusting neighbor rumors, how DR/BDR election and cost work, and why and how OSPF scales from one area to a hierarchical multi-area design.
+objectives:
+  - Explain why OSPF, a link-state protocol, works fundamentally differently from distance-vector protocols
+  - Define core OSPF terminology and describe how DR/BDR election works on a multi-access network
+  - Calculate OSPF cost from interface bandwidth
+  - Configure single-area OSPF, including wildcard mask math
+  - Explain why and how OSPF scales to multiple areas
+  - Configure multi-area OSPF and list the OSPF neighbor states in order
+prerequisites:
+  - IP Routing (Chapter 7)
+tags: [ospf, link-state, dr-bdr, lsa, spf, dijkstra, multi-area-ospf, area-border-router]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 9 (Open Shortest Path First) and 20 (Multi-Area OSPF)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 — this chapter covers both the "OSPF" and "Multi-Area OSPF" clauses of the syllabus
+---
+
+OSPF is the most important routing protocol on this syllabus — open standard, running on almost every vendor's equipment, and the protocol most real enterprise networks actually use at their core. It is also the first genuinely different way of thinking about routing after RIP, because a link-state protocol does not just count hops — it builds an actual map. This chapter covers single-area fundamentals and why/how OSPF grows into a multi-area design, together answering two full clauses of the syllabus.
+
+## In simple terms
+
+Picture two ways of finding your way across an unfamiliar city. The distance-vector way is asking each person you meet, "how many streets to the bus station?" and trusting their answer without seeing anything yourself. The link-state way is being handed a complete street map that everyone in the city has independently agreed on, then working out the shortest route yourself. OSPF is the map approach: every router builds its own copy of the *entire* area's topology and calculates best paths mathematically, rather than trusting a neighbor's summarized opinion. That is heavier on CPU and memory, but it converges faster and scales better once organized properly. <Bn>OSPF-কে একটা সম্পূর্ণ শহরের মানচিত্রের মতো ভাবো — প্রতিটি রাউটার নিজে পুরো এলাকার টপোলজি জানে এবং নিজে হিসাব করে সবচেয়ে ভালো পথ বের করে।</Bn>
+
+## Link-state vs distance-vector: how OSPF thinks differently
+
+A distance-vector router (RIP) never sees the network beyond its immediate neighbors — it periodically broadcasts its *entire* table and trusts whatever neighbors report back. A link-state router works differently: every OSPF router floods a description of its own directly attached links (an LSA) to every other router in its area, and every router uses those flooded LSAs to build an identical **link-state database (LSDB)** — a full topology map. Each router then independently runs the **Dijkstra shortest-path-first (SPF) algorithm** against that map, computing the lowest-cost path to every network, and only the winning paths reach the routing table.
+
+<Definition term="Link-State Protocol">A link-state protocol is a dynamic routing protocol in which every router builds a complete, identical map of its area's topology from flooded Link-State Advertisements, then independently calculates the best path to every destination using the SPF algorithm — rather than relying on a neighbor's summarized information as a distance-vector protocol does.</Definition>
+
+<Definition term="SPF Algorithm">The shortest path first (SPF) algorithm, also called Dijkstra's algorithm, is the calculation every OSPF router runs against its link-state database to build a shortest-path tree rooted at itself, from which the best route to each known network is installed into the routing table.</Definition>
+
+| Characteristic | OSPF | RIPv2 |
+|---|---|---|
+| Protocol type | Link-state | Distance-vector |
+| Path metric | Cost (from bandwidth) | Hop count |
+| Hop count limit | None | 15 |
+| Update trigger | Event-triggered | Periodic, every 30s |
+| Convergence | Fast | Slow |
+| Hierarchical design | Yes — via areas | No — flat only |
+| Route computation | Dijkstra / SPF | Bellman-Ford |
+
+This difference in how each protocol "thinks" is the root cause of nearly everything else in this chapter — from why routers must become full neighbors before trusting each other's data, to why OSPF scales through areas rather than by simply running faster.
+
+## OSPF terminology
+
+- **Link** — a router interface added to the OSPF process; carries up/down state and one or more IP addresses.
+- **Cost** — OSPF's metric, from interface bandwidth (below); a path's total cost is the sum of its outgoing interface costs.
+- **Neighbor** — two routers sharing a common network that have discovered each other via Hello packets. To become neighbors, area ID, stub-area flag, authentication and Hello/Dead timers must all match exactly.
+- **Adjacency** — a deeper relationship than "neighbor": full LSA exchange. On point-to-point links every neighbor pair becomes adjacent; on broadcast multi-access networks, ordinary routers become adjacent only with the DR and BDR.
+- **Hello packets** — small multicast packets (224.0.0.5) discovering neighbors and keeping relationships alive; every 10 seconds on broadcast/point-to-point links, every 30 on non-broadcast links.
+- **Link-State Advertisement (LSA)** — the packet carrying link-state and routing information between adjacent routers, building and maintaining the LSDB.
+- **Link-State Database (LSDB)** — the topological map built from received LSAs, fed into the SPF/Dijkstra calculation; every router in an area holds an identical LSDB for that area.
+
+<Definition term="LSA">A Link-State Advertisement (LSA) is an OSPF data packet, exchanged only between adjacent routers, that describes the state of a router's links (or, for other LSA types, summarizes inter-area routes). Flooded LSAs are what every router uses to build its link-state database.</Definition>
+
+### Designated Router and Backup Designated Router
+
+On a **broadcast multi-access** network such as Ethernet, every router forming a full adjacency with every other router would create an unmanageable number of relationships and duplicate LSA traffic. OSPF elects one router as the **Designated Router (DR)** to represent the segment: every other router forms a full adjacency only with the DR and a standby **Backup Designated Router (BDR)**, ready to take over instantly if the DR fails.
+
+Election is decided by **OSPF priority** (default 1, configurable, 0 meaning "never become DR/BDR"); highest priority wins, ties broken by highest **Router ID (RID)** — the highest loopback address, or if none exists, the highest active physical interface address. Point-to-point links (like serial WAN connections) never hold an election, since there is no multi-router segment to represent.
+
+<Definition term="Designated Router">A Designated Router (DR) is the router elected on a broadcast multi-access OSPF network to represent that segment: every other router forms a full adjacency only with the DR (and Backup DR), rather than with every other router, sharply reducing adjacency count and duplicated LSA flooding.</Definition>
+
+<Mermaid caption="DR/BDR election on a shared Ethernet segment. RouterB wins on priority and becomes DR; RouterA becomes standby BDR; RouterC, priority 0, can never win and only forms adjacencies with the DR and BDR — never directly with RouterA or RouterB." chart={`flowchart TD
+  subgraph LAN["Broadcast multi-access segment (Ethernet)"]
+    RA["Router A<br/>Priority 1"]
+    RB["Router B<br/>Priority 1, highest RID"]
+    RC["Router C<br/>Priority 0 — never DR/BDR"]
+  end
+  RB ==>|elected| DR["Designated Router (DR)"]
+  RA ==>|elected as standby| BDR["Backup Designated Router (BDR)"]
+  RC -.->|adjacency only| DR
+  RC -.->|adjacency only| BDR
+  RA -.->|adjacency| DR`} />
+
+## OSPF cost calculation
+
+<Definition term="OSPF Area">An OSPF area is a logical grouping of contiguous routers and networks that share an identical link-state database. Routers within an area know its exact topology but only a summary of networks outside it — this is what lets OSPF scale (see below).</Definition>
+
+OSPF's metric, **cost**, is derived automatically from interface bandwidth:
+
+```text
+Cost = reference bandwidth ÷ interface bandwidth
+```
+
+Cisco's default reference bandwidth is 10^8, i.e. 100 Mbps:
+
+| Interface type | Bandwidth | Default OSPF cost |
+|---|---|---|
+| 64 kbps serial link | 64 kbps | 1,562 |
+| T1 serial link | 1,544 kbps | 64 |
+| 10 Mbps Ethernet | 10 Mbps | 10 |
+| 100 Mbps Fast Ethernet | 100 Mbps | 1 |
+| 1,000 Mbps Gigabit Ethernet | 1,000 Mbps | 1 (rounds down) |
+
+A path's total cost is the sum of every outgoing interface cost along it, and OSPF prefers the lowest total. Notice the Gigabit row: with the default 100 Mbps reference bandwidth, Fast Ethernet and Gigabit Ethernet both round to cost 1, so OSPF cannot naturally distinguish a 100 Mbps link from a 1,000 Mbps one unless the administrator raises the reference bandwidth (`auto-cost reference-bandwidth`, applied identically everywhere) or overrides an interface's cost directly with `ip ospf cost` (1–65,535). This is a well-known real-world gotcha and a fair exam question.
+
+## Basic single-area OSPF configuration
+
+```text
+Router(config)#router ospf <process-id>
+Router(config-router)#network <network> <wildcard-mask> area <area-id>
+```
+
+The **process ID** (1–65,535) is only locally significant — it never has to match between routers. **Network and wildcard mask** identify which interfaces to activate OSPF on. OSPF wildcards work like the ones used later in access lists: `0` in an octet means "must match exactly," `255` means "any value is fine." A wildcard mask is always exactly **one less than the block size** of the corresponding subnet mask.
+
+**Worked example.** An interface addressed 192.168.5.16/28 has mask 255.255.255.240, block size 16, so wildcard = 16 − 1 = 15:
+
+```text
+network 192.168.5.16 0.0.0.15 area 0
+```
+
+For a /30 point-to-point link such as 10.0.12.1/30, block size is 4, wildcard = 4 − 1 = 3:
+
+```text
+network 10.0.12.0 0.0.0.3 area 0
+```
+
+The simplest wildcard of all is `0.0.0.0` with the exact interface address — matching only that one interface, at the cost of a slightly longer configuration.
+
+Single-area configuration for a Dhaka head-office router (HQ) with a LAN and two WAN links:
+
+```text
+HQ#show ip int brief
+Interface        IP-Address       OK? Method Status  Protocol
+FastEthernet0/0  192.168.5.1      YES manual up      up
+Serial0/0        10.0.12.1        YES manual up      up
+Serial0/1        10.0.13.1        YES manual up      up
+
+HQ(config)#router ospf 1
+HQ(config-router)#network 192.168.5.1 0.0.0.0 area 0
+HQ(config-router)#network 10.0.12.1 0.0.0.0 area 0
+HQ(config-router)#network 10.0.13.1 0.0.0.0 area 0
+```
+
+The two WAN lines could equally be summarized as `network 10.0.12.0 0.0.1.255 area 0` — OSPF functions identically either way, as long as the right interfaces land in the right area. Always run `show ip int brief` first, to avoid typos.
+
+## Why and how OSPF scales to multiple areas
+
+A single OSPF area works fine on a small network but does not scale. Every router in one flat area holds the *entire* topology's LSDB and must recalculate its SPF tree whenever *any* link anywhere in that area changes — growing CPU load, growing LSDB memory, and instability in one part of the network rippling everywhere.
+
+OSPF's answer: split a large topology into **areas**. Every OSPF network must have exactly one **Area 0**, the **backbone**, and every other area must connect to it directly through an **Area Border Router (ABR)**, which must always have at least one interface in Area 0. This delivers three benefits:
+
+- **Smaller LSDBs** — a router internal to Area 1 needs the full topology of Area 1 only, not the whole autonomous system.
+- **Faster convergence** — a change inside Area 1 forces SPF recalculation only within Area 1; Area 2 only receives a summarized update.
+- **Confined instability** — a flapping link in one area cannot trigger constant recalculation everywhere, since area boundaries stop full LSA flooding from crossing.
+
+<Definition term="Area Border Router">An Area Border Router (ABR) is an OSPF router with at least one interface in Area 0 and at least one interface in another area. It maintains a separate link-state database for each area it touches, does not flood full topology detail between areas, but forwards summarized routing information — making it the natural point for route summarization.</Definition>
+
+<Mermaid caption="A 3-area OSPF design: HQ sits entirely inside Area 0; Branch1 and Branch2 are Area Border Routers, each with one interface in Area 0 and one in their own outlying area." chart={`flowchart LR
+  HQ(("HQ<br/>Area 0 internal router")) ---|Area 0| B1(("Branch1<br/>ABR"))
+  HQ ---|Area 0| B2(("Branch2<br/>ABR"))
+  B1 ---|Area 1| A1["Area 1 LAN<br/>(Chattogram)"]
+  B2 ---|Area 2| A2["Area 2 LAN<br/>(Sylhet)"]`} />
+
+HQ, with all interfaces in Area 0, is an **internal (backbone) router**; Branch1 and Branch2, each with one foot in Area 0 and one in their own area, are **Area Border Routers**. A router additionally connecting to a different autonomous system (say, a separate EIGRP network) would also be called an **Autonomous System Boundary Router (ASBR)**.
+
+## Multi-area OSPF configuration
+
+Multi-area configuration is barely more work than single-area — only the `area` argument on each `network` statement varies, and it is good practice to fix each router's Router ID explicitly with `router-id`.
+
+```text
+! HQ — backbone router, all interfaces in Area 0
+HQ(config)#router ospf 1
+HQ(config-router)#router-id 1.1.1.1
+HQ(config-router)#network 192.168.5.0 0.0.0.255 area 0
+HQ(config-router)#network 10.0.12.0 0.0.0.3 area 0
+HQ(config-router)#network 10.0.13.0 0.0.0.3 area 0
+
+! Branch1 — ABR: WAN link in Area 0, local LAN in Area 1
+Branch1(config)#router ospf 1
+Branch1(config-router)#network 10.0.12.0 0.0.0.3 area 0
+Branch1(config-router)#network 192.168.11.0 0.0.0.255 area 1
+
+! Branch2 — ABR: WAN link in Area 0, local LAN in Area 2
+Branch2(config)#router ospf 1
+Branch2(config-router)#network 10.0.13.0 0.0.0.3 area 0
+Branch2(config-router)#network 192.168.12.0 0.0.0.255 area 2
+```
+
+Branch1 and Branch2 each place one network statement in area 0 (their WAN link home) and one in their own area (their LAN) — that pairing is what makes each an ABR automatically; there is no separate "make this router an ABR" command. `show ip ospf neighbor` confirms adjacencies (point-to-point links show `FULL/-`, no DR/BDR election there), and `show ip ospf` on Branch1 or Branch2 explicitly reports "It is an area border router" with a per-area breakdown.
+
+## OSPF neighbor states
+
+Two OSPF routers pass through a defined sequence of states as they discover each other, elect a DR/BDR if needed, and fully synchronize their link-state databases:
+
+| State | What is happening |
+|---|---|
+| **Down** | No Hello packets received yet (not necessarily meaning the interface is physically down). |
+| **Init** | A Hello has been received, but it does not yet list this router's own ID back — two-way communication unconfirmed. |
+| **2-Way** | Each router has seen its own Router ID in the other's Hello — bidirectional communication confirmed. DR/BDR election happens here on broadcast networks. |
+| **ExStart** | A master/slave relationship forms (higher RID becomes master) to control the exchange order. |
+| **Exchange** | Database Description (DBD) packets are exchanged, each router summarizing its LSDB. |
+| **Loading** | Link-State Request (LSR) packets ask for any missed LSAs; answered with Link-State Update (LSU) packets, each acknowledged with an LSAck. |
+| **Full** | The databases are fully synchronized and the adjacency is complete — OSPF routing can begin. |
+
+Only **2-Way** and **Full** are meant to be stable states — non-DR/BDR routers on a broadcast segment settle at 2-Way with each other, while DR, BDR, and point-to-point neighbors settle at Full. A router stuck in ExStart, Exchange or Loading signals a real problem — commonly mismatched MTU, timers, area ID, or authentication. <Bn>Down থেকে Full পর্যন্ত মনে রাখার সহজ উপায়: Down (কিছু শোনেনি) → Init (একতরফা শুনেছে) → 2-Way (দুই পক্ষই একে অপরকে চিনেছে, এখানে DR/BDR নির্বাচন হয়) → ExStart/Exchange/Loading (ডেটাবেস আদান-প্রদান চলছে) → Full (সম্পূর্ণ সিঙ্ক্রোনাইজড)।</Bn>
+
+## Real-life example
+
+A regional bank headquartered in Dhaka is redesigning its network as it opens processing centers in Chattogram and Sylhet. Running everything as one flat OSPF area was fine with only the head office, but with two new sites the network team sees SPF recalculations firing across the whole company every time a single branch link flaps — exactly the scalability problem this chapter describes. The fix mirrors the 3-area design above: Dhaka's core stays in Area 0, Chattogram becomes Area 1 behind an ABR, Sylhet becomes Area 2 behind its own ABR. Afterward, a flapping link inside Chattogram forces SPF recalculation only among Chattogram's own routers; Dhaka and Sylhet keep running on unchanged, summarized information, and the core LSDB stays a fraction of the size it would be under one flat area.
+
+## Key points
+
+<KeyPoints>
+- OSPF is a link-state protocol: every router builds an identical link-state database (LSDB) from flooded LSAs and independently runs Dijkstra's SPF algorithm, rather than trusting neighbor summaries.
+- Key terms: link, cost, neighbor, adjacency, Hello packets (224.0.0.5), LSA, LSDB — neighbors need matching area ID, timers and authentication; adjacency means full LSA exchange.
+- On broadcast multi-access segments a DR and BDR are elected (highest priority, tie broken by highest RID) so other routers adjacency only with them; point-to-point links never hold an election.
+- OSPF cost = reference bandwidth ÷ interface bandwidth (default 100 Mbps); path cost = sum of outgoing interface costs.
+- Minimum config: `router ospf <id>` then `network <net> <wildcard> area <id>` — wildcard = block size minus 1.
+- OSPF must have exactly one Area 0 (backbone); other areas connect through an ABR (interface in Area 0 and in the outlying area).
+- Multiple areas give smaller LSDBs, faster convergence, and instability confined to a single area.
+- Neighbor states in order: Down → Init → 2-Way → ExStart → Exchange → Loading → Full; only 2-Way and Full are stable end states.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Describing OSPF as "RIP with a different metric" — the real difference is architectural: OSPF builds a full topology map and runs SPF, RIP trusts summarized neighbor reports.
+- Forgetting DR/BDR election only happens on broadcast multi-access networks — point-to-point serial links show `FULL/-` and never elect.
+- Getting the cost formula backwards — it is reference bandwidth ÷ interface bandwidth, so a *faster* interface gets a *lower* cost.
+- Forgetting Fast Ethernet and Gigabit Ethernet share the default cost of 1 under the default 100 Mbps reference bandwidth, unless `auto-cost reference-bandwidth` is adjusted.
+- Miscalculating a wildcard mask — it is always (block size − 1), not simply the inverse of the subnet mask in every case.
+- Assuming every area needs its own OSPF process — multi-area OSPF still runs as one process per router; only the `area` argument changes.
+- Forgetting a non-zero area must connect to the backbone through an ABR — an isolated area with no path to Area 0 is a broken design.
+- Treating ExStart, Exchange or Loading as acceptable steady states — a neighbor stuck there needs troubleshooting (MTU mismatch is a classic cause), not patience.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Link-state** = full topology map (LSDB) + Dijkstra/SPF, vs distance-vector's neighbor-trust model.
+- Terms: link, cost, neighbor, adjacency, Hello (224.0.0.5, every 10s on broadcast/P2P), LSA, LSDB.
+- **DR/BDR**: elected only on broadcast multi-access networks; highest priority wins, tie → highest RID; point-to-point links never elect.
+- **Cost = reference bandwidth ÷ interface bandwidth** (default 100 Mbps); path cost = sum of outgoing interface costs.
+- Minimal config: `router ospf <id>` + `network <net> <wildcard> area <id>`; wildcard = block size − 1.
+- **Area 0 = mandatory backbone**; every other area connects via an **ABR** (interface in Area 0 + the other area).
+- Multi-area benefits: smaller LSDB, faster convergence, instability confined to one area.
+- **Neighbor states**: Down → Init → 2-Way → ExStart → Exchange → Loading → Full. Stable states: 2-Way and Full.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+OSPF is the highest-yield routing topic on this syllabus because it spans two clauses — "OSPF" and "Multi-Area OSPF" — so expect questions from both the single-area angle (terminology, DR/BDR election, cost calculation, wildcard masks, basic configuration) and the scaling angle (why areas exist, ABR role, multi-area configuration, neighbor states). Be able to reproduce the neighbor-state sequence in order, explain the cost formula with a worked example, and compute a wildcard mask from a given subnet mask. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+What is a link-state routing protocol, and how does OSPF differ from a distance-vector protocol like RIP? Explain why OSPF is designed to scale using multiple areas, and describe the role of the Area Border Router.
+
+**Answer sketch:** Define link-state (every router builds a full topology map/LSDB via flooded LSAs and runs Dijkstra/SPF) versus distance-vector (trusts periodic, summarized neighbor updates; RIP uses hop count). Explain the scalability problem in a single flat area — every router holds the whole LSDB and reruns SPF on any change anywhere — then the fix: a mandatory Area 0 backbone with outlying areas connected through ABRs, giving smaller LSDBs, faster convergence, and instability confined to one area. Define the ABR as a router with an interface in Area 0 and one in another area, responsible for summarizing and forwarding routing information between them.
+</QuestionCard>
