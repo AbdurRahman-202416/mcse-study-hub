@@ -11,6 +11,7 @@ import {
   ScrollText,
 } from "lucide-react";
 
+import { CourseJsonLd } from "@/components/seo/json-ld";
 import { SubjectIcon } from "@/components/subject/subject-icon";
 import { SyllabusChecklist } from "@/components/subject/syllabus-checklist";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +62,7 @@ export default async function SubjectPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
+      <CourseJsonLd subject={subject} />
       <header className="mb-10">
         <div className="flex items-start gap-4">
           <div className="bg-primary/10 text-primary rounded-xl p-3">

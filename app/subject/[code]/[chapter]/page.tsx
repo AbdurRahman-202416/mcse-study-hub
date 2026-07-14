@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Clock } from "lucide-react";
 
 import { MdxContent } from "@/components/mdx/mdx-content";
+import { LearningResourceJsonLd } from "@/components/seo/json-ld";
 import { PrevNext } from "@/components/reader/prev-next";
 import { ReaderShell } from "@/components/reader/reader-shell";
 import { SourcesFooter } from "@/components/reader/sources-footer";
@@ -65,6 +66,11 @@ export default async function ChapterPage({
         headings: chapter.headings,
       }}
     >
+      <LearningResourceJsonLd
+        title={chapter.title}
+        description={chapter.description}
+        minutes={chapter.readingMinutes}
+      />
       <header className="mb-8">
         <p className="code-plate text-primary text-sm font-semibold tracking-widest">
           {subject.code} · Chapter {chapter.order}
