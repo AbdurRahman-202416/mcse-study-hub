@@ -1,0 +1,656 @@
+[
+  {
+    "id": "610211-q-001",
+    "text": "Write down the types of information system. Which type of information system is most relevant in DSS and why?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q1(a)",
+    "year": 2023,
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "List the five types from the lecture notes: (1) Transaction Processing System — records transactions at the operational level; (2) Management Information System — generates reports for mid-level managers; (3) Executive Information System — critical information for top management; (4) Decision Support System — interactive tool used at senior level to meet objectives; (5) Expert System — knowledge-based system used by top management.\nThen argue that MIS (information reporting) is the most relevant to DSS: DSS is itself a major category of MIS and draws its data from MIS/TPS outputs.\nJustify: DSS extends MIS reporting with analytical models, specialized databases, the decision maker's own insight and judgement, and an interactive modeling process, so semi-structured and unstructured decisions can be supported.\nA one-line diagram (IS -> Operations IS / Management IS -> DSS, EIS, IRS) earns presentation marks."
+  },
+  {
+    "id": "610211-q-002",
+    "text": "Differentiate between a management information system and a decision support system based on their purpose.",
+    "provenance": "official",
+    "marks": 4,
+    "source": "NU MCSE First Semester Examination 2023, Q1(b)",
+    "year": 2023,
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "Present a comparison table.\nPurpose: MIS produces pre-specified, scheduled reports so managers can monitor structured, routine operations; DSS provides interactive, ad-hoc support so managers can solve semi-structured and unstructured problems.\nDecision type: MIS supports structured decisions at operational/tactical level; DSS supports judgement-heavy decisions at senior level.\nWorking style: MIS pushes historical, internal, detailed information; DSS combines analytical models, specialized databases and the manager's own insight in a what-if dialogue.\nConclude: MIS reports on the business, DSS helps choose among alternatives."
+  },
+  {
+    "id": "610211-q-003",
+    "text": "What is a decision tree? How can a decision tree be used in decision making?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q1(c)",
+    "year": 2023,
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Define: a decision tree is a tree-shaped diagram that maps a decision into decision nodes (choices), chance nodes (uncertain outcomes) and leaf nodes (final results/payoffs), with branches for every alternative.\nUse in decision making: (1) lay out all alternatives explicitly, like the alternative-1..N funnel in the DSS model; (2) attach costs, probabilities or payoffs to each branch; (3) evaluate branches (e.g. expected value or minimum cost) from leaves back to the root; (4) pick the branch with the best value — study, implication, compare and pick one.\nGive an example such as the bank loan DSS: approve/reject branches with repayment outcomes, or the Dhaka–Chittagong ticket options where each buying plan is a branch and the cheapest total ($1600) is chosen.\nBenefits: makes assumptions visible, handles multi-stage decisions, easy to explain to management."
+  },
+  {
+    "id": "610211-q-004",
+    "text": "Explain with example the spreadsheet based decision support system.",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q2(a)",
+    "year": 2023,
+    "topic": "decision-support-systems",
+    "answerOutline": "Define: a spreadsheet-based DSS is a DSS developed in a spreadsheet environment (e.g. Microsoft Excel) enhanced with a programming language, giving the user access to data sources, modeling techniques and stored domain knowledge through an easy GUI.\nDraw the schematic: Database + Model base + Knowledge base connected through a GUI to the user.\nDevelopment guideline (Lec-24): (1) application overview and model development — layout and flow from input to calculation to output; (2) decide worksheets for input/calculation/output; (3) design user interface; (4) procedures/macros; (5) resolve user options; (6) testing and final packaging.\nExample: an Excel sheet for the calculator-factory problem where changing days of Factory A/B recalculates cost 60000A+45000B under the production constraints — instant what-if analysis.\nBenefits: simple and unique, easy performance monitoring, easy to compare activities."
+  },
+  {
+    "id": "610211-q-005",
+    "text": "Explain the major activities of knowledge management.",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q2(b)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "Define KM first: knowledge management is a tool of enterprise collaboration that groupware packages use to organize, manage and share diverse forms of business information.\nMajor activities: (1) knowledge acquisition/creation — capturing expertise from people, documents and experience; (2) organization and storage — structuring knowledge in repositories/knowledge bases; (3) sharing and dissemination — distributing knowledge through groupware, intranets, collaboration tools; (4) application — using stored knowledge in decisions (e.g. expert systems, DSS); (5) evaluation and updating — keeping the knowledge base current.\nLink to the exam context: KMS supports semi-structured and unstructured decisions at every management level (operational cash management up to strategic new-business planning).\nConclude with a benefit: shared knowledge improves decision quality and preserves expertise when staff leave."
+  },
+  {
+    "id": "610211-q-006",
+    "text": "What is strategic information system? Describe some core functions and goals of strategic information system.",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q2(c)",
+    "year": 2023,
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Define (Lec-39): a strategic information system uses IT to develop products, services and capabilities that give a company strategic advantage over the competitive forces it faces; it can be any kind of IS (TPS, MIS, DSS) that supports or shapes the competitive position of the enterprise.\nCore functions: formulating policies, objectives and strategies for delivering information services; allocating IS resources; supporting competitive strategies — cost leadership, differentiation, innovation, growth and alliance.\nGoals: gain competitive advantage against the five forces (rivalry, new entrants, substitutes, supplier power, customer power); align IS with organizational goals and the business plan; support strategic planning and resource allocation for top management.\nGive one example: an e-commerce platform that locks in customers and suppliers."
+  },
+  {
+    "id": "610211-q-007",
+    "text": "How information system can add value to supply chain?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q3(a)",
+    "year": 2023,
+    "topic": "supply-chain-and-resource-management",
+    "answerOutline": "Define supply chain value: the difference between what the final product is worth to the customer and the effort the supply chain expends filling the request; value correlates with supply chain profitability.\nWays IS adds value: (1) integrates demand and supply by moving information, products and funds in both directions across supplier–manufacturer–wholesaler–retailer–customer; (2) improves visibility so every stage sees real demand, reducing inventory; (3) manages volatility — responsive to demand changes; (4) reduces functional cost through automation of ordering, tracking and warehousing; (5) supply chain analytics makes the chain smarter, more robust and efficient (data-driven DSS); (6) supports the three decision phases — strategy/design, planning and operation.\nExample: a Bangladeshi garments exporter sharing real-time order data with fabric suppliers to cut lead time."
+  },
+  {
+    "id": "610211-q-008",
+    "text": "An industry produces two models of calculator at 2 different factories (A and B) in Gazipur, in Bangladesh. Factory A can produce 140 scientific calculators and 25 graphing calculator per day. Factory B can produce 6 scientific calculators and 90 graphing calculator per day. It cost Tk. 60,000 per day to operate factory A and Tk. 45,000 to operate factory B. If the company needs to produce 400 scientific and 340 graphing calculator for a big order. Plan, design and develop a program by using any high-level language to support to take decision for finding the minimum cost to produce this order.",
+    "provenance": "official",
+    "marks": 10,
+    "source": "NU MCSE First Semester Examination 2023, Q3(b)",
+    "year": 2023,
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "Plan — formulate the linear programming model.\nDecision variables: A = days Factory A operates, B = days Factory B operates.\nConstraints: 140A + 6B >= 400 (scientific), 25A + 90B >= 340 (graphing), A >= 0, B >= 0.\nObjective function: minimize cost f(A,B) = 60000A + 45000B.\nDesign: read the constraints, iterate candidate (A,B) day combinations, keep only feasible ones, track the minimum cost — the DSS development steps are study the system, design the model, optimize, choose hardware/software, program, test, finalize.\nDevelop: a Java (or C) program with nested loops over A and B (integer days, e.g. 0..30), an if-test for both production constraints, and variables minCost/bestA/bestB updated whenever 60000*A+45000*B is lower.\nOutput: print the optimal days for each factory and the minimum total cost so the manager can take the decision.\nMention that graphing the feasible region and checking corner points is the manual LP alternative the program automates."
+  },
+  {
+    "id": "610211-q-009",
+    "text": "Define ERP system. Mentioned the benefits and challenges of ERP system.",
+    "provenance": "official",
+    "marks": 8,
+    "source": "NU MCSE First Semester Examination 2023, Q4(a)",
+    "year": 2023,
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Define (Lec-33): ERP is a set of integrated programs that manage a company's vital business operations for an entire multisite, global organization; it evolved from 1970s MRP systems.\nBenefits/advantages: improved access to data for operational decision making; elimination of costly, inflexible legacy systems; improvement of work processes based on best practices; upgrade of technology infrastructure; highly integrated systems leading to business benefits.\nChallenges/disadvantages: expense and time of implementation; difficulty implementing change; difficulty integrating with other systems; risk of depending on one vendor; risk of implementation failure.\nClose with balance: ERP pays off only when the organization manages the change process well."
+  },
+  {
+    "id": "610211-q-010",
+    "text": "Explain transaction processing system and its life cycle as developed in ERP system.",
+    "provenance": "official",
+    "marks": 8,
+    "source": "NU MCSE First Semester Examination 2023, Q4(b)",
+    "year": 2023,
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Define TPS: an ERP module that processes the detailed data necessary to update records about fundamental business operations — order entry, inventory control, payroll, accounts payable/receivable, general ledger — and provides data to MIS and DSS.\nTPS activities: capture and process transaction data, update databases, produce a variety of reports.\nLife cycle (Lec-34 diagram): Original data -> Data collection -> Data editing -> (bad data -> Data correction, looping back) / good data -> Data manipulation -> Data storage -> TPS reports and Document production.\nExplain each stage in one line: collection gathers source data; editing validates it; correction fixes rejected data; manipulation performs calculations; storage updates the database; reporting produces documents such as invoices and ledgers.\nNote that within ERP these stages are integrated so every module shares the same updated database."
+  },
+  {
+    "id": "610211-q-011",
+    "text": "Define expert system. How do decision support system can benefit supply chain management development in business?",
+    "provenance": "official",
+    "marks": 7,
+    "source": "NU MCSE First Semester Examination 2023, Q5(a)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "Define: an expert system is a knowledge-based information system that captures knowledge from human experts and gives knowledge-based expert advice to end users; it is the practical application of AI and a result-oriented form of DSS.\nDSS benefits for SCM: (1) SCM decisions run on three verticals — strategic, tactical and execution — and DSS supports each; (2) supply chain analytics with data-driven DSS improves visibility, manages volatility and reduces functional cost; (3) DSS optimizes sourcing, making, delivery and returns (the five SCM stages); (4) network/transport models find least-cost routes and factory schedules (e.g. the calculator LP problem); (5) what-if analysis lets managers test demand scenarios before committing funds.\nConclude: DSS turns supply chain data flows into profitable decisions, raising supply chain value."
+  },
+  {
+    "id": "610211-q-012",
+    "text": "Describe the features of an executive information system.",
+    "provenance": "official",
+    "marks": 4,
+    "source": "NU MCSE First Semester Examination 2023, Q5(b)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "Define EIS: an information system that provides critical information for top management (strategic level).\nFeatures, tied to the strategic-level information characteristics from the decision pyramid: ad-hoc, unstructured queries; summarized rather than detailed data; forward-looking projections; external as well as internal sources; wide scope covering the whole enterprise.\nAdd usability features: easy graphical dashboards, drill-down from summary to detail, exception highlighting, trend analysis.\nPurpose: supports strategic planning, resource allocation and monitoring of critical success factors by executives."
+  },
+  {
+    "id": "610211-q-013",
+    "text": "Explain the stages of information system planning model.",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q5(c)",
+    "year": 2023,
+    "topic": "information-system-planning",
+    "answerOutline": "Start from the definition: ISP is a structured approach (developed by IBM) to establish a plan satisfying short- and long-term information requirements.\nStages: (1) Strategic planning — organizational goals, strategy, business plan; establishing IS goals aligned to them; (2) Requirements/information analysis — assessing current and projected information requirements, eliciting and prioritizing IS project requirements; (3) Resource allocation — assessing and allocating IS resources (hardware, software, network, people, budget); (4) Project/operational planning — annual operating budget and individual system development plans and schedules.\nNote outputs on each side: business structure (organization, HR, capital, control) and IT structure (application portfolio, data architecture, network architecture, hardware/software platform).\nConclude: the stages screen potential systems so development effort goes to projects that meet stakeholder expectations."
+  },
+  {
+    "id": "610211-q-014",
+    "text": "What are the issues to be considered in decision making process in a complex situation?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q6(a)",
+    "year": 2023,
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "List and explain the six issues from Lec-28: (1) laying the groundwork — anticipating a decision means guessing what will happen as its result; (2) understanding and exploring the complex situation; (3) human additive factors — judgement, bias, experience; (4) preparing the decision process; (5) mechanisms for influencing the complex situation; (6) challenge.\nExpand the mechanisms: structural adaptation, boundary management (controlling/influencing boundaries), absorption (merging two organizations), optimum complexity, simplification, sense-and-response (observe and test), amplification (try several actions to see which succeeds), seeding (nurturing emergent, culture-dependent behaviour).\nExample: a bank deciding on a large loan portfolio during economic uncertainty uses sense-and-response pilots before full rollout."
+  },
+  {
+    "id": "610211-q-015",
+    "text": "Explain Neural Network architecture and explain its role in developing a decision support systems for executive.",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q6(b)",
+    "year": 2023,
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "Define ANN (Lec-25): a neural network is a massively parallel distributed processor made up of simple processing units (PEs) with a natural propensity for storing experimental knowledge and making it available for use.\nArchitecture: input layer (e.g. 3 neurons) -> hidden layer 1 (e.g. 4 PEs) -> hidden layer 2 (e.g. 3 PEs) -> output layer (e.g. 2 neurons); each connection carries a weight, and learning adjusts weights from training data. Draw the layered diagram.\nRole in executive DSS: learns patterns from historical business data to forecast sales, demand, credit risk and market trends; handles unstructured, non-linear problems where no explicit model exists; supports the forward-looking, summarized information executives need; keeps improving as new data arrives.\nExample: an ANN-based DSS predicting loan default probability so an executive can set credit policy."
+  },
+  {
+    "id": "610211-q-016",
+    "text": "Describe the usefulness of business information system in making right decision.",
+    "provenance": "official",
+    "marks": 4,
+    "source": "NU MCSE First Semester Examination 2023, Q6(c)",
+    "year": 2023,
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Define BIS: the integrated information systems covering production/operations, marketing, finance, accounting and human resource management of a business.\nUsefulness: gives each functional manager the right information at the right time instead of forecasts, guesses and luck (the 'information fog'); supports the six strategic objectives — operational excellence, new products/services, customer and supplier intimacy, improved decision making, competitive advantage, survival.\nReal-time market data prevents over/under-production and misallocation of resources.\nExample: sales forecasting in the marketing subsystem tells production how much to schedule, so the company neither overstocks nor loses orders."
+  },
+  {
+    "id": "610211-q-017",
+    "text": "What is knowledge acquisition? Write down its characteristics.",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q7(a)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "Define: knowledge acquisition is the process of extracting, structuring and organizing knowledge from human experts, documents and data so it can be stored in a knowledge base (the first major activity of knowledge management and the foundation of an expert system).\nCharacteristics: (1) expert-driven — interviews and observation of domain experts; (2) iterative — knowledge is refined over repeated sessions; (3) structured representation — rules (if-then), frames or cases; (4) validation — acquired knowledge must be tested against real decisions; (5) continuous — the knowledge base must be updated as the domain changes; (6) it is the known bottleneck of expert system development because expert time is scarce and knowledge is often tacit.\nExample: capturing a senior bank credit officer's loan-approval rules into a rule-oriented DSS."
+  },
+  {
+    "id": "610211-q-018",
+    "text": "Define intelligent agents. What are the main features of intelligent agents?",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q7(b)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "Define: an intelligent agent is a software entity that perceives its environment, acts autonomously on behalf of a user to meet delegated objectives, and uses built-in or learned knowledge — an AI application closely related to expert systems.\nMain features: (1) autonomy — operates without step-by-step human control; (2) reactivity — perceives and responds to changes in its environment; (3) proactiveness/goal-direction — takes initiative to achieve objectives; (4) learning/adaptivity — improves from experience; (5) communication/cooperation with users and other agents; (6) persistence — runs continuously in the background.\nExamples: an email spam-filter agent, a price-monitoring shopping bot, or an agent in an EIS that watches KPIs and alerts the executive on exceptions."
+  },
+  {
+    "id": "610211-q-019",
+    "text": "How strategic information system is developed to meet the expectation of stakeholders?",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q7(c)",
+    "year": 2023,
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Anchor on the definition: system planning and development is the crucial process of defining, designing, testing and deploying a system that meets the needs and expectations of stakeholders.\nSteps in strategic IS planning (Lec-37/38): (a) establish information system goals from the organizational goals, strategy and business plan; (b) elicit and prioritize IS project requirements by interacting with stakeholders; (c) assess IS resources.\nThen align two structures: business structure (organizational structure and policies, human resources, capital, control systems) and IT structure (application portfolio, data architecture, network architecture, hardware/software platform).\nEnvironmental analysis is required — competitive forces and market conditions shape the strategy.\nDevelopment proceeds through investigation, analysis, design, implementation and maintenance, with stakeholder review at each stage so expectations stay met."
+  },
+  {
+    "id": "610211-q-020",
+    "text": "Write short notes (any four): (i) Knowledge Management System (KMS); (ii) Resource Management; (iii) Competitive Forces in Business Management; (iv) Optimization Model; (v) Decision Variables; (vi) Groupware and Groupwork.",
+    "provenance": "official",
+    "marks": 16,
+    "source": "NU MCSE First Semester Examination 2023, Q8",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "KMS: enterprise collaboration tool used with groupware to organize, manage and share diverse business information; activities are acquisition, storage, sharing, application, updating; supports unstructured decisions at every level.\nResource Management: planning, allocating and controlling an organization's resources — people, capital, hardware/software, data — so IS projects and operations meet goals efficiently; ties to ISP resource-allocation stage and ERP's integrated resource view.\nCompetitive Forces: Porter's five — rivalry among competitors, threats of new firms, threats of substitute products/services, organizing (bargaining) power of suppliers, organizing power of customers; countered by cost leadership, differentiation, innovation, growth and alliance strategies.\nOptimization Model: mathematical model to find maxima/minima — the best solution (lowest cost or highest profit) subject to constraints; forms include linear/non-linear functions, network and scheduling problems; core of model-driven DSS.\nDecision Variables: the variables on which the decision/information system depends (e.g. days A and B in the calculator problem, l and w for the rectangle); bounded by constraints and combined in the objective function.\nGroupware and Groupwork: groupware is software that supports groupwork — people working together on a shared task via communication (email, chat), collaboration (shared documents, whiteboards) and coordination (workflow, scheduling); benefits are faster communication, shared knowledge and better group decisions (GDSS)."
+  },
+  {
+    "id": "610211-q-021",
+    "text": "Define Information System and explain its importance.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "Define (O'Brien): an information system is a set of people, procedures and resources that collects, transforms and disseminates information; a computer-based IS uses hardware, software, telecommunications and other IT to turn data resources into information products.\nImportance: supports the six strategic objectives — operational excellence; new products, services and business models; customer and supplier intimacy; improved decision making; competitive advantage; survival (legal record-keeping).\nIt bridges decision makers with technical staff and underpins MIS, DSS, EIS and expert systems.\nExample: Facebook, Google, Amazon are businesses built entirely on information systems."
+  },
+  {
+    "id": "610211-q-022",
+    "text": "What are the benefits of ERP system?",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Define ERP in one line: integrated programs managing a company's vital operations across a multisite, global organization.\nBenefits: improved access to data for operational decision making; elimination of costly, inflexible legacy systems; improvement of work processes through best practices; upgrade of technology infrastructure.\nAdd integration benefits: one shared database across order entry, inventory, payroll, accounting; consistent real-time information for MIS/DSS.\nExplain each benefit with a sentence rather than just listing."
+  },
+  {
+    "id": "610211-q-023",
+    "text": "What are the challenges of ERP system to implement?",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Challenges/disadvantages: (1) expense and time in implementation — ERP projects run for years and cost heavily; (2) difficulty implementing change — staff resist new best-practice processes; (3) difficulty integrating with other systems already in use; (4) risk in using one vendor — lock-in; (5) risk of implementation failure — a failed ERP can halt the whole business.\nAdd practical points: data migration from legacy systems, training needs, customization vs standardization tension.\nConclude: strong project management and top-management commitment are the mitigations."
+  },
+  {
+    "id": "610211-q-024",
+    "text": "List types of Information System and explain.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "Five types with focus: (1) Transaction Processing System — data from business operations, operational level; (2) Management Information System / Information Reporting System — reports for managerial end users, mid level; (3) Decision Support System — interactive decision support for senior level; (4) Executive Information System — critical information for top management; (5) Expert System — knowledge from experts, knowledge-based advice.\nOptionally add the hierarchy diagram: IS splits into Operations IS (TPS, process control, office automation) and Management IS (IRS, DSS, EIS).\nGive one example per type (e.g. ATM transaction log = TPS, loan-approval assistant = DSS)."
+  },
+  {
+    "id": "610211-q-025",
+    "text": "Describe basic structure of a Decision Support System and its components.",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "Draw the schematic (Lec-24): Database, Model base and Knowledge base all feeding a GUI used by the user.\nComponents (Lec-4): hardware resources; software resources; data resources (specialized databases); model resources — a library of mathematical models and analytical techniques stored as programs; people resources — managers, staff and specialists who explore decision alternatives.\nExplain the flow: input -> process (models applied to data) -> output alternatives; the manager studies implications, compares and picks one.\nExample: bank loan DSS — client form data is input, the model evaluates repayment ability, the manager decides."
+  },
+  {
+    "id": "610211-q-026",
+    "text": "What is Decision Support System and how it differ with Information System?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "Define: a DSS is a system that assists in making decisions — it studies alternatives 1..N, their implications, and helps compare and pick one; it uses analytical models, specialized databases, the decision maker's insights and an interactive modeling process.\nDifference: an IS in general collects, transforms and disseminates information (reporting on operations); a DSS specifically supports choosing among alternatives for semi-structured and unstructured problems.\nIS output is information products; DSS output is a recommended decision or ranked alternatives.\nDSS is interactive and model-driven; general IS/MIS is report-driven with pre-specified formats."
+  },
+  {
+    "id": "610211-q-027",
+    "text": "Describe the benefits of Decision Support System.",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "Benefits: (1) supports semi-structured and unstructured decisions that MIS cannot handle; (2) speeds up decision making with interactive what-if analysis; (3) improves decision quality by evaluating many alternatives objectively (e.g. minimum-cost plans); (4) combines data, models and the manager's own judgement; (5) reduces cost of wrong decisions — over/under-production, misallocation; (6) enhances communication because assumptions and models are explicit.\nOne example: the ticket-purchase DSS reduced 5-week travel cost from $2000 to $1600."
+  },
+  {
+    "id": "610211-q-028",
+    "text": "Define Structured, Semi-structured and Unstructured Decisions with an example of each.",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Structured: routine, repetitive decisions with a known procedure — all steps pre-specified; made at operational level; example: inventory control/reordering when stock hits a threshold.\nSemi-structured: partly procedural, partly judgemental; example: credit management, production scheduling, employee performance appraisal, capital budgeting.\nUnstructured: novel, no agreed procedure, relies on judgement and insight; made at strategic level; example: new business planning, mergers and acquisitions, cash management strategy.\nTie to the pyramid: structured -> operational management, semi-structured -> tactical, unstructured -> strategic; DSS mainly targets the top two."
+  },
+  {
+    "id": "610211-q-029",
+    "text": "Describe the basic features of information system of an organization.",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "Components: people, procedures and resources (hardware, software, data, telecommunications) collecting, transforming and disseminating information.\nFeatures by level: operational systems give pre-specified, scheduled, detailed, frequent, historical, internal, narrow-focus information; strategic systems give ad-hoc, unstructured, summarized, forward-looking, external, wide-scope information.\nFunctional coverage: marketing, manufacturing, logistics, personnel, finance and accounting, information processing, top management — each with typical uses (sales forecasting, production planning, inventory control, salary administration, financial analysis, strategic planning).\nManagement reporting alternatives: periodic scheduled reports, exception reports, demand reports/queries, push reporting.\nConclude: a good organizational IS serves every level with the right information characteristics."
+  },
+  {
+    "id": "610211-q-030",
+    "text": "How can computer support to provide semi-structured and unstructured decisions?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "DSS is the answer: computers support these decisions through (1) analytical models — optimization, simulation, what-if; (2) specialized databases and data warehouses; (3) interactive computer-based modeling where the manager's own insight and judgement steer the analysis; (4) knowledge-based tools — expert systems, rule-oriented DSS (if-then), ANN that learn patterns where no model exists; (5) groupware/multi-participant DSS for group judgement.\nContrast: structured decisions are automated outright (MIS/TPS), but semi/unstructured ones need the human in the loop — the computer evaluates alternatives, the manager chooses.\nExample: loan approval — the DSS scores the application, the bank manager makes the final call."
+  },
+  {
+    "id": "610211-q-031",
+    "text": "Explain the usefulness of business information system in making right decision.",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Same theme as NU 2023 Q6(c).\nBIS spans production/operations, marketing, finance, accounting and HRM subsystems, giving each manager timely, accurate functional information.\nWithout it managers operate in an 'information fog' relying on forecasts and luck, causing over/under-production and misallocation; with real-time market data decisions improve.\nLink to the six strategic objectives (operational excellence, new products, intimacy, improved decisions, competitive advantage, survival).\nGive a functional example: budget and cash-management data from the finance subsystem guiding an investment decision."
+  },
+  {
+    "id": "610211-q-032",
+    "text": "What is transaction processing system? Describe the basic components of ERP system.",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "TPS: processes detailed data to update records about fundamental business operations (order entry, inventory control, payroll, accounts payable/receivable, general ledger); activities are capture/process, update databases, produce reports; it feeds MIS and DSS.\nERP components/modules: (1) TPS itself; (2) order processing system; (3) purchasing system; (4) accounting system; (5) production and supply chain management; (6) customer relationship management — marketing, sales, after-sale service, loyalty programs; (7) sales and ordering — recording items, price, quantity, total cost, credit check.\nEmphasize integration: all modules share one database so a sale updates inventory, accounting and production simultaneously.\nMention international issues: language/culture, infrastructure disparities, varying laws and customs."
+  },
+  {
+    "id": "610211-q-033",
+    "text": "What are the types of Information System Planning? Explain with example.",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Four types (Lec-29, business system planning): (1) Strategic planning — long-term policies, objectives and IS strategy aligned to organizational goals; example: deciding to build an ERP over five years; (2) Tactical planning — mid-level plans translating strategy into projects and budgets; example: this year's application portfolio; (3) Operational planning — annual operating budget and individual system development budgets/schedules; example: rolling out a payroll module this quarter; (4) Contingency planning — plans for disasters and disruptions; example: backup data centre and recovery procedures.\nDefine BSP: a method of analyzing, defining and designing the information architecture of organizations.\nConclude: the four horizons keep short-term work aligned with long-term information requirements."
+  },
+  {
+    "id": "610211-q-034",
+    "text": "Describe basic features of strategic decision support system.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "A strategic DSS supports top-management (strategic-level) decisions: new business planning, mergers and acquisitions, site location, company reorganization.\nFeatures: handles unstructured decisions; uses summarized, forward-looking, external, wide-scope information; built on strategic planning inputs (organizational goals, strategy, business plan); aligns business structure with IT structure (application portfolio, data architecture, network architecture, platforms).\nIt supports competitive strategies — cost leadership, differentiation, innovation, growth, alliance — against the five competitive forces.\nExample: a DSS evaluating whether to open a new factory site using cost models and market forecasts."
+  },
+  {
+    "id": "610211-q-035",
+    "text": "Why planning and design are so important in developing an Information System?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Planning (ISP) screens potential systems so resources go to those satisfying short- and long-term information requirements; system planning and development is defined as the crucial process of defining, designing, testing and deploying a system that meets stakeholder needs and expectations.\nWithout planning: wrong projects, budget overruns, systems that miss organizational goals.\nDesign specifies how the system will accomplish the objective of meeting users' information needs — user interface design, data design and process design.\nWithout design: rework, integration failures, poor usability.\nMetrics justify it: project efficiency, customer impact, team impact, business results, preparation for the future."
+  },
+  {
+    "id": "610211-q-036",
+    "text": "What is the difference between Management Information System and Business Information System?",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "MIS: generates reports for mid-level managers to support monitoring and structured decision making; focus is management reporting (periodic, exception, demand, push reports).\nBIS: the umbrella of functional systems running the business itself — production/operations, marketing, finance, accounting, HRM.\nScope: BIS covers all business functions at all three levels (operating, tactical, strategic); MIS is the management-reporting layer that sits on BIS/TPS data.\nPurpose: BIS executes and records business activity; MIS informs managers about it.\nA table with rows for users, purpose, level, output makes this a full-mark answer."
+  },
+  {
+    "id": "610211-q-037",
+    "text": "What are the main difficulties in ERP?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Difficulties: expense and long implementation time; organizational change resistance; integration difficulty with existing/other systems; single-vendor dependence risk; risk of outright implementation failure.\nExpand two or three with reasons: change is hard because ERP imposes best-practice processes that differ from current habits; vendor lock-in makes future costs unpredictable.\nMention data migration and training as practical difficulties.\nKeep this distinct from benefits — the examiner wants problems only."
+  },
+  {
+    "id": "610211-q-038",
+    "text": "What is an expert system?",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "An expert system is a knowledge-based information system: the practical application of AI that captures knowledge from human experts and provides knowledge-based expert advice to end users.\nComponents: knowledge base (facts + if-then rules), inference engine, user interface.\nIt is a result-oriented form of DSS used by top management.\nExample: a medical diagnosis assistant, or a credit-approval adviser encoding a senior banker's rules."
+  },
+  {
+    "id": "610211-q-039",
+    "text": "What is Strategic Information System Planning? How it is developed to meet the expectation of stakeholders?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Define SISP: it formulates policies, objectives and strategies for delivering information services and allocating IS resources; it studies how the IS function contributes to the goals in the organization's strategic plan and requires environmental analysis.\nDevelopment steps: establish IS goals; elicit and prioritize IS project requirements with stakeholders; assess IS resources.\nAlignment: strategic planning (goals, strategy, business plan) drives both business structure (organization, policies, HR, capital, control) and IT structure (application portfolio, data architecture, network architecture, hardware/software platform).\nStakeholder expectations are met by starting from their prioritized requirements, reviewing at each stage, and measuring project efficiency, customer impact and business results."
+  },
+  {
+    "id": "610211-q-040",
+    "text": "What are the functions of executive in an organization? Describe the features of an executive information system.",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "Executive functions (top/strategic management — CEO, CIO, CFO, COO, BOD): strategic planning and resource allocation; setting organizational goals, strategy and business plan; new business planning, mergers and acquisitions, site location; company reorganization; monitoring overall performance and the competitive environment.\nEIS features: critical information for top management; ad-hoc unstructured queries; summarized data with drill-down; forward-looking and trend analysis; external plus internal sources; wide scope; easy graphical dashboards and exception/push reporting.\nConnect the two halves: each executive function maps to an EIS feature that serves it (e.g. strategic planning needs forward-looking, external, wide-scope information)."
+  },
+  {
+    "id": "610211-q-041",
+    "text": "Describe the steps of implementation activities of an Information System.",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Implementation activities (Lec-38 diagram): (1) acquisition of hardware, software and services; (2) software development or modification; (3) end-user training; (4) system documentation; (5) conversion to the new system.\nConversion strategies: parallel (old and new run together), pilot (one site first), phased (module by module), plunge/direct cutover (switch at once) — mention risk trade-offs: parallel is safest but costliest, plunge is cheapest but riskiest.\nPlace implementation inside the wider development cycle: investigation, analysis, design, implementation, maintenance and review."
+  },
+  {
+    "id": "610211-q-042",
+    "text": "How information system help plan production in an industry?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Manufacturing functional subsystem of MIS: production planning and scheduling, cost control analysis; logistics subsystem: purchasing, inventories, distribution.\nERP roots: MRP tied together production planning, inventory control and purchasing; ERP integrates them enterprise-wide with sales orders driving production.\nDSS/optimization: LP models decide how many days/units each factory runs for minimum cost (calculator problem) or maximum profit (carpenter, RMC chemical problems).\nComputer-aided engineering/manufacturing and material requirement planning support the shop floor.\nResult: production matches real demand — no over/under-production, lower inventory, on-time delivery."
+  },
+  {
+    "id": "610211-q-043",
+    "text": "What are the components of Information System Planning? Explain with example.",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Components: (1) IS goals derived from organizational goals, strategy and business plan; (2) assessment of current and projected information requirements; (3) prioritized portfolio of IS projects (elicited from stakeholders); (4) resource assessment and allocation — hardware, software, network, people, budget; (5) budgets and schedules — annual operating budget plus individual development budgets; (6) the twin outputs: business structure and IT structure (application portfolio, data architecture, network architecture, platform).\nExample: a university planning a student-information system sets the goal (digitize records), gathers requirements from registrars and students, prioritizes modules, allocates servers and staff, and budgets a phased rollout."
+  },
+  {
+    "id": "610211-q-044",
+    "text": "What are the major functionalities of a Business Information System? Explain.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Five functional pillars (Lec-26): (1) Production/operations — computer-aided engineering and manufacturing, material requirement planning; (2) Marketing — advertising, market research, sales forecasting, sales management; (3) Finance — budgeting, cash management, financial requirement analysis; (4) Accounting — accounts payable/receivable, payroll, tax; (5) Human resource management — personnel records, employee skills inventory, training and development analysis.\nAll five run at three levels: operating, tactical, strategic.\nExplain each pillar with one concrete task; note they share data through the DBMS so decisions in one function see the others' data."
+  },
+  {
+    "id": "610211-q-045",
+    "text": "How do Decision Support System can benefit Supply Chain Management development in business?",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "supply-chain-and-resource-management",
+    "answerOutline": "Same theme as NU 2023 Q5(a) second part.\nDSS operates on SCM's three verticals — strategic, tactical, execution — and its three decision phases: supply chain strategy/design, planning, operation.\nData-driven DSS (supply chain analytics) improves visibility, manages volatility (responsiveness to demand), reduces functional cost, and makes the chain robust and smart.\nOptimization models schedule sourcing, making, delivery and returns for least cost; network/transport models pick routes (shortest-route dynamic programming example, Lec-22).\nResult: higher supply chain value — bigger gap between customer worth and chain effort — hence higher profitability."
+  },
+  {
+    "id": "610211-q-046",
+    "text": "How an Information System is developed?",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "System development steps (Lec-27): (1) system investigation — feasibility and problem definition; (2) system analysis — study existing system and requirements; (3) system design — user interface design, data design, process design; (4) system implementation — hardware/software acquisition, development, training, documentation, conversion (parallel/pilot/phased/plunge); (5) system maintenance and review.\nDescribe each stage in 2-3 sentences with its deliverable.\nAdd security, privacy and ethical issues plus control measures as ongoing concerns.\nClose with evaluation metrics: project efficiency, customer impact, team impact, business results, future readiness."
+  },
+  {
+    "id": "610211-q-047",
+    "text": "What are decision variables? Explain.",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Decision variables are the variables on which the decision/information system depends — the quantities the decision maker controls.\nThey appear with constraints (limits on the variables) and the objective function (what to maximize/minimize).\nExamples from lectures: l and w for rectangle area (max A = l*w with 0<=l,w<=6); l, s for the carpenter (profit 50l+20s, 6l+2s<=24, l>=2, s>=3); A and B days for the calculator factories (cost 60000A+45000B).\nChoosing the right decision variables is the first step of formulating any optimization-based DSS."
+  },
+  {
+    "id": "610211-q-048",
+    "text": "Explain what is a Neural Network based Decision Support System?",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "Define ANN: a massively parallel distributed processor of simple processing elements that stores experimental knowledge and makes it available for use.\nArchitecture: input layer -> hidden layers of PEs -> output layer; weighted connections trained on historical data (draw the 3-4-3-2 diagram from Lec-25).\nAn ANN-based DSS replaces or supplements the model base: instead of an explicit mathematical model, the network learns the input-output relationship from past decisions.\nSuited to unstructured problems — forecasting, credit risk, pattern recognition — where rules cannot be written down.\nDevelopment: analyze the existing system, design/train the model, optimize, choose platform, program, test, finalize.\nStrengths: learns and adapts; limitation: needs lots of data and its reasoning is opaque."
+  },
+  {
+    "id": "610211-q-049",
+    "text": "An industry produces two models of calculator at 2 different factories (A and B) in Gazipur, in Bangladesh. Factory A can produce 140 scientific calculators and 25 graphing calculators per day. Factory B can produce 6 scientific calculators and 90 graphing calculators per day. It costs Tk 60,000 per day to operate Factory A and Tk 45,000 to operate Factory B. The company needs to produce 400 scientific and 340 graphing calculators for a big order. Plan, design and develop a program by using any high-level language to support to take decision for finding the minimum cost to produce this order.",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "Identical to NU 2023 Q3(b) — practice the full pipeline.\nFormulate: variables A, B (days); constraints 140A+6B>=400, 25A+90B>=340, A,B>=0; objective min 60000A+45000B.\nDesign the program: nested loops over feasible integer day ranges, feasibility test, running minimum.\nWrite clean Java/C code and show sample output (optimal A, B, minimum cost).\nExplain how the program is a model-driven DSS: the manager can change demand or costs and re-run for what-if analysis."
+  },
+  {
+    "id": "610211-q-050",
+    "text": "Mention 3 environments that are used for developing Decision Support System.",
+    "provenance": "suggestion",
+    "marks": 3,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "A DSS may be developed in environments that support data storage, data analysis, solution-method development and a GUI.\nThree environments: (1) spreadsheet environment — e.g. Microsoft Excel with macros; (2) relational database environment — SQL/MySQL/Oracle with wide query, data mining and warehousing facility; (3) programming-language environment — e.g. Java for custom optimization programs.\nBonus mention: expert-system shells and ANN frameworks as knowledge-based environments."
+  },
+  {
+    "id": "610211-q-051",
+    "text": "How Information System affects in Business performance?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Frame with the six strategic business objectives firms invest in IS for: operational excellence (efficiency -> profitability); new products, services and business models (Apple's iPod/iTunes transformation); customer and supplier intimacy (returning customers, better supplier inputs); improved decision making (real-time data replaces guesses, preventing over/under-production); competitive advantage (doing things better than competitors); survival (legal record-keeping duties).\nAdd performance metrics organizations track: project efficiency, customer impact, business results (ROI, market share), future readiness.\nConclude: IS is now the platform of business performance — firms like Amazon and Google are IS-driven businesses."
+  },
+  {
+    "id": "610211-q-052",
+    "text": "What is Optimization model? Explain its use in planning, developing a Decision Support System.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "Define: optimization is the theory of finding optimal points — the best solution (maxima or minima) for a given problem: lowest cost or highest profit, subject to constraints.\nModel families: mathematical models (linear functions like opt f(x)=x1+x2 with constraints; non-linear with local/global maxima-minima, e.g. f(x)=3x^2-6x-9 critical points); network models (transport-destination, shortest route); analytical models; dynamic programming for multi-stage decisions.\nUse in DSS: the optimization model is the heart of the model base — decision variables + constraints + objective function; the DSS runs the model to rank alternatives.\nExamples: ticket-buying options ($2000 vs $1880 vs $1600), carpenter's max profit, calculator factories' min cost."
+  },
+  {
+    "id": "610211-q-053",
+    "text": "What are the types of Decisions considered in developing Decision Support System? Explain with example.",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Types by structure: structured (procedural, operational — inventory control), semi-structured (mixed — credit management, production scheduling, capital budgeting), unstructured (judgement-based, strategic — new business planning, mergers).\nTypes by level: operational, tactical and strategic management decisions (the pyramid).\nDSS targets mainly semi-structured and unstructured decisions; structured ones are automated by MIS/TPS.\nExample: a DSS helps a bank manager (semi-structured loan decision) but a reorder point is fully automated (structured).\nAlso mention programmed vs non-programmed decisions from the mid-term MCQs: programmed = routine and non-complex; non-programmed = made by top management."
+  },
+  {
+    "id": "610211-q-054",
+    "text": "What is the relationship between business growth and Information System? Explain.",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Growth strategy is one of the five competitive strategies: expanding a company's capabilities — and IS is its main enabler.\nIS drives growth via the six strategic objectives: efficiency frees capital, new IT-based products open markets (Apple/iTunes model), customer intimacy raises repeat business, better decisions avoid waste.\nBusiness development planning (Lec-30) — deliberate planning for future growth, setting the foundation of scalability — depends on IS for situation analysis data (SWOT, KPIs, CPA, customer history).\nConversely, growth demands bigger IS: more transactions push firms from manual systems to TPS to ERP.\nConclude: growth and IS reinforce each other — IS enables scale, and scale justifies IS investment."
+  },
+  {
+    "id": "610211-q-055",
+    "text": "How information system can add value to Supply Chain?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "supply-chain-and-resource-management",
+    "answerOutline": "Same as NU 2023 Q3(a) — prepare it fully.\nDefine supply chain and supply chain value (worth to customer minus chain effort; correlated with profitability).\nIS contributions: bidirectional flow of information, products and funds; visibility across supplier-manufacturer-wholesaler-retailer-customer; volatility management; functional cost reduction; supply chain analytics and data-driven DSS.\nCover the three decision phases: strategy/design, planning, operation.\nUse a diagram of the chain with information/product/fund arrows for extra marks."
+  },
+  {
+    "id": "610211-q-056",
+    "text": "What is business development planning? And what are the factors to be considered in situation analysis?",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Business development planning (Lec-30): deliberate planning for future growth and expansion; setting the foundation of scalability; formal identification of business goals; identifying opportunities; defining how goals will be achieved; gaining a clear picture of where you are now, where you want to go, and how you will get there.\nSituation analysis: gathering external and internal information for the plan.\nExternal factors: environment, economy, industry, competitors.\nInternal factors: employees, turnover, profits, cost per acquisition (CPA), longevity, satisfaction, customers (who they are, how long, what they purchased, repeat levels), current advantages and problems.\nTools: SWOT, KPIs, process mapping."
+  },
+  {
+    "id": "610211-q-057",
+    "text": "What are the issues to be considered in decision making process in a complex situation?",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Same as NU 2023 Q6(a) — a repeated favourite.\nSix issues: laying the groundwork (anticipation = a guess about outcomes); understanding and exploring the complex situation; human additive factors; preparing the decision process; mechanisms for influencing the complex situation; challenge.\nMechanisms in detail: structural adaptation, boundary management, absorption (merger), optimum complexity, simplification, sense-and-response, amplification, seeding.\nOne applied example turns a list answer into an explained answer."
+  },
+  {
+    "id": "610211-q-058",
+    "text": "Explain Neural Network architecture and explain its role in developing a decision support system for Executive.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "Same as NU 2023 Q6(b).\nDefinition: massively parallel distributed processor of simple units storing experimental knowledge.\nArchitecture: input layer, hidden layers of processing elements, output layer; weighted, trainable connections — draw the 3-4-3-2 figure.\nExecutive role: forecasts and pattern recognition for unstructured, forward-looking strategic decisions; learns from historical enterprise data; complements EIS dashboards with predictions.\nExample: predicting market demand or credit default for policy setting."
+  },
+  {
+    "id": "610211-q-059",
+    "text": "Write the importance of Information System for developing Decision Support System.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "DSS is built on top of the organization's IS: TPS/ERP supply the transaction data, MIS supplies structured reports, databases supply the specialized data resources.\nThe IS pyramid shows the dependency chain: data -> information -> report -> shared information -> future environment -> DSS for executive (Lec-3).\nIS components (hardware, software, data, telecom, people) are exactly the resources a DSS needs, plus a model base.\nWithout reliable IS, DSS inputs are wrong — garbage in, garbage out — so decision quality collapses.\nExample: a loan DSS is only as good as the customer transaction history the bank's IS maintains."
+  },
+  {
+    "id": "610211-q-060",
+    "text": "Explain with example the spreadsheet based Decision Support System.",
+    "provenance": "suggestion",
+    "marks": 9,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "Same as NU 2023 Q2(a).\nDefinition: DSS developed in a spreadsheet environment with programming-language enhancement; user reaches data sources, models and domain knowledge through an easy GUI.\nSchematic: database + model base + knowledge base -> GUI -> user.\nSix development guidelines: application overview/model development, worksheets, user interface, procedures, resolve options, testing and packaging.\nBenefits vs database-oriented DSS: simple and unique, easy performance monitoring and comparison, but limited query facility.\nExcel what-if example (e.g. calculator-cost sheet) seals the marks."
+  },
+  {
+    "id": "610211-q-061",
+    "text": "Define ERP System. Mentioned the benefits and challenges of ERP system.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Same as NU 2023 Q4(a) — asked verbatim in the suggestions too.\nDefinition: set of integrated programs managing vital business operations for a multisite, global organization; evolved from MRP, boosted by Y2K upgrades.\nBenefits: data access for decisions, legacy elimination, best-practice processes, technology upgrade.\nChallenges: cost/time, change management, integration difficulty, single-vendor risk, failure risk.\nOne-line history and one example vendor (SAP/Oracle) add polish."
+  },
+  {
+    "id": "610211-q-062",
+    "text": "Explain Transaction Processing System and its Life Cycle as developed in ERP System.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "Same as NU 2023 Q4(b).\nTPS definition, examples (order entry, inventory, payroll, ledger) and three activities (capture/process, update databases, report).\nLife cycle diagram: original data -> data collection -> data editing -> bad data to data correction (loop) / good data -> data manipulation -> data storage -> TPS reports and document production.\nExplain each stage briefly and stress ERP integration: one shared database updated by every transaction."
+  },
+  {
+    "id": "610211-q-063",
+    "text": "Define the stages of Information System Planning Model.",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Same as NU 2023 Q5(c).\nStages: strategic planning (goals, strategy, business plan -> IS goals); information requirements analysis (current and projected needs, prioritized projects); resource allocation (hardware, software, people, budget); project planning (annual operating budget, individual development budgets and schedules).\nMention ISP's origin (IBM structured approach) and its purpose: satisfying short- and long-term information requirements.\nA simple stage diagram earns presentation credit."
+  },
+  {
+    "id": "610211-q-064",
+    "text": "Define Business Information System and its characteristics.",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Define: BIS is the set of information systems supporting a business's functional areas — production/operations, marketing, finance, accounting and human resource management.\nCharacteristics: operates at three levels (operating, tactical, strategic); supports routine day-to-day activities and adds value to products and services (basic principle, Lec-33); integrates functions through a shared DBMS; extends to e-commerce and mobile commerce transactions; feeds MIS reporting and DSS analysis.\nExample: sales forecasting (marketing) driving production planning (manufacturing) through shared data."
+  },
+  {
+    "id": "610211-q-065",
+    "text": "Describe with example how an information system is developed for management.",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Walk the development cycle with a management example (e.g. an MIS for a health care clinic that automates patient records into a central database — the BRAC clinic example, Lec-35).\nSteps: investigation (what reports do managers need?), analysis (current manual process), design (UI, data, process design), implementation (acquire hardware/software, develop, train users, document, convert — pilot one clinic first), maintenance and review.\nShow the management layers served: procedural systems for procedure-based work, support systems for knowledge-based work; CIO/CEO/CFO oversight.\nEvaluate with the five metrics: efficiency, customer impact, team impact, business results, future readiness."
+  },
+  {
+    "id": "610211-q-066",
+    "text": "Write short notes (any four): (i) Knowledge Management System (KMS); (ii) Expert System; (iii) Artificial Neural Network (ANN) in making decision; (iv) Competitive forces in Business Management; (v) Resource Management; (vi) Supply Chain Management (SCM).",
+    "provenance": "suggestion",
+    "marks": 16,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "KMS: groupware-based tool to organize, manage and share business information; activities: acquire, store, share, apply, update.\nExpert System: knowledge-based IS, practical AI application; knowledge base + inference engine + UI; expert advice for end users; result-oriented DSS.\nANN in decision making: parallel distributed processor of PEs storing experimental knowledge; layered architecture; learns patterns for forecasting/classification where explicit models fail.\nCompetitive forces: rivalry, new entrants, substitutes, supplier power, customer power; met with cost leadership, differentiation, innovation, growth, alliance strategies.\nResource Management: planning, allocating and controlling people, capital, IT and data resources; ISP's resource-allocation stage; ERP integrates it.\nSCM: managing the five stages — planning/operational, sourcing, making, delivery, returns; integrates demand and supply; flows of information, products and funds in both directions."
+  },
+  {
+    "id": "610211-q-067",
+    "text": "Describe Groupware and group work.",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "Groupwork: two or more people jointly performing a task toward a common goal — increasingly distributed across places and time zones.\nGroupware: software designed to support groupwork — communication, collaboration and coordination among group members.\nCover the three C's with examples: communication (email, messaging, video conferencing), collaboration (shared documents, whiteboards, wikis), coordination (workflow, group calendars, project management).\nRelate to the course: multi-participant/compound DSS and GDSS support group decision making; KM runs on groupware packages.\nBenefits: faster communication, shared knowledge, participation of remote members, better and more accepted group decisions."
+  },
+  {
+    "id": "610211-q-068",
+    "text": "What is Groupware? Give examples.",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "Definition: groupware is software that supports groups of people working together on a common task by providing communication, collaboration and coordination facilities.\nExamples: email and messaging (Outlook, WhatsApp groups), video conferencing (Zoom, Teams, Google Meet), shared documents (Google Docs, SharePoint), workflow and scheduling tools (Trello, group calendars), Lotus Notes as the classic example.\nOne line on why: it removes time and place barriers for groupwork."
+  },
+  {
+    "id": "610211-q-069",
+    "text": "What are the types of groupware? Explain with example.",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "Classify by the time/place matrix: (1) same time, same place — electronic meeting rooms, GDSS decision rooms; (2) same time, different place (synchronous) — video conferencing, chat, shared whiteboards; (3) different time, same place — shared office kiosks, shift-handover systems; (4) different time, different place (asynchronous) — email, discussion forums, workflow systems, wikis.\nAlternative functional classification: communication tools, collaboration tools, coordination tools.\nGive one concrete product per cell; note GDSS as the decision-focused type."
+  },
+  {
+    "id": "610211-q-070",
+    "text": "What are the applications of Groupware?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "Applications: (1) electronic communication — email, instant messaging, video conferencing; (2) document sharing and co-authoring; (3) group scheduling and calendaring; (4) workflow management — routing forms and approvals; (5) knowledge management — organizing and sharing business information across the enterprise; (6) group decision support (GDSS) — brainstorming, voting, ranking alternatives in meetings; (7) project management and task coordination for distributed teams.\nFor each, one sentence on the business value (speed, participation, audit trail)."
+  },
+  {
+    "id": "610211-q-071",
+    "text": "Why groupware is important? What are the benefits of groupware?",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "Benefits: (1) enables groupwork across time zones and locations — no travel needed; (2) faster, recorded communication; (3) shared knowledge base — supports knowledge management; (4) better group decisions — more alternatives generated, anonymous input reduces dominance (GDSS); (5) coordination of workflow reduces delays and errors; (6) cost savings on meetings and paperwork.\nConclude: modern organizations are distributed, so groupware is the infrastructure of collaboration."
+  }
+]

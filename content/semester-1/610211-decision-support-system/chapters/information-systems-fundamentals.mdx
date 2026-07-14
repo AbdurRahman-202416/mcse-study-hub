@@ -2,29 +2,202 @@
 title: Information Systems Fundamentals
 slug: information-systems-fundamentals
 order: 1
-description: What an information system is, its components, and why it matters for decision making.
+description: What an information system is, the five resources it is built from, the five types of IS used in business, and how IS grew from 1950s data processing into today's networked e-business.
 objectives:
-  - Define an information system and its components
-  - Explain the role of IS in business decision making
+  - Define an information system and identify its five resource components
+  - List the five types of information system and state the focus of each
+  - Trace the history of information systems in business from the 1950s to the e-business era
+  - Differentiate MIS from DSS by purpose, and MIS from business information systems
+  - Explain how information systems affect business performance and business growth
 prerequisites: []
-tags: [information-system, fundamentals]
+tags: [information-system, tps, mis, eis, dss, expert-system, is-history]
 sources:
   - type: teacher-notes
     citation: DSS class lecture notes (Lec-1, Lec-2), MCSE 610211
+  - type: reference-book
+    citation: James A. O'Brien — Introduction to Information Systems, 8th Edition
   - type: official-syllabus
     citation: NU MCSE Syllabus 2021–22, Course 610211
 ---
 
-## What is an Information System?
+Everything in this course — decision support systems, ERP, supply chain analytics — sits on one base idea: the information system. Almost every DSS exam paper opens with a question from this chapter ("Define information system", "List the types of information system"), so mastering it buys you easy marks. It also gives you the vocabulary (TPS, MIS, EIS, DSS, expert system) that every later chapter reuses.
 
-An information system is a set of people, procedures and resources that
-collects, transforms and disseminates information.
+## In simple terms
 
-### Components
+An information system (IS) is the nervous system of a business. Just as your nerves collect signals from your skin, carry them to the brain, and send instructions back to your muscles, an IS collects raw facts (data) from daily business activity, transforms them into meaningful information, and delivers that information to the people who must act on it. Different "nerve endings" serve different people: cashiers need transaction records, managers need reports, and the managing director needs a one-page picture of the whole company. <Bn>ইনফরমেশন সিস্টেম হলো ব্যবসার স্নায়ুতন্ত্রের মতো — এটি প্রতিদিনের কাঁচা ডেটা সংগ্রহ করে, প্রক্রিয়া করে অর্থবহ তথ্যে রূপান্তরিত করে, এবং সঠিক মানুষের কাছে সঠিক সময়ে পৌঁছে দেয়।</Bn>
 
-People, hardware, software, data and networks.
+## What is an information system?
 
-## Why it matters
+The course follows O'Brien's definition, which the teacher quotes directly in Lecture 2:
 
-Placeholder fixture body used by loader tests until Task 15 replaces it with
-the full chapter.
+<Definition term="Information System">A set of people, procedures, and resources that collects, transforms, and disseminates information in an organization. A computer-based information system uses hardware, software, telecommunications, and other forms of information technology (IT) to transform data resources into a variety of information products.</Definition>
+
+Notice the three verbs — **collect, transform, disseminate**. They describe the classic input → process → output pattern: data goes in, processing turns it into information, and the information products (reports, screens, alerts, documents) go out to end users. Notice also that an IS is *not only computers*: people and procedures are part of the definition. A paper-based accounts ledger with clerks following fixed rules is an information system too. When computers do the transforming, we call it a **computer-based information system (CBIS)** — the kind this course cares about.
+
+### The five components (resources) of an IS
+
+Every information system, from a shop's billing PC to Amazon's global platform, is built from the same five resources:
+
+| Component | What it includes | Example |
+|---|---|---|
+| **People** | End users who consume information, and IS specialists who build and run the system | Bank officers, system analysts, programmers |
+| **Hardware** | Physical machines and media | Servers, PCs, smartphones, routers, paper forms |
+| **Software** | Programs and procedures (both machine instructions and human operating instructions) | Operating systems, ERP packages, a bank's loan-processing manual |
+| **Data** | Data and knowledge bases — the raw material | Customer records, product databases, business rules |
+| **Network** | Communication media and network support that connect everything | Internet, LAN, mobile networks |
+
+## The five types of information system
+
+Lecture 2 lists five types of IS, arranged roughly by the level of management they serve — from the operating floor to the boardroom.
+
+<Definition term="Transaction Processing System">An information system that records and processes the routine transactions of daily business operation — sales, purchases, payments, payroll — at the operational level. A TPS answers questions like "did the transaction happen or not?" and produces the raw data that all higher-level systems depend on.</Definition>
+
+<Definition term="Management Information System">An information system that generates pre-specified, regular reports for managers — typically mid-level management — to support the monitoring and control of business operations and the making of structured decisions.</Definition>
+
+<Definition term="Executive Information System">An information system that supplies critical, highly summarized information to top management (executives) in an easy-to-read form such as dashboards, so they can watch overall business performance and strategic factors at a glance.</Definition>
+
+A **Decision Support System (DSS)** — the subject of this whole course — is an interactive tool used by senior executives and managers to explore alternatives and meet a decision objective. It supports semi-structured and unstructured decisions rather than printing fixed reports (a full treatment comes in the DSS chapters).
+
+<Definition term="Expert System">A knowledge-based information system that captures the knowledge of human experts as rules and facts, and then gives expert advice or acts as an expert consultant to end users. The expert system is the most practical business application of artificial intelligence (AI).</Definition>
+
+The teacher's comparison table from Lecture 2 is a favourite exam answer — reproduce it exactly:
+
+| Type of information system | Focus | Typical user |
+|---|---|---|
+| Expert System | **Knowledge** from experts | Top management, specialist end users |
+| Decision Support System | **Decisions** from interactive support | Senior executives, managers, analysts |
+| Executive Information System | **Information** for top management | Top executives (CEO, directors) |
+| Information Reporting System | **Information** for managerial end users | Middle managers |
+| Transaction Processing System | **Data** from business operation | Operating-level staff |
+
+<Callout variant="note" title="IRS and MIS — two names, one idea">
+The notes use *Information Reporting System (IRS)* in the comparison table and *Management Information System (MIS)* in the list of five types. IRS is O'Brien's older, narrower name for the reporting side of MIS. In an exam answer, treat "information reporting system" as the report-generating role of MIS — do not present them as two unrelated systems.
+</Callout>
+
+O'Brien organizes all of these into a family tree with two big branches: **operations support systems** (which process the business's daily work) and **management support systems** (which help managers decide).
+
+<Mermaid caption="Classification of information systems (from the Lecture 2 'Information System in Detail' diagram)." chart={`flowchart TD
+    IS[Information systems] --> OSS[Operations support systems]
+    IS --> MSS[Management support systems]
+    OSS --> TPS[Transaction processing systems]
+    OSS --> PCS[Process control systems]
+    OSS --> OAS[Office automation systems]
+    MSS --> IRS[Information reporting systems / MIS]
+    MSS --> DSS[Decision support systems]
+    MSS --> EIS[Executive information systems]
+`} />
+
+The diagram shows that TPS, process control, and office automation systems keep operations running, while reporting systems, DSS, and EIS serve management. This split matters for NU 2023 Q1(a), which asks *which type of IS is most relevant in DSS*: the management support branch is where DSS lives, and among the others the **TPS is the most essential feeder**, because without transaction data there is nothing for a DSS to analyze — while the **expert system** is the DSS's closest cousin, adding stored knowledge to interactive decision support.
+
+## How information systems evolved in business
+
+The roles of IS expanded decade by decade. Each era *added* a new role — it did not replace the old ones; a modern company still runs all five layers at once.
+
+<Mermaid caption="Five eras in the history of information systems in business management." chart={`timeline
+    title The expanding roles of information systems
+    1950s to 1960s : Data processing - electronic transaction processing, record keeping, traditional accounting applications
+    1960s to 1970s : Management reporting - MIS producing pre-specified reports to support decision making
+    1970s to 1980s : Decision support - interactive, ad-hoc DSS for the managerial decision-making process
+    1980s to 1990s : Strategic and end-user support - end-user computing, EIS, expert systems, strategic information systems
+    1990s to 2000s : Electronic business and commerce - internet-worked, networked e-business enterprises
+`} />
+
+Reading the timeline era by era:
+
+1. **Data processing (1950s–1960s).** Computers did clerical work: electronic transaction processing, record keeping, and traditional accounting applications.
+2. **Management reporting (1960s–1970s).** MIS emerged, producing management reports of *pre-specified* information to support decision making.
+3. **Decision support (1970s–1980s).** DSS appeared, giving *interactive and ad-hoc* support for the managerial decision-making process — the manager could now ask new questions, not just read fixed reports.
+4. **Strategic and end-user support (1980s–1990s).** Four things arrived together: end-user computing systems (users building their own tools), executive information systems (critical information for top management), expert systems (knowledge-based expert advice for end users), and strategic information systems (strategic products and services for competitive advantage).
+5. **Electronic business and commerce (1990s–2000s and onwards).** The internet turned firms into networked e-business enterprises — web-based operations, e-commerce with customers and suppliers, and enterprise-wide systems such as ERP.
+
+## Why information systems matter to business
+
+Firms invest heavily in IS because it serves six strategic business objectives (Lecture 29):
+
+1. **Operational excellence** — IS improves the efficiency of operations, which drives higher profitability.
+2. **New products, services, and business models** — Apple turned music distribution from vinyl, tapes, and CDs into a legal online model built on the iPod, iTunes, iPad, and iPhone.
+3. **Customer and supplier intimacy** — when a business really knows its customers and serves them well, they return and buy more; engaged suppliers provide better inputs.
+4. **Improved decision making** — without IS, managers work in an "information fog", relying on forecasts, best guesses, and luck; IS gives them real-time data from the marketplace.
+5. **Competitive advantage** — doing things better and faster than competitors adds up to higher sales and profits that rivals cannot match.
+6. **Survival** — many laws and regulations force companies to keep digital records; a firm without IS may simply be unable to operate legally or keep pace with an industry standard (no bank today can survive without online banking).
+
+## MIS versus DSS — the purpose difference
+
+NU 2023 Q1(b) asks you to differentiate MIS and DSS *based on purpose*. The one-line answer from Lecture 4: **a DSS deals mostly with unstructured or semi-structured decisions, while MIS deals with structured decisions.**
+
+| Basis | Management Information System | Decision Support System |
+|---|---|---|
+| Purpose | Provide pre-specified reports so managers can *monitor and control* operations | Interactively *support a specific decision* being made right now |
+| Decision type | Structured, routine decisions | Semi-structured and unstructured decisions |
+| Information form | Periodic, scheduled, fixed-format reports | Ad-hoc queries, what-if analysis, interactive responses |
+| Support style | Indirect — the manager reads the report, then decides | Direct — the manager works *with* the system, using analytical models, specialized databases, and personal judgement |
+| Timing | Historical, after the fact | Present and forward-looking |
+
+## MIS versus business information systems
+
+Do not confuse MIS with a **business information system (BIS)** — a 2025 suggestion question. A BIS is any IS organized around a *business function*: marketing (advertising, market research, sales forecasting), production/operations (computer-aided manufacturing, material requirements planning), finance (budgets, cash management), accounting (accounts payable/receivable, payroll, tax), and human resource management (personnel records, training analysis). BIS answers "*which department* does this system serve?" MIS, by contrast, is defined by *management level and purpose* — generating reports so managers can plan and control, cutting across all departments. In short: BIS is a functional slice of the organization's systems; MIS is a managerial layer that sits on top of those functional systems and summarizes them for decision makers.
+
+## Information systems, business performance, and growth
+
+**How IS affects business performance.** IS raises performance through every objective listed above: faster and cheaper operations, fewer errors than manual processing, real-time visibility (so managers avoid over- or under-production and misallocation of resources), quicker response to customers and suppliers, and better decisions at every level. Performance metrics that IS directly improves include project efficiency (time and budget), customer satisfaction and loyalty, and business results such as return on investment and market share.
+
+**The relationship between business growth and IS is two-way.** In one direction, growth *demands* IS: as a firm grows, transaction volume explodes, departments multiply, and manual coordination breaks down — the firm is pushed toward integrated systems such as ERP. In the other direction, IS *enables* growth: O'Brien lists **growth strategy** (expanding a company's capabilities into new products, regions, and markets) as one of the five competitive strategies that IS supports, and e-commerce lets even a small firm sell nationally overnight. A company that grows without growing its IS chokes on its own paperwork; a company that invests in IS creates the capacity to grow further. <Bn>ব্যবসা বাড়লে IS দরকার হয়, আবার ভালো IS থাকলে ব্যবসা আরও বাড়তে পারে — সম্পর্কটা দুই দিকের।</Bn>
+
+## Real-life example
+
+Take a garments manufacturer in Gazipur with 3,000 workers. Its **TPS** records every cutting, sewing, and shipment transaction and runs the monthly payroll. Its **MIS** turns that transaction data into pre-specified reports — line-wise production versus target, wastage percentage, absenteeism — that unit managers read every Monday. The managing director never opens those reports; her **EIS** dashboard shows just five numbers: order book, on-time delivery rate, cost per piece, cash position, and factory utilization. When a European buyer offers a huge order at a 12% discount, no fixed report can answer "should we accept?" — the commercial team uses a **DSS** (a spreadsheet model of capacity, overtime cost, and fabric prices) to run what-if scenarios interactively. And in the washing section, an **expert system** encodes a retired dye-master's knowledge: enter the fabric type and defect, and it suggests the corrective recipe. Five systems, one factory — each type serving a different level and focus.
+
+## Key points
+
+<KeyPoints>
+
+- An information system is a set of **people, procedures, and resources** that **collects, transforms, and disseminates** information; a computer-based IS uses hardware, software, and telecommunications to turn data into information products (O'Brien).
+- The five components of any IS: **people, hardware, software, data, network**.
+- Five types of IS: **TPS** (data from business operation), **MIS/IRS** (information for managerial end users), **EIS** (information for top management), **DSS** (decisions from interactive support), **Expert System** (knowledge from experts).
+- History = five eras: **data processing (1950s–60s) → management reporting (1960s–70s) → decision support (1970s–80s) → strategic & end-user support (1980s–90s) → e-business/networked enterprise (1990s–2000s)**.
+- IS matters for six strategic objectives: operational excellence, new products/services/models, customer & supplier intimacy, improved decision making, competitive advantage, survival.
+- **MIS vs DSS purpose**: MIS gives pre-specified reports for structured decisions; DSS gives interactive, ad-hoc support for semi-structured and unstructured decisions.
+- **MIS vs BIS**: BIS is organized by business function (marketing, finance, HRM…); MIS is organized by management level and reporting purpose.
+- Business growth and IS reinforce each other: growth demands bigger IS (e.g., ERP), and IS capacity enables further growth.
+
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+
+- Writing "an information system is a computer system." The definition starts with **people and procedures**; computers only appear in the *computer-based* IS. Leaving out people/procedures loses marks on the definition question.
+- Listing only 3–4 components. There are **five**: people, hardware, software, data, network — students most often forget **network**.
+- Treating Information Reporting System and MIS as two different types in the same list — the examiner reads this as confusion, not extra knowledge.
+- Swapping the focus column: saying EIS gives "knowledge" or expert systems give "summarized information". Memorize the pairs: ES→knowledge, DSS→decisions, EIS→top-management information, IRS→managerial information, TPS→operational data.
+- Mixing up the history order or decades — the eras go DP → MR → DSS → strategic/end-user → e-business, shifting one decade each time from the 1950s.
+- Answering "MIS vs DSS" with technology differences only. The 2023 question asks about **purpose**: reports for structured decisions versus interactive support for semi-/unstructured decisions.
+
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+
+- **IS** = people + procedures + resources that *collect, transform, disseminate* information.
+- **5 components**: People, Hardware, Software, Data, Network (mnemonic: **PHSDN — "Please Handle Systems Data Nicely"**).
+- **5 types & focus**: TPS→data, MIS/IRS→managerial information, EIS→top-management information, DSS→interactive decisions, ES→expert knowledge.
+- **5 eras**: 50s data processing → 60s management reporting → 70s decision support → 80s strategic/end-user (EIS, ES, SIS) → 90s e-business.
+- **6 reasons IS matters**: excellence, new products, intimacy, decisions, advantage, survival.
+- **MIS vs DSS**: pre-specified reports vs interactive ad-hoc; structured vs semi/unstructured.
+- **MIS vs BIS**: management layer vs functional (marketing/finance/HR) systems.
+- **Growth ↔ IS**: growth needs IS (ERP), IS enables growth (e-commerce, growth strategy).
+
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter directly answers real questions. **NU 2023 Q1(a)** asks for the types of information system and which type is most relevant in DSS and why (6 marks) — give the five types, the focus table, and argue that DSS belongs to the management-support branch fed by TPS data. **NU 2023 Q1(b)** asks you to differentiate MIS and DSS *based on their purpose* (4 marks) — lead with "MIS handles structured decisions via pre-specified reports; DSS interactively supports semi-structured and unstructured decisions." From the **2025 suggestion sheet**: Q1 "Define Information System and explain its importance" (8), Q4 "List types of Information System and explain" (8), Q16 "Difference between MIS and Business Information System", Q18 "What is an expert system" (4), Q31 "How Information System affects business performance?" (10), Q34 "Relationship between business growth and Information System" (10), and Q40 "Importance of IS for developing DSS" (8) are all answered above.
+</ExamTip>
+
+<QuestionCard provenance="official" marks={6} source="NU 2023, Q1(a)">
+Write down the types of information system. Which type of information system is most relevant in DSS and why?
+
+**Answer sketch:** List TPS, MIS, EIS, DSS, Expert System with the focus of each (data / managerial information / top-management information / interactive decisions / expert knowledge). Then argue: DSS is itself the management-support type built for decision making; it is most closely related to the TPS (which supplies the transaction data a DSS analyzes) and to the expert system (which extends decision support with stored knowledge). Close with the MIS-vs-DSS contrast: DSS handles the semi-structured and unstructured decisions that fixed MIS reports cannot.
+</QuestionCard>

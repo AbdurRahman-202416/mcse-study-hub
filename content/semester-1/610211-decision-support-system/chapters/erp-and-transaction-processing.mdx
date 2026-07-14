@@ -1,0 +1,225 @@
+---
+title: ERP and Transaction Processing Systems
+slug: erp-and-transaction-processing
+order: 6
+description: What an ERP system is, its benefits, challenges and components, and how the transaction processing system life cycle works inside it — with batch versus real-time processing.
+objectives:
+  - Define Enterprise Resource Planning and trace its evolution from MRP
+  - List the benefits and the implementation challenges of an ERP system
+  - Describe the basic components of an ERP system around a shared database
+  - Explain the transaction processing system and its life cycle as developed in ERP
+  - Compare batch processing with real-time processing using industry examples
+prerequisites:
+  - Information Systems Fundamentals (types of IS)
+  - Business and Strategic Information Systems (functional areas of a BIS)
+tags: [erp, transaction-processing-system, tps, batch-processing, real-time-processing, mrp]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-33, Lec-34), MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211 (Business; Practical Example of Information System Industry)
+  - type: ai-generated
+    citation: ERP component detail and case study compiled from standard references
+---
+
+When a company grows beyond one office, its departments start keeping their own records — and soon finance's numbers disagree with the warehouse's, and nobody trusts any report. Enterprise Resource Planning (ERP) is the industry's answer: one integrated set of programs over one shared database. This topic is a proven scorer — the NU 2023 paper devoted a full 16-mark question (Q4) to ERP and the transaction processing life cycle, and the 2025 suggestion sheet repeats it in at least four questions.
+
+## In simple terms
+
+Imagine a family where each member keeps a separate notebook of household expenses — nobody knows the real total, and two people happily spend the same money twice. ERP replaces all the notebooks with one shared ledger that everyone reads and writes. Every purchase, sale, salary payment or stock movement — every *transaction* — passes through one disciplined pipeline (the transaction processing system) before it lands in that ledger, so the ledger is always correct. <Bn>ERP মানে পুরো প্রতিষ্ঠানের সব বিভাগের জন্য একটাই সমন্বিত সফটওয়্যার ও একটাই কেন্দ্রীয় ডাটাবেস — আলাদা আলাদা খাতার বদলে একটি সাধারণ খাতা।</Bn>
+
+## Enterprise Resource Planning
+
+<Definition term="Enterprise Resource Planning">Enterprise Resource Planning (ERP) is a set of integrated programs that manages a company's vital business operations for an entire multisite, global organization — connecting finance, human resources, manufacturing, supply chain and customer-facing functions around one shared database.</Definition>
+
+The first sentence of that definition is exactly the one in the lecture notes, and it is what the examiner expects for "Define ERP system" (NU 2023 Q4(a)). Note the three load-bearing words: *integrated* (the modules talk to each other), *vital operations* (not one department but the core of the business), and *multisite, global* (it scales across factories, branches and countries).
+
+### From MRP to ERP
+
+ERP did not appear from nowhere — the notes give a short history worth two marks in any answer:
+
+- **1970s:** ERP evolved from Materials Requirement Planning (MRP) systems, which tied together production planning, inventory control and purchasing for manufacturing organizations.
+- **Late 1980s to early 1990s:** organizations recognized that their legacy transaction processing systems lacked what modern business needed — information sharing between functions.
+- **Y2K:** the year-2000 problem gave firms the final impetus to replace old systems wholesale.
+- **Today:** ERP carries all the modules needed for a complete solution, and a company that implements ERP creates a highly integrated set of systems, which can lead to many business benefits.
+
+### Benefits of an ERP system
+
+The four benefits from the lecture notes, with why each matters:
+
+1. **Improved access to data for operational decision making.** Every module writes to the same database, so a manager sees live, consistent figures — inventory, orders, cash — instead of waiting for month-end reconciliation.
+2. **Elimination of costly, inflexible legacy systems.** One integrated suite retires the patchwork of old departmental programs that were expensive to maintain and could not exchange data.
+3. **Improvement of work processes based on best practices.** ERP packages embed proven ways of doing common processes (procure-to-pay, order-to-cash); adopting the package means adopting the discipline.
+4. **Upgrade of technology infrastructure.** Implementation is the occasion to standardize hardware, operating systems and databases across all sites.
+
+To these you may add the practical consequences: less duplicate data entry, faster order fulfilment, and easier compliance reporting — all downstream effects of the single shared database.
+
+### Challenges and difficulties of implementing ERP
+
+The suggestion sheet asks this twice (Q3 and Q17 — "challenges" and "main difficulties" are the same answer). The notes list five:
+
+1. **Expense and time in implementation.** ERP projects are measured in crores of taka and in years, not weeks; consultants, licenses, training and data migration all cost heavily.
+2. **Difficulty implementing change.** ERP forces people to work the way the software works. Employees resist abandoning familiar routines, and management must drive the change.
+3. **Difficulty integrating with other systems.** Existing specialized systems (an old payroll program, a customs-clearance tool, a bank interface) must be connected to the ERP, which is technically hard.
+4. **Risk in using one vendor.** Committing the whole business to one supplier creates dependence — future prices, upgrade schedules and support quality are in the vendor's hands.
+5. **Risk of implementation failure.** A failed ERP project does not merely waste money; because it touches vital operations, failure can paralyze order taking, production and payment for weeks.
+
+<Bn>ERP-এর প্রধান অসুবিধা: বিশাল খরচ ও সময়, কর্মীদের পরিবর্তনে অনীহা, পুরনো সিস্টেমের সাথে সংযোগের জটিলতা, এক ভেন্ডরের ওপর নির্ভরতা, আর বাস্তবায়ন ব্যর্থ হওয়ার ঝুঁকি।</Bn>
+
+## Basic components of an ERP system
+
+An ERP system is best pictured as a hub and spokes: functional modules arranged around one shared central database. The modules differ by vendor, but the exam-standard set matches the functional areas of a business information system.
+
+<Mermaid caption="Basic components of an ERP system: functional modules around a shared central database" chart={`flowchart TD
+    DB[("Shared central<br/>database")]
+    FIN["Finance and<br/>Accounting module"]
+    HR["Human Resources<br/>module"]
+    MFG["Manufacturing and<br/>Production module"]
+    SCM["Supply Chain<br/>Management module"]
+    CRM["Customer Relationship<br/>Management module"]
+    FIN <--> DB
+    HR <--> DB
+    MFG <--> DB
+    SCM <--> DB
+    CRM <--> DB
+`} />
+
+The double-headed arrows matter: every module both reads from and writes to the shared database, so a change made anywhere is instantly visible everywhere. The components:
+
+- **Shared central database** — the heart of ERP. One authoritative copy of every record (customers, products, employees, accounts), managed by a DBMS. This is what distinguishes ERP from a collection of separate departmental systems.
+- **Finance and accounting module** — general ledger, accounts payable, accounts receivable, payroll posting, tax, budgeting and financial reporting.
+- **Human resources module** — personnel records, skills inventory, attendance, salary administration, training and development.
+- **Manufacturing and production module** — production planning and scheduling, material requirements planning (the MRP ancestor lives on here), cost control, quality data.
+- **Supply chain management module** — purchasing, inventory control, warehousing, distribution and logistics; it connects the firm to its suppliers.
+- **Customer relationship management (CRM) module** — per the notes, CRM helps the company manage all aspects of customer encounters: marketing and advertising, sales, customer service after the sale, and programs to retain loyal customers.
+- **Transaction processing core** — underlying all modules, the TPS machinery (next section) that captures and validates every business event, plus the reporting layer that feeds MIS and DSS above it.
+
+## Transaction Processing System
+
+<Definition term="Transaction Processing System">A Transaction Processing System (TPS) is an information system that captures and processes the detailed data necessary to update records about the fundamental business operations of an organization — such as order entry, inventory control, payroll, accounts payable, accounts receivable and the general ledger — updates the databases, and produces a variety of documents and reports.</Definition>
+
+Inside an ERP, the TPS is not a separate box — it is the operating floor of every module. The notes list its three core activities:
+
+1. **Capture and process data** that describes fundamental business transactions.
+2. **Update databases** — the shared database, immediately or in batches.
+3. **Produce a variety of reports** and documents.
+
+The TPS also *provides data for other business processes*: the MIS, the DSS, and special-purpose information systems all consume what the TPS records. Typical TPS applications developed in ERP are order processing, purchasing, and accounting systems, plus production/supply chain and CRM transactions. The notes detail **sales and ordering** as a representative TPS: recording items to be purchased, setting the sale price, recording the order quantity, determining the total cost including delivery, and confirming the customer's available credit.
+
+### The TPS life cycle as developed in ERP
+
+NU 2023 Q4(b) asks you to explain the TPS *life cycle*. The lecture diagram flows from original data through collection, editing, correction, manipulation, storage, and finally document production. In modern terms the same cycle reads: data entry → validation → processing → storage → output/reporting.
+
+<Steps>
+
+### Step 1 — Data entry (data collection)
+
+Original data about a business event is captured: a cashier scans a product, a clerk keys in a purchase order, a web shop records a customer's order. Capture should happen at the source, once, in machine-readable form.
+
+### Step 2 — Validation (data editing and correction)
+
+The system checks the data for validity and completeness — is the product code real? is the quantity a sensible number? is the customer's credit sufficient? **Bad data is rejected and sent back for data correction; only good data passes onward.** This edit-and-correct loop is what keeps the shared database trustworthy.
+
+### Step 3 — Processing (data manipulation)
+
+The validated transaction is computed and applied: prices multiplied by quantities, taxes calculated, inventory decremented, payroll deductions worked out, ledger entries formed.
+
+### Step 4 — Storage (database update)
+
+Results are written to the shared ERP database, updating master records (stock levels, account balances, customer history) so every other module immediately sees the new state.
+
+### Step 5 — Output and reporting (document production)
+
+The TPS produces documents and reports: invoices, receipts, pay slips, picking lists, and periodic TPS reports that feed the MIS and DSS layers above.
+
+</Steps>
+
+Each step exists to protect the one after it: validation protects processing from garbage, processing protects storage from wrong values, and trustworthy storage is what makes the reports worth reading.
+
+### Batch versus real-time processing
+
+The cycle above can be run in two modes.
+
+<Definition term="Batch Processing">Batch processing is a transaction processing mode in which transactions are collected over a period of time and processed together as a group (a batch) at a scheduled moment — for example, processing the whole month's attendance records in one payroll run.</Definition>
+
+<Definition term="Real-time Processing">Real-time (online) processing is a transaction processing mode in which each transaction is processed immediately as it occurs, so databases are always up to date — for example, an ATM withdrawal or a point-of-sale purchase that instantly updates the account or stock balance.</Definition>
+
+| Aspect | Batch processing | Real-time processing |
+|---|---|---|
+| When processed | Later, at a scheduled time, as a group | Immediately, transaction by transaction |
+| Database freshness | Up to date only after the batch run | Always current |
+| Cost and complexity | Cheaper, simpler | More expensive; needs constant availability |
+| Error handling | Errors found during the batch run, fixed and rerun | Errors must be caught at entry (validation step) |
+| Typical ERP examples | Monthly payroll, nightly ledger posting, bank cheque clearing | Sales order entry, inventory update at dispatch, online payments |
+
+A real ERP uses both: the inventory module updates in real time when a store issues fabric, while the finance module may post summarized ledger batches overnight and HR runs payroll monthly.
+
+## Case study
+
+*The following is a teaching example — a composite of common industry experience, not a report on a specific real company.*
+
+**Meghna Apparels Ltd.**, a garment manufacturer in Gazipur with 3,000 workers and buyers in Europe, ran for years on separate systems: an Excel-based production plan, a standalone accounting package, paper store ledgers for fabric, and a payroll program from a local vendor. Symptoms were classic: merchandisers promised delivery dates without knowing fabric stock, finance discovered costs after shipment, and month-end reconciliation took ten days.
+
+**The ERP decision.** Facing buyer audits demanding traceability and its own growth to a second factory, management adopted an ERP with the five standard modules around one database — finance, HR, production, supply chain and CRM (buyer management).
+
+**Implementation matched the textbook challenges.** The project cost far more than the software license once consultants, training and data cleaning were counted (expense and time). Storekeepers used to paper ledgers resisted barcode entry (difficulty of change). The old payroll program had to be interfaced until HR data migration finished (integration difficulty), and management debated the risk of tying both factories to a single vendor.
+
+**A transaction through the new system.** When a European buyer confirms an order for 50,000 shirts, the order entry TPS captures it (data entry); validation confirms the style code, checks the buyer's credit terms and available capacity (bad data — a wrong style code — bounces back for correction); processing explodes the order into fabric and trim requirements via MRP and schedules production lines; storage updates the shared database, so the supply chain module immediately raises purchase requisitions for fabric; output produces the order confirmation, purchase orders and a production plan. Fabric issues from the store update stock **in real time** at the barcode gate, while wages for 3,000 workers are computed in a **monthly batch** payroll run from real-time attendance captures.
+
+**Result.** Delivery-date promises are now checked against live capacity and stock, month-end closing takes two days, and buyer audits pass on traceability — the promised ERP benefits of data access, retired legacy systems, best-practice processes and upgraded infrastructure, earned at the price of the challenges above. <Bn>বাংলাদেশের পোশাক শিল্পে ERP-এর মূল লাভ: অর্ডার নেওয়ার আগেই কাপড়ের মজুদ ও উৎপাদন ক্ষমতা জানা যায়, ফলে ডেলিভারির প্রতিশ্রুতি বাস্তবসম্মত হয়।</Bn>
+
+## Key points
+
+<KeyPoints>
+- ERP is a set of integrated programs that manages a company's vital business operations for an entire multisite, global organization.
+- ERP evolved from 1970s MRP systems; legacy TPS's lack of information sharing (late 1980s–90s) and Y2K pushed firms to adopt it.
+- Benefits: improved access to data for decisions, elimination of costly legacy systems, best-practice work processes, upgraded technology infrastructure.
+- Challenges: expense and time, difficulty implementing change, difficulty integrating with other systems, single-vendor risk, risk of implementation failure.
+- Components: finance/accounting, HR, manufacturing/production, supply chain, and CRM modules arranged around one shared central database.
+- A TPS captures and processes data on fundamental operations, updates databases, and produces reports; it feeds MIS and DSS.
+- TPS life cycle: data entry → validation (bad data loops back for correction) → processing → storage → output/reporting.
+- Batch processing groups transactions for scheduled runs (payroll); real-time processing updates records instantly (POS, inventory issue); real ERPs use both.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Defining ERP as "software for accounting" or "a database". The definition must say *integrated programs*, *vital business operations*, and *multisite/global organization*.
+- Writing benefits when the question asks challenges (or vice versa) — NU 2023 Q4(a) asks for **both**; answer in two labeled lists.
+- Drawing ERP components as a chain (finance → HR → production). The correct picture is hub-and-spoke around the shared database — the shared database IS the point of ERP.
+- Omitting the validation/correction loop from the TPS life cycle. The bad-data-goes-back-for-correction branch is what examiners look for in the diagram.
+- Treating TPS and ERP as rivals. The TPS is *inside* ERP — it is the transaction layer of every module; traditional standalone TPSs are what firms had *before* ERP.
+- Saying real-time processing is always better. Batch is deliberately chosen where instant updates add cost but no value (payroll, statement generation).
+- Forgetting international issues for global ERP: different languages and cultures, disparities in IS infrastructure, varying laws and customs rules across multiple countries.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **ERP** = integrated programs + vital operations + multisite/global organization, all on **one shared database**.
+- **History**: MRP (1970s) → legacy TPS can't share info (late 80s–90s) → Y2K push → full-module ERP.
+- **4 benefits**: data access • kill legacy systems • best-practice processes • infrastructure upgrade.
+- **5 challenges**: cost & time • change resistance • integration difficulty • one-vendor risk • failure risk.
+- **Components**: Finance/Accounting, HR, Manufacturing, Supply Chain, CRM ⟷ shared central DB (hub-and-spoke).
+- **TPS** = capture data → update databases → produce reports; includes order entry, inventory, payroll, AP, AR, general ledger.
+- **TPS life cycle**: entry → validation (bad → correction loop) → processing → storage → output/reporting.
+- **Batch** = collect then process on schedule (payroll). **Real-time** = process instantly (ATM, POS, stock issue).
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter directly answers **NU 2023 Q4** in full: Q4(a) "Define ERP system. Mention the benefits and challenges of ERP system" (8 marks) and Q4(b) "Explain transaction processing system and its life cycle as developed in ERP system" (8 marks). From the **2025 suggestion sheet**: Q2 (benefits of ERP, 8), Q3 (challenges of implementing ERP, 8), Q12 (what is a TPS + basic components of an ERP system, 12), Q17 (main difficulties in ERP, 6), Q44 (define ERP + benefits and challenges, 8) and Q45 (TPS and its life cycle in ERP, 8). For the life-cycle question, draw the flow with the bad-data correction loop and label all five stages; for the components question, draw the hub-and-spoke diagram and describe each module in one to two lines.
+</ExamTip>
+
+<QuestionCard provenance="official" marks={8} source="NU 2023, Q4(a)">
+Define ERP system. Mention the benefits and challenges of ERP system.
+
+**Answer sketch:** ERP = a set of integrated programs that manage a company's vital business operations for an entire multisite, global organization. Benefits: improved access to data for operational decision making; elimination of costly, inflexible legacy systems; improvement of work processes via best practices; technology infrastructure upgrade. Challenges: expense and time; difficulty implementing change; difficulty integrating with other systems; risk of one vendor; risk of implementation failure.
+</QuestionCard>
+
+<QuestionCard provenance="official" marks={8} source="NU 2023, Q4(b)">
+Explain transaction processing system and its life cycle as developed in ERP system.
+
+**Answer sketch:** TPS = system that captures/processes detailed data on fundamental operations (order entry, inventory, payroll, AP, AR, general ledger), updates databases, and produces reports; it supplies data to MIS and DSS. Life cycle: data entry/collection → data editing/validation (bad data returns for correction) → data manipulation/processing → data storage → document production and TPS reports. Mention batch vs real-time modes with one example each.
+</QuestionCard>

@@ -1,0 +1,227 @@
+---
+title: Decision Support Systems
+slug: decision-support-systems
+order: 3
+description: What a DSS is, how it differs from a generic information system, its four subsystems, and how to build a simple spreadsheet-based DSS with what-if analysis.
+objectives:
+  - Define a decision support system and distinguish it from a generic information system
+  - Describe the basic structure and four subsystems of a DSS with a diagram
+  - Explain the characteristics and benefits of a DSS
+  - Build and interpret a small spreadsheet-based what-if model
+  - Name the three environments used for developing a DSS
+  - Describe the features of a strategic decision support system
+prerequisites:
+  - Information Systems Fundamentals (types of information system, decision levels)
+tags: [dss, decision-support, dss-components, spreadsheet-dss, what-if-analysis, strategic-dss]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes, MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211
+  - type: reference-book
+    citation: F. Burstein, C. Holsapple (Eds.) — Handbook on Decision Support Systems
+---
+
+This chapter is the heart of the course. Almost every recent exam asks at least one of these questions: define a DSS, draw its structure, list its benefits, or explain a spreadsheet-based DSS with an example. If you master the four-subsystem architecture and one small worked what-if example, you can answer a whole cluster of 4–10 mark questions with confidence.
+
+## In simple terms
+
+A Decision Support System (DSS) is a computer system that helps a manager choose between alternatives — it does not choose for them. Think of a bank manager with a pile of loan applications: the DSS pulls the applicant's data, runs it through repayment models, applies the bank's rules, and shows the result on screen. The manager still makes the final call, but now with evidence instead of guesswork. <Bn>DSS নিজে সিদ্ধান্ত নেয় না; এটি ম্যানেজারকে বিকল্পগুলো তুলনা করে দেখিয়ে সেরা সিদ্ধান্তটি নিতে সাহায্য করে।</Bn>
+
+## What is a decision support system?
+
+A decision is a choice about a course of action leading to a desired objective. Decisions come in three flavours — structured (routine, rule-based), semi-structured (partly rule-based, partly judgement) and unstructured (novel, judgement-heavy). A DSS lives in the semi-structured and unstructured zone.
+
+<Definition term="Decision Support System">An interactive, computer-based information system that helps managers make semi-structured and unstructured decisions by combining analytical models, specialized databases, the decision maker's own insights and judgement, and an interactive modelling process to evaluate alternatives.</Definition>
+
+The teacher's lecture notes put it compactly: a DSS is "a system that somehow assists in making decisions". The decision maker faces alternatives 1 to N, studies their implications through the system, compares them, and picks one. The classic class example: a client fills in a loan application form; the form data becomes input to the DSS, and the DSS assists the bank manager in judging whether the client will be able to repay the loan.
+
+### How a DSS differs from a generic information system
+
+A generic information system (IS) is any organised set of people, procedures and resources that collects, transforms and disseminates information. A DSS is a specialised member of that family with a very specific job. The contrast is a frequent 6-mark question.
+
+| Aspect | Generic information system (e.g. TPS, MIS) | Decision support system |
+|---|---|---|
+| Purpose | Record operations, produce pre-specified reports | Actively support choosing between alternatives |
+| Decision type | Structured, routine decisions (indirectly supported) | Semi-structured and unstructured decisions (directly supported) |
+| Mode of use | Batch or periodic reporting | Interactive, ad hoc question-and-answer sessions |
+| Core ingredient | Data and fixed report formats | Analytical models plus data plus the manager's judgement |
+| Output | Fixed reports (daily sales, payroll) | What-if results, scenarios, recommendations |
+| Flexibility | Low — formats decided in advance | High — the user reshapes the analysis at run time |
+
+In one line for the exam: an information system tells you *what happened*; a DSS helps you decide *what to do next*. The notes stress that a DSS depends on a whole stack — data, information, structured information, insight, judgement — and only at the top of that stack does a decision emerge.
+
+### Which type of information system is most relevant to DSS, and why?
+
+The 2023 paper (Q1a) asks exactly this. Recall the types: Transaction Processing System (TPS), Management Information System (MIS), Decision Support System, Executive Information System (EIS) and Expert System. The type most relevant to DSS is the **Management Information System**, for three reasons:
+
+1. **DSS is a major category of MIS.** The lecture notes state this directly — DSS grew out of the MIS movement of the 1970s–80s as its interactive, ad hoc branch.
+2. **MIS feeds the DSS.** The pre-specified reports and databases that MIS maintains (sales, production, inventory) are the raw material the DSS models analyse.
+3. **Both serve managers** — but MIS supports structured decisions with fixed reports, while the DSS takes over where structure runs out, at the semi-structured and unstructured level.
+
+(The Expert System is also a close relative — it is a knowledge-based, "result-oriented DSS" — but when the examiner asks for one type, MIS is the safest, note-backed answer.)
+
+<QuestionCard provenance="official" marks={6} source="NU 2023, Q1(a)">Write down the types of information system. Which type of information system is most relevant in DSS and why? — List TPS, MIS, DSS, EIS, Expert System with one line each, then argue that MIS is most relevant: DSS is a major category of MIS, it consumes MIS-maintained data, and both target managerial decision making at different structure levels.</QuestionCard>
+
+## Basic structure and components of a DSS
+
+This is the classic 10-mark question. A DSS has four cooperating subsystems sitting between the data and the decision maker.
+
+<Mermaid caption="Basic structure of a decision support system: four subsystems between data sources and the decision maker" chart={`flowchart TB
+  SRC["Internal data (TPS, MIS) and external data (market, economy)"] --> DM
+  DM[("Data management subsystem<br/>(database + DBMS)")]
+  MM["Model management subsystem<br/>(model base: statistical, financial, optimization models)"]
+  KM["Knowledge-based subsystem<br/>(rules, expertise, intelligence)"]
+  UI["User interface / dialogue subsystem (GUI)"]
+  DM <--> UI
+  MM <--> UI
+  KM <--> UI
+  DM <--> MM
+  KM --> MM
+  UI <--> USER(["Manager / decision maker"])`} />
+
+The diagram shows the schematic from Lecture 24 of the notes: a database, a model base and a knowledge base all plugged into a graphical user interface (GUI), which is the only part the user touches. Data flows up from internal and external sources into the data subsystem; models pull that data to compute scenarios; the knowledge subsystem adds rules and expertise; and the dialogue subsystem presents everything interactively to the manager.
+
+### The four subsystems
+
+1. **Data management subsystem.** A specialized database plus a database management system (DBMS) that stores and retrieves internal data (from TPS/MIS) and external data (market prices, economic indicators). It answers the question "what are the facts?"
+2. **Model management subsystem.** The analytical engine of the DSS.
+
+<Definition term="Model Management Subsystem">The DSS component that stores, runs and manages a library of mathematical and analytical models — statistical, financial, forecasting and optimization models kept as programs — and links them with data so the user can analyse alternatives.</Definition>
+
+3. **Knowledge-based subsystem.** Stores expertise as rules and facts ("if debt-burden ratio exceeds 40%, flag as high risk"). It can act as an independent advisor or support the other subsystems; it is what connects DSS to expert systems and artificial intelligence.
+4. **User interface (dialogue) subsystem.** The easy-to-use GUI through which the manager enters assumptions, runs models and reads results. Because DSS users are managers, not programmers, a poor interface kills an otherwise good DSS.
+
+The lecture notes also list DSS components as five *resources* — hardware, software, data, model and people resources. The two views fit together: hardware and software carry the four subsystems, and the people resource (managers, staff specialists) is the human in the loop who explores decision alternatives.
+
+## Characteristics and features of a DSS
+
+- **Interactive** — the user asks ad hoc questions and gets immediate answers, unlike scheduled MIS reports.
+- **Supports, never replaces** — the final judgement remains with the human decision maker.
+- **Handles semi-structured and unstructured problems** where neither the computer alone nor the human alone is enough. <Bn>সেমি-স্ট্রাকচার্ড মানে সমস্যার কিছু অংশ নিয়ম মেনে হিসাব করা যায়, বাকিটা মানুষের বিচার-বুদ্ধির ওপর নির্ভর করে।</Bn>
+- **Model-driven analysis** — analytical models plus specialized databases plus the manager's own insight.
+- **Flexible and adaptable** — assumptions, data and even models can be changed mid-session.
+- **Serves all management levels**, but especially middle and senior managers; the notes add that DSS runs in three verticals — strategic, tactical and execution.
+- **Comes in many variations** — text-oriented, hypertext, database-oriented, spreadsheet-oriented, solver-oriented, rule-oriented, compound, and multi-participant DSS (Lecture 28).
+
+## Benefits of a DSS
+
+A short-answer favourite (4 marks in the suggestion sheet). A DSS:
+
+- **Improves decision quality** — alternatives are compared on evidence and models, not gut feeling alone.
+- **Speeds up decision making** — what-if answers arrive in seconds, so more alternatives can be examined in the available time.
+- **Extends the manager's reach** — one manager can analyse problems that would otherwise need a team of analysts.
+- **Improves consistency** — the same rules and models are applied to every case (every loan applicant is scored the same way).
+- **Supports communication** — shared models and outputs give managers a common ground for group decisions.
+- **Enables learning** — playing with the model teaches managers how the business actually behaves.
+- **Gives competitive advantage** — faster, better decisions translate into lower cost and quicker response than rivals.
+
+## Spreadsheet-based DSS
+
+Lecture 24 of the notes defines it: a spreadsheet-based DSS is a system developed in a spreadsheet environment (for example Microsoft Excel) with the enhancement of a programming language (macros/VBA) and the user. The spreadsheet gives you, almost free of charge, all four subsystems in miniature: worksheets as the database, formulas and Solver as the model base, validation rules and lookup logic as a small knowledge base, and the grid, forms and charts as the GUI.
+
+The development guideline from the notes has six steps: (1) application overview and model development — design the flow from user input to model calculation to output; (2) decide how many worksheets are needed for input, calculations and output; (3) outline the user interface; (4) write the procedures (macros); (5) decide and resolve the options the user will be given; (6) testing and final packaging.
+
+### Worked example: the carpenter's production plan
+
+Take the carpenter problem from the lectures. A carpenter builds large bookcases (6 hours each, $50 profit) and small ones (2 hours each, $20 profit). He has 24 working hours a week and must make at least 2 large and 3 small bookcases. How many of each should he build? Set the problem up in a spreadsheet:
+
+| Cell | Content | Value |
+|---|---|---|
+| B1 | Profit per large bookcase | $50 |
+| B2 | Profit per small bookcase | $20 |
+| B3 | Hours per large bookcase | 6 |
+| B4 | Hours per small bookcase | 2 |
+| B5 | Hours available per week | 24 |
+| **B7** | **Large to build (changing cell)** | 2 |
+| **B8** | **Small to build (changing cell)** | 6 |
+| B9 | Hours used = B3×B7 + B4×B8 | 24 |
+| B10 | Weekly profit = B1×B7 + B2×B8 | **$220** |
+
+B7 and B8 are the *changing cells* — the decision variables. Now the manager does what-if analysis by simply retyping them and watching B9 and B10 recalculate:
+
+| Trial | Large (L) | Small (S) | Hours used (6L+2S) | Feasible (≤ 24)? | Profit (50L+20S) |
+|---|---|---|---|---|---|
+| 1 | 2 | 3 | 18 | Yes | $160 |
+| 2 | 3 | 3 | 24 | Yes | $210 |
+| 3 | 2 | 6 | 24 | Yes | **$220** |
+| 4 | 2 | 7 | 26 | No — over the limit | — |
+
+Trial 3 wins: build 2 large and 6 small bookcases for $220 a week. Excel's Solver can find this optimum automatically once you point it at the objective cell (B10), the changing cells (B7:B8) and the constraints. The same pattern works for the bank-loan case — put the interest rate and tenure in changing cells and watch the monthly instalment cell — or for the calculator-factory problem from the 2023 paper.
+
+<Definition term="What-if Analysis">A form of analysis in which the user changes the value of input or assumption cells in a model and immediately observes the effect on the result cells — asking "what happens to profit if hours drop to 20?" without touching the model's logic.</Definition>
+
+<Bn>হোয়াট-ইফ মানে "যদি এমন হয়, তাহলে কী হবে?" — ইনপুট বদলে সাথে সাথে ফলাফলের পরিবর্তন দেখা।</Bn>
+
+<Callout variant="tip" title="Exam presentation">For the 9-mark "explain with example the spreadsheet-based DSS" answer: give the definition, the schematic (database–model base–knowledge base–GUI), the six development steps, and then this small table with changing cells. A concrete table earns the "with example" marks.</Callout>
+
+## Three environments for developing a DSS
+
+The suggestion sheet asks (3 marks) for three environments used to develop a DSS. The notes say a DSS may be developed in various environments that support data storage, data analysis, solution-method development and a GUI. Name these three:
+
+1. **Spreadsheet / modelling environment** — Excel or similar, with formulas, Solver and macros; fastest for small and medium models (as in the worked example above).
+2. **Programming-language environment** — a high-level language such as Java or Python, used in this course to code optimization DSS programs (the bookcase and calculator-factory problems); maximum flexibility and control.
+3. **DSS generator / specialized tool environment** — a package that assembles a DSS from ready-made pieces: database-oriented tools (SQL/MySQL/Oracle), expert-system shells, or business-intelligence platforms.
+
+<Definition term="DSS Generator">A software package that provides ready-made building blocks — database access, model library, report and dialogue components — from which a specific DSS can be assembled quickly, without programming everything from scratch in a general-purpose language.</Definition>
+
+## Features of a strategic decision support system
+
+A strategic DSS supports the decisions of top management, and its features mirror the information characteristics of the strategic level from Lecture 1:
+
+- **Serves top management** on unstructured, ad hoc problems — new business planning, mergers and acquisitions, site location, company reorganization.
+- **Forward-looking** — forecasting, scenario planning and long-horizon what-if analysis rather than historical reporting.
+- **Wide scope, external plus internal data** — competitor moves, market trends and the economy alongside the company's own summarized figures.
+- **Summarized, not detailed** — executives need the big picture, drill-down on demand.
+- **Supports competitive strategy** — evaluating cost-leadership, differentiation, innovation, growth and alliance strategies against the five competitive forces.
+- **Scenario and risk oriented** — compares "expand now / expand later / do not expand" futures under uncertainty, often with group (multi-participant) decision support.
+
+## Real-life example
+
+A private bank branch in Chattogram receives a loan application from a small garment-accessories trader — the exact scenario from the lecture notes. The manager opens the bank's loan-appraisal DSS. The **data management subsystem** pulls the applicant's account history and repayment record. The **model management subsystem** computes the debt-burden ratio and runs three repayment scenarios (interest at 9%, 11%, 13%). The **knowledge subsystem** applies head-office rules — sector risk weight for trading businesses, maximum exposure per customer. The **user interface** shows a one-screen summary: ratios, scenario table, and a recommendation of "approve with 20% margin". The manager, who knows the applicant's local reputation (judgement — the ingredient no subsystem has), approves the loan. Decision supported; decision not outsourced.
+
+## Key points
+
+<KeyPoints>
+- A DSS is an interactive system that supports — never replaces — managers making semi-structured and unstructured decisions; MIS handles the structured ones.
+- Generic IS reports what happened; a DSS helps decide what to do next, using models + data + judgement.
+- The type of IS most relevant to DSS is MIS: DSS is a major category of MIS and runs on MIS-maintained data (NU 2023 Q1a).
+- Four subsystems: data management, model management, knowledge-based, and user interface (dialogue); the notes also list five resources — hardware, software, data, model, people.
+- Benefits: better quality, faster decisions, consistency, more alternatives examined, learning, competitive advantage.
+- Spreadsheet-based DSS = spreadsheet environment + programming enhancement + user; changing cells + what-if analysis; six development steps.
+- Three development environments: spreadsheet/modelling, programming language (Java), DSS generator/specialized tools.
+- Strategic DSS features: top management, unstructured and ad hoc, forward-looking, external + internal, summarized, wide scope, scenario-driven.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Writing that a DSS "makes decisions automatically" — it assists; automatic rule-based decisions belong to expert systems and structured TPS logic.
+- Confusing DSS with MIS in the comparison question: MIS = structured decisions, pre-specified periodic reports; DSS = semi/unstructured, interactive and ad hoc.
+- Drawing the DSS structure with only "input–process–output" and no subsystems — the 10-mark question wants the four subsystems named and explained.
+- Forgetting the knowledge subsystem — many students draw only database + model + GUI and silently lose marks.
+- Giving the spreadsheet DSS answer without an actual example — the question says "explain with example"; include a small table with changing cells.
+- In the what-if table, ignoring constraints — a trial that uses 26 of 24 hours is infeasible no matter how high its profit.
+- Listing "hardware, software, data" as the answer to the three development environments question — environments means spreadsheet, programming language, and DSS generator/specialized tools.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **DSS** = interactive system supporting semi-/unstructured decisions with models + data + judgement.
+- **DSS vs IS**: IS records and reports; DSS compares alternatives interactively.
+- **Most relevant IS type**: MIS (DSS is a major category of MIS).
+- **4 subsystems**: Data mgmt → Model mgmt → Knowledge → User interface. Mnemonic: **D-M-K-U** ("Decision Makers Know Uncertainty").
+- **5 resources**: hardware, software, data, model, people.
+- **Benefits**: quality, speed, consistency, more alternatives, learning, competitive edge.
+- **Spreadsheet DSS**: changing cells = decision variables; what-if = change input, watch output; 6 dev steps (overview/model → worksheets → interface → procedures → options → testing).
+- **Carpenter optimum**: L=2, S=6, profit $220 within 24 hours.
+- **3 environments**: spreadsheet, programming language, DSS generator.
+- **Strategic DSS**: top management, ad hoc, unstructured, forward-looking, external, wide scope, summarized.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter directly answers: **NU 2023** Q1(a) (types of IS + most relevant to DSS, 6 marks), Q1(b) (MIS vs DSS purpose, 4 marks) and Q2(a) (spreadsheet-based DSS with example, 6 marks). From the **2025 suggestion sheet**: Q5 (basic structure and components of a DSS, 10 marks), Q6 (what is DSS and how it differs from IS, 6 marks), Q7 (benefits of DSS, 4 marks), Q10 (how computers support semi-/unstructured decisions, 6 marks), Q14 (features of strategic DSS, 8 marks), Q30 (three environments for developing DSS, 3 marks) and Q43 (spreadsheet-based DSS with example, 9 marks). The mid-term paper in the notes also asked "What is DSS? How is it useful to an executive?" and "Components of DSS with the role of each" (10 marks each) — both answered above. Practise drawing the four-subsystem diagram in under two minutes; it anchors at least three of these questions.
+</ExamTip>

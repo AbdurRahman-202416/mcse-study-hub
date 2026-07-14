@@ -1,0 +1,325 @@
+---
+title: Optimization Models and Neural Network DSS
+slug: optimization-and-neural-network-dss
+order: 9
+description: How optimization models (decision variables, objective functions, constraints, linear programming) and artificial neural networks are used to plan and build a DSS — with the full worked solution of the NU 2023 calculator-factory problem.
+objectives:
+  - Define an optimization model and explain its use in planning and developing a DSS
+  - Identify the decision variables, objective function and constraints of a given problem
+  - Formulate and solve a two-variable linear programming problem using corner-point reasoning
+  - Develop a small program (Python or JavaScript) that finds the minimum-cost decision
+  - Describe artificial neural network architecture and its role in a DSS for executives
+prerequisites:
+  - Basic idea of what a DSS is and its components
+  - Simple algebra (two equations in two unknowns)
+tags: [optimization, linear-programming, objective-function, constraints, neural-network, ann, dss-development]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-5 to Lec-10, Lec-25), MCSE 610211
+  - type: official-exam
+    citation: NU MCSE First Semester Examination 2023, MCSE-610211, Q3(b)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211 — Information System Planning and Development
+  - type: ai-generated
+    citation: LP solution walkthrough and code compiled from standard OR references
+---
+
+Almost every real decision is a fight between what you *want* (lowest cost, highest profit) and what you are *allowed* (limited days, limited materials, a fixed order to fulfil). Optimization models turn that fight into mathematics a DSS can solve, and neural networks let a DSS learn patterns that no formula captures. This chapter matters doubly for the exam: the NU 2023 paper carried a 10-mark optimization programming problem (Q3(b)) plus short notes on optimization models and decision variables, and a 6-mark neural network question (Q6(b)) — together more than a full question's worth of marks.
+
+## In simple terms
+
+An optimization model is a recipe with three ingredients: **what you can change** (decision variables), **what you are trying to score** (objective function), and **what rules you must not break** (constraints). Feed those three into a solver — a spreadsheet, a small program, or a linear programming routine — and it hands the decision maker the best feasible choice. A neural network is different: instead of you writing the formula, the network *learns* the relationship between inputs and outputs from past data, which makes it useful when the decision is too messy to write down as equations. <Bn>অপ্টিমাইজেশন মডেল মানে হলো — কী বদলাতে পারি, কী চাই, আর কোন সীমার মধ্যে থাকতে হবে — এই তিনটি জিনিস গণিতের ভাষায় লিখে সেরা সিদ্ধান্তটি বের করা।</Bn>
+
+## What is an optimization model?
+
+The lecture notes define optimization of an information system or DSS as finding *the maxima or minima — the best solution — for information system development, to best fit the requirements of the objective or goal*. In other words, when a DSS must not merely *list* alternatives but *rank* them and point at the best one, the model resource inside the DSS is usually an optimization model.
+
+<Definition term="Optimization Model">A mathematical model that finds the best (maximum or minimum) value of an objective — such as lowest cost or highest profit — by choosing values for decision variables while satisfying a set of constraints. In a DSS it lives in the model base and turns "here are your options" into "this option is best".</Definition>
+
+The class notes list three families of best-solution methods, and each maps to a kind of DSS problem:
+
+| Method family | Typical question | DSS example |
+|---|---|---|
+| Maxima / minima of a function | Where is the peak or valley of f(x)? | Best price point, optimal order size |
+| Lowest cost / highest profit (linear programming) | Which mix of activities is cheapest or most profitable? | The calculator-factory problem below |
+| Network and scheduling problems | Which route or schedule is shortest/fastest? | Shortest delivery route (Lec-22 salesman problem) |
+
+### Use in planning and developing a DSS
+
+This is the exact question asked as NU 2023 short note (iv) and suggestion Q32: *what is an optimization model and its use in planning/developing a DSS?* The honest answer has two halves.
+
+**In planning a DSS**, optimization thinking forces the analyst to state the decision precisely *before* any code is written: What can the user actually change? What single measure defines "better"? What limits are non-negotiable? The lecture notes' seven development steps make optimization an explicit stage: (1) study/analyse the existing system, (2) design a model, (3) **optimize it**, (4) choose hardware and software, (5) develop the program, (6) test, (7) finalize.
+
+**In the developed DSS**, the optimization model is the core of the *model base* (one of the five DSS components — hardware, software, data, model and people resources). The user supplies data through the interface, the model computes the optimal alternative, and the manager applies judgement to the result. The Dhaka–Chittagong ticket problem from the notes is the classic small example: three purchasing options were costed ($2,000 vs $1,880 vs $1,600) and the DSS's job is to surface the $1,600 plan automatically instead of relying on a clerk noticing the weekend discount.
+
+## Decision variables, objective function, constraints
+
+NU 2023 short note (v) asks for decision variables specifically; every LP question needs all three parts. Using the notes' rectangle example (area `A = l × w`) and carpenter example:
+
+<Definition term="Objective Function">The single quantity the model maximizes or minimizes, written as a function of the decision variables — e.g. maximize profit f(l, s) = 50l + 20s, or minimize cost f(A, B) = 60000A + 45000B. It is the model's definition of "best".</Definition>
+
+<Definition term="Constraint">A limit that any acceptable solution must respect, written as an equation or inequality on the decision variables — e.g. 6l + 2s ≤ 24 (only 24 work-hours per week) or A ≥ 0 (you cannot run a factory for negative days). Constraints define the feasible region.</Definition>
+
+- **Decision variables** are the quantities the decision maker controls: the carpenter chooses how many large (l) and small (s) bookcases to build; the calculator company chooses how many days to run each factory.
+- **Objective function**: the carpenter maximizes profit 50l + 20s.
+- **Constraints**: l ≥ 2, s ≥ 3, 6l + 2s ≤ 24, and l, s ≥ 0.
+
+A choice of values that satisfies every constraint is called *feasible*; the optimization model searches the feasible choices for the one with the best objective value. <Bn>Decision variable হলো যেটা আপনি নিজে ঠিক করতে পারেন; objective function হলো যেটা সর্বোচ্চ বা সর্বনিম্ন করতে চান; আর constraint হলো যে সীমা কোনোভাবেই ভাঙা যাবে না।</Bn>
+
+## Linear programming — the graphical idea
+
+<Definition term="Linear Programming">An optimization technique in which the objective function and all constraints are linear (straight-line) expressions in the decision variables. Its key property: the optimum of a linear objective over a feasible region bounded by straight lines always occurs at a corner (vertex) of that region.</Definition>
+
+No heavy mathematics is needed at this level — just a picture. With two decision variables, plot one on each axis. Each `≥` or `≤` constraint is a straight line that shades away half the plane. What survives all the shading is the **feasible region**, a polygon (possibly open on one side). Because the objective is linear, sliding the "cost line" across the plane changes cost steadily in one direction — so the best feasible point can never be in the middle of the region; it must sit on the boundary, and in fact at a **corner point** where two constraint lines cross.
+
+That gives the whole solution procedure:
+
+1. Write the constraints; sketch (or just compute) the corner points of the feasible region.
+2. Evaluate the objective function at each corner.
+3. Pick the corner with the best value.
+
+This corner-point method is exactly what we now apply to the flagship exam problem.
+
+## The flagship worked problem — NU 2023 Q3(b)
+
+<QuestionCard provenance="official" marks={10} source="NU MCSE First Semester Examination 2023, Q3(b)">
+An industry produces two models of calculator at 2 different factories (A and B) in Gazipur, in Bangladesh. Factory A can produce 140 scientific calculators and 25 graphing calculators per day. Factory B can produce 6 scientific calculators and 90 graphing calculators per day. It costs Tk. 60,000 per day to operate factory A and Tk. 45,000 to operate factory B. If the company needs to produce 400 scientific and 340 graphing calculators for a big order — plan, design and develop a program by using any high-level language to support to take decision for finding the minimum cost to produce this order.
+
+**Answer sketch:** formulate the LP (variables = days per factory, minimize 60000x + 45000y subject to 140x + 6y ≥ 400, 25x + 90y ≥ 340, x, y ≥ 0), solve by corner points (continuous optimum ≈ 2.73 and 3.02 days, cost ≈ Tk 299,566; whole-day optimum 3 days each, Tk 315,000), then present a short program that searches feasible day counts and prints the minimum-cost plan.
+</QuestionCard>
+
+Note that the lecture-9 version of this problem uses slightly different numbers (60 scientific at Factory B, $1,200/$900 costs); in the exam, always work with the numbers printed on the paper in front of you.
+
+<Steps>
+
+### Step 1 — Formulate the model
+
+Let **x** = number of days Factory A operates, **y** = number of days Factory B operates.
+
+- **Objective function (minimize):** Cost = 60000x + 45000y
+- **Scientific-calculator constraint:** 140x + 6y ≥ 400
+- **Graphing-calculator constraint:** 25x + 90y ≥ 340
+- **Non-negativity:** x ≥ 0, y ≥ 0
+
+### Step 2 — Find the corner points
+
+The feasible region is bounded by the two production lines and the axes. Its corners are:
+
+**Corner 1 — all scientific from A alone is not enough; y-axis corner (x = 0).** With x = 0 we need 6y ≥ 400, i.e. y ≥ 66.67 (the graphing constraint only needs y ≥ 3.78, so the scientific constraint binds). Corner ≈ (0, 66.67).
+
+**Corner 2 — x-axis corner (y = 0).** With y = 0 we need 140x ≥ 400 (x ≥ 2.86) **and** 25x ≥ 340 (x ≥ 13.6); the larger wins. Corner = (13.6, 0).
+
+**Corner 3 — intersection of the two constraint lines.** Solve simultaneously:
+
+```text
+140x + 6y  = 400          ...(i)
+ 25x + 90y = 340          ...(ii)
+
+Multiply (i) by 15:   2100x + 90y = 6000
+Subtract (ii):        2075x       = 5660
+                      x = 5660 / 2075 ≈ 2.7277
+
+From (i):  y = (400 − 140 × 2.7277) / 6 ≈ 18.12 / 6 ≈ 3.0201
+```
+
+Corner ≈ (2.7277, 3.0201).
+
+### Step 3 — Evaluate the objective at each corner
+
+| Corner (x, y) | Cost = 60000x + 45000y |
+|---|---|
+| (0, 66.67) | Tk 3,000,000 |
+| (13.6, 0) | Tk 816,000 |
+| **(2.7277, 3.0201)** | **≈ Tk 299,566** |
+
+The continuous LP optimum is to run Factory A for about **2.73 days** and Factory B for about **3.02 days**, at a cost of roughly **Tk 299,566**.
+
+### Step 4 — Be honest about whole days
+
+A factory cannot realistically run for 2.7277 days — in practice fractional days must be rounded **up** (you pay for a whole operating day). But be careful: naively rounding each variable up gives (3, 4) at Tk 60000×3 + 45000×4 = **Tk 360,000**, which is *not* the best whole-day plan. Checking integer candidates around the continuous optimum:
+
+- **(3, 3):** scientific 140×3 + 6×3 = 438 ≥ 400 ✓; graphing 25×3 + 90×3 = 345 ≥ 340 ✓; cost = 180,000 + 135,000 = **Tk 315,000** ✓
+- (2, y): 140×2 = 280, so 6y ≥ 120 forces y ≥ 20 → cost ≥ Tk 1,020,000 ✗
+- (4, 3): feasible but costs Tk 375,000 — worse than (3, 3)
+- (3, 4): feasible but Tk 360,000 — worse than (3, 3)
+
+So the **whole-day optimum is x = 3, y = 3: run each factory for 3 days, total cost Tk 315,000**, producing 438 scientific and 345 graphing calculators (a small, unavoidable overshoot of the order). State both answers in the exam: continuous LP optimum ≈ Tk 299,566 at (2.73, 3.02), practical integer optimum Tk 315,000 at (3, 3).
+
+</Steps>
+
+### Program 1 — Python (brute force, with optional SciPy check)
+
+The exam asks you to "plan, design and develop a program". A brute-force search over whole-day counts is short, correct, and easy to defend; `scipy.optimize.linprog` confirms the continuous optimum.
+
+```python filename="min_cost_calculators.py"
+# NU 2023 Q3(b): minimum-cost production plan
+# x = days Factory A runs, y = days Factory B runs
+
+best = None
+for x in range(0, 101):            # whole operating days
+    for y in range(0, 101):
+        scientific = 140 * x + 6 * y
+        graphing   = 25 * x + 90 * y
+        if scientific >= 400 and graphing >= 340:      # constraints
+            cost = 60000 * x + 45000 * y               # objective
+            if best is None or cost < best[0]:
+                best = (cost, x, y, scientific, graphing)
+
+cost, x, y, sci, gra = best
+print(f"Run Factory A for {x} days and Factory B for {y} days")
+print(f"Produces {sci} scientific and {gra} graphing calculators")
+print(f"Minimum cost = Tk {cost:,}")
+
+# Optional: continuous LP optimum via SciPy (if installed)
+try:
+    from scipy.optimize import linprog
+    res = linprog(c=[60000, 45000],
+                  A_ub=[[-140, -6], [-25, -90]],   # >= flipped to <=
+                  b_ub=[-400, -340],
+                  bounds=[(0, None), (0, None)])
+    print(f"Continuous LP optimum: x={res.x[0]:.4f}, y={res.x[1]:.4f}, "
+          f"cost=Tk {res.fun:,.2f}")
+except ImportError:
+    pass
+```
+
+Verified output:
+
+```text
+Run Factory A for 3 days and Factory B for 3 days
+Produces 438 scientific and 345 graphing calculators
+Minimum cost = Tk 315,000
+Continuous LP optimum: x=2.7277, y=3.0201, cost=Tk 299,566.27
+```
+
+### Program 2 — JavaScript (plain brute force)
+
+```js filename="min-cost-calculators.js"
+// NU 2023 Q3(b): minimum-cost production plan
+let best = null;
+
+for (let x = 0; x <= 100; x++) {        // days Factory A runs
+  for (let y = 0; y <= 100; y++) {      // days Factory B runs
+    const scientific = 140 * x + 6 * y;
+    const graphing = 25 * x + 90 * y;
+    if (scientific >= 400 && graphing >= 340) {   // constraints
+      const cost = 60000 * x + 45000 * y;         // objective
+      if (best === null || cost < best.cost) {
+        best = { x, y, cost, scientific, graphing };
+      }
+    }
+  }
+}
+
+console.log(`Run Factory A for ${best.x} days and Factory B for ${best.y} days`);
+console.log(`Produces ${best.scientific} scientific and ${best.graphing} graphing calculators`);
+console.log(`Minimum cost = Tk ${best.cost.toLocaleString("en-US")}`);
+```
+
+Verified output:
+
+```text
+Run Factory A for 3 days and Factory B for 3 days
+Produces 438 scientific and 345 graphing calculators
+Minimum cost = Tk 315,000
+```
+
+Both programs implement the same DSS logic: enumerate the feasible alternatives, apply the objective function, and report the best decision — exactly the alternative-comparison loop from the definition of a DSS.
+
+## Artificial neural network in a DSS
+
+Optimization models need the relationship between inputs and outputs written down as formulas. Many executive decisions — will this loan default? will demand rise next quarter? — have no clean formula. That is where an artificial neural network (ANN) enters, and it is the third of the three DSS development environments in the lecture notes (Lec-24/25): **spreadsheet-based DSS, relational-database DSS, and ANN/expert-system-based DSS** — the answer to suggestion Q30 ("mention 3 environments used for developing a DSS").
+
+<Definition term="Artificial Neural Network">A massively parallel distributed processor made up of simple processing units (neurons) that has a natural propensity for storing experiential knowledge and making it available for use. It learns input-to-output relationships from historical data rather than from hand-written formulas.</Definition>
+
+### Architecture
+
+An ANN is organized in **layers** of processing elements (PEs, or neurons). Following the notes' example — 3 input neurons, two hidden layers of 4 and 3 PEs, and 2 output neurons:
+
+<Mermaid caption="Feed-forward ANN architecture from the lecture notes: input layer (3 neurons) → hidden layer 1 (4 PEs) → hidden layer 2 (3 PEs) → output layer (2 neurons). Every arrow carries a weight." chart={`graph LR
+  subgraph IL[Input layer]
+    I1((I1)); I2((I2)); I3((I3))
+  end
+  subgraph H1[Hidden layer 1]
+    A1((PE)); A2((PE)); A3((PE)); A4((PE))
+  end
+  subgraph H2[Hidden layer 2]
+    B1((PE)); B2((PE)); B3((PE))
+  end
+  subgraph OL[Output layer]
+    O1((O1)); O2((O2))
+  end
+  I1 --> A1; I1 --> A2; I1 --> A3; I1 --> A4
+  I2 --> A1; I2 --> A2; I2 --> A3; I2 --> A4
+  I3 --> A1; I3 --> A2; I3 --> A3; I3 --> A4
+  A1 --> B1; A1 --> B2; A1 --> B3
+  A2 --> B1; A2 --> B2; A2 --> B3
+  A3 --> B1; A3 --> B2; A3 --> B3
+  A4 --> B1; A4 --> B2; A4 --> B3
+  B1 --> O1; B1 --> O2
+  B2 --> O1; B2 --> O2
+  B3 --> O1; B3 --> O2`} />
+
+Reading the diagram left to right: the **input layer** receives the raw decision data (e.g. an applicant's income, age, existing debt). Each connection carries a **weight** — a number expressing how strongly one neuron influences the next. Every processing element in a **hidden layer** computes a weighted sum of its inputs and passes it through an **activation function**; the hidden layers are where the network builds up intermediate patterns no single input shows. The **output layer** produces the final signal the DSS presents — e.g. "approve / refer to manager" or a demand forecast. Training means repeatedly adjusting the weights until the network's outputs match known historical outcomes.
+
+<Definition term="Activation Function">The function inside each neuron that transforms its weighted input sum into an output signal (for example a step, sigmoid or ReLU function). It introduces non-linearity, which is what lets a network learn relationships that are more complex than a straight line.</Definition>
+
+### Role of an ANN in a DSS for executives
+
+This is NU 2023 Q6(b) and suggestion Q28/Q39, and the 2023 short-note list includes "ANN in making decisions". Key points to make:
+
+- **Handles unstructured and semi-structured decisions.** Executives face exactly the ad-hoc, forward-looking, wide-scope decisions (top of the decision pyramid) where no pre-specified formula exists; an ANN learns the pattern from historical data instead.
+- **Acts as the model/knowledge resource.** In the DSS schematic (database → model base → knowledge base → GUI → user), a trained ANN sits in the model/knowledge base and is queried interactively like any other model.
+- **Learning and generalization.** Because knowledge is stored in the weights, the network generalizes to new cases it has never seen — new loan applicants, next month's demand — which rule-based systems cannot do without new rules.
+- **Typical executive uses:** credit and loan approval support (the bank-loan DSS example from Lec-4 becomes an ANN classifier), sales/demand forecasting for planning, bankruptcy and risk prediction, and fraud detection.
+- **Complementary to optimization.** A practical executive DSS often chains the two: the ANN *forecasts* (predicted demand), then the optimization model *decides* (cheapest production plan meeting that demand) — precisely the two halves of this chapter. <Bn>ANN আগে পূর্বাভাস দেয়, তারপর অপ্টিমাইজেশন মডেল সেই পূর্বাভাস অনুযায়ী সবচেয়ে কম খরচের সিদ্ধান্তটা বের করে — দুটো মিলেই একটা পূর্ণাঙ্গ নির্বাহী DSS।</Bn>
+
+Honest limitation to mention for full marks: an ANN is a "black box" — it gives an answer but not a human-readable justification — so executives typically use it as *support*, applying their own judgement (a core DSS principle) before acting.
+
+## Real-life example
+
+A calculator assembler in Gazipur — exactly the setting of the exam problem — receives a 400 + 340 unit export order. Without a DSS, the production manager guesses: "Factory A is faster, run it two weeks." That is the (13.6, 0)-style plan and costs Tk 816,000. A junior engineer builds the twenty-line brute-force program above as a spreadsheet-plus-script DSS: it recommends 3 days at each factory for Tk 315,000 — a saving of about Tk 5 lakh on a single order. Next quarter, management goes further: an ANN trained on two years of order history forecasts demand per model, and the same optimization model re-plans factory days every week. The DSS did not replace the manager; it replaced the guess.
+
+## Key points
+
+<KeyPoints>
+- An optimization model finds the maximum or minimum of an objective subject to constraints; in a DSS it is the heart of the model base and appears as step 3 ("optimize it") of the seven DSS development steps.
+- Every optimization formulation has three parts: decision variables (what you control), objective function (what you optimize), constraints (limits you must respect).
+- Linear programming: linear objective + linear constraints; the optimum always lies at a corner point of the feasible region.
+- NU 2023 Q3(b) formulation: minimize 60000x + 45000y subject to 140x + 6y ≥ 400, 25x + 90y ≥ 340, x, y ≥ 0.
+- Continuous optimum ≈ (2.73, 3.02) days at ≈ Tk 299,566; practical whole-day optimum is 3 days at each factory for Tk 315,000 — and naive rounding up to (3, 4) gives a worse Tk 360,000.
+- An ANN is layers of simple processing elements connected by weights, with activation functions providing non-linearity; it learns from historical data.
+- ANN's role in an executive DSS: pattern learning for unstructured/semi-structured decisions — forecasting, credit scoring, risk — often feeding an optimization model that makes the final plan.
+- Three DSS development environments: spreadsheet-based, relational-database-based, and ANN/expert-system-based.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Writing the objective function as a constraint (the notes' own typo "f(A,B) ≥ 1200A + 900B" style) — the objective is *minimize* 60000x + 45000y, with no inequality sign.
+- Flipping constraint directions: production requirements are ≥ (you must make *at least* 400 and 340), not ≤.
+- Forgetting the non-negativity constraints x ≥ 0, y ≥ 0 — examiners look for them.
+- Testing only the intersection corner and skipping the axis corners, or skipping the feasibility check of each corner.
+- Rounding the continuous solution up variable-by-variable and declaring (3, 4)/Tk 360,000 the answer — the true whole-day optimum is (3, 3)/Tk 315,000; check integer candidates near the LP optimum.
+- Using the lecture-note numbers (60 scientific at B, $1200/$900) instead of the numbers printed on the exam paper (6 scientific at B, Tk 60,000/45,000).
+- Describing an ANN as a set of if-then rules — that is an expert system; an ANN stores knowledge in numeric weights learned from data.
+- Claiming the ANN "makes the decision" for the executive — it *supports* the decision; judgement stays with the human (that is what the S in DSS means).
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Optimization model = decision variables + objective function + constraints → best feasible solution; used in DSS planning (define the decision precisely) and in the developed DSS (model base computes the best alternative).
+- LP graphical idea: constraints cut the plane into a feasible polygon; optimum sits at a corner.
+- **Calculator problem:** min 60000x + 45000y; 140x + 6y ≥ 400; 25x + 90y ≥ 340; x, y ≥ 0. Corners: (0, 66.67) → 30 lakh; (13.6, 0) → 8.16 lakh; (2.7277, 3.0201) → **≈ Tk 299,566**. Whole days: **(3, 3) → Tk 315,000**, output 438 + 345.
+- Program plan (any language): two nested loops over day counts → check both constraints → track minimum cost → print plan.
+- ANN = input layer → hidden layer(s) of PEs → output layer; weights on every connection; activation function inside each neuron; learns by adjusting weights on historical data.
+- ANN in executive DSS: forecasts and classifies unstructured problems (loans, demand, risk); black-box limitation; pairs with optimization for the final plan.
+- Three DSS development environments: spreadsheet, database, ANN/expert system.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter directly answers real, verifiable exam items. From the **NU 2023 paper (MCSE-610211)**: Q3(b) — the 10-mark calculator-factory program (fully worked above, twice, in two languages); Q6(b) — neural network architecture and its role in a DSS for executives (6 marks); Q8 short notes (iv) Optimization Model and (v) Decision Variables (4 marks each). From the **2025 suggestion sheet**: Q27 (decision variables), Q29 (the same calculator problem), Q30 (three DSS development environments), Q32 (optimization model and its use in planning/developing a DSS), Q28 (neural-network-based DSS, 12 marks) and Q39 (ANN architecture and role for executives, 8 marks), plus the short-note item "ANN in making decision" in Q49. If you can reproduce the formulation, the corner-point table, one of the two programs and the labelled ANN layer diagram, you are covered for every one of these.
+</ExamTip>

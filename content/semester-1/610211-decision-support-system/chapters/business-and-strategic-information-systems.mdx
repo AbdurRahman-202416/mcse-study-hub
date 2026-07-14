@@ -1,0 +1,254 @@
+---
+title: Business and Strategic Information Systems
+slug: business-and-strategic-information-systems
+order: 5
+description: What business information systems do inside an organization, how strategic information systems win competitive advantage, and how Porter's five forces frame the battle.
+objectives:
+  - Define a Business Information System and list its characteristics and major functionalities
+  - Explain how a business information system helps managers make the right decision
+  - Differentiate MIS from BIS, and a Strategic Information System from DSS and ordinary IS
+  - Describe Porter's five competitive forces and the strategies firms use against them
+  - Explain business development planning and the factors examined in a situation analysis
+  - Explain the relationship between business growth and information systems
+prerequisites:
+  - Information Systems Fundamentals (types of IS, IS components)
+tags: [business-information-system, strategic-information-system, competitive-forces, porter, situation-analysis, mis]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-26 to Lec-30, Lec-33, Lec-37 to Lec-39), MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211 (Business; Management; Strategic Information Systems)
+  - type: ai-generated
+    citation: Porter five-forces framing compiled from standard strategy/IS references
+---
+
+Every organization — a bank, a garment factory, a ride-sharing startup — runs on information flowing between its branches: accounts, marketing, production, supply, HR. A Business Information System (BIS) organizes that flow so managers decide with facts instead of guesses, and a Strategic Information System (SIS) turns that flow into a competitive weapon. This chapter covers two of the most reliably examined areas of the DSS syllabus: BIS appeared in the NU 2023 paper and dominates the 2025 suggestion sheet, and "Competitive forces in business management" is a recurring short note.
+
+## In simple terms
+
+Think of a company as a human body. Each department — finance, marketing, production, HR — is an organ. The Business Information System is the nervous system: it carries signals (data) between the organs so the brain (management) knows what is happening and can react. A Strategic Information System is something more ambitious: it is any part of that nervous system deliberately built to beat competitors — like a reflex your rivals simply do not have. <Bn>সহজভাবে বললে, BIS হলো প্রতিষ্ঠানের ভেতরের তথ্য চলাচলের ব্যবস্থা, আর SIS হলো সেই তথ্যকে প্রতিযোগীদের হারানোর অস্ত্র হিসেবে ব্যবহার করা।</Bn>
+
+## Business Information System
+
+<Definition term="Business Information System">A Business Information System (BIS) is the set of interconnected information systems that support the functional areas of a business — production/operations, marketing, finance, accounting, and human resource management — by collecting, processing, storing and distributing the information needed for the routine, day-to-day activities of the organization and for adding value to its products and services.</Definition>
+
+The class notes state the basic principle plainly: an organization must have information systems that support the routine, day-to-day activities that occur in the normal course of business and help the company add value to its products and services.
+
+### Characteristics of a BIS
+
+- **Functionally organized.** It mirrors the structure of the business: separate subsystems for production, marketing, finance, accounting and HR, all connected.
+- **Operates at three levels.** Operating level (day-to-day transactions), tactical level (mid-level managers), and strategic level (top executives). Each level gets information in the form it needs.
+- **Built on a shared database.** All functional subsystems read from and write to a common database managed by a DBMS, so every branch sees consistent data.
+- **Transaction-driven.** Traditional transaction processing systems feed the BIS; in organizations that have adopted ERP, the modules are tightly integrated (see the next chapter, [ERP and Transaction Processing Systems](/subject/610211/erp-and-transaction-processing/)).
+- **Value-adding.** Its purpose is not record-keeping for its own sake but making products cheaper, faster or better.
+- **Secure and controlled.** Security, privacy and ethical safeguards, plus control measures, are built into procedures.
+
+### Major functionalities of a BIS
+
+The lecture notes draw the BIS as one umbrella over five functional subsystems. Each functionality serves a different branch of the company:
+
+| Functional area | What the BIS does there |
+|---|---|
+| Production / Operations | Computer-Aided Engineering (CAE), Computer-Aided Manufacturing (CAM), Material Requirements Planning (MRP), production scheduling and cost-control analysis |
+| Marketing | Advertising support, market research, sales forecasting, sales management, customer and sales analysis |
+| Finance | Budgeting, cash management, financial requirement analysis, capital requirements planning |
+| Accounting | Accounts payable, accounts receivable, payroll, tax, income measurement |
+| Human Resource Management | Personnel record keeping, employee skills inventory, training and development analysis, salary administration |
+
+Beyond these five, the organizational functional-subsystem view adds **logistics** (purchasing, inventories, distribution), **information processing** (IS planning, cost-effectiveness analysis) and **top management** (strategic planning and resource allocation) as users of the same shared database.
+
+### Basic features of the IS of an organization
+
+When the exam asks for the "basic features of the information system of an organization" (a 10-mark suggestion question), structure the answer around how the IS is layered and managed:
+
+1. **Three procedural levels** — operating, tactical (mid-level), and strategic (top executive) — each served with different information: detailed and frequent at the bottom, summarized and ad-hoc at the top.
+2. **Functional subsystems** for marketing, manufacturing, logistics, personnel, finance and accounting, information processing and top management.
+3. **A shared database under a DBMS** connecting all subsystems.
+4. **A defined development process** — system investigation, system analysis, system design, system implementation, and system maintenance and review.
+5. **Security, privacy and ethical safeguards** with control measures.
+6. **Links along the value chain** — Supply Chain Management (SCM) toward suppliers and Customer Relationship Management (CRM) toward customers.
+
+## How a BIS helps make the right decision
+
+This is both NU 2023 Q6(c) and suggestion Q11, so learn it as a cause-and-effect story. Without a BIS, the notes say, many managers operate in an *information fog bank*: they never have the right information at the right time, so they rely on forecasts, best guesses and luck. The results are overproduction or underproduction, misallocation of resources, and poor response times.
+
+A well-built BIS clears the fog:
+
+- **Right information, right time.** Real-time data from the marketplace replaces guesswork, so decisions rest on facts.
+- **Level-appropriate reporting.** Operating managers get detailed transaction data; tactical managers get periodic and exception reports; executives get summarized, forward-looking information — each decision maker sees what their decision needs.
+- **Cross-functional visibility.** Because finance, production and marketing share one database, a decision in one branch (say, accepting a large order) can immediately be checked against another (available inventory, cash position).
+- **Fewer costly errors.** Accurate, validated data prevents decisions based on stale or contradictory figures, directly reducing over/underproduction and resource misallocation.
+- **Faster response.** When customer or supplier behavior changes, the BIS surfaces it quickly, so the firm responds before competitors do.
+
+<Bn>BIS ছাড়া ম্যানেজাররা অনুমান আর ভাগ্যের ওপর নির্ভর করেন; BIS থাকলে সঠিক সময়ে সঠিক তথ্য পাওয়া যায়, তাই সিদ্ধান্তও সঠিক হয়।</Bn>
+
+## MIS versus BIS
+
+A Management Information System (MIS) and a Business Information System overlap, but the exam wants the distinction sharp:
+
+| Aspect | Management Information System (MIS) | Business Information System (BIS) |
+|---|---|---|
+| Primary purpose | Generate reports for managers to support structured, pre-specified decisions | Support the entire business's routine operations and add value to products/services |
+| Main users | Mid-level (tactical) management | All levels — operators, unit managers, and top executives across every functional branch |
+| Scope | A single category of information system | An umbrella covering TPS, MIS, and functional subsystems (marketing, finance, HR, production, accounting) |
+| Typical output | Periodic, exception, demand and push reports | Transaction records, operational documents, plus all managerial reports |
+| Relationship | MIS is one component inside a BIS | BIS is the organization-wide whole |
+
+A safe one-line summary: **every MIS is part of a BIS, but a BIS is much more than an MIS** — it reaches down to daily transactions and up to strategic planning.
+
+## Strategic Information System
+
+<Definition term="Strategic Information System">A Strategic Information System (SIS) is any information system — TPS, MIS, DSS or other — that uses information technology to develop products, services and capabilities that give a company strategic advantage over the competitive forces it faces in the global market, or that helps it meet other strategic enterprise objectives.</Definition>
+
+The key insight from the notes: an SIS is not a separate technology category. What makes a system "strategic" is its *role* — it supports or shapes the competitive position and strategy of the enterprise.
+
+### Core functions and goals of an SIS
+
+NU 2023 Q2(c) asks for these directly. From the lecture notes on strategic information system planning:
+
+- **Formulates policies, objectives and strategies** for delivering information services and allocating information system resources.
+- **Aligns IS with organizational goals** — it studies how the information system function can contribute to the goals in the strategic plan of the entire organization.
+- **Performs environmental analysis** — scanning competitors, markets and technology before committing resources.
+- **Assesses current and projected information requirements** as the starting point of planning, then prioritizes IS project requirements and assesses IS resources.
+- **Creates competitive advantage** — delivering strategic products, services and capabilities (cost leadership, differentiation, innovation, growth, alliances — see the five-forces section below).
+
+Its goals, in short: competitive advantage, support for enterprise strategy, better products and services, stronger ties with customers and suppliers, and survival in a regulated, competitive market.
+
+### How SIS differs from DSS and ordinary IS
+
+| Aspect | Information System (general) | Decision Support System | Strategic Information System |
+|---|---|---|---|
+| Purpose | Collect, transform and disseminate information | Interactively assist a manager with a specific semi-structured or unstructured decision | Gain competitive advantage over rival firms |
+| Focus | Internal operations and reporting | One decision problem at a time (models, alternatives, what-if) | The firm's position in its market and industry |
+| Users | Everyone in the organization | Managers, analysts, senior executives | Top management and strategy makers |
+| Defined by | Its components (people, hardware, software, data, networks) | Its components (model base, database, knowledge base, GUI) | Its **role** — any IS type becomes an SIS when used strategically |
+| Example | Payroll system | Bank loan-approval support tool | An airline's booking platform that locks in customers before competitors |
+
+## Competitive forces in business management
+
+<Definition term="Competitive Forces">Competitive forces are the five pressures identified by Michael Porter that determine the intensity of competition and profitability in an industry: rivalry among existing competitors, the threat of new entrants, the threat of substitute products and services, the bargaining power of suppliers, and the bargaining power of customers.</Definition>
+
+The lecture notes present the same five forces (using "organizing power" for bargaining power of suppliers and customers). A firm survives by countering each force, and information systems are among its strongest counters — that is exactly what makes an IS "strategic."
+
+<Mermaid caption="Porter's five competitive forces: four outside pressures bearing on the central rivalry among existing competitors" chart={`flowchart TD
+    NEW["Threat of new firms<br/>(new entrants)"]
+    SUP["Bargaining power<br/>of suppliers"]
+    CUS["Bargaining power<br/>of customers"]
+    SUB["Threat of substitute<br/>products and services"]
+    RIV(("Rivalry among<br/>existing<br/>competitors"))
+    NEW --> RIV
+    SUP --> RIV
+    CUS --> RIV
+    SUB --> RIV
+`} />
+
+The diagram shows rivalry among existing competitors at the center — the day-to-day fight for market share — squeezed from four directions: new firms entering the industry, substitute products luring customers away, suppliers demanding better terms, and customers demanding lower prices.
+
+Firms answer these forces with five competitive strategies, each of which IS/IT can power:
+
+| Strategy | Meaning | IS example |
+|---|---|---|
+| Cost leadership | Become the low-cost producer | ERP and process automation cut production and administration cost |
+| Differentiation | Make your product distinct from rivals' | Data-driven personalization, superior online service |
+| Innovation | Find entirely new ways of doing business | Apple turning music distribution into iTunes/iPod; ride-sharing apps replacing phone-booked taxis |
+| Growth | Expand the company's capabilities and reach | E-commerce platforms opening new regions without new branches |
+| Alliance | Build linkages with customers, suppliers, even competitors | Shared supply-chain systems, inter-bank payment networks |
+
+## How information systems affect business performance
+
+Suggestion Q31 (10 marks) asks this broadly. The notes answer with the **six strategic business objectives** that drive firms to invest heavily in IS:
+
+1. **Operational excellence** — continuously improving efficiency of operations to achieve higher profitability; IS and technology are among the most important tools for this.
+2. **New products, services and business models** — Apple transformed music distribution from vinyl, tapes and CDs into a legal online model on its iPod platform, then prospered through iTunes, iPad and iPhone.
+3. **Customer and supplier intimacy** — a business that really knows its customers serves them well, and they return and buy more; the more it engages suppliers, the better they provide vital inputs.
+4. **Improved decision making** — real-time marketplace data replaces the fog bank of forecasts, guesses and luck.
+5. **Competitive advantage** — achieving the objectives above means doing things better than competitors and responding in real time, adding up to higher sales and profits rivals cannot match.
+6. **Survival** — some IS investment is simply mandatory: legal statutes and regulations require firms to retain records, including digital records, and industry standards (like electronic banking) force adoption.
+
+Performance improves on every metric an organization should track: project efficiency (time and budget), impact on customers (satisfaction and loyalty), impact on the team, business results (return on investment, market share, growth), and preparation for the future.
+
+## Business development planning and situation analysis
+
+**Business development planning** is deliberate planning for future growth and expansion. According to the notes it means: setting the foundation for scalability, formally identifying business goals, identifying opportunities, defining how the goals will be achieved, and gaining a clear picture of *where you are now, where you want to go, and how you will get there*.
+
+<Definition term="Situation Analysis">Situation analysis is the process of gathering external and internal information about a business to help create a business development plan — examining the environment, economy, industry and competitors outside the firm, and employees, finances, customers and current advantages/problems inside it.</Definition>
+
+Factors to consider in a situation analysis (suggestion Q37 asks for exactly this list):
+
+- **External factors:** the general environment, the economy, the industry, and competitors.
+- **Internal factors:** employees, turnover, profits, cost per acquisition (CPA), longevity, satisfaction, and customers — who they are, how long they have been customers, what they purchased, and their repeat-business levels — plus current advantages and problems.
+- **Analytical tools:** SWOT analysis (strengths, weaknesses, opportunities, threats), Key Performance Indicators (KPIs), and process mapping.
+
+<Bn>Situation analysis মানে ব্যবসার ভেতরের ও বাইরের অবস্থা জরিপ করা — বাইরে অর্থনীতি ও প্রতিযোগী, ভেতরে কর্মী, মুনাফা ও ক্রেতা — যাতে উন্নয়ন পরিকল্পনা বাস্তবসম্মত হয়।</Bn>
+
+## Business growth and information systems
+
+Suggestion Q34 asks for the relationship between business growth and IS. The relationship runs **both ways**:
+
+- **IS enables growth.** Growth strategy means expanding the company's capabilities — and IS makes expansion scalable. E-commerce and mobile commerce let a firm reach new customers without opening new branches; WhatsApp, Twitter, email, messengers and e-commerce platforms have transformed how business information moves. A firm with a strong BIS can absorb rising transaction volumes without proportional cost increases.
+- **Growth demands IS.** As a business grows, transactions multiply, departments specialize, and the information fog thickens. Manual and legacy systems that served a small firm break down; the growing firm is forced to invest in integrated systems (MIS, DSS, ERP) simply to keep decision quality from collapsing.
+- **History proves the cycle.** The evolution of IS in business — data processing (1950s–60s), management reporting (1960s–70s), decision support (1970s–80s), strategic and end-user support (1980s–90s) — tracks the growing scale and complexity of business itself. Each growth wave produced a new class of system, and each new system enabled the next wave of growth.
+
+A useful exam sentence: *information systems are both the engine of business growth and the infrastructure that growth makes necessary.*
+
+## Real-life example
+
+Consider Pathao, the Bangladeshi ride-sharing and delivery company mentioned in our own lectures alongside Google, Amazon, Facebook and Uber. Its everyday app is a BIS at work: trip transactions feed a shared database; finance sees fares and commissions; marketing sees demand by area and hour; HR/operations sees driver performance. But the same platform is also a Strategic Information System: real-time matching of riders and drivers is a capability traditional taxi services cannot copy, which counters the rivalry force; low per-ride overhead supports cost leadership; food and parcel delivery on the same platform is an innovation and growth strategy; partnerships with restaurants and payment providers are alliance strategy. When Pathao's planners decide which city to expand to next, they perform exactly the situation analysis this chapter describes — external (economy, competitors like inDrive or local courier firms) and internal (rider satisfaction, cost per acquisition, repeat-use levels).
+
+## Key points
+
+<KeyPoints>
+- A BIS supports routine day-to-day business activities and adds value to products and services; it spans production, marketing, finance, accounting and HRM over a shared database.
+- A BIS operates at three levels — operating, tactical, strategic — each receiving information in a different form.
+- A BIS clears the "information fog bank": right information at the right time replaces forecasts, guesses and luck, preventing over/underproduction and misallocation.
+- MIS generates reports for mid-level managers; BIS is the organization-wide umbrella that contains MIS, TPS and all functional subsystems.
+- An SIS is any IS (TPS, MIS, DSS) used to gain competitive advantage — defined by role, not technology.
+- Porter's five competitive forces: rivalry among existing competitors, threat of new entrants, threat of substitutes, bargaining (organizing) power of suppliers, and of customers.
+- Five counter-strategies: cost leadership, differentiation, innovation, growth, alliance.
+- Firms invest in IS for six strategic objectives: operational excellence; new products, services and business models; customer and supplier intimacy; improved decision making; competitive advantage; survival.
+- Situation analysis gathers external factors (environment, economy, industry, competitors) and internal factors (employees, turnover, profits, CPA, customers) using SWOT, KPIs and process mapping.
+- IS and business growth reinforce each other: IS enables scalable growth, and growth forces IS investment.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Writing that MIS and BIS are the same thing. The examiner wants the containment relationship: MIS is one component inside the broader BIS.
+- Defining an SIS as a separate *type* of system. An SIS can be any kind of IS — what makes it strategic is that it creates competitive advantage.
+- Listing only three or four competitive forces. There are five; students most often forget the threat of substitute products and services.
+- Confusing bargaining power of suppliers with supply chain management. The force is about suppliers' leverage over your prices and terms, not about logistics.
+- Answering the "usefulness of BIS in decision making" question with a generic BIS definition instead of the fog-bank argument (right information, right time, fewer guesses, faster response).
+- In situation analysis, mixing external and internal factors into one undifferentiated list — the marks are for the two-sided structure.
+- Claiming Porter's model appears verbatim in the lecture notes with that name; the notes present the five forces as "competitive forces" — name Porter, but reproduce the forces the notes give.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **BIS** = integrated systems for production + marketing + finance + accounting + HRM over a shared database; supports routine activities, adds value; three levels (operating/tactical/strategic).
+- **BIS → right decisions**: kills the information fog bank; real-time data replaces forecasts, guesses, luck.
+- **MIS vs BIS**: MIS = reports for mid-level managers; BIS = whole-organization umbrella containing MIS.
+- **SIS** = any IS that wins competitive advantage; functions: formulate IS policies/objectives/strategies, align IS with organizational goals, environmental analysis, allocate IS resources.
+- **Five forces**: rivalry • new entrants • substitutes • supplier power • customer power. **Five strategies**: cost leadership • differentiation • innovation • growth • alliance.
+- **Six IS objectives**: operational excellence, new products/services/models, customer & supplier intimacy, improved decisions, competitive advantage, survival.
+- **Situation analysis**: External = environment, economy, industry, competitors. Internal = employees, turnover, profits, CPA, longevity, satisfaction, customers. Tools = SWOT, KPI, process mapping.
+- **Growth ↔ IS**: IS enables scalable growth; growth demands more IS.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter directly answers: **NU 2023** Q2(c) (define SIS; core functions and goals, 5 marks), Q6(c) (usefulness of BIS in making the right decision, 4 marks), and Q8 short note (iii) (Competitive Forces in Business Management, 4 marks). From the **2025 suggestion sheet**: Q9 (basic features of the IS of an organization, 10), Q11 (usefulness of BIS in right decisions), Q16 (MIS vs BIS difference), Q24 (major functionalities of a BIS, 8), Q31 (how IS affects business performance, 10), Q34 (relationship between business growth and IS, 10), Q37 (business development planning and situation analysis factors, 12), Q41 (what is SIS + IS vs DSS difference, 8), and Q47(a) (define BIS and its characteristics, 8). For 8–10 mark answers, give the definition, then a labeled list (characteristics, forces, or factors), then one concrete example.
+</ExamTip>
+
+<QuestionCard provenance="official" marks={5} source="NU 2023, Q2(c)">
+What is strategic information system? Describe some core functions and goals of strategic information system.
+
+**Answer sketch:** Define SIS as any IS (TPS/MIS/DSS) using IT to deliver products, services and capabilities that give competitive advantage. Functions: formulate policies, objectives and strategies for information services; align IS with organizational strategic goals; environmental analysis; assess information requirements and allocate IS resources. Goals: competitive advantage, support enterprise strategy, customer/supplier intimacy, survival.
+</QuestionCard>
+
+<QuestionCard provenance="suggestion" marks={12} source="2025 suggestion sheet, Q37">
+What is business development planning, and what are the factors to be considered in situation analysis?
+
+**Answer sketch:** Business development planning = deliberate planning for growth and expansion: foundation for scalability, formal goals, identifying opportunities, defining how goals are achieved, and knowing where you are / where you want to go / how to get there. Situation analysis factors — External: environment, economy, industry, competitors. Internal: employees, turnover, profits, cost per acquisition, longevity, satisfaction, customer details (who, tenure, purchases, repeat levels), current advantages and problems. Tools: SWOT, KPIs, process mapping.
+</QuestionCard>

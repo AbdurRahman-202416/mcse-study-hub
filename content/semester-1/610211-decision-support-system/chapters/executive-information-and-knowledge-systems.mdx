@@ -1,0 +1,198 @@
+---
+title: Executive Information and Knowledge Systems
+slug: executive-information-and-knowledge-systems
+order: 8
+description: What executives do, what an EIS gives them, and how expert systems, knowledge management systems and intelligent agents supply the knowledge behind top-level decisions.
+objectives:
+  - Explain the functions of an executive and the features of an Executive Information System
+  - Define an expert system and describe its components
+  - Define a Knowledge Management System and explain the major activities of knowledge management
+  - Describe knowledge acquisition and its characteristics
+  - Define intelligent agents and list their main features
+prerequisites:
+  - Types of information systems (Chapter 1)
+tags: [eis, expert-system, knowledge-management, intelligent-agents, knowledge-acquisition]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes, MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610211
+  - type: ai-generated
+    citation: Expert-system component detail compiled from standard AI/IS references
+---
+
+At the top of every organization sits an executive who must make unstructured, forward-looking decisions with incomplete information — and a whole family of systems exists to help. The Executive Information System (EIS) condenses critical information for top management; the expert system captures a specialist's knowledge; the knowledge management system spreads know-how across the firm; and intelligent agents work autonomously in the background. The NU 2023 paper drew questions from every one of these, so this chapter earns its marks several times over.
+
+## In simple terms
+
+Think of a company chairman in Dhaka. She cannot read every report, so an **EIS** gives her a dashboard of only the critical numbers, with the ability to drill down when something looks wrong. When a decision needs rare expertise — say, judging a risky loan — an **expert system** applies the stored rules of human experts. A **knowledge management system** makes sure that what one employee learns, the whole company can reuse. And **intelligent agents** are small software workers that watch, filter and act on her behalf without being told each step. <Bn>সহজভাবে বললে: EIS শীর্ষ কর্মকর্তাকে শুধু গুরুত্বপূর্ণ তথ্য দেখায়, এক্সপার্ট সিস্টেম বিশেষজ্ঞের জ্ঞান দিয়ে পরামর্শ দেয়, আর নলেজ ম্যানেজমেন্ট সিস্টেম সবার জ্ঞান সবার কাছে পৌঁছে দেয়।</Bn>
+
+## Executives and the Executive Information System
+
+### Functions of an executive in an organization
+
+An executive belongs to the **strategic management** level — the top of the decision pyramid from Lecture 1, dealing with **unstructured** decisions and information that is ad hoc, summarized, forward-looking, external and wide in scope. The classic functions of an executive are:
+
+1. **Planning** — setting organizational goals, strategy and the business plan; new business planning and strategic planning are top-management tasks in the lecture's MIS table.
+2. **Organizing** — designing the organizational structure and policies so that work and authority are properly divided.
+3. **Staffing** — ensuring the right people fill key positions and developing future leaders.
+4. **Directing and leading** — motivating managers and communicating goals downward so the organization moves in one direction.
+5. **Controlling** — comparing actual performance against goals and correcting course; executives monitor key performance indicators rather than daily detail.
+6. **Resource allocation** — deciding where capital, people and technology go; the notes explicitly place "strategic planning and resource allocation" with top management.
+7. **Representing the organization** — dealing with the external environment: government, investors, major customers and partners, mergers and acquisitions, site location.
+
+Because these functions are strategic and outward-looking, executives need a special kind of information system.
+
+### Features of an Executive Information System
+
+<Definition term="Executive Information System">An Executive Information System (EIS) is an information system that provides top management with immediate and easy access to the critical information needed to achieve the organization's strategic goals, presented in highly summarized, easy-to-use form with the ability to drill down into detail.</Definition>
+
+The lecture notes define the EIS simply: *critical information for top management*. The features an examiner expects (NU 2023 Q5b, 4 marks — aim for 5–6 crisp points):
+
+- **Critical, summarized information** — key performance indicators and critical success factors, not raw transaction detail.
+- **Drill-down capability** — start from a company-wide figure and click down to region, product or branch level when something looks abnormal.
+- **Internal + external data** — combines company results with market, competitor and economic information, matching the wide, external scope of strategic decisions.
+- **Exception and trend reporting** — highlights deviations from plan (the notes' exception reports) and shows trends over time, forward-looking rather than historical.
+- **Extremely easy to use** — graphical dashboards, charts and touch/mouse navigation, because executives will not learn complex query languages.
+- **Timely, on-demand and push delivery** — current information available immediately, including push reporting where information is sent proactively to the manager's workstation.
+
+## Expert systems
+
+<Definition term="Expert System">An expert system is a knowledge-based information system that captures the knowledge of human experts in a specific domain and uses it to give advice, make recommendations or act as an expert consultant to end users. It is a practical application of Artificial Intelligence (AI).</Definition>
+
+The class notes make three short statements worth quoting in any answer: an expert system is a *knowledge-based information system*; the *practical application of AI is the development of expert systems*; and an expert system is a *result-oriented DSS* used by top management. Where a DSS supports a manager's own judgement, an expert system *replaces or supplements* the judgement of a scarce human expert — for example, screening loan applications, diagnosing equipment faults, or advising on tax rules.
+
+### Components of an expert system
+
+<Mermaid caption="Components of an expert system: the inference engine applies knowledge-base rules to the user's facts and returns advice through the user interface." chart={`flowchart LR
+  E[Human experts] -->|knowledge acquisition| KB[(Knowledge base: facts + IF-THEN rules)]
+  U[User] <--> UI[User interface]
+  UI <--> IE[Inference engine]
+  IE <--> KB
+  IE --> EX[Explanation facility: why and how]
+  EX --> UI`} />
+
+The diagram shows knowledge flowing in from experts and advice flowing out to the user. The three core components:
+
+1. **Knowledge base.** Stores the domain knowledge as **facts** plus **heuristics and IF–THEN rules** (the notes list "rule-oriented DSS: if-then" as a DSS variation — expert systems are the fullest form of this). Example rule: *IF monthly income < 3 × instalment AND no collateral, THEN reject loan.* The knowledge base is what makes the system "expert"; its quality decides the quality of the advice.
+2. **Inference engine.** The reasoning program that applies the rules to the facts of the current problem. It chains rules together — *forward chaining* reasons from known facts towards a conclusion; *backward chaining* starts from a hypothesis and works back to check whether the facts support it. It decides which rule to fire next and when a conclusion has been reached.
+3. **User interface.** Lets the end user describe the problem (often by answering questions), and presents the recommendation. Good expert systems also include an **explanation facility** that answers "Why are you asking this?" and "How did you reach this conclusion?" — vital for the user to trust the advice.
+
+Supporting elements include the **knowledge acquisition subsystem** (tools by which knowledge engineers and experts build and update the knowledge base) and a **working memory** holding the facts of the current consultation.
+
+## Knowledge Management Systems
+
+<Definition term="Knowledge Management System">A Knowledge Management System (KMS) is an information system that supports the creation, organization, storage, sharing and application of business knowledge across an enterprise — the lecture notes describe knowledge management as a tool of enterprise collaboration in which groupware packages are used to organize, manage and share diverse forms of business information.</Definition>
+
+A KMS treats knowledge — best practices, procedures, project experience, expert know-how — as a corporate resource, so that the organization does not "forget" what its people have learned. Typical KMS facilities: knowledge repositories and document libraries, groupware and discussion forums, expert directories ("who knows what"), intranet portals and search. <Bn>KMS-এর মূল কথা: একজন কর্মী যা শিখেছে, তা যেন প্রতিষ্ঠানের সবাই খুঁজে পেয়ে ব্যবহার করতে পারে।</Bn>
+
+### Major activities of knowledge management
+
+NU 2023 Q2(b) asks for the major activities. Present them as a cycle of four:
+
+<Steps>
+
+### Knowledge acquisition (creation and capture)
+
+Gaining knowledge — from human experts, documents, research, past projects, and from data via mining and analytics. Both explicit knowledge (written, documented) and tacit knowledge (experience in people's heads) must be captured, the tacit kind by interviews, mentoring and lessons-learned sessions.
+
+### Knowledge storage (organization)
+
+Organizing the captured knowledge into repositories, databases and knowledge bases — classified, indexed and searchable so it can actually be found again. Unorganized knowledge is as good as lost.
+
+### Knowledge sharing (dissemination)
+
+Distributing knowledge to the people who need it, through groupware, portals, training, communities of practice and push mechanisms. This is where the collaboration/groupware emphasis of the lecture notes fits.
+
+### Knowledge application (use)
+
+Applying knowledge in real decisions, processes and products — the payoff step. Knowledge that is stored but never applied creates cost, not value; applying it generates experience that feeds back into new acquisition, closing the cycle.
+
+</Steps>
+
+The four steps form a loop: applying knowledge creates new experience, which is acquired, stored and shared again.
+
+## Knowledge acquisition and its characteristics
+
+<Definition term="Knowledge Acquisition">Knowledge acquisition is the process of extracting, structuring and organizing knowledge from human experts, documents and other sources, and transferring it into a knowledge base so that a knowledge-based system (such as an expert system) can use it.</Definition>
+
+For NU 2023 Q7(a), define the term and then give its characteristics:
+
+- **It is the bottleneck** of expert-system development — experts are scarce, busy and often cannot articulate how they decide, so extracting knowledge is the slowest, costliest step.
+- **It is iterative and incremental.** Knowledge is captured, tested against cases, corrected and refined in repeated cycles, not gathered in one pass.
+- **It handles tacit and explicit knowledge.** Explicit knowledge comes from documents and manuals; tacit knowledge must be drawn out through interviews, observation and protocol analysis (asking the expert to think aloud).
+- **It uses multiple sources and methods** — several experts, case histories, databases (machine learning/induction from examples), literature — and must reconcile disagreements between them.
+- **It requires structuring and representation.** Raw knowledge must be converted into a usable form such as IF–THEN rules, frames or decision trees before it enters the knowledge base.
+- **It requires validation and verification.** Acquired knowledge is checked for correctness, consistency and completeness against known cases before the system is trusted.
+- **It is usually mediated by a knowledge engineer**, who bridges the domain expert and the system.
+
+## Intelligent agents
+
+<Definition term="Intelligent Agent">An intelligent agent is a software entity that perceives its environment and autonomously carries out tasks on behalf of a user or another program, using stored knowledge of the user's goals, and acting without step-by-step instructions.</Definition>
+
+Everyday examples: the wizard that watches what you do and offers help, e-mail filters that separate important mail from spam, shopping bots that hunt the lowest price, and web crawlers that index pages for a search engine. For NU 2023 Q7(b), give the definition plus the **main features**:
+
+- **Autonomy** — operates without direct human intervention, controlling its own actions.
+- **Reactivity** — perceives its environment and responds to changes in it in a timely way.
+- **Proactiveness (goal-directed behaviour)** — does not only react; it takes initiative to achieve the goals it has been given.
+- **Social ability** — communicates and cooperates with users and with other agents.
+- **Learning and adaptivity** — improves its performance from experience, adapting to the user's habits and preferences.
+- **Mobility (some agents)** — can move across a network to run where the data is.
+
+## How knowledge systems feed executive decision making
+
+These systems are not isolated — they form a pipeline that ends at the executive's desk. Transaction processing systems capture raw operational data; MIS summarizes it into reports; the DSS and expert systems analyse it with models and rules; the KMS contributes the organization's accumulated know-how; intelligent agents continuously scan internal and external sources and push exceptions upward; and the EIS presents the distilled result — critical indicators, trends and alerts — to top management. When the executive spots a problem on the EIS dashboard, she drills down, consults DSS what-if models or an expert system's recommendation, and decides. In short: data becomes information in the MIS, information becomes knowledge in the KMS and expert systems, and knowledge becomes executive decisions through the EIS. This ladder is exactly why the lecture notes group EIS, expert systems and DSS together as the senior-management end of the [types of information systems](/subject/610211/information-systems-fundamentals/).
+
+## Real-life example
+
+Picture the head office of a private bank in Motijheel. The Managing Director opens the EIS dashboard each morning: total deposits, loan recovery rate, and non-performing-loan (NPL) percentage per region, with red flags on branches deviating from target — exception reporting in action. One morning the Chattogram region shows an NPL spike. She drills down to branch level and finds one branch approving unusually many risky loans. The branch itself uses an expert system for loan screening — echoing the lecture's loan example — where rules like "IF debt-burden ratio > 40% THEN refer to senior officer" encode head-office credit experts' knowledge; the audit shows officers had been overriding it. The bank's KMS then distributes an updated credit manual and the lessons learned to every branch, while an intelligent agent now monitors daily approvals and automatically e-mails the risk division whenever override rates cross a threshold. Every layer — EIS, expert system, KMS, agent — played its distinct role in one executive decision chain.
+
+## Key points
+
+<KeyPoints>
+- Executives perform planning, organizing, staffing, directing, controlling, resource allocation and external representation — strategic-level, unstructured decision work.
+- EIS features: critical summarized information, drill-down, internal + external data, exception and trend reporting, extreme ease of use, timely/push delivery.
+- An expert system is a knowledge-based information system and the practical application of AI; the notes also call it a result-oriented DSS.
+- Expert system components: knowledge base (facts + IF–THEN rules), inference engine (forward/backward chaining), user interface (with explanation facility).
+- A KMS organizes, manages and shares diverse business knowledge, often via groupware and enterprise collaboration tools.
+- The major KM activities form a cycle: acquisition → storage → sharing → application.
+- Knowledge acquisition is the expert-system bottleneck: iterative, multi-source, tacit + explicit, needing structuring and validation.
+- Intelligent agents are autonomous, reactive, proactive, social, learning software entities that act on a user's behalf.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Describing an executive's functions as daily supervision — executives do strategic planning and resource allocation, not operational control; match the answer to the strategic level of the pyramid.
+- Listing EIS features that belong to MIS (detailed, pre-specified, historical, internal reports). EIS information is summarized, ad hoc, forward-looking and partly external.
+- Confusing DSS with expert systems: a DSS supports the manager's own judgement with models; an expert system supplies the judgement from stored expert knowledge.
+- Naming the components of an expert system but not explaining the role of each — the inference engine's chaining and the knowledge base's rules earn the marks.
+- Writing the KM activities as a random list instead of the acquisition → storage → sharing → application cycle, or omitting "application", the step that actually creates value.
+- Defining intelligent agents as just "AI programs" without the feature list (autonomy, reactivity, proactiveness, social ability, learning).
+- In the KMS short note, forgetting the lecture's groupware/enterprise-collaboration angle, which is the phrasing the examiner's notes use.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Executive functions**: plan, organize, staff, direct, control, allocate resources, represent externally.
+- **EIS**: critical info for top management — summarized, drill-down, internal+external, exception/trend reports, easy to use, timely/push.
+- **Expert system** = knowledge-based IS, practical application of AI. Components: **knowledge base** (facts + IF–THEN rules), **inference engine** (forward/backward chaining), **user interface** (+ explanation facility).
+- **KMS**: organize, manage, share business knowledge (groupware, collaboration).
+- **KM activities**: acquire → store → share → apply (a cycle).
+- **Knowledge acquisition**: extract + structure expert knowledge into the knowledge base; bottleneck, iterative, tacit + explicit, multi-source, needs validation.
+- **Intelligent agent**: autonomous software acting for a user; features: autonomy, reactivity, proactiveness, social ability, learning, (mobility).
+- **Pipeline**: TPS data → MIS reports → DSS/ES analysis + KMS knowledge → EIS → executive decision.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+From the transcribed NU 2023 paper this chapter answers: Q2(b) "Explain the major activities of knowledge management" [5 marks]; Q5(a) first part "Define expert system" [within 7 marks]; Q5(b) "Describe the features of an executive information system" [4 marks]; Q7(a) "What is knowledge acquisition? Write down its characteristics" [6 marks]; Q7(b) "Define intelligent agents. What are the main features of intelligent agents?" [5 marks]; and short note Q8(i) "Knowledge Management System (KMS)" [4 marks]. From the 2025 suggestion sheet: Q18 (what is an expert system), Q20 (functions of an executive + features of an EIS, 12 marks — prepare both halves), and Q49 short notes (i) KMS and (ii) Expert System. The expert-system components diagram is a high-yield answer skeleton: reproduce it and explain each block.
+</ExamTip>
+
+<QuestionCard provenance="suggestion" marks={12} source="2025 suggestion sheet, Q20">
+What are the functions of an executive in an organization? Describe the features of an executive information system.
+
+**Answer sketch:** Part 1 — list and briefly explain seven functions: planning (goals, strategy, business plan), organizing (structure and policies), staffing, directing/leading, controlling (performance vs goals), resource allocation, and representing the organization externally; note these are strategic-level, unstructured decisions. Part 2 — define EIS (critical information for top management) and give six features: summarized critical information/KPIs, drill-down, internal + external data, exception and trend reporting, ease of use (dashboards), timely on-demand and push delivery.
+</QuestionCard>
