@@ -1,7 +1,7 @@
 # MCSE Study Hub — Design Specification
 
 **Date:** 2026-07-14
-**Status:** Draft for user review
+**Status:** Approved (rev 2 — folded in Principal Architect improvement pass)
 **Project:** Interactive eBook / study platform for the National University (Bangladesh) one-year Master of CSE program, session 2021–2022 syllabus.
 
 ---
@@ -72,7 +72,12 @@ Next.js 16 (App Router, `output: 'export'` — fully static), TypeScript (strict
 Priority per requirements: (1) Mermaid — flowcharts, sequence, packet flow, decision trees; (2) hand-built SVG components — OSI stack, DSS pyramid, network topologies, frame formats; (3) HTML/CSS; (4) interactive React components (e.g., subnetting visualizer). Every diagram gets a caption + prose explanation and a fullscreen zoom dialog. No screenshots from PDFs.
 
 ### 5.4 Client-side state (static site → localStorage)
-A small typed storage layer (`lib/storage.ts`) + hooks: bookmarks, per-chapter reading progress (scroll-based, marked complete at threshold), quiz attempt history, flashcard review state (simple spaced-repetition boxes), theme/reading-mode preferences. All storage access is SSR-safe and namespaced (`mcse:v1:*`).
+A small typed storage layer (`lib/storage.ts`) + hooks: bookmarks, per-chapter reading progress (scroll-based, marked complete at threshold), quiz attempt history, flashcard review state (simple spaced-repetition boxes), theme/reading-mode preferences, reading preferences (font size, line height, content width — applied as CSS variables), reading streak (per-day activity log → current/best streak), study planner entries, and exam countdown target dates. All storage access is SSR-safe, schema-versioned, and namespaced (`mcse:v1:*`).
+
+### 5.6 PWA & offline
+- Web app manifest (installable; icons, theme colors for light/dark).
+- Hand-rolled service worker generated at build time by `scripts/generate-sw.ts`, which globs the static `out/` export and emits a precache manifest — no runtime server, no external PWA framework dependency. Strategy: precache app shell + content pages + `search-index.json`; cache-first for hashed assets, stale-while-revalidate for pages.
+- Result: full offline reading and offline search (FlexSearch runs client-side over the precached index).
 
 ### 5.5 MDX component library
 `Callout` (info/warning/tip/exam-tip), `KeyPoints`, `CommonMistakes`, `Definition` (feeds glossary), `Figure` (zoomable), `Mermaid`, `CodeBlock` (copy button, filename, line highlight, shiki), `ComparisonTable`, `QuestionCard` (provenance badge), `Steps`, `Bn` (optional Bengali clarification, styled inline), `RevisionBox`, `ExamPaper` (renders the official 2023 paper faithfully).
@@ -93,6 +98,7 @@ A small typed storage layer (`lib/storage.ts`) + hooks: bookmarks, per-chapter r
 /glossary                 Merged glossary, A–Z + per-subject filter
 /bookmarks                Saved bookmarks
 /exam-mode                Timed mock exam builder (pick subject → mimics NU format: answer 5 of 8, 80 marks, 4 hours)
+/planner                  Study planner (topics → dates), exam countdown, reading streak
 /about                    About, sources, disclaimer on question provenance
 ```
 
@@ -100,7 +106,10 @@ Reader layout: left sidebar (subject chapter nav), content column (max ~72ch), r
 
 ## 7. UI/UX
 
-- shadcn/ui primitives, custom design tokens on Tailwind v4 `@theme`; dark/light via next-themes plus `reading` and `focus` modes (class-based).
+- shadcn/ui primitives, custom design tokens on Tailwind v4 `@theme`.
+- **Themes:** Light, Dark, Sepia, OLED Black, High Contrast — implemented as class-based themes via next-themes (`themes: [...]`), all tokens defined per theme; plus orthogonal `reading` (serif, relaxed measure) and `focus` (rails hidden) modes.
+- **Reading preferences:** font size, line height, and content width controls in a reader settings popover; persisted, applied via CSS variables on the reader container.
+- **Keyboard shortcuts:** ⌘K/Ctrl-K palette, `[`/`]` prev/next chapter, `b` bookmark, `t` TOC, `f` focus mode, `?` shortcut help dialog. All shortcuts suppressed inside inputs; discoverable via the help dialog.
 - Framer Motion: page transitions, flashcard flips, quiz feedback — subtle, `prefers-reduced-motion` respected.
 - Fully responsive: 320 px → ultra-wide; reader typography tuned per breakpoint.
 - Accessibility: semantic landmarks, skip-link, keyboard-navigable palette/quiz/flashcards, ARIA on all interactive widgets, visible focus rings, WCAG AA contrast in all four modes, alt text/captions on every diagram.
@@ -133,6 +142,10 @@ Every chapter contains, in order: Learning Objectives, Prerequisites, Introducti
 
 **Provenance rules (hard):** official previous questions only from the scanned 2023 paper (and any future verified papers); teacher suggestion questions labeled as such; everything else labeled AI-generated practice. Never invent official questions.
 
+**Source citation (hard):** every chapter's frontmatter carries a `sources` array; each entry has a `type` — `official-syllabus` | `teacher-notes` | `reference-book` | `official-exam` | `suggestion-sheet` | `ai-generated` — and a human-readable citation. The reader renders a "Sources" footer per chapter. Subjects with no local materials (610205, 610209) are labeled: *"AI-generated educational material based on the official syllabus and reputable academic references — not an official university source."* Reference-book citations name book/edition/chapter; the copyrighted PDFs themselves are **not** bundled into the site.
+
+**Merging rule:** when a topic appears in multiple sources (e.g., DSS planning in both the lecture notes and the suggestion sheet), write one merged, best-of explanation with all sources cited — never two overlapping passages.
+
 ## 10. Quality gates (definition of done)
 
 1. `validate-content` passes: zero unmapped syllabus topics, zero schema errors, zero broken links, zero duplicate chapters.
@@ -140,7 +153,8 @@ Every chapter contains, in order: Learning Objectives, Prerequisites, Introducti
 3. `next build` static export succeeds; all routes prerendered.
 4. Manual responsive pass at 320 / 375 / 768 / 1024 / 1440 / 1920+ widths.
 5. Keyboard-only walkthrough of reader, palette, quiz, flashcards.
-6. Lighthouse: performance ≥ 90, accessibility ≥ 95 on reader and dashboard.
+6. Lighthouse ≥ 95 (performance and accessibility) on reader and dashboard; Core Web Vitals green. Levers: static generation everywhere, route-level code splitting, `next/dynamic` for Mermaid/quiz/flashcards, lazy images, font subsetting, tree-shakeable exports only.
+7. PWA installable; offline reading + offline search verified with network disabled.
 
 ## 11. Build phases
 
