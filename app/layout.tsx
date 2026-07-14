@@ -10,6 +10,7 @@ import "./globals.css";
 
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { SwRegister } from "@/components/layout/sw-register";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -84,6 +85,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <SwRegister />
           </TooltipProvider>
         </ThemeProvider>
       </body>
