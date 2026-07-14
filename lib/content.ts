@@ -134,7 +134,12 @@ export function getChapters(code: string): Chapter[] {
 }
 
 export function getChapterSummaries(code: string): ChapterSummary[] {
-  return getChapters(code).map(({ body: _body, headings: _h, ...rest }) => rest);
+  return getChapters(code).map((c) => {
+    const { body, headings, ...rest } = c;
+    void body;
+    void headings;
+    return rest;
+  });
 }
 
 export function getChapter(code: string, slug: string): Chapter {
