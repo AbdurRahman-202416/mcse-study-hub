@@ -7,6 +7,20 @@ import { Zoomable } from "@/components/mdx/zoomable";
 
 let mermaidId = 0;
 
+/**
+ * mermaid.render() mutates shared global parser/config state internally
+ * and is not safe to call concurrently — a page with multiple diagrams
+ * would otherwise race. Serialize every render() call through one queue,
+ * app-wide.
+ */
+let renderQueue: Promise<unknown> = Promise.resolve();
+
+function queueMermaidRender<T>(task: () => Promise<T>): Promise<T> {
+  const result = renderQueue.then(task, task);
+  renderQueue = result.catch(() => undefined);
+  return result;
+}
+
 interface MermaidProps {
   chart: string;
   caption?: string;
@@ -20,21 +34,23 @@ export function Mermaid({ chart, caption }: MermaidProps) {
 
   React.useEffect(() => {
     let cancelled = false;
-    async function render() {
+
+    void queueMermaidRender(async () => {
       try {
         const mermaid = (await import("mermaid")).default;
         mermaid.initialize({
           startOnLoad: false,
+          securityLevel: "loose",
           theme: isDark ? "dark" : "neutral",
           fontFamily: "var(--font-plex-sans), sans-serif",
         });
-        const { svg } = await mermaid.render(`mermaid-${mermaidId++}`, chart);
+        const { svg } = await mermaid.render(`mermaid-${mermaidId++}`, chart.trim());
         if (!cancelled) setSvg(svg);
       } catch {
         if (!cancelled) setError(true);
       }
-    }
-    void render();
+    });
+
     return () => {
       cancelled = true;
     };
