@@ -1,0 +1,189 @@
+---
+title: WiMAX and Emerging Wireless Standards
+slug: wimax-and-emerging-wireless-standards
+order: 8
+description: Beyond Wi-Fi — WiMAX's metropolitan-scale broadband access, seamless handover across different network types via MIH, light-based Visible Light Communication, 60 GHz high-rate WPAN, and Bluetooth's piconet model, closing with a full course comparison of every wireless standard covered in this subject.
+objectives:
+  - Explain what problem IEEE 802.16 (WiMAX) solves and how it differs from WLAN in range and scale
+  - Distinguish fixed and mobile WiMAX at a conceptual level
+  - Explain the seamless-handover problem IEEE 802.21 (MIH) addresses and how it provides a common cross-network framework
+  - Explain the concept of Visible Light Communication (IEEE 802.15.7), its advantages, and its limitations
+  - Describe IEEE 802.15.3c / WiMedia as a 60 GHz high-rate WPAN technology and what it is used for
+  - Explain Bluetooth's piconet and scatternet structure, including master/slave roles
+  - Place WPAN, WLAN, WiMAX, and cellular WWAN standards on one comparative range/speed/use-case scale
+prerequisites:
+  - Wireless LANs and Mobile Ad Hoc Networks
+  - GSM, CDMA, and Mobile Wide Area Networks
+tags: [wimax, ieee-802.16, mih, ieee-802.21, visible-light-communication, li-fi, ieee-802.15.7, ieee-802.15.3c, wimedia, 60ghz, bluetooth, piconet, scatternet, wireless-home-networking]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+This is the final chapter of the subject, and it deliberately widens the lens. Every prior chapter examined one layer of the wireless stack in isolation — propagation, medium access, cellular WAN, wireless LAN. Real deployments, though, increasingly stitch several of these standards together: a phone that hands over from Wi-Fi to cellular mid-call, a home that runs Wi-Fi and Bluetooth side by side, an operator using WiMAX to reach a neighbourhood no cable ever will. This chapter covers WiMAX (metropolitan-scale broadband wireless), IEEE 802.21 (handover across *different* network types, not just between APs of the same type), Visible Light Communication (RF replaced by light itself), high-rate 60 GHz WPAN, and Bluetooth — then closes by placing every standard from this entire subject on one comparison table, because a "know your standards" question spanning the whole course is exactly the kind of capstone question a final chapter should prepare you for.
+
+## In simple terms
+
+Wi-Fi, from the previous chapter, comfortably covers a room or a building. WiMAX is the same broadband idea — shared radio spectrum, an access point, a MAC layer — stretched to cover a whole neighbourhood or town, aimed squarely at replacing a cable or DSL line where none exists. MIH (802.21) solves a different problem entirely: not "how do I connect," but "how do I keep an active call or session alive while switching from one *kind* of network to another kind" — Wi-Fi to cellular, for instance — something ordinary Wi-Fi roaming (moving between APs of the same network) never had to deal with. Visible Light Communication takes the boldest step of the chapter: instead of radio waves at all, it blinks an LED faster than the human eye can perceive to carry data, essentially turning room lighting into a wireless network. 60 GHz WPAN and WiMedia push the opposite extreme from WiMAX — extremely short range, but extremely high speed, enough for uncompressed HD video over the air. And Bluetooth remains the everyday example nearly every reader already owns: two or more devices, one acting as "master" coordinating the others as "slaves," forming a tiny temporary network called a piconet. <Bn>WiMAX হলো Wi-Fi-এর ধারণাকে পুরো একটি শহর বা এলাকা জুড়ে বিস্তৃত করা, যেখানে তার (cable) বা DSL সংযোগের বিকল্প হিসেবে ব্যবহার করা যায়। অন্যদিকে MIH সমাধান করে ভিন্ন ধরনের নেটওয়ার্কের মধ্যে (যেমন Wi-Fi থেকে cellular) সংযোগ বিচ্ছিন্ন না করে হ্যান্ডওভার করার সমস্যা।</Bn>
+
+## IEEE 802.16: WiMAX
+
+<Definition term="WiMAX">WiMAX (Worldwide Interoperability for Microwave Access), standardized as IEEE 802.16, is a broadband wireless access technology designed to cover metropolitan-scale distances (kilometres, not tens of metres), providing a wireless "last mile" alternative to wired broadband such as cable or DSL, in both fixed (802.16-2004, for stationary subscriber sites) and mobile (802.16e, supporting handoff between base stations) variants.</Definition>
+
+The problem WiMAX targets is specific and practical: reaching subscribers — homes, offices, whole rural areas — where running new copper or fibre is expensive or impractical, without accepting the short range of a WLAN. A WiMAX base station, conceptually similar to a cellular tower, can serve subscribers kilometres away, in contrast to a Wi-Fi AP's typical range of tens to roughly a hundred metres. This is WiMAX's defining trade-off relative to Wi-Fi: far greater range and a licensed-or-lightly-licensed spectrum model aimed at operator-grade broadband service, at the cost of the simplicity and near-zero deployment cost of a consumer Wi-Fi AP.
+
+**Fixed WiMAX** (based on the original 802.16-2004 amendment) targets stationary subscriber installations — a rooftop antenna at a home or business, functioning much like a wireless equivalent of a DSL or cable modem, with no expectation the subscriber terminal will move. **Mobile WiMAX** (802.16e) added support for subscriber mobility and handoff between base stations, extending the same broadband-access idea to a moving device, conceptually bridging toward what cellular mobile broadband already offered. For exam purposes, the essential distinction is simply this: fixed WiMAX assumes a stationary endpoint (wireless last-mile access); mobile WiMAX adds handoff support for a moving endpoint, at the cost of additional protocol complexity.
+
+WiMAX's place relative to the other standards in this subject becomes clearest in a single comparison:
+
+| Technology | Typical range | Typical speed class | Typical mobility support |
+|---|---|---|---|
+| WPAN (IEEE 802.15 / Bluetooth) | A few metres | Low to moderate | Essentially stationary or very local movement |
+| WLAN (IEEE 802.11 / Wi-Fi) | Tens to ~100 metres | Moderate to very high (per amendment) | Local roaming within one ESS |
+| WiMAX (IEEE 802.16) | Kilometres (metropolitan scale) | High, shared across many subscribers | Fixed WiMAX: none; Mobile WiMAX: handoff between base stations |
+| Cellular WWAN (GSM/CDMA and successors) | Kilometres per cell, city/country-wide via cell handoff | Varies by generation (2G/2.5G/3G, as in the earlier WAN chapter) | Full mobility with seamless handoff across an operator's whole network |
+
+The pattern worth remembering: as range grows from WPAN to WWAN, the network typically needs progressively more infrastructure (base stations, backhaul, licensed spectrum) and progressively more sophisticated mobility management — WiMAX sits deliberately between WLAN and full cellular WWAN on both axes.
+
+## IEEE 802.21: Media Independent Handover (MIH)
+
+A phone roaming between two Wi-Fi APs of the same ESS (the previous chapter's topic) is solving a comparatively easy problem: both APs speak the same protocol, and the distribution system already knows how to move an association from one to the other. A genuinely harder problem arises when a device needs to move between *different kinds* of network entirely — say, dropping a Wi-Fi connection as a user walks out of a building's coverage and picking up a cellular connection instead, ideally without an active voice call or video stream being interrupted. Ordinary handover mechanisms built into 802.11 or into cellular standards have no shared vocabulary for talking to each other, because they were never designed to.
+
+<Definition term="MIH">Media Independent Handover (MIH), standardized as IEEE 802.21, is a framework that provides a common, network-technology-independent set of services to support seamless handover of an active session between different types of access networks (for example, Wi-Fi and cellular), by giving upper-layer mobility-management software a consistent way to discover, prepare for, and execute a handover regardless of which specific radio technologies are involved on either side.</Definition>
+
+MIH does not replace or redesign Wi-Fi's or cellular's own link-layer handover mechanisms; instead, it sits as a layer above them, offering three broad categories of service: **Media Independent Event Service**, which reports link-layer conditions (like a Wi-Fi signal weakening) up to higher layers in a standard way regardless of the underlying technology; **Media Independent Command Service**, which lets higher-layer mobility software instruct a specific link (Wi-Fi, cellular, or otherwise) to prepare for or execute a handover; and **Media Independent Information Service**, which provides information about available networks in the area (which technologies, which operators) to help decide *where* to hand over to. The word "independent" in the name is the exam-relevant idea: MIH's services are defined once, in a way that does not depend on which specific radio technology sits underneath on either side of the handover.
+
+<Mermaid caption="A device with an active voice/data session hands over from a Wi-Fi access point to a cellular tower as it moves out of Wi-Fi range; the MIH framework provides the common event, command, and information services that let the device's mobility software manage this cross-technology handover while the session continues uninterrupted." chart={`flowchart LR
+  subgraph Before["Before handover"]
+    Dev1["Mobile device<br/>(active session)"] -->|"connected via Wi-Fi"| AP["Wi-Fi Access Point"]
+  end
+
+  subgraph MIHLayer["IEEE 802.21 MIH framework"]
+    Event["Event Service<br/>(link getting weak)"]
+    Cmd["Command Service<br/>(prepare / execute handover)"]
+    Info["Information Service<br/>(what networks are nearby)"]
+  end
+
+  subgraph After["After handover"]
+    Dev2["Mobile device<br/>(same session, continued)"] -->|"connected via cellular"| Tower["Cellular Tower"]
+  end
+
+  AP -.-> MIHLayer
+  MIHLayer -.-> Tower
+  Before --> MIHLayer --> After`} />
+
+Without a framework like MIH, cross-technology handover typically means the active session simply drops and must be re-established from scratch on the new network — acceptable for a casual data browse, but disruptive for a live call or a video stream. MIH's contribution is standardizing the plumbing (events, commands, information) that lets mobility-management software make that transition seamless, regardless of which two specific technologies are involved.
+
+## IEEE 802.15.7: Visible Light Communication (VLC)
+
+<Definition term="Visible Light Communication (VLC)">Visible Light Communication (VLC), standardized as IEEE 802.15.7, is a wireless communication technique that uses visible light — typically from LEDs, modulated far faster than the human eye can perceive — as the transmission medium instead of radio frequency, allowing ordinary illumination sources to simultaneously provide lighting and carry data (an application often called "Li-Fi").</Definition>
+
+VLC's core idea is genuinely different from every other technology in this subject: it carries data by rapidly varying the intensity of visible light, most often from an LED already present for illumination, rather than by modulating a radio carrier at all. The receiver is a photodetector that senses these intensity variations and decodes them back into data, while the light still appears constant and useful for ordinary lighting to the human eye, since the modulation happens far faster than human vision can register flicker.
+
+VLC is interesting to this subject for two specific reasons, both worth stating precisely for an exam:
+
+- **Huge, unlicensed spectrum.** The visible-light spectrum is orders of magnitude wider than all licensed and unlicensed RF spectrum combined, and using it for communication requires no spectrum licensing at all — a fundamentally different resource-scarcity picture than every RF-based standard covered elsewhere in this subject.
+- **No RF interference, in either direction.** VLC neither causes nor suffers from RF interference, since it does not use the radio spectrum at all — genuinely useful in RF-sensitive environments (hospitals, aircraft cabins) where RF transmissions are restricted or undesirable, and in environments already congested with RF traffic (the crowded 2.4 GHz band, for instance).
+
+VLC's limitations follow directly from using light rather than radio: it is fundamentally **line-of-sight** (or at most reflects weakly off surfaces), so a receiver not illuminated by the transmitting light source — anything blocked by a wall, a closed door, or simply being in another room — cannot receive the signal at all, unlike RF, which penetrates many everyday obstacles to some degree. VLC is also inherently dependent on the light source being on and pointed usefully; a VLC "network" essentially stops working the instant the room's lights are switched off, which is not a constraint any of the RF-based standards in this course share.
+
+## IEEE 802.15.3c and WiMedia: high-rate 60 GHz WPAN
+
+Where 802.15.7 experiments with an entirely different medium, **IEEE 802.15.3c** stays within radio but pushes to a very high, largely unlicensed band around **60 GHz**, specifically to support very high data rates over very short range — the opposite trade-off from WiMAX's "as much range as possible" design goal. At 60 GHz, enormous bandwidth is available (supporting multi-gigabit-per-second links), but the signal is also heavily attenuated by distance and by common obstacles (even attenuated somewhat by oxygen absorption at that frequency), so practical links are typically confined to a single room and often need a fairly direct or near-line-of-sight path.
+
+The natural application for this combination — extremely high throughput, extremely short range — is wireless delivery of uncompressed or lightly compressed high-definition video and other bulk data within one room: a wireless HDMI-style link from a media player to a television, or fast device-to-device file transfer between devices placed close together. **WiMedia** refers to an industry alliance and associated ultra-wideband-based approach developed around similar high-rate, short-range WPAN goals, historically explored as a possible physical layer for high-speed wireless USB and similar very-short-range, very-high-throughput applications. For this exam, the essential fact to retain is the trade-off itself — 60 GHz WPAN standards trade range for extreme throughput, aimed at short-range, high-bandwidth applications like wireless HD video — rather than deep protocol detail.
+
+## Wireless home networking
+
+A modern home rarely runs just one wireless technology; it typically layers several from this subject and the previous one at once, each doing the job it is best suited for. Wi-Fi (802.11) provides the general-purpose LAN backbone — internet access for laptops, phones, and smart TVs. Bluetooth (below) links personal accessories — headphones, a fitness tracker, a smartwatch — directly to a phone without needing the home Wi-Fi network at all. Lower-power WPAN variants under the broader 802.15 umbrella increasingly connect smart-home devices — sensors, light switches, door locks — that need to run for months or years on a small battery and therefore cannot afford Wi-Fi's relatively higher power draw. None of these replaces the others; a well-designed smart home simply picks the right standard for each device's range, speed, and power budget, which is exactly the range/speed/power trade-off this subject has returned to repeatedly.
+
+## Bluetooth technology
+
+<Definition term="Bluetooth">Bluetooth is a short-range, low-power wireless technology (standardized within the IEEE 802.15 family as 802.15.1, and now maintained independently by the Bluetooth Special Interest Group) designed for ad hoc formation of small personal-area networks; devices dynamically form a piconet with one device acting as master and up to seven active devices acting as slaves, commonly used for audio streaming, peripheral connections, and low-power IoT links.</Definition>
+
+Bluetooth is, practically speaking, the WPAN technology most readers already own and use daily, and it is built specifically for spontaneous, short-range, low-power ad hoc connections — pairing a phone with a headset, a laptop with a mouse, a fitness tracker with a phone — rather than for building a persistent, large-scale network.
+
+<Definition term="Piconet">A piconet is Bluetooth's basic network unit: one master device coordinating up to seven active slave devices, all sharing the master's clock and frequency-hopping sequence, with the master controlling when each slave may transmit.</Definition>
+
+A **piconet** forms whenever one Bluetooth device (the **master**) establishes connections with one or more nearby devices (**slaves**); the master's clock and frequency-hopping pattern govern the whole piconet, and all communication within it is scheduled by the master — a slave does not transmit to another slave directly, only to and from the master. Any Bluetooth device can act as either master or slave depending on which one initiated the connection, so the roles are a function of how the piconet formed, not a fixed hardware distinction.
+
+Multiple piconets can overlap in the same physical area, and a device that is a member of more than one piconet at once — acting as a slave in one and either master or slave in another — links them together into a larger structure called a **scatternet**, letting Bluetooth networks span beyond the seven-active-slave limit of a single piconet, though at the cost of that bridging device having to divide its attention (and clock synchronization) between the piconets it belongs to.
+
+<Mermaid caption="A piconet is one master coordinating up to seven active slaves; a scatternet forms when one device participates in two overlapping piconets, bridging them together." chart={`flowchart TB
+  subgraph Piconet1["Piconet 1"]
+    M1["Master 1"] --> S1a["Slave A"]
+    M1 --> S1b["Slave B"]
+    M1 --> Bridge["Bridge device<br/>(slave in Piconet 1)"]
+  end
+
+  subgraph Piconet2["Piconet 2"]
+    M2["Master 2"] --> Bridge
+    M2 --> S2a["Slave C"]
+  end
+
+  Bridge -."member of both<br/>(forms a scatternet)".-> M1`} />
+
+Bluetooth's common use cases follow directly from its short range, low power, and ad hoc formation: wireless audio (headphones, speakers), wireless peripherals (keyboards, mice, game controllers), hands-free automotive links, fitness and health wearables, and increasingly, low-power IoT device connections — precisely the WPAN role this subject and the previous chapter placed it in, alongside 802.15.7's VLC and 802.15.3c's 60 GHz links as further members of the same short-range WPAN family, each specialized for a different point on the range/speed/power trade-off.
+
+## Real-life example
+
+A single evening at home in Dhaka touches nearly every standard in this subject. A resident's phone connects to the home Wi-Fi network (802.11) for general internet access — an ordinary infrastructure-mode BSS. While cooking, the same phone streams music to a Bluetooth speaker in the kitchen, forming a small piconet with the phone as master. Stepping outside for a walk, the phone's active voice call seamlessly continues as it drops Wi-Fi and picks up the cellular network — the kind of cross-technology continuity IEEE 802.21's MIH framework is designed to support — riding on the GSM/CDMA-descended cellular infrastructure covered in an earlier chapter. In a nearby neighbourhood without fixed broadband, a small ISP delivers home internet over fixed WiMAX from a rooftop antenna, reaching households a cable operator never wired. And in a university research lab, students experiment with a VLC link — an LED desk lamp doubling as a low-power data link to a nearby laptop's photodetector-equipped receiver, alongside a 60 GHz WPAN demo streaming uncompressed video wirelessly from a laptop to a monitor across the same small room — six different wireless standards, each chosen for the specific range, speed, and power trade-off it was designed for.
+
+## Key points
+
+<KeyPoints>
+- WiMAX (IEEE 802.16) provides broadband wireless access over metropolitan-scale distances, functioning as a wireless "last mile" alternative to cable or DSL; fixed WiMAX serves stationary subscribers, mobile WiMAX (802.16e) adds handoff support for moving subscribers.
+- WiMAX differs from WLAN mainly in scale: kilometres of range and operator-grade infrastructure, versus Wi-Fi's tens-of-metres, low-deployment-cost model.
+- IEEE 802.21 (MIH) solves seamless handover between *different types* of networks (e.g., Wi-Fi to cellular), providing common event, command, and information services independent of the specific underlying radio technologies.
+- IEEE 802.15.7 (VLC) uses modulated visible light (typically LEDs) instead of RF as the transmission medium — huge unlicensed spectrum and no RF interference, but strictly line-of-sight and dependent on the light source being on.
+- IEEE 802.15.3c and WiMedia use the 60 GHz band for very high data rates over very short range — the opposite trade-off from WiMAX — suited to applications like wireless HD video within one room.
+- Wireless home networks typically layer several standards together (Wi-Fi for the LAN backbone, Bluetooth for personal accessories, low-power WPAN variants for smart-home sensors), each chosen for its own range/speed/power profile.
+- Bluetooth forms a piconet — one master coordinating up to seven active slaves, sharing the master's clock and frequency-hopping sequence — and multiple overlapping piconets linked by a shared device form a scatternet.
+- Across the whole subject, range/speed/power roughly trade off together: WPAN (Bluetooth/802.15) is shortest-range/lowest-power, WLAN (Wi-Fi/802.11) is room/building-scale, WiMAX (802.16) is metropolitan-scale, and cellular WWAN (GSM/CDMA) is city/country-scale with the most infrastructure.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Describing WiMAX as "just faster Wi-Fi" rather than a technology designed for a fundamentally different scale (metropolitan, operator-grade access) and purpose (wireless last-mile broadband).
+- Confusing ordinary Wi-Fi roaming between APs of the same ESS (same technology, ordinary 802.11 handover) with what MIH (802.21) addresses — handover between genuinely different network technologies (e.g., Wi-Fi to cellular).
+- Thinking VLC/Li-Fi is a full RF replacement for general-purpose networking — its strict line-of-sight requirement and dependence on the light being on make it unsuitable wherever RF's obstacle-penetration and always-on nature are needed.
+- Mixing up the two very different WPAN "extremes" in this chapter — 802.15.7 (VLC, uses light, moderate rate, huge unlicensed spectrum) versus 802.15.3c/WiMedia (RF at 60 GHz, very high rate, very short range) — they solve different problems, not variations of the same one.
+- Treating master and slave in a Bluetooth piconet as fixed hardware roles rather than a function of which device initiated the connection.
+- Forgetting the seven-active-slave limit of a single piconet, and that a scatternet (not a bigger piconet) is how Bluetooth extends beyond that limit, via a device that is a member of more than one piconet.
+- On the course-wide comparison, ranking standards purely by speed rather than considering range, mobility support, and power together — WiMAX can be faster in aggregate throughput than Bluetooth yet serves a completely different purpose because of its very different range and infrastructure requirements.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- WiMAX (802.16): metropolitan-scale broadband wireless access, wireless "last mile"; fixed (stationary) vs mobile (802.16e, handoff support).
+- MIH (802.21): common framework (event/command/information services) for seamless handover across different network technologies, e.g. Wi-Fi to cellular.
+- VLC (802.15.7): data over modulated visible light (LEDs), "Li-Fi"; huge unlicensed spectrum, no RF interference, but line-of-sight only and light-dependent.
+- 802.15.3c / WiMedia: 60 GHz, very high rate, very short range — wireless HD video and similar bulk short-range links; opposite trade-off from WiMAX.
+- Wireless home networking: Wi-Fi (LAN backbone) + Bluetooth (personal accessories) + low-power WPAN (smart-home sensors), each fit to its own range/speed/power niche.
+- Bluetooth: piconet = 1 master + up to 7 active slaves, shared clock/hopping sequence; scatternet = overlapping piconets linked by a shared device.
+- Course-wide range/power order: WPAN (Bluetooth/802.15) < WLAN (Wi-Fi/802.11) < WiMAX (802.16) < cellular WWAN (GSM/CDMA), roughly, with speed and mobility support varying by generation/amendment within each.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No official past paper for this subject is available locally yet, so this section and the practice questions below indicate the expected pattern rather than a transcribed exam question. Based on the outline's "IEEE 802.16: WiMAX, IEEE 802.21: MIH, IEEE 802.15.7: Visible Light Communication, IEEE 802.15.3c: High rate WPAN, WiMedia, Wireless Home Networking, Concepts of Bluetooth Technology," expect: (1) a definition/purpose question on WiMAX and how it differs from WLAN in scale; (2) a question on what problem MIH solves and why ordinary Wi-Fi handover mechanisms are not enough for it; (3) a question on VLC's advantages and limitations relative to RF-based wireless; (4) a question on Bluetooth's piconet/scatternet structure and master/slave roles; and, given this is the subject's final chapter, plausibly (5) a broad compare-the-standards question spanning multiple chapters — revise the course-wide comparison table below alongside the equivalent tables in [Wireless LANs and Mobile Ad Hoc Networks](/subject/610205/wireless-lan-and-manet/) and [GSM, CDMA, and Mobile Wide Area Networks](/subject/610205/gsm-cdma-and-mobile-wan/).
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) Explain what problem IEEE 802.16 (WiMAX) solves, and how it differs from IEEE 802.11 (WLAN) in range and scale. (4)
+
+(b) Explain what problem IEEE 802.21 (MIH) addresses, and why ordinary WLAN roaming (moving between access points of the same network) does not already solve it. (4)
+
+**Answer sketch:** (a) WiMAX provides broadband wireless access over metropolitan-scale distances (kilometres), acting as a wireless "last mile" alternative to wired broadband (cable/DSL) where wiring is impractical; unlike a Wi-Fi AP's tens-of-metres range and low-cost consumer deployment, a WiMAX base station serves subscribers over a much larger area with operator-grade infrastructure, in fixed (stationary subscriber) or mobile (802.16e, handoff-supporting) variants. (b) MIH addresses seamless handover of an active session between genuinely *different* network technologies (e.g., Wi-Fi to cellular), not just between APs of the same technology; ordinary WLAN roaming only works within one distribution system speaking one protocol, so it has no mechanism for handing off to an unrelated technology like cellular. MIH provides common, technology-independent event, command, and information services that let mobility-management software detect a weakening link, prepare a target network, and execute the handover regardless of which two specific technologies are involved.
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={7} source="Practice question in the style of NU syllabus-based papers">
+Explain Bluetooth's piconet and scatternet concepts, and briefly compare Visible Light Communication (802.15.7) with radio-based WPAN technologies in terms of advantages and limitations.
+
+**Answer sketch:** A Bluetooth piconet is formed by one master device coordinating up to seven active slave devices, all synchronized to the master's clock and frequency-hopping sequence, with the master scheduling all transmissions; a scatternet forms when a device participates in more than one piconet at once (as slave in one, master or slave in another), linking piconets together beyond a single piconet's seven-slave limit. VLC's advantages over RF-based WPAN are a huge, entirely unlicensed spectrum and immunity to/from RF interference, useful in RF-restricted or RF-congested environments; its limitations are that it works only line-of-sight (blocked by walls or obstacles, unlike RF which penetrates many obstacles to some degree) and stops working if the light source is off, constraints RF-based WPAN technologies like Bluetooth do not share.
+</QuestionCard>

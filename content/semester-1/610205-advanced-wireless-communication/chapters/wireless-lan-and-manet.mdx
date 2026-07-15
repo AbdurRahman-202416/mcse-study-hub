@@ -1,0 +1,215 @@
+---
+title: Wireless LANs and Mobile Ad Hoc Networks
+slug: wireless-lan-and-manet
+order: 7
+description: How Wi-Fi actually works underneath the brand name — IEEE 802.11's standard family, CSMA/CA and the hidden-node problem, BSS/ESS structure, WPAN's place next to WLAN, and how ad hoc networks route traffic with no fixed infrastructure at all.
+objectives:
+  - Explain why wireless LANs need infrastructure mode and ad hoc mode as two distinct operating modes
+  - Trace the IEEE 802.11 family (legacy, b, a, g, n, ac) by rough speed, band, and chronology
+  - Explain why wireless networks use CSMA/CA rather than wired Ethernet's CSMA/CD, and how CSMA/CA works
+  - Describe the hidden-node problem and how RTS/CTS solves it
+  - Distinguish a Basic Service Set (BSS) from an Extended Service Set (ESS)
+  - Explain what a WPAN is and how IEEE 802.15 relates to WLAN and WWAN by range and speed
+  - Describe how a MANET operates without fixed infrastructure and why multi-hop routing in it is harder than in a fixed network
+prerequisites:
+  - GSM, CDMA, and Mobile Wide Area Networks
+  - Wireless Medium Access Techniques
+tags: [wlan, ieee-802.11, wifi, csma-ca, hidden-node, rts-cts, bss, ess, wpan, ieee-802.15, manet, ad-hoc]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+Every earlier chapter in this subject dealt with wide-area cellular networks — GSM towers, CDMA base stations, national-scale infrastructure a subscriber never owns. Wireless LANs flip that picture: they are the network in a home, classroom, or office, often set up by the end user, delivering the "untethered LAN access" that turned Ethernet cables from a requirement into an option. This chapter also covers WPAN, for short-range personal-space links, and Mobile Ad Hoc Networks (MANET), which has no access point or base station at all — dense, exam-friendly compare-and-contrast material.
+
+## In simple terms
+
+A wireless LAN replaces the Ethernet cable with a radio link, in one of two shapes. In **infrastructure mode**, every device talks to a central Access Point (AP), like an office switchboard relaying every call. In **ad hoc mode**, there is no AP — devices talk directly, the way a small group passes a message hand to hand. Because wireless is shared air rather than a private cable, a network can't detect a collision *while* it happens (a transmitting radio can't hear another radio over its own signal); so Wi-Fi's access method, CSMA/CA, tries to *avoid* collisions instead. A MANET pushes ad hoc mode further: no AP and no fixed infrastructure at all — mobile devices relay each other's traffic hop by hop, and the network's shape changes every time a node moves. <Bn>ওয়্যারলেস ল্যানে ইথারনেট ক্যাবলের বদলে রেডিও লিংক ব্যবহার হয়। ইনফ্রাস্ট্রাকচার মোডে একটি কেন্দ্রীয় Access Point (AP) সব ডিভাইসের সাথে যোগাযোগ করে, আর অ্যাড হক মোডে কোনো AP ছাড়াই ডিভাইসগুলো সরাসরি যোগাযোগ করে।</Bn>
+
+A wired LAN ties a device to a fixed jack — impractical once laptops, tablets, and phones became the norm and classrooms, wards, and warehouse floors needed devices that stay connected while moving. A WLAN gives phone-like mobility to a local, high-bandwidth network that used to need a cable, trading a private wire for a shared, interference-prone medium; everything else in this chapter manages that trade-off.
+
+## Infrastructure mode vs ad hoc mode
+
+<Definition term="WLAN">A Wireless LAN (WLAN) is a local-area network that connects devices over a radio link instead of a physical cable, most commonly using the IEEE 802.11 (Wi-Fi) family of standards, and operating in either infrastructure mode (via a central access point) or ad hoc mode (direct device-to-device, with no access point).</Definition>
+
+In **infrastructure mode**, one or more Access Points (APs) act as the fixed hub: every station associates with an AP, and all traffic — even between two devices a metre apart — normally passes through it, which usually also bridges to a wired backbone. This is the mode almost every home router, campus deployment, and office network uses, since it centralizes management, security, and the wired uplink.
+
+In **ad hoc mode**, devices form a network directly, with no AP and typically no wired uplink. Two laptops sharing files directly, or a small sensor cluster talking peer-to-peer, are working in ad hoc mode — simple for a small, temporary group, but it does not scale and has no natural bridge to a wired network.
+
+<Mermaid caption="Infrastructure mode routes every device's traffic through a central Access Point, which typically bridges to a wired network; ad hoc mode has no AP — devices connect directly to each other in a peer-to-peer mesh." chart={`flowchart TB
+  subgraph Infra["Infrastructure mode"]
+    direction TB
+    AP["Access Point (AP)"]
+    S1["Station 1"] --- AP
+    S2["Station 2"] --- AP
+    S3["Station 3"] --- AP
+    AP --- Wired["Wired LAN / Internet"]
+  end
+
+  subgraph AdHoc["Ad hoc mode"]
+    direction TB
+    D1["Device 1"] --- D2["Device 2"]
+    D2 --- D3["Device 3"]
+    D1 --- D3
+  end`} />
+
+Exam-relevant distinction: infrastructure mode has a fixed coordination point every frame passes through; ad hoc mode has none, so devices coordinate access — and, beyond one hop, routing — among themselves, a theme MANET later takes to its logical extreme.
+
+## IEEE 802.11: the standard family at a glance
+
+<Definition term="IEEE 802.11">IEEE 802.11 is the family of standards, maintained by the IEEE 802 working group and marketed as "Wi-Fi," that defines the physical layer and medium access control for wireless LANs; successive amendments (b, a, g, n, ac, and beyond) progressively increased speed and spectral efficiency while keeping the core CSMA/CA access method.</Definition>
+
+"Wi-Fi" is a lineage of amendments, each adding a faster physical layer while keeping the same CSMA/CA MAC underneath. For exams, chronology, band, and speed class matter more than modulation detail:
+
+| Amendment | Approx. year | Band | Rough max PHY speed | Notable characteristic |
+|---|---|---|---|---|
+| 802.11 (legacy) | 1997 | 2.4 GHz | 1–2 Mbps | Established CSMA/CA and basic architecture |
+| 802.11b | 1999 | 2.4 GHz | 11 Mbps | First widely commercially adopted version |
+| 802.11a | 1999 | 5 GHz | 54 Mbps | Higher speed than 802.11b, but shorter range |
+| 802.11g | 2003 | 2.4 GHz | 54 Mbps | 802.11a-class speed on the more penetrating 2.4 GHz; backward compatible with 802.11b |
+| 802.11n | 2009 | 2.4/5 GHz | Up to ~600 Mbps | Introduced MIMO (multiple antennas) |
+| 802.11ac | 2013 | 5 GHz | Up to several Gbps | Wider channels, more spatial streams |
+
+Two patterns matter more than the numbers: speed rose with each amendment but not with band alone (802.11a, 5 GHz, predates 802.11g, 2.4 GHz); and 2.4 GHz penetrates walls better but is more crowded (Bluetooth, microwave ovens) while 5 GHz offers cleaner spectrum and higher speeds at the cost of shorter range — a trade-off that reappears with WiMAX in the next chapter.
+
+## CSMA/CA: how Wi-Fi accesses the medium
+
+The previous chapter introduced CSMA ("listen before you talk") and noted wireless can't fully solve collisions the way wired Ethernet does. 802.11 makes this concrete with **CSMA/CA (Collision Avoidance)** instead of wired Ethernet's CSMA/CD (Collision Detection).
+
+<Definition term="CSMA/CA">Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA) is the medium access method used by IEEE 802.11 wireless LANs, in which a station senses the channel and, if idle, waits a randomized backoff period before transmitting, and — unlike wired CSMA/CD — cannot detect a collision while transmitting, so it instead relies on positive acknowledgment (and optionally RTS/CTS) to infer success or failure.</Definition>
+
+Wireless can't reuse CSMA/CD because a station's own transmitter is far more powerful, at its antenna, than any signal it might try to receive at the same time — a radio can't sense a faint incoming signal while shouting its own, the way a wired NIC can monitor line voltage and notice a collision's voltage spike. CSMA/CA therefore prevents collisions rather than detecting them mid-transmission, treating an ACK as the only reliable signal that a frame arrived.
+
+CSMA/CA works roughly as follows: a station senses the channel, and if idle for a required minimum period, does **not** transmit immediately — it picks a random backoff counter and counts down while still sensing, transmitting only once it reaches zero with the channel still idle (spreading out stations that became ready at the same time). The receiver ACKs a successful reception; a missing ACK within a timeout means the sender retries with an enlarged backoff range. <Bn>CSMA/CA-তে ট্রান্সমিট করার আগে চ্যানেল ফাঁকা কিনা দেখা হয়, তারপর একটি র‍্যান্ডম সময় অপেক্ষা করা হয় — যাতে একাধিক স্টেশন একই মুহূর্তে ট্রান্সমিট শুরু না করে।</Bn>
+
+## The hidden-node problem and RTS/CTS
+
+Carrier sensing has one wireless-only weakness: the **hidden-node problem**. Consider stations A, B, and C in a line, where A and C are too far apart to hear each other but both reach B in the middle. If A transmits to B, C — unable to hear A — may sense the channel idle and transmit to B at the same time. Both frames collide at B, even though neither A nor C ever sensed a busy channel.
+
+802.11's answer is an optional **RTS/CTS (Request to Send / Clear to Send)** handshake before the data frame. The sender transmits a short RTS; the receiver replies with a CTS. Both carry a duration field announcing how long the transfer will occupy the channel, and any station hearing *either* frame defers for that duration. The trick: C may never hear A's data frame, but it does hear B's CTS (being in range of B), and that alone makes it wait.
+
+<Mermaid caption="RTS/CTS exchange: station A sends a short RTS to B; B replies with CTS, which also reaches hidden station C even though C cannot hear A directly, so C defers until the announced transfer duration ends and the ACK confirms delivery." chart={`sequenceDiagram
+    participant A as Station A
+    participant B as Station B (AP or peer)
+    participant C as Station C (hidden from A)
+    A->>B: RTS (duration = T)
+    B-->>A: CTS (duration = T)
+    Note over C: C hears CTS from B<br/>(even though it cannot hear A)<br/>and defers for duration T
+    A->>B: DATA frame
+    B-->>A: ACK`} />
+
+RTS/CTS adds overhead, so it is typically used only for larger frames, where a collision's cost outweighs the handshake's. The exam-relevant point: RTS/CTS works because the *receiver's* announcement (the CTS), not just the sender's, reaches every station that could interfere with reception there.
+
+## Basic Service Set and Extended Service Set
+
+A **Basic Service Set (BSS)** is 802.11's fundamental building block: a group of stations communicating either directly (an ad hoc network, or Independent BSS/IBSS) or through one AP (an infrastructure BSS), sharing that AP's coverage area and channel.
+
+An **Extended Service Set (ESS)** is what makes large-area Wi-Fi possible: two or more infrastructure BSSs, each with its own AP, joined by a common **distribution system** (typically wired), so stations can roam between APs while staying on the same logical network, ideally without interrupting an active connection. A campus with dozens of APs is, logically, one ESS built from many BSSs.
+
+| Term | What it is | Analogy |
+|---|---|---|
+| BSS (infrastructure) | Stations + one AP, one wireless "cell" | One classroom, one teacher relaying discussion |
+| IBSS | Direct station-to-station, no AP (ad hoc) | A small group talking directly, no moderator |
+| ESS | Multiple infrastructure BSSs joined by a distribution system | A whole building, many classrooms, one shared corridor system |
+
+## WPAN and IEEE 802.15
+
+Zooming closer than a WLAN's room-or-building range is the **Wireless Personal Area Network (WPAN)** — networking confined to the space around one person or device.
+
+<Definition term="WPAN">A Wireless Personal Area Network (WPAN) is a short-range, low-power wireless network typically covering only a few metres around a single person or device — for example, a phone talking to a wireless headset — standardized primarily under the IEEE 802.15 family, which includes Bluetooth-derived and other short-range low-power radio technologies.</Definition>
+
+WPANs (under **IEEE 802.15**, covered further next chapter) trade range and speed for very low power and cost — what a battery-powered headset or wireless keyboard needs. WLANs assume a more capable device covering a room or building; Wireless WANs — the cellular networks of earlier chapters — trade the highest infrastructure cost for city- or country-wide coverage.
+
+| Network type | Typical range | Typical speed | Typical power use | Example |
+|---|---|---|---|---|
+| WPAN (IEEE 802.15) | A few metres | Low to moderate | Very low | Bluetooth headset, wireless mouse |
+| WLAN (IEEE 802.11) | Tens to ~100 metres | Moderate to very high | Moderate | Home/office Wi-Fi |
+| WWAN (cellular) | Kilometres (per cell) | Moderate (varies by generation) | Highest (network side) | GSM/CDMA, from the previous chapter |
+
+Range, speed, and power roughly trade off together, and PAN/LAN/WAN sit on the same range/speed spectrum as their wired namesakes, realized over radio instead of cable.
+
+## Mobile Ad Hoc Networks (MANET)
+
+<Definition term="MANET">A Mobile Ad Hoc Network (MANET) is a wireless network of mobile nodes that has no fixed infrastructure (no access points, no base stations) — every node can act as both an end host and a router, forwarding other nodes' traffic across multiple hops, and the network's topology changes dynamically as nodes move.</Definition>
+
+A MANET takes the "no AP" idea of ad hoc mode to its full conclusion. Ordinary ad hoc devices are still assumed to be in direct range of each other; a MANET drops that assumption, so a message from node A to a distant node D may travel through several intermediate nodes acting purely as relays — this is **multi-hop routing**, the idea that most distinguishes MANET from a simple two-device ad hoc link.
+
+Three properties define MANET operation: **no fixed infrastructure** (no AP, base station, or dedicated router hardware); **dual role of every node** (each is simultaneously an end host and a router forwarding others' traffic, a role wired and cellular networks reserve for dedicated equipment); and **dynamic topology** (as nodes move, links appear and disappear continuously, and the network adapts in real time with no central coordinator).
+
+<Mermaid caption="A 4-node MANET: node A cannot reach node D directly (out of radio range), so its traffic is relayed hop by hop through B and then C, each of which acts as both an end host and a router for the other nodes' traffic." chart={`flowchart LR
+  A["Node A"] -->|"hop 1"| B["Node B (relay)"]
+  B -->|"hop 2"| C["Node C (relay)"]
+  C -->|"hop 3"| D["Node D"]`} />
+
+In the diagram, A and D are not in direct radio range — perhaps too far apart, or blocked by an obstacle. A's data reaches D only because B and C forward it hop by hop. If either moved out of range, that path would break and a new one, if any exists, would need to be found — precisely why MANET topology is dynamic rather than fixed. <Bn>MANET-এ কোনো স্থায়ী অবকাঠামো নেই — প্রতিটি নোড নিজে হোস্ট এবং রাউটার দুটোই, এবং দূরের নোডে পৌঁছাতে মাঝের নোডগুলো রিলে হিসেবে কাজ করে।</Bn>
+
+### Why MANET routing is harder
+
+Fixed-network routing (wired LAN, internet backbone) can assume links are relatively stable, so a forwarding table needs only occasional updates. MANET breaks that assumption: routes must be continuously discovered and repaired as nodes move, consuming battery power and shared bandwidth even on nodes merely relaying traffic for others.
+
+MANET routing protocols group by when they do this work: **proactive protocols** maintain routes to all nodes continuously, ready immediately but spending overhead even when idle; **reactive protocols** discover a route only when traffic needs to be sent, saving overhead but adding delay before the first packet. Neither dominates — the right choice depends on how often topology changes and how bursty traffic is, echoing the fixed-assignment-vs-random-access trade-off from an earlier chapter.
+
+## Real-life example
+
+A university seminar room in Dhaka has campus Wi-Fi from a ceiling AP — an infrastructure BSS within the campus's larger ESS, so a laptop stays connected walking to the library under a different AP. During a group project, two students briefly use a direct ad hoc link to transfer a file phone-to-laptop — a small IBSS. Later, during a disaster-response exercise in an open field with no coverage, the students' devices form a small MANET: a coordinator's tablet at one edge reaches a data-collection phone at the far edge only because two volunteers' phones in between relay traffic hop by hop, and the route changes automatically as volunteers walk around — dynamic topology that fixed infrastructure could never provide.
+
+## Key points
+
+<KeyPoints>
+- WLAN operates in infrastructure mode (traffic through a central AP) or ad hoc mode (direct device-to-device, no AP).
+- IEEE 802.11 amendments (legacy, b, a, g, n, ac, …) raised speed and shifted bands while keeping CSMA/CA as the access method.
+- CSMA/CA, not CSMA/CD: a wireless radio can't detect a collision while transmitting, so it uses random backoff plus ACK frames instead.
+- Hidden-node problem: two senders can't hear each other but both reach the same receiver, causing collisions neither can detect.
+- RTS/CTS solves it because the CTS reply, not just the RTS, reaches hidden stations, telling them to defer.
+- BSS = one AP plus its stations (or an IBSS with no AP); ESS = multiple BSSs joined by a distribution system for roaming.
+- WPAN (802.15) < WLAN (802.11) < WWAN (cellular) in range and power — range, speed, and power trade off together.
+- MANET: no fixed infrastructure, every node is both host and router, multi-hop routing, dynamic topology as nodes move.
+- MANET routing: proactive protocols maintain routes continuously; reactive protocols discover them on demand.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Confusing ad hoc *mode* (small, typically single-hop) with a MANET (infrastructure-free, potentially multi-hop, dynamically-routed) — MANET is the harder, more general problem.
+- Saying Wi-Fi uses CSMA/CD "like Ethernet" — 802.11 uses CSMA/CA because a wireless transmitter can't detect a collision while transmitting.
+- Crediting RTS alone for solving the hidden-node problem — the CTS reply reaching hidden nodes is the actual mechanism.
+- Mixing up BSS (one AP's cell, or an ad hoc group) and ESS (multiple BSSs joined for roaming).
+- Assuming 5 GHz 802.11 amendments are always newer/better — 802.11a predates 802.11g; the two bands trade range against congestion.
+- Treating WPAN, WLAN, and WWAN as interchangeable rather than a genuine range/speed/power spectrum.
+- Assuming MANET nodes only forward their own traffic — ordinary nodes also relay others' traffic as routers.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- WLAN modes: infrastructure (via AP) vs ad hoc (direct, no AP).
+- 802.11 family: legacy → b → a → g → n → ac, rising speed, 2.4/5 GHz bands, same CSMA/CA MAC throughout.
+- CSMA/CA: sense, random backoff if busy, transmit, wait for ACK — used instead of CSMA/CD since wireless can't detect collisions while transmitting.
+- Hidden-node problem: two senders can't hear each other but share a receiver; RTS/CTS fixes it because the CTS (not just RTS) reaches the hidden node.
+- BSS = AP + its stations (or an ad hoc IBSS); ESS = multiple BSSs joined by a distribution system for roaming.
+- WPAN (802.15) < WLAN (802.11) < WWAN (cellular) in range and power use; speed doesn't follow the same order.
+- MANET: no fixed infrastructure, every node is host + router, multi-hop routing, dynamic topology.
+- MANET routing: proactive (maintain routes continuously) vs reactive (discover on demand).
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No official past paper for this subject is available locally yet, so this section and the practice questions below indicate the expected pattern rather than a transcribed exam question. Based on the outline's "Introduction to Wireless LANs, IEEE 802.11, WPAN IEEE 802.15, Mobile Ad Hoc Networks," expect: (1) infrastructure vs ad hoc mode, or BSS vs ESS; (2) why Wi-Fi uses CSMA/CA instead of CSMA/CD and how RTS/CTS solves the hidden-node problem — draw the exchange if asked to illustrate; (3) MANET's defining properties and why routing is harder than in a fixed network.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) Explain why IEEE 802.11 wireless LANs use CSMA/CA rather than the CSMA/CD used by wired Ethernet. (3)
+
+(b) Describe the hidden-node problem with a simple example, and explain how RTS/CTS solves it. (5)
+
+**Answer sketch:** (a) A wireless transmitter's own signal is far stronger, at its antenna, than any signal it might sense at the same time, so it can't detect a collision while transmitting the way a wired NIC can; CSMA/CA avoids collisions in advance (carrier sense plus random backoff) and confirms success via ACKs. (b) Stations A and C are both in range of B but not each other; if both sense idle and transmit to B at once, they collide even though neither sensed a busy channel. RTS/CTS fixes this because both frames carry a duration field, and any station hearing either — including one hidden from the sender but in range of the receiver — defers; C, hearing B's CTS, defers even though it never heard A's RTS.
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6} source="Practice question in the style of NU syllabus-based papers">
+Explain the key properties that define a Mobile Ad Hoc Network (MANET), and explain why routing in a MANET is more difficult than in a fixed wired network.
+
+**Answer sketch:** A MANET has no fixed infrastructure; every node acts as both an end host and a router, forwarding others' traffic across multiple hops to reach destinations outside direct radio range; and topology changes dynamically as nodes move. Routing is harder because a fixed network can assume stable links, while a MANET must continuously discover and repair routes, consuming shared bandwidth and battery power — addressed by proactive protocols (routes maintained continuously) or reactive protocols (routes discovered on demand).
+</QuestionCard>
