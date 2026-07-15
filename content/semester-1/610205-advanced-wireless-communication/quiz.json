@@ -1,0 +1,757 @@
+[
+  {
+    "id": "610205-quiz-001",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which of the following is NOT one of the four interlocking design choices that define an air interface?",
+    "options": [
+      "Frequency band",
+      "Modulation scheme",
+      "Duplexing method",
+      "Antenna manufacturer"
+    ],
+    "answerIndex": 3,
+    "answerText": "Antenna manufacturer",
+    "explanation": "The air interface is defined by frequency band, modulation, duplexing (FDD/TDD), and multiple access scheme - which manufacturer builds the antenna hardware is not part of the air interface specification itself.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-002",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: FDD requires a single unpaired frequency band, while TDD requires two paired frequency bands.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "It is the reverse: FDD needs a paired band (two separate frequencies for uplink and downlink used simultaneously), while TDD needs only one unpaired band, alternating uplink and downlink in time.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-003",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "Radio waves bending around a sharp edge such as a rooftop, letting signal reach a receiver with no direct line of sight, is called ____.",
+    "answerText": "Diffraction",
+    "explanation": "Diffraction is specifically bending around a sharp edge or obstacle, distinct from reflection (bouncing off a large flat surface) and scattering (redirection by small/rough surfaces).",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-004",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "A radio wave hitting foliage or a rough textured wall, with its energy redirected in many weak directions at once, illustrates which propagation mechanism?",
+    "options": [
+      "Reflection",
+      "Diffraction",
+      "Scattering",
+      "Refraction"
+    ],
+    "answerIndex": 2,
+    "answerText": "Scattering",
+    "explanation": "Scattering occurs when a wave hits an object or surface small compared to its wavelength, or a rough surface, redirecting energy in many directions at low amplitude rather than one clean path.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-005",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "Calculate the free-space path loss (FSPL) in dB for a 600 MHz signal over a distance of 2 km, using FSPL(dB) = 20log10(d) + 20log10(f) + 32.44 (d in km, f in MHz).",
+    "answerText": "Approximately 94.0 dB",
+    "explanation": "20log10(2) = 6.02 dB; 20log10(600) = 20x2.778 = 55.56 dB; total = 6.02 + 55.56 + 32.44 = 94.02 dB.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-006",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "Explain in one or two sentences why free-space path loss grows with the square of distance.",
+    "answerText": "Because transmitted power spreads out over an ever-larger sphere as distance increases (a geometric spreading effect).",
+    "explanation": "As distance doubles, the same transmitted power spreads over a sphere with four times the surface area, so received power drops by a factor of four - a 6 dB loss per doubling of distance, matching the d^2 term in the Friis relationship.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-007",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What is the path-loss exponent (n) for ideal free space in the log-distance path-loss model?",
+    "options": [
+      "1.0",
+      "1.5",
+      "2.0",
+      "4.0"
+    ],
+    "answerIndex": 2,
+    "answerText": "2.0",
+    "explanation": "Free space corresponds exactly to n = 2, matching the Friis d^2 relationship; obstructed environments push n higher (up to 4-6 for obstructed indoor).",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-008",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: An indoor, obstructed environment (walls, floors between transmitter and receiver) typically has a LOWER path-loss exponent than free space.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Obstructed indoor environments have a HIGHER exponent (typically 4.0-6.0) than free space's n=2, because each additional wall/floor compounds the loss-per-distance relationship.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-009",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "A link budget gives received power of -95 dBm and receiver sensitivity of -100 dBm. Does the link close, and what is the margin?",
+    "answerText": "Yes, the link closes with a 5 dB margin.",
+    "explanation": "Margin = received power - sensitivity = -95 - (-100) = 5 dB. A positive margin means the link closes, though 5 dB is a fairly tight margin with little headroom for additional fading.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-010",
+    "type": "broad",
+    "difficulty": "medium",
+    "prompt": "Define 'link budget' and explain the role of the 'cell edge' in link-budget-based coverage planning.",
+    "answerText": "A link budget totals all gains and losses from transmitter to receiver to predict received power versus sensitivity; the cell edge is the farthest point where the link is still expected to close.",
+    "explanation": "The cell edge is where the link budget is tightest - coverage planning means choosing base-station spacing so the worst-case cell-edge link budget still has a positive margin.",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-011",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Multipath propagation is caused by the receiver picking up multiple copies of a signal that differ in:",
+    "options": [
+      "Only amplitude",
+      "Only frequency",
+      "Delay, phase, and amplitude",
+      "Only modulation type"
+    ],
+    "answerIndex": 2,
+    "answerText": "Delay, phase, and amplitude",
+    "explanation": "Each multipath copy travels a different physical path length, so it arrives with a different delay, and hence a different phase and amplitude at the receiver.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-012",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: Rayleigh fading applies when there is a dominant line-of-sight path between transmitter and receiver.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Rayleigh fading applies when there is NO dominant line-of-sight path (purely scattered components); a dominant LOS path calls for Rician fading instead.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-013",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "As the Rician K-factor approaches infinity, the Rician fading model converges to a ____ channel.",
+    "answerText": "Non-fading (pure line-of-sight / AWGN-only)",
+    "explanation": "A very high K-factor means the LOS component completely dominates any scattered energy, so the channel behaves as if there were no fading at all - just a strong direct path plus background noise.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-014",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Fast fading (multipath-driven) differs from slow fading (shadowing) primarily in:",
+    "options": [
+      "Fast fading is caused by large obstacles, slow fading by multipath",
+      "Fast fading varies over fractions of a wavelength/milliseconds, slow fading over tens/hundreds of metres",
+      "They are the same phenomenon with different names",
+      "Slow fading only occurs indoors"
+    ],
+    "answerIndex": 1,
+    "answerText": "Fast fading varies over fractions of a wavelength/milliseconds, slow fading over tens/hundreds of metres",
+    "explanation": "Fast fading is driven directly by multipath interference over very short distances/times; slow fading (shadowing) is a much slower variation in average signal level as a mobile moves behind large obstacles.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-015",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "A channel has an rms delay spread of 5 microseconds. Calculate the coherence bandwidth using Bc ~ 1/(5.sigma_tau).",
+    "answerText": "40 kHz",
+    "explanation": "Bc ~ 1/(5 x 5e-6) = 1/(2.5e-5) = 40,000 Hz = 40 kHz.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-016",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: A larger delay spread results in a larger coherence bandwidth.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Delay spread and coherence bandwidth are inversely related - a LARGER delay spread gives a SMALLER coherence bandwidth, since Bc ~ 1/(5.sigma_tau).",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-017",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "A system has 250 kHz bandwidth and the channel's coherence bandwidth is 100 kHz. Is this flat fading or frequency-selective fading, and what does the receiver likely need?",
+    "answerText": "Frequency-selective fading; the receiver needs an equalizer (or OFDM subcarriers narrower than Bc).",
+    "explanation": "Since system bandwidth (250 kHz) exceeds coherence bandwidth (100 kHz), different parts of the spectrum fade independently, causing significant ISI unless compensated.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-018",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "A mobile moves at 72 km/h directly toward a base station transmitting at 900 MHz. Calculate the maximum Doppler shift.",
+    "answerText": "Approximately 60 Hz",
+    "explanation": "v = 72 km/h = 20 m/s; lambda = c/f = 3x10^8 / 900x10^6 = 0.333 m; f_d(max) = v/lambda = 20/0.333 ~ 60 Hz.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-019",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Doppler shift is at its MAXIMUM when the mobile is moving:",
+    "options": [
+      "Perpendicular to the direction of the base station",
+      "Directly toward or away from the base station",
+      "In a random direction",
+      "Doppler shift is always constant regardless of direction"
+    ],
+    "answerIndex": 1,
+    "answerText": "Directly toward or away from the base station",
+    "explanation": "f_d = (v.cos theta)/lambda is maximum when theta = 0 deg (toward) or 180 deg (away), where |cos theta| = 1, and zero when moving perpendicular (theta = 90 deg).",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-020",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "The time-domain counterpart of coherence bandwidth, describing how long the channel's fading stays roughly constant, is called ____.",
+    "answerText": "Coherence time",
+    "explanation": "Coherence time (Tc ~ 0.423/f_d(max)) is the time-domain analog of coherence bandwidth - a shorter coherence time means the channel changes faster, requiring more frequent re-estimation.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-021",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Explain why statistical channel models are preferred over deterministic calculation for mobile radio network design.",
+    "answerText": "The mobile environment is too vast, complex, and constantly changing to calculate exactly at every instant.",
+    "explanation": "Buildings, foliage, vehicles, and the mobile itself are all in flux, so engineers describe channel behaviour statistically (fade-depth distributions, typical delay spread per environment category) fitted from many measurements, rather than one exact geometric calculation.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-022",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which simulation approach is deterministic and site-specific, tracing rays through an actual 3D map?",
+    "options": [
+      "Statistical channel simulator",
+      "Ray-tracing simulator",
+      "Clarke's/Jakes' model",
+      "Tapped-delay-line model"
+    ],
+    "answerIndex": 1,
+    "answerText": "Ray-tracing simulator",
+    "explanation": "Ray-tracing simulators are deterministic and site-specific, tracing how radio rays reflect/diffract/scatter through a detailed 3D map - accurate but computationally heavy.",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-023",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which multiple access scheme divides the available spectrum into narrow, non-overlapping frequency channels?",
+    "options": [
+      "TDMA",
+      "FDMA",
+      "CDMA",
+      "CSMA"
+    ],
+    "answerIndex": 1,
+    "answerText": "FDMA",
+    "explanation": "FDMA (Frequency Division Multiple Access) divides spectrum into narrow non-overlapping frequency channels, permanently assigning one channel to one user for the call's duration.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-024",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: In TDMA, users share one frequency channel by taking turns in time slots.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "TDMA divides time into repeating frames of short slots; each user transmits only during its own slot on a shared frequency channel.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-025",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "In CDMA, a receiver recovers its desired user's signal by ____ the received composite signal with that user's unique spreading code.",
+    "answerText": "Correlating",
+    "explanation": "The receiver correlates the received composite signal with the matching code; other users' contributions, spread with different near-orthogonal codes, remain spread out and look like noise.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-026",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "What is the maximum theoretical throughput of pure ALOHA?",
+    "options": [
+      "About 18%",
+      "About 37%",
+      "About 50%",
+      "About 100%"
+    ],
+    "answerIndex": 0,
+    "answerText": "About 18%",
+    "explanation": "S = G.e^(-2G) maximized at G=0.5 gives S ~ 1/(2e) ~ 18.4%, due to pure ALOHA's two-frame-time vulnerable period.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-027",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "For slotted ALOHA, at what offered load G is throughput maximized, and what is the resulting maximum throughput (formula and approximate value)?",
+    "answerText": "G = 1; S = G.e^(-G) = e^(-1) ~ 37%",
+    "explanation": "Slotted ALOHA's throughput formula S = G.e^(-G) is maximized at G=1, giving S = 1/e ~ 0.368, or about 37% - roughly double pure ALOHA's peak of 18%.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-028",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: CSMA fully eliminates collisions in wireless networks because stations always sense the channel before transmitting.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Propagation delay and the hidden-terminal problem (two stations out of range of each other but both in range of a common receiver) mean CSMA reduces but does not eliminate collisions in wireless.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-029",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "A wireless system must carry both continuous voice calls and bursty data. Why would a pure fixed-assignment scheme be inefficient for the data traffic?",
+    "answerText": "Reserving a dedicated channel/slot for a device that only occasionally sends a short burst wastes capacity that sits idle nearly all the time.",
+    "explanation": "Fixed assignment reserves resources in advance regardless of actual usage; bursty data would leave the reservation idle most of the time, which is why random access or hybrid schemes suit data traffic better.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-030",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "What does PRMA stand for, and what type of access scheme is it?",
+    "answerText": "Packet Reservation Multiple Access; a reservation-based hybrid scheme combining random access (to acquire a slot) and fixed assignment (to hold it).",
+    "explanation": "PRMA lets stations contend slotted-ALOHA-style for a TDMA slot, then hold it reserved contention-free while traffic continues, releasing it when done.",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-031",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which wireless topology routes all traffic through a central base station or access point?",
+    "options": [
+      "Ad hoc topology",
+      "Infrastructure-based topology",
+      "Mesh-only topology",
+      "Peer-to-peer topology"
+    ],
+    "answerIndex": 1,
+    "answerText": "Infrastructure-based topology",
+    "explanation": "Infrastructure-based (star) topology routes every device's traffic through a fixed central point, unlike ad hoc topology where devices communicate directly.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-032",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: A single, very high-power tower covering an entire city has better capacity than many small cells with frequency reuse.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "One giant tower hits a hard capacity ceiling - only as many simultaneous calls as there are channels in the band, city-wide. Many small cells with frequency reuse scale capacity with the number of cells.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-033",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "The classic teaching cluster size that satisfies N = i^2 + ij + j^2 is N = ____.",
+    "answerText": "7",
+    "explanation": "N = 7 comes from i=2, j=1 (4 + 2 + 1 = 7) - small enough for good capacity, large enough for practical co-channel spacing.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-034",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "The frequency reuse factor is defined as:",
+    "options": [
+      "N",
+      "1/N",
+      "N squared",
+      "C x N"
+    ],
+    "answerIndex": 1,
+    "answerText": "1/N",
+    "explanation": "If a cluster of N cells collectively uses the entire channel set once, each cell gets on average C/N channels - the frequency reuse factor is 1/N.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-035",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "A mobile receives a desired signal of 5x10^-9 W and experiences co-channel interference from six equal cells, each contributing 4x10^-10 W. Calculate the SIR in dB.",
+    "answerText": "Approximately 3.19 dB",
+    "explanation": "I_total = 6x4x10^-10 = 2.4x10^-9 W. SIR(linear) = 5x10^-9/2.4x10^-9 = 2.083. SIR(dB) = 10log10(2.083) ~ 3.19 dB. Working method: sum interferers in linear watts first, divide, then convert to dB.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-036",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: Shrinking cluster size N always improves both capacity and SIR simultaneously.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Shrinking N raises capacity per cell but WORSENS SIR by placing co-channel cells closer together - it is a tradeoff, not a one-directional improvement.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-037",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Why are cells idealized as hexagons for planning purposes?",
+    "answerText": "Hexagons tile a plane with no gaps or overlaps and closely approximate the roughly circular coverage of an omnidirectional antenna.",
+    "explanation": "Real coverage areas are irregular; hexagons are simply the standard tractable model used for capacity and interference analysis.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-038",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "SIR is distinct from SNR because SIR compares the desired signal against:",
+    "options": [
+      "Thermal/receiver noise",
+      "Co-channel interference from other cells reusing the same frequency",
+      "The transmitter's own power",
+      "Cable losses"
+    ],
+    "answerIndex": 1,
+    "answerText": "Co-channel interference from other cells reusing the same frequency",
+    "explanation": "SIR compares wanted signal power against interference from other cells reusing the same frequency; SNR compares it against thermal/receiver noise - different quantities with different causes.",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-039",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Cell splitting expands capacity primarily by:",
+    "options": [
+      "Adding directional antennas at the same site",
+      "Subdividing a congested cell into smaller cells with new, lower-power base stations",
+      "Increasing transmit power at the existing base station",
+      "Switching from FDMA to TDMA"
+    ],
+    "answerIndex": 1,
+    "answerText": "Subdividing a congested cell into smaller cells with new, lower-power base stations",
+    "explanation": "Cell splitting adds new sites with lower power, allowing tighter reuse in the same area; sectoring, by contrast, keeps the same site but adds directional antennas.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-040",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: Cell sectoring typically uses three directional antennas, each covering roughly 120 degrees.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "Standard sectoring replaces one omnidirectional antenna with three (occasionally six) directional antennas, each covering a 120-degree sector from the same site.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-041",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "The mobility function that broadcasts a locating message across the last known area when a call arrives is called ____.",
+    "answerText": "Paging",
+    "explanation": "Paging is the second sub-task of location management (alongside location update) - it finds the exact cell a mobile is in right now when a call arrives.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-042",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which handoff style is 'make-before-break', typically used in CDMA systems?",
+    "options": [
+      "Hard handoff",
+      "Soft handoff",
+      "Vertical handoff",
+      "Intra-cell handoff"
+    ],
+    "answerIndex": 1,
+    "answerText": "Soft handoff",
+    "explanation": "Soft handoff briefly connects the mobile to two or more base stations at once before releasing the old link - typical of CDMA where neighboring cells share frequency and codes distinguish users.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-043",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: Handoff is triggered when the serving cell's signal drops to zero.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Handoff is triggered by a RELATIVE comparison - the serving cell's signal becoming weaker than a neighbouring cell's by a set threshold - not an absolute drop-out to zero.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-044",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Open-loop power control differs from closed-loop power control in that open-loop:",
+    "options": [
+      "Uses base-station feedback commands",
+      "Has the mobile self-estimate path loss from a received beacon, with no network feedback",
+      "Is only used in CDMA systems",
+      "Requires no path-loss estimation at all"
+    ],
+    "answerIndex": 1,
+    "answerText": "Has the mobile self-estimate path loss from a received beacon, with no network feedback",
+    "explanation": "Open-loop is fast but coarse since uplink/downlink paths differ; closed-loop has the base station measure the received signal directly and send explicit power commands.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-045",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "An attacker transmits interfering signals on the same frequency as a legitimate cellular link to degrade service. Which threat category is this?",
+    "answerText": "Jamming",
+    "explanation": "Jamming is transmitting interfering signals on the same frequency to degrade or deny service - hard to fully prevent since anyone can transmit into shared spectrum.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-046",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Why is the SIM's secret key never transmitted over the air interface?",
+    "answerText": "Because challenge-response authentication proves possession of the key by computing a response, without the key itself ever crossing the vulnerable broadcast medium.",
+    "explanation": "If the key were ever sent, even once, an eavesdropper who captured it could clone the subscriber's identity indefinitely - so only the computed response, never the key, is transmitted.",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-047",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "In GSM's architecture, which element manages a group of BTSs and coordinates handoffs between them?",
+    "options": [
+      "MSC",
+      "HLR",
+      "BSC",
+      "VLR"
+    ],
+    "answerIndex": 2,
+    "answerText": "BSC (Base Station Controller)",
+    "explanation": "The BSC manages a group of BTSs, allocates radio channels, and coordinates handoffs between the BTSs it controls, connecting upward to the MSC.",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-048",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: GSM's channel access method is CDMA layered on top of TDMA.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "GSM's channel access is TDMA layered on top of FDMA - spectrum is first divided into carrier frequencies (FDMA), then each carrier is divided into 8 time slots (TDMA).",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-049",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "In CDMA, a nearby transmitter's signal naturally arriving much stronger than a distant transmitter's, potentially swamping it, is called the ____ problem.",
+    "answerText": "Near-far",
+    "explanation": "The near-far problem is why CDMA systems rely on fast, tight closed-loop power control to keep all received signal strengths roughly equal regardless of distance.",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-050",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "IMT-2000 is best described as:",
+    "options": [
+      "A specific 3G radio technology",
+      "The ITU's umbrella framework of requirements that multiple 3G technologies must satisfy",
+      "A synonym for CDMA2000",
+      "A 2G standard"
+    ],
+    "answerIndex": 1,
+    "answerText": "The ITU's umbrella framework of requirements that multiple 3G technologies must satisfy",
+    "explanation": "IMT-2000 is not one technology - it is a requirements framework that CDMA2000, WCDMA/UMTS, and other distinct technologies were all accepted as satisfying.",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-051",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: GPRS replaces GSM's radio access network (BTS/BSC) with entirely new hardware.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "GPRS reuses GSM's existing BTS/BSC radio infrastructure, adding a parallel packet-switched core (SGSN/GGSN) alongside the original circuit-switched core, not replacing the radio network.",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-052",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "What core network element in GPRS connects the mobile operator's packet network to external networks like the Internet?",
+    "answerText": "GGSN (Gateway GPRS Support Node)",
+    "explanation": "The SGSN handles packet delivery/mobility to and from mobiles, while the GGSN is the gateway out to external packet networks such as the Internet.",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-053",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "WAP's lightweight markup language for constrained mobile devices was called:",
+    "options": [
+      "HTML",
+      "WML",
+      "XML",
+      "CSS"
+    ],
+    "answerIndex": 1,
+    "answerText": "WML (Wireless Markup Language)",
+    "explanation": "WML was lighter than full HTML, designed for small screens, limited processing power, and low bandwidth typical of late-1990s/early-2000s handsets.",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-054",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which access method does IEEE 802.11 (Wi-Fi) use instead of wired Ethernet's CSMA/CD?",
+    "options": [
+      "TDMA",
+      "CSMA/CA",
+      "FDMA",
+      "ALOHA"
+    ],
+    "answerIndex": 1,
+    "answerText": "CSMA/CA",
+    "explanation": "Wireless radios cannot detect a collision while transmitting (their own signal overwhelms any faint incoming signal), so 802.11 uses collision AVOIDANCE (sense + random backoff + ACK) instead of collision detection.",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-055",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: 802.11a operates in the 5 GHz band and was released before 802.11g, which operates in 2.4 GHz.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "802.11a (5 GHz, 1999) predates 802.11g (2.4 GHz, 2003) - speed and band do not follow chronology in a simple line, an easy source of exam confusion.",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-056",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "The wireless-only problem where two stations cannot hear each other but both reach a common receiver is called the ____ problem.",
+    "answerText": "Hidden-node (hidden terminal)",
+    "explanation": "RTS/CTS solves the hidden-node problem because the receiver's CTS reply, heard by the hidden station, makes it defer even though it never heard the sender's RTS.",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-057",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "Station C cannot hear station A's RTS but can hear station B's CTS. What does C do, and why does this solve the hidden-node problem?",
+    "answerText": "C defers transmission for the duration announced in B's CTS, even though it never heard A's RTS - because the receiver's own announcement reaches every station that could interfere with reception there.",
+    "explanation": "This is exactly the mechanism that makes RTS/CTS work for hidden nodes: the CTS, not just the RTS, carries the duration field that matters to nearby stations.",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-058",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "An Extended Service Set (ESS) is formed by:",
+    "options": [
+      "A single AP and its associated stations",
+      "Two or more infrastructure BSSs joined by a common distribution system",
+      "Two devices connected directly with no AP",
+      "A single MANET node acting as router"
+    ],
+    "answerIndex": 1,
+    "answerText": "Two or more infrastructure BSSs joined by a common distribution system",
+    "explanation": "An ESS lets stations roam between multiple APs (each its own BSS) while staying on the same logical network, typically via a wired distribution system.",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-059",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: In a MANET, only designated relay nodes forward other nodes' traffic; ordinary nodes only handle their own data.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Every node in a MANET acts as both host and router - ordinary nodes also relay others' traffic, since there is no dedicated router hardware or fixed infrastructure.",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-060",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Differentiate proactive and reactive MANET routing protocols in one sentence each.",
+    "answerText": "Proactive protocols maintain routes to all nodes continuously; reactive protocols discover a route only when traffic needs to be sent.",
+    "explanation": "Proactive is ready immediately but spends overhead even when idle; reactive saves overhead but adds delay before the first packet - similar to the fixed-assignment-vs-random-access tradeoff.",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-061",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "WiMAX (IEEE 802.16) is primarily designed to provide broadband access over what scale of distance?",
+    "options": [
+      "A few metres (personal area)",
+      "Tens to a hundred metres (room/building)",
+      "Kilometres (metropolitan area)",
+      "Only within a single vehicle"
+    ],
+    "answerIndex": 2,
+    "answerText": "Kilometres (metropolitan area)",
+    "explanation": "WiMAX targets metropolitan-scale distances as a wireless 'last mile' alternative to cable/DSL, far beyond a Wi-Fi AP's tens-of-metres range.",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-062",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: Fixed WiMAX (802.16-2004) supports handoff between base stations for a moving subscriber.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Fixed WiMAX targets STATIONARY subscriber installations; it is Mobile WiMAX (802.16e) that adds handoff support for a moving endpoint.",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-063",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "IEEE 802.21, which provides a common framework for handover between different network technologies, is also known by the acronym ____.",
+    "answerText": "MIH (Media Independent Handover)",
+    "explanation": "MIH provides Event, Command, and Information services that are independent of the underlying radio technology, letting mobility software manage cross-technology handover (e.g. Wi-Fi to cellular).",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-064",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which of the following is a genuine LIMITATION of Visible Light Communication (VLC) compared to RF wireless?",
+    "options": [
+      "It requires licensed spectrum",
+      "It causes significant RF interference",
+      "It is strictly line-of-sight and stops working if the light source is off",
+      "It cannot achieve high data rates"
+    ],
+    "answerIndex": 2,
+    "answerText": "It is strictly line-of-sight and stops working if the light source is off",
+    "explanation": "VLC uses modulated visible light rather than RF - a receiver blocked by a wall or closed door cannot receive it, and the link depends entirely on the light source being on.",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-065",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: A Bluetooth piconet can have more than seven ACTIVE slave devices connected to a single master at once.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "A piconet is limited to one master coordinating up to seven active slave devices; extending beyond this limit requires forming a scatternet via a device that bridges two piconets.",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  }
+]
