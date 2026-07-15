@@ -1,0 +1,497 @@
+[
+  {
+    "id": "610203-q-001",
+    "text": "Draw and explain the seven layers of the OSI model, naming the PDU used at each layer.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Ethernet & OSI Model",
+    "answerOutline": "Application (7) - Data - user-facing services (HTTP, FTP, DNS).\nPresentation (6) - Data - formats/compresses/encrypts (ASCII/EBCDIC, TLS).\nSession (5) - Data - opens/manages/closes dialogues between hosts.\nTransport (4) - Segment - TCP (reliable) or UDP (unreliable), windowing.\nNetwork (3) - Packet - logical IP addressing and routing.\nData Link (2) - Frame - MAC addressing, framing, error detection via FCS.\nPhysical (1) - Bits - voltage, wire speed, connectors.\nMnemonic: All People Seem To Need Data Processing."
+  },
+  {
+    "id": "610203-q-002",
+    "text": "Differentiate between a collision domain and a broadcast domain, and explain which network devices break up each.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Ethernet & OSI Model",
+    "answerOutline": "Collision domain: a segment where only one device can transmit at a time without collision.\nBroadcast domain: a group of devices that all receive each other's broadcast frames.\nHubs: 1 collision domain + 1 broadcast domain total, no segmentation.\nSwitches/bridges: each port is its own collision domain, but broadcasts still flood everywhere - still 1 broadcast domain.\nRouters (or VLAN boundaries): create a new broadcast domain (and collision domain) per interface.\nRule of thumb: switches multiply collision domains; only routers multiply broadcast domains."
+  },
+  {
+    "id": "610203-q-003",
+    "text": "Describe the process of data encapsulation from an application on a source host to bits on the wire, naming the PDU at each stage.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Ethernet & OSI Model",
+    "answerOutline": "Data: Application/Presentation/Session prepare the user's information (e.g. a browser request).\nSegment: Transport adds source/destination port; TCP negotiates the three-way handshake (SYN, SYN-ACK, ACK).\nPacket: Network adds source/destination IP; ARP resolves the destination or gateway MAC.\nFrame: Data Link adds source/destination MAC and Type header plus a trailing FCS.\nBits: Physical encodes the frame as electrical/light/radio signals on the medium.\nAt each router hop the frame is stripped to a packet and a brand-new frame is built with new MAC addresses; the IP addresses never change end to end.\nAt the receiver, de-encapsulation reverses the process layer by layer up to the application."
+  },
+  {
+    "id": "610203-q-004",
+    "text": "Compare TCP and UDP across connection type, reliability, and typical use cases.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "TCP/IP Fundamentals",
+    "answerOutline": "TCP: connection-oriented (three-way handshake), reliable (acknowledgments + retransmission), sequenced, windowed flow control, higher overhead (20-24 byte header).\nUDP: connectionless, unreliable (no acks, no sequencing), minimal overhead (8-byte header).\nTCP use cases: HTTP/HTTPS, FTP, SMTP, Telnet/SSH - anything needing guaranteed, ordered delivery.\nUDP use cases: DNS lookups, DHCP, TFTP, streaming video, VoIP, SNMP - speed matters more than guaranteed delivery.\nNeither is 'better' - the choice depends on what the application actually needs."
+  },
+  {
+    "id": "610203-q-005",
+    "text": "Explain the TCP three-way handshake with a labeled diagram, and describe the four-step connection teardown.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "TCP/IP Fundamentals",
+    "answerOutline": "Step 1: Client sends SYN with an initial sequence number (e.g. seq=100).\nStep 2: Server replies SYN-ACK, acknowledging the client (ack=101) and sending its own sequence number (e.g. seq=300).\nStep 3: Client sends ACK (ack=301) - connection is now established.\nOnly after all three steps does data transfer begin.\nTeardown works symmetrically: each side sends a FIN and receives an ACK (a 4-step FIN/ACK exchange), formally closing the session in both directions."
+  },
+  {
+    "id": "610203-q-006",
+    "text": "Classify the IP address 172.16.30.56 by class, state its default subnet mask, and say whether it is a public or private address.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "TCP/IP Fundamentals",
+    "answerOutline": "First octet 172 falls in the range 128-191, so this is a Class B address.\nDefault mask for Class B is 255.255.0.0 (/16).\nThe RFC 1918 Class B private range is 172.16.0.0-172.31.255.255.\n172.16.30.56 falls inside that range, so it is a private address, not routable on the public internet."
+  },
+  {
+    "id": "610203-q-007",
+    "text": "Given the network 192.168.20.0/26, calculate the number of subnets, the number of usable hosts per subnet, and list every subnet address with its first/last usable host and broadcast address.",
+    "provenance": "practice",
+    "marks": 12,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "Mask 255.255.255.192 (/26): borrowed bits n = 2, host bits y = 6.\nSubnets = 2^2 = 4. Usable hosts per subnet = 2^6 - 2 = 62.\nBlock size = 256 - 192 = 64, so subnets start at 0, 64, 128, 192.\nSubnet 192.168.20.0: hosts .1-.62, broadcast .63.\nSubnet 192.168.20.64: hosts .65-.126, broadcast .127.\nSubnet 192.168.20.128: hosts .129-.190, broadcast .191.\nSubnet 192.168.20.192: hosts .193-.254, broadcast .255.\nEach subnet's broadcast is exactly one less than the next subnet's number."
+  },
+  {
+    "id": "610203-q-008",
+    "text": "Given the network 172.16.0.0/20, calculate the block size, number of subnets, hosts per subnet, and produce the first three subnets with their host range and broadcast address.",
+    "provenance": "practice",
+    "marks": 12,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "Mask 255.255.240.0 (/20): the interesting octet is the third octet, borrowed bits n = 4, host bits y = 12.\nBlock size = 256 - 240 = 16, applied in the third octet; the fourth octet always runs 0-255 inside each subnet.\nSubnets = 2^4 = 16. Usable hosts per subnet = 2^12 - 2 = 4,094.\nSubnet 172.16.0.0: hosts 172.16.0.1-172.16.15.254, broadcast 172.16.15.255.\nSubnet 172.16.16.0: hosts 172.16.16.1-172.16.31.254, broadcast 172.16.31.255.\nSubnet 172.16.32.0: hosts 172.16.32.1-172.16.47.254, broadcast 172.16.47.255.\nThe same block-size list (16, 32, 48...) used for Class C fourth-octet subnetting applies here, just one octet to the left."
+  },
+  {
+    "id": "610203-q-009",
+    "text": "What is CIDR notation? Convert the subnet mask 255.255.255.224 into CIDR notation and state the resulting block size.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "CIDR (Classless Inter-Domain Routing) writes a subnet mask as a slash followed by the count of 1-bits in the mask, instead of dotted-decimal.\n255.255.255.224 in binary: 11111111.11111111.11111111.11100000 - that is 27 ones.\nSo the CIDR notation is /27.\nBlock size = 256 - 224 = 32.\nEach /27 subnet therefore has 30 usable host addresses (32 - 2)."
+  },
+  {
+    "id": "610203-q-010",
+    "text": "Determine the subnet address, broadcast address, and valid host range for the host 192.168.10.174/28.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "Mask /28 = 255.255.255.240, block size = 256 - 240 = 16.\nCounting by 16: 0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176...\n174 falls between 160 and 176, so the subnet address is 192.168.10.160.\nThe broadcast address is one less than the next subnet (176), i.e. 192.168.10.175.\nValid host range: 192.168.10.161 to 192.168.10.174."
+  },
+  {
+    "id": "610203-q-011",
+    "text": "A company is given the network 192.168.5.0/24 and needs four subnets with 60, 28, 12, and 2 hosts respectively. Design a complete VLSM addressing scheme, showing the network address, mask, valid host range, and broadcast address for each subnet.",
+    "provenance": "practice",
+    "marks": 16,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "Sort requirements largest first: 60, 28, 12, 2 hosts.\n60 hosts needs a block of 64 (62 usable) -> /26. 28 hosts needs a block of 32 (30 usable) -> /27. 12 hosts needs a block of 16 (14 usable) -> /28. 2 hosts needs a block of 4 (2 usable) -> /30.\nAllocate largest blocks first, starting each on a multiple of its own block size:\nSubnet A (60 hosts): 192.168.5.0/26, mask 255.255.255.192, hosts .1-.62, broadcast .63.\nSubnet B (28 hosts): 192.168.5.64/27, mask 255.255.255.224, hosts .65-.94, broadcast .95.\nSubnet C (12 hosts): 192.168.5.96/28, mask 255.255.255.240, hosts .97-.110, broadcast .111.\nSubnet D (2 hosts): 192.168.5.112/30, mask 255.255.255.252, hosts .113-.114, broadcast .115.\nEvery requirement is met with minimal waste, and 192.168.5.116-.255 remains free for future growth."
+  },
+  {
+    "id": "610203-q-012",
+    "text": "Summarize the following networks into a single route: 172.16.32.0 through 172.16.35.0. Show your working.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "Count the networks: 32, 33, 34, 35 - that is 4 consecutive Class C-sized networks, a block size of 4.\nBlock size 4 in the third octet needs a mask value of 256 - 4 = 252, i.e. 255.255.252.0.\nThe summary network address is the first one in the range: 172.16.32.0.\nSummary route: 172.16.32.0/22 (16 + 6 = 22 bits, since 252 = 11111100 = 6 ones).\nA router holding this single route can forward any packet destined for 172.16.32.0 through 172.16.35.255."
+  },
+  {
+    "id": "610203-q-013",
+    "text": "List, in order, the Cisco-recommended steps for troubleshooting TCP/IP connectivity from a host, and explain what each step confirms.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "1. Check physical connectivity - cable, link light, NIC status.\n2. Verify IP configuration - address, mask, default gateway (ipconfig/ifconfig).\n3. Ping the loopback address 127.0.0.1 - confirms the local TCP/IP stack initialized.\n4. Ping the host's own IP address - confirms the stack can reach the NIC through the driver.\n5. Ping the default gateway - confirms the host can reach the local router.\n6. Ping the remote host - confirms end-to-end IP connectivity.\n7. Check DNS if all pings succeed but the user still can't connect by name."
+  },
+  {
+    "id": "610203-q-014",
+    "text": "Explain why RIPv1 cannot support VLSM while RIPv2, EIGRP and OSPF can.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "VLSM requires subnets of the same major network to use masks of different lengths.\nA routing protocol must advertise the subnet mask along with each route for this to work correctly - this is called being classless.\nRIPv1 is a classful protocol - it assumes every interface in a network shares the same mask and does not carry mask information in its updates.\nRIPv2, EIGRP, and OSPF are all classless protocols that carry the mask with every route advertisement, so they support VLSM safely."
+  },
+  {
+    "id": "610203-q-015",
+    "text": "Describe the boot sequence of a Cisco router, from power-on to having a usable running-config.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Cisco IOS",
+    "answerOutline": "1. POST (power-on self-test), run from ROM, checks hardware and inventories interfaces.\n2. Bootstrap program, also in ROM, locates and loads the Cisco IOS, by default from flash memory.\n3. The IOS image expands into RAM and begins running (if flash fails, the device falls back to TFTP, then a mini-IOS in ROM).\n4. The IOS looks in NVRAM for a saved configuration file called the startup-config.\n5. If found, it is copied into RAM and becomes the running-config - the configuration actually in effect.\nIf no startup-config exists, the device tries the network and then drops into setup mode."
+  },
+  {
+    "id": "610203-q-016",
+    "text": "List the Cisco IOS CLI modes with their prompts and explain how to move between global configuration mode and interface configuration mode.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Cisco IOS",
+    "answerOutline": "User EXEC: prompt Switch> - limited monitoring only.\nPrivileged EXEC: prompt Switch# - reached from user EXEC with enable.\nGlobal configuration: prompt Switch(config)# - reached with configure terminal.\nInterface configuration: prompt Switch(config-if)# - reached with interface <type> <number> from global config.\nLine configuration: prompt Switch(config-line)# - reached with line <type> <number>.\nexit moves back one level at a time; end (or Ctrl+Z) jumps straight to privileged EXEC from any depth."
+  },
+  {
+    "id": "610203-q-017",
+    "text": "What is stored in RAM, ROM, flash, and NVRAM on a Cisco device, and which of these are erased on reload?",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Cisco IOS",
+    "answerOutline": "RAM: running-config, packet buffers, ARP cache, routing table, the executing copy of the IOS - erased on reload.\nROM: POST routine, bootstrap program, mini-IOS backup - fixed at manufacture, never erased.\nFlash: the Cisco IOS image itself - survives reload.\nNVRAM: startup-config and configuration register - survives reload; this is the entire point of NVRAM."
+  },
+  {
+    "id": "610203-q-018",
+    "text": "Explain Cisco Discovery Protocol: what it reveals, the command used to view it, and why an administrator might disable it on certain interfaces.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Managing Cisco Devices",
+    "answerOutline": "CDP is a Cisco-proprietary protocol enabled by default that lets directly connected Cisco devices exchange hostname, platform, capability, and interface information without any IP addressing configured.\nIt sends packets roughly every 60 seconds and holds neighbor information for about 180 seconds.\nshow cdp neighbors displays device ID (hostname), local interface, holdtime, capability, platform, and remote port ID.\nCDP only reveals directly attached neighbors, never devices further away.\nIt is disabled with no cdp run (global) or no cdp enable (per interface) on interfaces facing untrusted networks, because it discloses hostname, platform, and IOS details that are useful reconnaissance for an attacker."
+  },
+  {
+    "id": "610203-q-019",
+    "text": "Describe the steps to back up a router's configuration to NVRAM and to a TFTP server, and explain why both matter.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Managing Cisco Devices",
+    "answerOutline": "1. Verify the current configuration with show running-config and show startup-config first.\n2. copy running-config startup-config saves the live RAM configuration into NVRAM - survives a reload.\n3. copy running-config tftp sends a second copy to a TFTP server, prompting for its address and a filename.\nNVRAM lives inside the device itself - if the hardware fails outright, only an external TFTP backup can restore the configuration onto replacement hardware, so both backups matter for different failure scenarios."
+  },
+  {
+    "id": "610203-q-020",
+    "text": "Compare Telnet and SSH for remote device access.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Managing Cisco Devices",
+    "answerOutline": "Telnet sends everything, including usernames and passwords, as plain unencrypted text - anyone observing the traffic can read it.\nSSH encrypts the entire session with generated RSA keys, so captured traffic is unreadable.\nSSH setup requires a hostname, a domain name, a locally configured username/password, and generated RSA keys.\nFor this reason SSH is preferred for production devices; Telnet is reserved for isolated lab environments."
+  },
+  {
+    "id": "610203-q-021",
+    "text": "Differentiate static and dynamic routing, and explain the concept of administrative distance with its default values for common route sources.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IP Routing",
+    "answerOutline": "Static routing: a path typed in by hand, no overhead, does not adapt to topology changes, poor scalability.\nDynamic routing: a routing protocol automatically discovers and updates routes, costs CPU/bandwidth, adapts automatically, scales to large networks.\nAdministrative distance (AD) is a 0-255 trust rating used to choose between routes to the same destination learned from different sources, since metrics across protocols cannot be compared directly.\nDefault AD: directly connected = 0, static = 1, EIGRP = 90, OSPF = 110, RIP = 120, unknown = 255.\nResolution order when a network is learned multiple ways: lowest AD wins first, then metric (only if AD ties), then load balancing (only if both tie)."
+  },
+  {
+    "id": "610203-q-022",
+    "text": "Explain the difference between a routing protocol and a routed protocol, giving one example of each.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IP Routing",
+    "answerOutline": "A routed protocol is used to carry actual user data across a network, requiring a logical addressing scheme - example: IP (or IPv6).\nA routing protocol is used between routers to exchange information and build routing tables that decide how to forward the routed protocol's traffic - examples: RIP, OSPF, EIGRP.\nIn short: the routed protocol is what gets delivered; the routing protocol is what decides the best path to deliver it.\nA network can run several routing protocols at once, but each host's traffic is still just one routed protocol (IP) being forwarded according to whichever routing protocol currently wins on administrative distance."
+  },
+  {
+    "id": "610203-q-023",
+    "text": "Write the command to configure a default route pointing to next hop 203.0.113.1, and explain when a default route is appropriate.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IP Routing",
+    "answerOutline": "Command: ip route 0.0.0.0 0.0.0.0 203.0.113.1\nA default route matches 'anything not found elsewhere' in the routing table and is shown as the gateway of last resort (marked S* in show ip route).\nIt is ideal for a stub network - one with only a single way out - since typing individual routes for every remote network would be pointless there.\nDefault routes must be placed carefully - pointing two directly connected routers' default routes at each other creates a routing loop."
+  },
+  {
+    "id": "610203-q-024",
+    "text": "Explain how OSPF differs from a distance-vector protocol like RIP, and describe how DR/BDR election works on a broadcast multi-access network.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "RIP (distance-vector) trusts summarized neighbor reports and periodically re-broadcasts its entire table every 30 seconds.\nOSPF (link-state) has every router flood LSAs describing its own links, so every router builds an identical link-state database (LSDB) - a full topology map - and independently runs Dijkstra's SPF algorithm on it.\nOn a broadcast multi-access network (e.g. Ethernet), full adjacency between every router pair would be unmanageable, so OSPF elects a Designated Router (DR) and Backup Designated Router (BDR) to represent the segment.\nElection is by highest OSPF priority (default 1; 0 means never eligible); ties are broken by highest Router ID.\nEvery other router forms a full adjacency only with the DR and BDR, sharply reducing adjacency count and duplicate LSA flooding. Point-to-point links never hold an election."
+  },
+  {
+    "id": "610203-q-025",
+    "text": "Calculate the OSPF cost for a 64 kbps serial link and for a Fast Ethernet link, showing the formula used.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "OSPF cost formula: Cost = reference bandwidth / interface bandwidth.\nCisco's default reference bandwidth is 10^8 (100 Mbps).\n64 kbps serial link: 100,000,000 / 64,000 = 1,562 (rounded).\nFast Ethernet (100 Mbps): 100,000,000 / 100,000,000 = 1.\nA path's total cost is the sum of every outgoing interface's cost along it, and OSPF prefers the lowest total cost path."
+  },
+  {
+    "id": "610203-q-026",
+    "text": "Explain why OSPF scales through multiple areas, and describe the role of the Area Border Router.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "In one flat area, every router holds the entire topology's LSDB and must rerun SPF whenever any link anywhere in the area changes - this does not scale as the network grows.\nOSPF splits a large topology into areas: exactly one mandatory Area 0 (the backbone), with every other area connecting to it through an Area Border Router (ABR).\nBenefits: smaller LSDBs per router, faster convergence (a change in one area only forces recalculation in that area), and instability confined to a single area.\nAn ABR has at least one interface in Area 0 and at least one in another area; it maintains a separate LSDB per area and forwards summarized routing information between them, rather than flooding full topology detail across the boundary."
+  },
+  {
+    "id": "610203-q-027",
+    "text": "List the OSPF neighbor states in order and state which two are considered stable end states.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "Down -> Init -> 2-Way -> ExStart -> Exchange -> Loading -> Full.\nDown: no Hello received yet. Init: a Hello received but one-way only. 2-Way: bidirectional communication confirmed (DR/BDR election happens here). ExStart/Exchange/Loading: database synchronization in progress. Full: databases fully synchronized.\nOnly 2-Way and Full are meant to be stable end states - non-DR/BDR routers on a broadcast segment settle at 2-Way with each other, while DR, BDR, and point-to-point neighbors settle at Full.\nA neighbor stuck in ExStart, Exchange, or Loading signals a real fault - commonly a mismatched MTU, timers, area ID, or authentication - and needs troubleshooting rather than patience."
+  },
+  {
+    "id": "610203-q-028",
+    "text": "Explain the three functions of a Layer 2 switch, and trace how a switch builds its MAC address table starting from an empty table, using a four-host example.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Layer 2 Switching",
+    "answerOutline": "Three functions: address learning (record source MAC + port), forward/filter decisions (look up destination MAC), loop avoidance (run STP).\nHost A sends a frame to Host B; it arrives on Fa0/0.\nThe switch learns Host A's MAC against Fa0/0.\nDestination B is unknown, so the switch floods the frame out every port except Fa0/0 - Hosts C and D receive but ignore it.\nHost B replies; the switch learns Host B's MAC against its port.\nWith both addresses known, all further A-B traffic is forwarded directly, never flooded, and C/D never see the conversation."
+  },
+  {
+    "id": "610203-q-029",
+    "text": "Explain why Layer 2 loops are dangerous, listing the specific failure modes they cause.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Layer 2 Switching",
+    "answerOutline": "Ethernet frames carry no TTL, so nothing stops a frame from circling a loop forever - unlike an IP packet.\nBroadcast storms: a broadcast frame keeps being re-flooded by every switch in the loop endlessly, consuming all bandwidth.\nDuplicate frame delivery: a unicast frame reachable by two paths can arrive twice at the destination.\nMAC address table instability (thrashing): the same source address arrives from two directions almost simultaneously, so the switch keeps rewriting which port it is behind, and may fail to forward legitimate traffic.\nSpanning Tree Protocol exists specifically to prevent these problems while still allowing redundant cabling as a standby path."
+  },
+  {
+    "id": "610203-q-030",
+    "text": "Describe how Spanning Tree Protocol elects a root bridge and list the STP port states in order.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Layer 2 Switching",
+    "answerOutline": "Every switch has a Bridge ID made of a priority (default 32,768) and its MAC address.\nThe switch with the numerically lowest Bridge ID wins the election and becomes the root bridge - priority compared first, MAC address as the tiebreaker.\nEvery non-root switch selects a root port (its lowest-cost path to the root); one designated port per segment forwards traffic onto it; all other redundant ports are blocked.\nPort states in order: Blocking -> Listening -> Learning -> Forwarding.\nOnly Forwarding learns addresses and forwards data; the whole progression takes roughly 30-50 seconds with default timers."
+  },
+  {
+    "id": "610203-q-031",
+    "text": "A switch has three VLANs - 10, 20 and 30 - each needing its own default gateway, but the router has only one spare interface. Explain the technique that solves this, and write the router configuration for VLAN 10 with gateway 192.168.10.1/24.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLANs & Inter-VLAN Routing",
+    "answerOutline": "Router-on-a-stick divides one physical interface into multiple 802.1Q subinterfaces, one per VLAN, all reached over a single trunk link to the switch.\nThe switch port facing the router must be configured as a trunk, since it now carries every VLAN's traffic over one cable.\nConfiguration:\ninterface gi0/0\nno shutdown\ninterface gi0/0.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\n(Repeat with the correct VLAN ID and subnet for VLANs 20 and 30.)"
+  },
+  {
+    "id": "610203-q-032",
+    "text": "Differentiate an access port from a trunk port, and explain the purpose of 802.1Q tagging.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLANs & Inter-VLAN Routing",
+    "answerOutline": "Access port: belongs to exactly one VLAN, carries untagged traffic, connects end hosts.\nTrunk port: carries the tagged traffic of multiple VLANs over one physical link, connects switches to switches or a switch to a router/server.\n802.1Q inserts a 4-byte tag with a 12-bit VLAN ID field between the source MAC and Type field of a frame crossing a trunk, so the receiving switch knows which VLAN the frame belongs to.\nThe tag is stripped before the frame leaves an access port; the native VLAN (default VLAN 1) crosses a trunk untagged."
+  },
+  {
+    "id": "610203-q-033",
+    "text": "Compare router-on-a-stick with Layer 3 switching using SVIs as methods of inter-VLAN routing.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLANs & Inter-VLAN Routing",
+    "answerOutline": "Router-on-a-stick: uses dot1Q subinterfaces on one physical router interface, one per VLAN, over a single trunk link to the switch. Simple and cheap, but every inter-VLAN packet must cross the trunk link, making it a bandwidth bottleneck and single point of failure as VLANs/traffic grow.\nLayer 3 switching with SVIs: requires ip routing plus interface vlan <id> for each VLAN needing a gateway. Routes internally on the switch's own backplane - no external cabling, no trunk bottleneck.\nSVIs are faster and more resilient, which is why production networks favor Layer 3 switching wherever budget allows a multilayer switch.\nRouter-on-a-stick remains useful when only a plain Layer 2 switch is available and buying a multilayer switch is not justified for the traffic volume involved."
+  },
+  {
+    "id": "610203-q-034",
+    "text": "A company's network has a Sales subnet 172.16.40.0/24 that must be blocked from reaching a Finance server subnet, while still being allowed to reach the Internet and Marketing through the same router's Fa0/1 interface leading to Finance. Write a standard ACL to achieve this, explain where and in which direction it should be applied, and justify your placement.",
+    "provenance": "practice",
+    "marks": 16,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "Standard ACLs match source address only, so they must sit as close to the destination as possible - applying near the source would block Sales from every destination reachable through the router, not just Finance.\nTest statements:\naccess-list 10 deny 172.16.40.0 0.0.0.255\naccess-list 10 permit any\n(The permit any is mandatory - without it, the implicit deny would block everyone else too.)\nApplication:\ninterface fa0/1\nip access-group 10 out\nThis filters traffic as it leaves toward Finance. Sales can still reach the Internet and Marketing because that traffic never crosses Fa0/1; only packets from 172.16.40.0/24 exiting toward Finance are dropped."
+  },
+  {
+    "id": "610203-q-035",
+    "text": "Write an extended ACL that permits only HTTP and HTTPS traffic to a web server at 172.22.89.26 from any source, denies all other traffic to that server, and leaves the rest of the network unaffected. Explain where this ACL should be applied.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "access-list 110 permit tcp any host 172.22.89.26 eq 80\naccess-list 110 permit tcp any host 172.22.89.26 eq 443\naccess-list 110 deny ip any host 172.22.89.26\naccess-list 110 permit ip any any\nThe two permit lines must come before the broad deny, because of first-match processing - otherwise the deny would catch HTTP/HTTPS traffic too.\nExtended ACLs can match destination and port, so there is no over-blocking risk; apply it as close to the source as possible:\ninterface fa0/0\nip access-group 110 in\nThe final permit ip any any leaves every other conversation on the network untouched."
+  },
+  {
+    "id": "610203-q-036",
+    "text": "Explain AAA and describe how it is approximated on a single Cisco router using local configuration.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "AAA = Authentication (who are you), Authorization (what can you do), Accounting (what did you do, for later audit).\nOn a larger network these are handled by a central RADIUS or TACACS+ server.\nOn a single small/medium router, they are approximated locally: a console password for physical access, a VTY password (with login enabled) for remote Telnet/SSH access, and an enable secret guarding privileged EXEC mode.\naccess-class on the VTY lines can further restrict which source addresses are even allowed to attempt a login, closing a gap that a VTY password alone leaves open."
+  },
+  {
+    "id": "610203-q-037",
+    "text": "Calculate the wildcard mask needed to match the address range 172.16.16.0 through 172.16.19.255 in a single ACL statement.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "The range 16, 17, 18, 19 is a block of 4 networks - block size 4.\nWildcard mask = block size - 1 = 3.\nThe starting address must land on a multiple of the block size (16 is a multiple of 4), which it does.\nACL line: 172.16.16.0 0.0.3.255"
+  },
+  {
+    "id": "610203-q-038",
+    "text": "A small office has 40 internal hosts on 192.168.5.0/24 and only one public IP address. Which type of NAT should be configured, and why are the other two types unsuitable? Give the configuration commands.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "NAT",
+    "answerOutline": "PAT (NAT overload) is the only workable choice.\nStatic NAT would need 40 public addresses (one per host) - not available with only one public address.\nDynamic NAT without overload needs enough addresses in the pool for every simultaneously active host - again more than one address is required.\nPAT disambiguates all 40 hosts sharing the single public address by source port.\nConfiguration:\naccess-list 1 permit 192.168.5.0 0.0.0.255\nip nat inside source list 1 interface Serial0/0 overload\ninterface Serial0/0 - ip nat outside; internal interface - ip nat inside."
+  },
+  {
+    "id": "610203-q-039",
+    "text": "Differentiate inside local, inside global, outside local, and outside global addresses using a labeled example.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "NAT",
+    "answerOutline": "Inside local: a host's own private address before translation, e.g. 10.1.1.1.\nInside global: the public address that host is translated to, e.g. 170.168.2.2 - what the outside world sees as the source.\nOutside local: the outside destination's address as known on the inside network - almost always identical to outside global.\nOutside global: the outside destination's real public address, e.g. 63.40.7.3.\nOnly the source address changes as traffic leaves (inside local -> inside global); the destination's address stays the same throughout in the vast majority of setups."
+  },
+  {
+    "id": "610203-q-040",
+    "text": "Explain, with an example, how PAT allows many internal hosts to share a single public IP address.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "NAT",
+    "answerOutline": "PAT (Port Address Translation) maps many inside local addresses to one inside global address, using a unique source port for each session to tell hosts apart.\nExample: 10.1.1.1:1026, 10.1.1.2:1025, and 10.1.1.3:1024 all translate to 170.168.2.1 with their own port numbers.\nWhen a reply arrives addressed to 170.168.2.1:1026, the router's NAT table maps that port back to 10.1.1.1:1026 and forwards accordingly.\nSince ports allow nearly 65,000 simultaneous sessions, one public address can serve a large number of hosts at once."
+  },
+  {
+    "id": "610203-q-041",
+    "text": "Compress the IPv6 address 2001:0db8:0000:0000:0000:ff00:0042:8329 into its shortest valid form, showing your working.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IPv6 Addressing",
+    "answerOutline": "Step 1 - drop leading zeros in each block: 2001:db8:0:0:0:ff00:42:8329.\nStep 2 - find the longest run of contiguous all-zero blocks: the three consecutive 0 blocks (positions 3, 4, 5).\nStep 3 - replace that one run with ::.\nResult: 2001:db8::ff00:42:8329.\nOnly one :: is allowed per address, since using it twice would make the number of suppressed blocks in each gap ambiguous."
+  },
+  {
+    "id": "610203-q-042",
+    "text": "Describe the SLAAC process by which an IPv6 host obtains a global unicast address automatically, including the messages exchanged and EUI-64.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IPv6 Addressing",
+    "answerOutline": "1. The host multicasts a Router Solicitation (RS) to FF02::2 (ICMPv6 type 133), asking for a prefix.\n2. A router replies with a Router Advertisement (RA), multicast to FF02::1 (ICMPv6 type 134), carrying the /64 prefix.\n3. The host builds its own 64-bit interface ID, commonly via EUI-64: splitting its 48-bit MAC in half, inserting FFFE in the middle, and flipping the 7th (U/L) bit.\n4. The host performs duplicate address detection (a neighbor solicitation) to confirm no other device already has that address before using it.\n'Stateless' means no server keeps a record of which address was handed to which device - the device works it out itself."
+  },
+  {
+    "id": "610203-q-043",
+    "text": "Compare the IPv4 and IPv6 header, and explain why the IPv6 header is only twice the size of IPv4's despite carrying addresses four times longer.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IPv6 Addressing",
+    "answerOutline": "IPv4 header: 20 bytes (variable with options), includes a Header Checksum recalculated at every hop.\nIPv6 header: fixed 40 bytes, 8 streamlined fields, no header checksum and no inline options.\nIPv6 removed the checksum (redundant since upper layers already checksum data) and moved optional features into chainable extension headers via Next Header, rather than baking them into the base header.\nThe result: despite 128-bit addresses being four times longer than IPv4's 32-bit addresses, the fixed IPv6 header is only twice the size (40 vs 20 bytes), not four times."
+  },
+  {
+    "id": "610203-q-044",
+    "text": "Explain why EtherChannel is used, and differentiate PAgP from LACP.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EtherChannel, RSTP & Device Mgmt",
+    "answerOutline": "Without EtherChannel, STP must block all but one of several redundant links between two switches, wasting paid-for bandwidth, and Layer 3 protocols see each physical link as a separate path, adding overhead.\nEtherChannel bundles 2-8 physical links into one logical link; STP and routing protocols treat the bundle as one link, so no member link is blocked and only one adjacency forms.\nPAgP: Cisco-proprietary; active mode is 'desirable', passive is 'auto'; does not work with non-Cisco gear.\nLACP: IEEE 802.3ad open standard; active mode is 'active', passive is 'passive'; works with non-Cisco gear.\nBoth negotiate consistency (speed, duplex, VLAN/trunking) automatically; 'mode on' forces a bundle with no negotiation at all."
+  },
+  {
+    "id": "610203-q-045",
+    "text": "An administrator is locked out of a router's privileged EXEC mode because the enable secret is unknown, and the existing configuration must not be lost. Describe the full password recovery procedure, including what configuration register 0x2142 does and why it must be reset afterward.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EtherChannel, RSTP & Device Mgmt",
+    "answerOutline": "1. Reboot the device and interrupt the boot sequence into ROMMON with a break signal.\n2. At the rommon prompt: confreg 0x2142, then reset. Bit 6 of the register tells the device to skip loading its saved NVRAM configuration on the very next boot only - the configuration is not erased, only bypassed.\n3. Device reloads with no configuration applied; decline setup mode, reach privileged mode with no password required.\n4. copy startup-config running-config loads the real configuration back in; set a new enable secret; re-enable (no shutdown) any interfaces that were shut.\n5. config-register 0x2102 restores the default value, then copy running-config startup-config and reload - without this last step the device would keep skipping its saved configuration on every future boot."
+  },
+  {
+    "id": "610203-q-046",
+    "text": "Compare classic STP (802.1d) with RSTP (802.1w) in terms of port states and convergence time.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EtherChannel, RSTP & Device Mgmt",
+    "answerOutline": "Classic STP (802.1d): 5 port states - Disabled, Blocking, Listening, Learning, Forwarding; convergence roughly 30-50 seconds with default timers.\nRSTP (802.1w): collapses the 'not forwarding' states into one - Discarding, Learning, Forwarding (3 states); converges in sub-second to a few seconds.\nRoot bridge election logic is unchanged between the two - only how quickly a port reaches its final role differs.\nRSTP adds Alternate and Backup port roles, giving switches a pre-computed fallback so a port can start forwarding immediately on failure instead of waiting through fixed timers."
+  },
+  {
+    "id": "610203-q-047",
+    "text": "Explain the DHCP DORA process and describe how ip helper-address allows a single DHCP server to serve multiple subnets.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "DHCP, Syslog & Troubleshooting",
+    "answerOutline": "DORA: DHCPDISCOVER (client broadcasts, no IP yet) -> DHCPOFFER (server proposes an address) -> DHCPREQUEST (client broadcasts, accepting one offer) -> DHCPACK (server confirms the lease).\nThe client has no usable IP address until DHCPACK; DISCOVER and REQUEST must both be broadcasts since the client cannot unicast without an address.\nRouters do not forward broadcasts between subnets by default, so a remote DHCP server would never see a client's DISCOVER.\nip helper-address, configured on the router interface facing the client's subnet, converts the broadcast into a unicast addressed to the configured DHCP server, then relays the reply back - so one central server can serve subnets it is not directly attached to."
+  },
+  {
+    "id": "610203-q-048",
+    "text": "List syslog's eight severity levels in order, and explain what logging trap warnings actually enables.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "DHCP, Syslog & Troubleshooting",
+    "answerOutline": "0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notification, 6 Information, 7 Debugging.\nlogging trap warnings sets the trap level to 4 (Warning).\nThis is inclusive downward - it sends every message from level 0 through 4 (Emergency, Alert, Critical, Error, and Warning), not warnings alone.\nThis trips up many students because the CLI lists severities alphabetically by keyword, not numerically."
+  },
+  {
+    "id": "610203-q-049",
+    "text": "Given a router-on-a-stick configuration where one VLAN's subinterface shows up/up but its hosts cannot reach any other network, describe a systematic method to find and fix the fault.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "DHCP, Syslog & Troubleshooting",
+    "answerOutline": "Step 1 - define the problem: only hosts on the affected VLAN cannot reach outside networks; other VLANs work.\nStep 2 - gather information: show interfaces trunk and show vlan brief on the switch (confirm trunk and VLAN membership are correct); show ip interface brief on the router (both subinterfaces show up/up, which alone does not prove correctness).\nStep 3 - form a theory: since up/up only confirms administrative and Layer 1/2 status, check show running-config interface on the affected subinterface for a wrong encapsulation dot1Q VLAN tag.\nStep 4 - test the theory: compare against a working subinterface's encapsulation line.\nStep 5 - fix: correct the encapsulation dot1Q tag to the right VLAN ID, then verify with ping to a host outside the VLAN.\nStep 6 - document the root cause and fix for future reference."
+  },
+  {
+    "id": "610203-q-050",
+    "text": "Explain why EIGRP is called an advanced distance-vector (hybrid) protocol, comparing it to RIP and OSPF.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EIGRP",
+    "answerOutline": "Like RIP (distance-vector), EIGRP never builds a full topology map - a router only knows what its directly connected neighbors have told it.\nUnlike RIP, EIGRP exchanges complete routing information with a neighbor only once, at adjacency formation, then sends only bounded updates for actual changes - not a full table every 30 seconds.\nLike OSPF (link-state), EIGRP converges almost instantly after a failure - but it achieves this via DUAL's pre-computed feasible successor, not by building and recalculating over a full LSDB.\nEIGRP's default composite metric (bandwidth + delay) is also richer than RIP's simple hop count, though it does not match OSPF's cost-from-bandwidth-only design either."
+  },
+  {
+    "id": "610203-q-051",
+    "text": "Define successor route and feasible successor, and explain the feasibility condition that a candidate route must satisfy.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EIGRP",
+    "answerOutline": "Successor route: the best (lowest composite metric) path DUAL has found to a destination; installed in the routing table and used to forward traffic. Its total metric is the feasible distance (FD).\nFeasible successor: a backup route kept in the topology table (not the routing table) that DUAL has mathematically proven to be loop-free.\nFeasibility condition: a neighbor's own reported distance to the destination must be strictly lower than the current successor's feasible distance for that neighbor's route to qualify as a feasible successor.\nThis guarantees the backup route cannot loop back through the primary path, letting DUAL promote it instantly on failure with no neighbor query needed."
+  },
+  {
+    "id": "610203-q-052",
+    "text": "Write the configuration commands to enable EIGRP with AS number 20 on networks 10.0.0.0 and 172.16.0.0, and explain why no auto-summary is usually needed.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EIGRP",
+    "answerOutline": "router eigrp 20\nnetwork 10.0.0.0\nnetwork 172.16.0.0\nno auto-summary\nThe AS number (20) is arbitrary but must match on every router meant to become neighbors.\nEIGRP is classless and VLSM-aware, but still auto-summarizes routes at classful boundaries by default (like RIPv2); on any VLSM or discontiguous network this can silently cause routes to disappear or become ambiguous, so no auto-summary is expected on almost every non-trivial EIGRP network."
+  },
+  {
+    "id": "610203-q-053",
+    "text": "Differentiate a LAN from a WAN, and compare hub-and-spoke with full mesh topology in terms of link count.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Wide Area Networks",
+    "answerOutline": "LAN: infrastructure owned outright by the organization, typically one building or campus.\nWAN: infrastructure leased from a service provider, connecting sites across a city, country, or globally. Ownership - not distance or bandwidth - is the reliable distinguishing test.\nHub-and-spoke: one central hub with a dedicated link to each of N spokes needs only N links; spoke-to-spoke traffic transits the hub.\nFull mesh: every site connects to every other site directly, needing N(N-1)/2 links for N sites - best redundancy and latency, but expensive to scale."
+  },
+  {
+    "id": "610203-q-054",
+    "text": "Compare HDLC and PPP as WAN Data Link encapsulations, and explain why PPP is required for a multi-vendor link.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Wide Area Networks",
+    "answerOutline": "HDLC: Cisco's default serial encapsulation; the generic standard has no field identifying the Layer 3 protocol, so each vendor adds its own proprietary extension - Cisco HDLC only talks to Cisco HDLC. No authentication support.\nPPP: open, industry-standard encapsulation built from LCP (link setup) and NCP (multiple Layer 3 protocols); supports optional PAP or CHAP authentication, compression, and multilink bundling. Must be explicitly configured (not the Cisco default).\nBecause HDLC is proprietary, a Cisco router talking to a different vendor's router over a leased line cannot use HDLC at all - the link would never come up - so PPP becomes necessary the moment the link is not Cisco-to-Cisco.\nPPP is also frequently chosen on all-Cisco links purely for the authentication, dynamic addressing, and multilink features HDLC lacks entirely."
+  },
+  {
+    "id": "610203-q-055",
+    "text": "Two routers from different vendors must be connected over a leased line, with periodic re-verification of identity required throughout the session. Identify the correct encapsulation and authentication method, and write the configuration for one side of the link (hostname RouterA connecting to RouterB, shared password LinkSecret1).",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Wide Area Networks",
+    "answerOutline": "PPP is required instead of HDLC because HDLC is Cisco-proprietary and will not interoperate between different vendors' routers.\nCHAP is required instead of PAP because CHAP re-authenticates periodically throughout the session using hashed challenges; PAP only authenticates once, in clear text, at initial link establishment.\nConfiguration on RouterA:\nhostname RouterA\nusername RouterB password LinkSecret1\ninterface s0/0\nencapsulation ppp\nppp authentication chap\nRouterB mirrors this with username RouterA password LinkSecret1 on its own side."
+  }
+]

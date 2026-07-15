@@ -1,0 +1,158 @@
+[
+  {
+    "id": "610203-viva-001",
+    "question": "What does a switch do when it receives a frame with an unknown destination MAC address?",
+    "answer": "It floods the frame out every active port except the one it arrived on, since it has no table entry telling it which port the destination lives behind. Once that destination replies, its source address is learned and future frames are forwarded directly instead of flooded.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-002",
+    "question": "Why does every router interface create a new broadcast domain, but a switch port does not?",
+    "answer": "Routers do not forward broadcast frames between interfaces by default, so a broadcast never crosses a router — each interface is its own contained broadcast domain. Switches forward broadcasts out every port by default, so a switched network stays one broadcast domain unless VLANs are configured.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-003",
+    "question": "What is the difference between a routed protocol and a routing protocol?",
+    "answer": "A routed protocol (like IP) is the addressing scheme actually carrying user data across the network. A routing protocol (like RIP, OSPF, or EIGRP) runs between routers to exchange information and build the routing tables that decide how that routed protocol's traffic gets forwarded.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-004",
+    "question": "Why is DHCPDISCOVER always sent as a broadcast rather than a unicast?",
+    "answer": "The client has no IP address at all yet, so it has no way to unicast to a server whose address it doesn't know. Broadcasting lets any DHCP server on the segment (or reached via a relay agent) hear the request and respond.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-005",
+    "question": "What is the purpose of the FCS field in an Ethernet frame?",
+    "answer": "The Frame Check Sequence is a CRC computed over the frame that the receiver recomputes and compares; a mismatch means the frame was corrupted in transit and is simply discarded. It provides error detection only, never error correction or retransmission.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-006",
+    "question": "Why can't two OSPF routers become neighbors if their area IDs don't match?",
+    "answer": "OSPF neighbors must agree on area ID, stub-area flag, authentication, and Hello/Dead timers before they can even exchange Hello packets successfully. A mismatched area ID means the two routers are describing different topological databases, so no valid adjacency can form.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-007",
+    "question": "What is the practical difference between a straight-through cable and a crossover cable?",
+    "answer": "A straight-through cable connects unlike devices (host to switch, router to switch); a crossover cable connects like devices (switch to switch, router to router). The wiring difference lines up each end's transmit pins with the other end's receive pins correctly for the device pairing.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-008",
+    "question": "Why does Spanning Tree Protocol block a redundant port instead of disabling it entirely?",
+    "answer": "A blocked port still receives BPDUs and stays aware of the topology, so it can transition to forwarding automatically the moment the active path fails. A fully disabled port would need manual intervention to bring back up, defeating the purpose of keeping redundant cabling as a standby path.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-009",
+    "question": "What happens to a frame's 802.1Q VLAN tag when it leaves a switch through an access port?",
+    "answer": "The tag is stripped off completely before the frame reaches the connected device — tagging exists purely for the trunk link's benefit, so an ordinary PC's network card never sees or needs to understand 802.1Q at all.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-010",
+    "question": "Why is a 'permit ip any any' line often added at the end of an extended ACL?",
+    "answer": "Without it, the implicit deny at the end of every ACL would silently block all traffic that didn't match an earlier explicit line — the final permit ensures only the intentionally denied traffic is dropped and everything else continues to flow.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-011",
+    "question": "What is the purpose of the TCP three-way handshake before any data flows?",
+    "answer": "It lets both hosts exchange and acknowledge each other's initial sequence numbers, confirming both directions of the connection are alive and ready before committing to reliable, sequenced data transfer.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-012",
+    "question": "Why does IPv6 not need a broadcast address the way IPv4 does?",
+    "answer": "IPv6 replaces every job broadcast used to do with targeted multicast (FF00::/8) instead, avoiding the disruption of interrupting every device on a segment regardless of relevance — a deliberate design improvement over IPv4.",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-013",
+    "question": "Given the major network 192.168.1.0/24, design a VLSM addressing scheme for four subnets needing 100, 50, 20, and 2 hosts.",
+    "answer": "Sort largest first: 100 hosts needs a /25 (126 usable, block 128); 50 hosts needs a /26 (62 usable, block 64); 20 hosts needs a /27 (30 usable, block 32); 2 hosts needs a /30 (2 usable, block 4). Allocate largest first from zero: Subnet A = 192.168.1.0/25 (.1-.126, broadcast .127); Subnet B = 192.168.1.128/26 (.129-.190, broadcast .191); Subnet C = 192.168.1.192/27 (.193-.222, broadcast .223); Subnet D = 192.168.1.224/30 (.225-.226, broadcast .227). Every requirement is met with each block starting on a valid boundary of its own size.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-014",
+    "question": "Write a complete extended ACL that permits only SSH (TCP/22) from host 10.1.1.5 to server 10.1.1.100, denies all other traffic to that server, and leaves the rest of the network unaffected. State where it should be applied.",
+    "answer": "access-list 120 permit tcp host 10.1.1.5 host 10.1.1.100 eq 22 followed by access-list 120 deny ip any host 10.1.1.100 and access-list 120 permit ip any any. The permit line must come before the deny, since ACL processing is first-match. Because this extended list can match a very specific source, destination, and port, apply it as close to the source as possible: interface fa0/0 then ip access-group 120 in.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-015",
+    "question": "Explain the OSPF DR/BDR election process on a broadcast multi-access segment, and describe what each role does.",
+    "answer": "Every router on the segment compares OSPF priority (default 1; 0 means never eligible); the highest priority wins, with ties broken by the highest Router ID (highest loopback, or highest active physical interface address if none exists). The winner becomes the Designated Router (DR) and the runner-up becomes the Backup Designated Router (BDR). Every other router forms a full adjacency only with the DR and BDR, not with each other, sharply reducing the number of adjacencies and duplicated LSA flooding on that segment. Point-to-point links never hold this election.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-016",
+    "question": "Explain the Cisco IOS boot sequence in full detail, including what happens if each stage fails.",
+    "answer": "POST (in ROM) checks hardware and inventories interfaces; if hardware is faulty, the device halts. The bootstrap program (also in ROM) locates and loads the IOS, normally from flash; if flash fails, it falls back to searching a TFTP server, then a minimal mini-IOS held in ROM as a last resort. Once the IOS is running in RAM, it looks in NVRAM for a startup-config; if found, it is copied into RAM and becomes the running-config. If no startup-config exists, the device tries the network and, failing that, drops into an interactive setup-mode dialog rather than leaving the administrator with no way in at all.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-017",
+    "question": "Describe EIGRP's DUAL algorithm and the successor/feasible successor concept, with a worked numeric example.",
+    "answer": "DUAL calculates the best loop-free path (the successor, installed in the routing table, with total metric called the feasible distance) and checks whether any other neighbor's route is safe to keep as a pre-computed backup (a feasible successor, kept only in the topology table). A neighbor qualifies as a feasible successor only if its own reported distance to the destination is strictly lower than the successor's feasible distance. Example: if the current successor's feasible distance is 3072, and a neighbor advertises its own reported distance to that destination as 2816, then 2816 < 3072 satisfies the feasibility condition, so that neighbor's route is accepted as a feasible successor and can be promoted instantly if the successor fails.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-018",
+    "question": "Explain NAT terminology — inside local, inside global, outside local, outside global — with an example.",
+    "answer": "Inside local is a host's own private address before translation, e.g. 10.1.1.1. Inside global is the public address that host is translated to, e.g. 170.168.2.2 — what the outside world sees as the packet's source. Outside local and outside global both refer to the destination host's address as seen from inside and outside respectively — almost always identical, e.g. 63.40.7.3. Only the source address changes as a packet leaves the private network; the destination's address is unaffected by NAT in the vast majority of configurations.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-019",
+    "question": "Compare classic STP and RSTP port states, and describe RSTP's Alternate and Backup port roles.",
+    "answer": "Classic STP (802.1d) uses five port states: Disabled, Blocking, Listening, Learning, Forwarding, converging in roughly 30-50 seconds. RSTP (802.1w) merges the three non-forwarding states into one, Discarding, leaving three states: Discarding, Learning, Forwarding, converging in seconds. RSTP also introduces two new port roles beyond root and designated: Alternate (a pre-computed backup to the root port, ready to take over instantly if the root port fails) and Backup (a pre-computed backup to a designated port on the same segment). These pre-computed roles are what let RSTP skip the slow, purely timer-driven progression classic STP requires.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-020",
+    "question": "Write the router configuration to enable router-on-a-stick inter-VLAN routing for VLANs 10, 20, and 30 on a single router interface Gi0/0, with gateways 10.10.10.1/24, 10.10.20.1/24, and 10.10.30.1/24 respectively.",
+    "answer": "interface gi0/0 then no shutdown to bring up the physical interface (which needs no IP address itself). Then interface gi0/0.10, encapsulation dot1q 10, ip address 10.10.10.1 255.255.255.0. Repeat with interface gi0/0.20, encapsulation dot1q 20, ip address 10.10.20.1 255.255.255.0. Repeat again with interface gi0/0.30, encapsulation dot1q 30, ip address 10.10.30.1 255.255.255.0. The switch port facing the router must also be configured as a trunk carrying all three VLANs.",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-021",
+    "question": "In a job interview, you're asked to walk through what happens, from a networking perspective, when you type a URL into your browser and press Enter. How would you structure your answer?",
+    "answer": "Start at the top and work down: DNS resolves the domain name to an IP address (UDP/53, or TCP for larger responses); the Transport layer opens a TCP connection to the server via the three-way handshake, usually on port 443 for HTTPS; the Network layer addresses the packet with source and destination IP, routing it hop by hop using each router's own table; the Data Link layer frames it with MAC addresses, resolved locally via ARP, rewritten at every router hop; the Physical layer puts bits on the wire. Mentioning NAT (if the client is behind a private network) and the reverse de-encapsulation at the server shows a complete, layered understanding — exactly the kind of structured answer interviewers are listening for.",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-022",
+    "question": "An interviewer asks you to subnet a /24 network on a whiteboard for three departments with different host counts. What is the fastest way to demonstrate this skill confidently?",
+    "answer": "Use the block-size shortcut instead of writing out binary: pick the smallest block size that covers each department's host count (block size minus 2 must be at least the requirement), sort requirements largest first, and allocate each block starting on a multiple of its own size. Talking through this method out loud, rather than silently calculating, shows the interviewer you understand the reasoning, not just a memorized answer — and it is dramatically faster than binary math under time pressure.",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-023",
+    "question": "How would you explain the business value of VLANs to a non-technical hiring manager?",
+    "answer": "Frame it around cost and risk rather than protocol detail: VLANs let one physical switch behave like several separate networks without buying separate hardware for each department, containing both unnecessary broadcast traffic and security exposure — if a laptop in one department is compromised, VLANs stop it from directly reaching a different department's traffic. The business gets segmentation and easier reorganization (moving a user between VLANs is a configuration change, not a re-cabling job) at a fraction of the cost of physically separate networks.",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-024",
+    "question": "An employer describes a scenario where a company's single public IP address must support 200 employees online simultaneously. How do you explain the solution in an interview?",
+    "answer": "Explain that PAT (NAT overload) is the standard answer: since the Transport-layer port number identifies each session, one public IP address can support tens of thousands of simultaneous translated sessions, disambiguated by port rather than needing one address per user. Contrast it briefly with static and dynamic NAT to show you understand why those alternatives would fail here (both need far more public addresses than are available), which demonstrates you know not just the answer but why the alternatives don't fit.",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-025",
+    "question": "You're asked in an interview why you would choose OSPF over RIP for a growing company's network. How do you frame the technical answer?",
+    "answer": "Lead with scalability and convergence: RIP's 15-hop limit and slow, periodic full-table updates make it unsuitable once a network grows past a small size, and its distance-vector design has no real map of the network, so it reacts to failures slowly. OSPF builds a genuine topology map (the link-state database) and converges in seconds using Dijkstra's SPF algorithm, and it scales cleanly through a hierarchical area design as the company adds sites — worth mentioning specifically, since it shows you understand OSPF is chosen for architectural reasons, not just because it is 'newer'.",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-026",
+    "question": "An employer asks how you would troubleshoot a 'the network is down' ticket with no other information. What methodology do you describe?",
+    "answer": "Describe the systematic six-step method rather than guessing: define the problem precisely (which hosts, which destination, since when, what changed), gather information with show and ping/traceroute commands before touching anything, form one specific theory of probable cause, test that theory with the exact command that would confirm or refute it, apply the minimal fix and verify broader functionality (not just the original symptom), and document the root cause and fix. Emphasizing 'gather evidence before changing configuration' signals discipline that interviewers specifically look for in a junior network engineer.",
+    "category": "interview"
+  }
+]
