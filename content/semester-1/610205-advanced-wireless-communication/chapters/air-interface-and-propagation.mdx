@@ -1,0 +1,217 @@
+---
+title: Air Interface Design and Radio Propagation
+slug: air-interface-and-propagation
+order: 1
+description: What the "air interface" actually is, the design choices that define it, how radio waves reflect, diffract and scatter on their way to a receiver, and how to calculate path loss and a basic link budget.
+objectives:
+  - Define the air interface and list the key design choices that define one (frequency band, modulation, duplexing)
+  - Explain reflection, diffraction, and scattering as the three mechanisms that shape radio propagation
+  - Calculate free-space path loss in dB using the Friis transmission equation for a given distance and frequency
+  - Apply the log-distance path-loss model and explain how the path-loss exponent n varies by environment
+  - Construct a basic link budget and determine whether a link closes with adequate margin
+prerequisites: []
+tags: [air-interface, radio-propagation, path-loss, friis-equation, link-budget, fdd-tdd, free-space-loss]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+Every wireless system — a GSM phone call, a Wi-Fi laptop connection, a WiMAX backhaul link — has to solve the same first problem: how does a signal get from a transmitter, through open air full of buildings, trees, and interference, to a receiver that can still make sense of it? This chapter builds the vocabulary and the maths for that problem: what the "air interface" actually specifies, why radio waves bend, bounce, and scatter instead of travelling in a clean straight line, and how engineers predict — with just a calculator — whether a proposed link will actually work. Every later chapter in this subject, from cellular capacity planning to WiMAX link design, leans on the path-loss and link-budget ideas introduced here.
+
+## In simple terms
+
+Think of the air interface as the "rulebook" two radios agree to follow before they can talk to each other at all — which frequency to use, how to encode bits onto the radio wave, and how to take turns (or share) sending and receiving. Once that rulebook is fixed, the harder question is physics: the radio wave leaving the antenna does not travel to the receiver along one clean path. It reflects off buildings, bends around obstacles, and scatters off rough surfaces, so the receiver actually gets a *weakened and reshaped* version of what was sent. Path loss is simply "how much weaker did the signal get by the time it arrived," and a link budget is the accountant's ledger that adds up every gain and every loss along the way to check the signal is still strong enough to be understood. <Bn>এয়ার ইন্টারফেস মানে দুটি রেডিওর মধ্যে যোগাযোগের নিয়মকানুন — কোন ফ্রিকোয়েন্সি, কীভাবে সিগন্যাল পাঠানো হবে। আর পাথ লস মানে সিগন্যাল যতদূর যায়, ততই দুর্বল হয়ে যায় — সেই দুর্বল হওয়ার পরিমাণ।</Bn>
+
+## What the air interface actually is
+
+<Definition term="Air Interface">The air interface is the complete set of physical-layer and lower-link-layer rules that govern communication between a mobile device and a network over radio: the frequency band used, the modulation scheme that turns bits into a radio waveform, the duplexing method that separates transmit and receive directions, and the multiple-access scheme that lets many users share the same spectrum. It is "the interface" in the same sense a USB port is an interface — a mobile handset and a base station must implement the identical air interface to understand each other at all.</Definition>
+
+Unlike a wired interface (a cable with defined pins), the air interface has no physical connector — the "wire" is the radio spectrum itself, shared simultaneously by every device in range. That single fact is why the air interface has to be so carefully specified: without an agreed rulebook, two radios transmitting on the same band would simply produce noise for each other.
+
+Designing an air interface means making four interlocking choices:
+
+- **Frequency band.** Lower frequencies (below ~1 GHz) travel further and penetrate walls better, which is why GSM900 was chosen for wide-area cellular coverage; higher frequencies (2.4 GHz, 5 GHz, and beyond for Wi-Fi and WiMAX) offer more available bandwidth for higher data rates but suffer higher path loss and weaker penetration, trading coverage for capacity.
+- **Modulation.** How bits are mapped onto the amplitude, phase, or frequency of the carrier wave — simple schemes (GMSK in GSM) are robust to noise at low data rates; dense schemes (64-QAM in Wi-Fi/WiMAX) pack more bits per symbol but need a much cleaner (higher SNR) channel to be decoded correctly.
+- **Duplexing — FDD vs TDD.** How the transmit and receive directions are kept from interfering with each other.
+- **Multiple access scheme.** How many simultaneous users share one air interface — previewed here, covered in full in the next syllabus block on wireless medium access (FDMA, TDMA, CDMA, and random-access schemes for data).
+
+### FDD vs TDD
+
+| Aspect | Frequency Division Duplex (FDD) | Time Division Duplex (TDD) |
+|---|---|---|
+| Separation method | Uplink and downlink use two different frequency channels, simultaneously | Uplink and downlink share one frequency channel, alternating in time slots |
+| Spectrum requirement | Needs a paired band (two separate allocations) | Needs only a single unpaired band |
+| Typical use | GSM, most 3G/legacy cellular systems | Wi-Fi, WiMAX (TDD profile), many TDD-LTE deployments |
+| Uplink/downlink ratio | Fixed 50/50 by design | Flexible — can be adjusted for asymmetric traffic (e.g. more downlink for browsing) |
+| Guard requirement | Needs frequency guard bands between channels | Needs a timing guard period between transmit/receive switch |
+
+FDD is simple and symmetric but spectrally rigid, wasting capacity if traffic is unbalanced. TDD is more flexible for bursty, asymmetric traffic, but needs all devices tightly synchronized to switch direction together, plus a guard time for the radio to flip from transmit to receive.
+
+## Radio propagation mechanisms
+
+A radio wave leaving a transmitting antenna almost never reaches the receiver by a single, unobstructed straight line (rare exceptions include a clear line-of-sight satellite link). In any real environment — a city street, an office building, a hillside — the wave interacts with the physical world through three fundamental mechanisms: reflection, diffraction, and scattering. Understanding all three is what makes path-loss models more than guesswork.
+
+### Reflection
+
+Reflection happens when a radio wave strikes a surface that is large compared to its wavelength — a building wall, the ground, a large vehicle — and bounces off at an angle, much like light reflecting off a mirror. Part of the wave's energy is reflected back into the environment; the rest may be absorbed or transmitted through the surface.
+
+<Mermaid caption="Reflection: a radio wave striking a large flat surface (a building wall) bounces off at a mirror angle and can still reach the receiver by a longer, reflected path." chart={`flowchart LR
+  TX(("Transmitter")) -->|incident wave| WALL["Large flat surface<br/>(building wall)"]
+  WALL -->|reflected wave| RX(("Receiver"))
+  TX -.->|direct path, if clear| RX`} />
+
+**Analogy:** shouting toward a large flat wall in an empty gymnasium — your voice bounces back and can be heard clearly from an angle, even by someone who is not standing directly in front of you.
+
+### Diffraction
+
+Diffraction happens when a radio wave encounters a sharp edge or obstacle — a rooftop, a hilltop, the edge of a building — and bends around it, allowing signal to reach a receiver that has no direct line of sight to the transmitter at all. This is why a mobile phone can still get signal in the "shadow" behind a tall building, just weaker than if it had a clear view of the transmitter.
+
+<Mermaid caption="Diffraction: a wave bending around the sharp edge of an obstacle (a rooftop) lets signal reach a receiver that is in the transmitter's geometric shadow, though at reduced strength." chart={`flowchart LR
+  TX(("Transmitter")) -->|wave reaches edge| EDGE["Sharp edge<br/>(rooftop / hilltop)"]
+  EDGE -->|bent wave, weaker| RX(("Receiver in<br/>shadow zone"))`} />
+
+**Analogy:** hearing someone talking around the corner of a building even though you cannot see them — sound (and radio waves, governed by the same wave physics) bends around sharp obstacles instead of stopping dead at the edge. <Bn>ডিফ্র্যাকশন মানে সিগন্যাল কোনো ধারালো কিনারা (যেমন ছাদের কোণা) ঘুরে বেঁকে যায়, তাই সরাসরি দেখা না গেলেও দুর্বল সিগন্যাল পাওয়া যায়।</Bn>
+
+### Scattering
+
+Scattering happens when a radio wave hits an object or surface that is small compared to its wavelength, or a rough surface with many small irregularities — foliage, street signs, lamp posts, rough textured walls. Instead of one clean reflected wave, the energy is redirected in many directions at once, at low amplitude in each.
+
+<Mermaid caption="Scattering: a wave hitting a rough or small-scale surface (foliage) is redirected in many weak directions rather than one clean reflected path." chart={`flowchart LR
+  TX(("Transmitter")) -->|wave reaches| ROUGH["Rough/small surface<br/>(trees, foliage, signage)"]
+  ROUGH -->|scattered energy, many weak paths| RX(("Receiver"))`} />
+
+**Analogy:** shining a flashlight at a smooth mirror versus at a leafy tree — the mirror gives one clear reflected beam (reflection), while the tree scatters the light into a diffuse, dim glow spreading in many directions (scattering).
+
+Together, reflection, diffraction, and scattering are why a receiver typically picks up several delayed, weakened copies of the same transmitted signal rather than one clean copy — the foundation for multipath propagation, covered in full in the next chapter.
+
+## Free-space path loss
+
+<Definition term="Path Loss">Path loss is the general term for the reduction in a radio signal's power as it travels from a transmitter to a receiver, expressed in decibels as the ratio of transmitted to received power. It is caused by geometric spreading of the signal over distance and, in any real environment, compounded further by reflection, diffraction, scattering, and absorption along the way — the single number every coverage and link-budget calculation in this chapter ultimately depends on.</Definition>
+
+The simplest possible propagation scenario has no obstacles at all: a transmitter and receiver with a completely clear line of sight, as in an idealized satellite link. Even here, the signal weakens with distance simply because the transmitted power spreads out over an ever-larger sphere as it travels — the same reason a flashlight beam dims the farther you shine it into open space. This idealized case is **free-space path loss**.
+
+<Definition term="Free-Space Path Loss">Free-space path loss (FSPL) is the reduction in radio signal power that occurs over a direct, unobstructed line-of-sight path, caused purely by the geometric spreading of the transmitted energy over an expanding sphere — described by the Friis transmission equation. It represents the theoretical best case; every real-world obstruction only adds further loss on top of it.</Definition>
+
+The **Friis transmission equation** describes the ratio of received to transmitted power:
+
+```text
+Pr / Pt = Gt · Gr · (λ / 4πd)²
+```
+
+where `Pr` is received power, `Pt` is transmitted power, `Gt` and `Gr` are the transmit and receive antenna gains, `λ` is the wavelength, and `d` is the distance between antennas. Converting to a path-loss figure in decibels (with unity antenna gains) and substituting `λ = c/f`:
+
+```text
+FSPL(dB) = 20·log10(d) + 20·log10(f) + 32.44        [d in km, f in MHz]
+```
+
+**Why loss grows with the square of both distance and frequency.** As distance `d` doubles, the same transmitted power spreads over a sphere with four times the surface area, so received power drops by a factor of four — a 6 dB loss per doubling of distance. Frequency enters through wavelength: `λ = c/f`, so a *higher* frequency means a *shorter* wavelength, and the Friis equation shows loss rising as `λ` shrinks. Physically, a higher-frequency wave has a smaller effective aperture for a given antenna size, collecting proportionally less of the spreading wavefront. This is why higher bands (5 GHz Wi-Fi, WiMAX, mmWave) need much denser infrastructure than lower cellular bands to cover the same area.
+
+**Worked example.** Calculate the free-space path loss for a 900 MHz signal (a typical GSM band) over a distance of 5 km:
+
+```text
+FSPL(dB) = 20·log10(5) + 20·log10(900) + 32.44
+         = 20(0.699) + 20(2.954) + 32.44
+         = 13.98 + 59.08 + 32.44
+         = 105.5 dB
+```
+
+So even with a perfectly clear line of sight and no obstacles at all, a 900 MHz signal loses about 105.5 dB of power over just 5 km — illustrating why cellular networks need base stations every few kilometres, not every few hundred.
+
+## Large-scale path-loss models
+
+Free-space loss is a useful floor, but real environments are never obstacle-free. The **log-distance path-loss model** generalizes the Friis result to any environment by introducing a **path-loss exponent** `n` that captures how much faster loss accumulates than the free-space case:
+
+```text
+PL(d)[dB] = PL(d0) + 10·n·log10(d/d0)
+```
+
+where `PL(d0)` is the measured or calculated path loss at a close reference distance `d0` (commonly 1 m or 1 km), and `n` is fitted from measurements or environment tables. Free space corresponds exactly to `n = 2` (matching the Friis d² relationship above); every obstruction, reflection, and diffraction loss in a cluttered environment pushes `n` higher.
+
+<Definition term="Path-Loss Exponent">The path-loss exponent (n) is the rate, in the log-distance path-loss model, at which received signal power decays with distance, expressed as a multiplier on 10·log10(d/d0). Free space has n = 2; cluttered or obstructed environments have progressively higher n because reflection, diffraction, and scattering losses compound with distance faster than pure geometric spreading.</Definition>
+
+| Environment | Typical path-loss exponent (n) |
+|---|---|
+| Free space | 2.0 |
+| Open rural area | 2.0 – 2.5 |
+| Suburban area | 2.5 – 3.0 |
+| Urban area (macrocell) | 2.7 – 3.5 |
+| Shadowed / dense urban | 3.0 – 5.0 |
+| Indoor, line-of-sight (same room/corridor) | 1.6 – 1.8 |
+| Indoor, obstructed (walls, floors between) | 4.0 – 6.0 |
+
+The indoor obstructed case can exceed free space's exponent by a factor of three, which is why in-building coverage is such a persistent engineering headache — each additional wall or floor is not a fixed dB penalty but compounds the loss-per-distance relationship itself.
+
+## Signal coverage and link budgets
+
+Once path loss for a given distance and environment is known, the practical design question becomes: is the received signal strong enough for the receiver to decode it? That question is answered with a **link budget**, which totals every gain and loss a signal experiences from transmitter to receiver, and compares the result against the receiver's minimum usable signal level.
+
+<Definition term="Link Budget">A link budget is an accounting of all the gains and losses a radio signal experiences on its way from a transmitter to a receiver — transmit power, antenna gains, cable/connector losses, and path loss — used to predict the received signal power and compare it against the receiver's sensitivity to determine whether the link will work reliably.</Definition>
+
+The **cell edge** is the boundary of a cell where the link budget is at its tightest — the farthest point from the base station where the link is still expected to close with acceptable quality. Coverage planning is, in essence, choosing base-station spacing so the worst-case cell-edge link budget still has a positive margin. <Bn>লিংক বাজেট মানে ট্রান্সমিটার থেকে রিসিভার পর্যন্ত সিগন্যালের সব লাভ ও ক্ষতির হিসাব করে দেখা, শেষ পর্যন্ত সিগন্যাল যথেষ্ট শক্তিশালী থাকবে কিনা।</Bn>
+
+**Worked example — basic link budget** for a base-station-to-handset downlink:
+
+| Quantity | Value |
+|---|---|
+| Transmit power (Pt) | 43 dBm (≈ 20 W) |
+| Transmit antenna gain (Gt) | 15 dBi |
+| Cable/connector loss | 2 dB |
+| Path loss (at cell edge, from log-distance model) | 130 dB |
+| Receive antenna gain (Gr, handset) | 0 dBi |
+| **Received power** | **43 + 15 − 2 − 130 + 0 = −74 dBm** |
+| Receiver sensitivity | −104 dBm |
+| **Link margin** | **−74 − (−104) = 30 dB** |
+
+A positive link margin (30 dB here) means the signal arrives well above the minimum level the receiver needs, leaving headroom for fading and interference not captured in the simple model above. A negative margin means the link will not close reliably at that distance, and either the base-station density must increase or the transmit power/antenna gain must improve.
+
+## Real-life example
+
+A mobile operator is planning 900 MHz GSM coverage along the Dhaka–Chattogram highway, where towers must be spaced economically without leaving dead zones. Using the log-distance model with a suburban/open-road exponent of roughly n = 2.5, planners calculate path loss at candidate cell-edge distances (say, 8 km) and plug it into a link budget like the one above, using actual tower transmit power, antenna gain, and the handset's rated sensitivity. If the margin comes out negative at 8 km, the fix is to shrink tower spacing or raise antenna height (improving line-of-sight geometry) — exactly the free-space-loss and log-distance calculations from this chapter, done at scale across a whole corridor.
+
+## Key points
+
+<KeyPoints>
+- The air interface is the full physical-layer rulebook between device and network: frequency band, modulation, duplexing (FDD/TDD), and multiple-access scheme.
+- FDD splits uplink/downlink by frequency (simultaneous, needs paired spectrum); TDD splits them by time (needs only one band, more flexible for asymmetric traffic).
+- Reflection (large flat surfaces), diffraction (bending around sharp edges), and scattering (rough/small surfaces) are the three mechanisms that shape how radio waves actually travel.
+- Free-space path loss grows with the square of both distance and frequency (FSPL(dB) = 20log10(d) + 20log10(f) + 32.44, d in km, f in MHz) — a direct consequence of spherical energy spreading and shrinking wavelength at higher frequencies.
+- The log-distance model generalizes free space with a path-loss exponent n: n = 2 for free space, rising to 2.7–3.5 in urban areas and 4–6 for obstructed indoor environments.
+- A link budget totals transmit power, antenna gains, and losses against path loss and receiver sensitivity to compute a margin; the cell edge is where that margin is tightest.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Confusing the air interface with just "the frequency used" — it also fully specifies modulation, duplexing, and multiple access.
+- Mixing up FDD and TDD — FDD needs two separate paired frequency bands used simultaneously; TDD needs only one band, alternating in time.
+- Describing diffraction as "the signal going through the obstacle" — it bends around a sharp edge, it does not penetrate solid obstacles.
+- Forgetting that free-space path loss already assumes a perfectly clear line of sight — real environments always add more loss on top via the path-loss exponent.
+- Getting the Friis relationship backwards — path loss increases (gets worse) with distance and frequency, it does not decrease.
+- Using free space's n = 2 for an urban or indoor calculation — always match the path-loss exponent to the actual environment.
+- Forgetting to include cable/connector losses and both antenna gains in a link-budget calculation — omitting any term gives a falsely optimistic margin.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Air interface** = frequency band + modulation + duplexing (FDD/TDD) + multiple access.
+- **FDD**: separate frequencies, simultaneous. **TDD**: one frequency, time-shared.
+- **Reflection** = bounce off large flat surface. **Diffraction** = bend around a sharp edge (shadow-zone coverage). **Scattering** = redirected in many weak directions off rough/small objects.
+- **FSPL(dB) = 20log10(d) + 20log10(f) + 32.44** (d in km, f in MHz) — loss grows with d² and f².
+- **Log-distance model**: PL(d) = PL(d0) + 10·n·log10(d/d0); n = 2 free space, ~2.7–3.5 urban, 4–6 obstructed indoor.
+- **Link budget**: Received power = Pt + Gt − losses + Gr − path loss; margin = received power − receiver sensitivity. Cell edge = tightest-margin point.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This subject has no locally available past papers or official suggestion sheets, so this chapter's content is compiled from standard wireless-communications references rather than transcribed exam material — treat the question below as practice guidance on the pattern to expect, not an official past question. Likely exam angles: define the air interface and list its design choices; explain reflection, diffraction, and scattering with examples; derive or apply the Friis equation numerically; explain why the path-loss exponent varies by environment with the table of typical values; and work through a link-budget calculation end to end.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of standard wireless-communications coursework">
+Explain the three fundamental radio propagation mechanisms — reflection, diffraction, and scattering — with a real-world example of each. A base station transmits at 43 dBm through an antenna with 15 dBi gain and 2 dB cable loss; at the cell edge the free-space path loss (900 MHz, 5 km) is calculated using the Friis equation. If the handset's receive antenna gain is 0 dBi and its sensitivity is −104 dBm, calculate the received power and the link margin, and state whether the link closes.
+
+**Answer sketch:** Define reflection (bounce off large flat surfaces, e.g. a building wall), diffraction (bending around a sharp edge into a shadow zone, e.g. behind a building), and scattering (redirection into many weak paths off rough/small objects, e.g. foliage). Compute FSPL(dB) = 20log10(5) + 20log10(900) + 32.44 ≈ 105.5 dB. Received power = 43 + 15 − 2 − 105.5 + 0 = −49.5 dBm. Margin = −49.5 − (−104) = 54.5 dB, a comfortably positive margin, so the link closes with substantial headroom for additional fading/obstruction loss.
+</QuestionCard>

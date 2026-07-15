@@ -1,0 +1,188 @@
+---
+title: Multipath, Doppler Effect, and Channel Modeling
+slug: multipath-doppler-and-channel-modeling
+order: 2
+description: Why a mobile receiver hears several delayed copies of the same signal, how motion causes frequency shift, and how these effects are measured, modeled, and simulated before a wireless network is ever deployed.
+objectives:
+  - Explain multipath propagation and why it produces constructive and destructive interference at a receiver
+  - Compare Rayleigh and Rician fading and identify which applies to a given environment
+  - Calculate coherence bandwidth from delay spread and use it to judge whether a channel causes intersymbol interference
+  - Calculate Doppler shift for a moving receiver and relate it to coherence time
+  - Explain why statistical channel models and simulation are used instead of purely deterministic calculation for network planning
+prerequisites:
+  - Air Interface Design and Radio Propagation (Chapter 1)
+tags: [multipath, doppler-shift, rayleigh-fading, rician-fading, delay-spread, coherence-bandwidth, coherence-time, channel-modeling]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+The previous chapter treated path loss as if a signal travelled from transmitter to receiver by one path and simply got weaker with distance. Real mobile channels are far messier: a moving handset receives many delayed, phase-shifted copies of the same transmission, and the motion itself shifts the frequency it hears. These two effects — multipath and the Doppler effect — are why a mobile call can suddenly drop or a data link can suddenly slow down even when the average signal strength looks fine on paper, and they are why real systems are designed and tested against statistical models and simulation rather than a single path-loss number. This chapter is essential exam and real-world territory: it explains *why* mobile radio is fundamentally harder to design for than a fixed point-to-point link.
+
+## In simple terms
+
+Imagine shouting a message across a large tiled hall. Your listener does not just hear your direct voice — they also hear it bouncing off the side walls and the floor, arriving a fraction of a second later from different directions, at different volumes. Sometimes those echoes add up and the message sounds louder and clearer; sometimes they cancel each other out and parts of the message become unintelligible. That is multipath. Now imagine you are shouting while riding a moving cart — the pitch of your voice sounds slightly different to someone standing still, higher as you approach and lower as you move away. That is the Doppler effect. Because real environments and real mobile users are far too unpredictable to calculate exactly in advance, engineers describe both effects statistically — as probabilities and averages measured over many similar situations — rather than trying to calculate one exact answer for one exact street corner. <Bn>মাল্টিপাথ মানে একই সিগন্যাল বিভিন্ন পথ দিয়ে (সরাসরি, দেয়ালে প্রতিফলিত, মাটিতে প্রতিফলিত) রিসিভারে পৌঁছায়, ফলে সিগন্যাল কখনো শক্তিশালী কখনো দুর্বল হয়ে যায়।</Bn>
+
+## Multipath propagation
+
+<Definition term="Multipath Propagation">Multipath propagation is the arrival of multiple copies of the same transmitted signal at a receiver, each having travelled a different physical path (direct, reflected, diffracted, or scattered) and therefore arriving with a different delay, phase, and amplitude. The receiver sees the vector sum of all these copies, which can interfere constructively (boosting the signal) or destructively (cancelling it) depending on the relative phases.</Definition>
+
+Chapter 1 introduced reflection, diffraction, and scattering individually; multipath is what happens when all three occur simultaneously along different routes between the same transmitter and receiver. Because each path has a different length, each copy of the signal arrives with a different time delay — and because radio is a wave, different delays translate into different phases at the carrier frequency, which is exactly what produces constructive or destructive interference when the copies combine at the antenna.
+
+<Mermaid caption="Three paths between the same transmitter and receiver: a direct path, a path reflected off a nearby building, and a path reflected off the ground — each arrives with a different delay and phase, and the receiver sees their combined sum." chart={`flowchart LR
+  TX(("Transmitter"))
+  RX(("Receiver"))
+  TX -->|"Direct path, delay τ0"| RX
+  TX -->|"toward building"| B["Building wall<br/>(reflection)"]
+  B -->|"delayed path, τ1 > τ0"| RX
+  TX -->|"toward ground"| G["Ground<br/>(reflection)"]
+  G -->|"delayed path, τ2 > τ0"| RX`} />
+
+At the point directly under the antenna, the direct wave and the ground-reflected wave might arrive nearly in phase and add constructively, giving a strong signal; move the receiver half a wavelength (a few centimetres at cellular frequencies) and the same two waves can arrive out of phase and nearly cancel — a deep fade. This extreme sensitivity to receiver position over distances of only centimetres is why multipath fading is called **small-scale fading**, distinct from the large-scale path loss covered in Chapter 1.
+
+## Small-scale fading: fast, slow, Rayleigh, and Rician
+
+Small-scale fading is usually described along two independent dimensions: how quickly it varies (fast vs slow fading), and whether a dominant line-of-sight path exists (Rayleigh vs Rician fading).
+
+**Fast fading** refers to rapid fluctuations in signal amplitude and phase, over distances as short as half a wavelength or times as short as milliseconds, caused directly by multipath interference as the mobile or surrounding scatterers move. **Slow fading** (shadowing) refers to much slower variation in the *average* signal level as a mobile moves behind large obstacles — a hill, a large building — typically log-normal and varying over tens or hundreds of metres, not centimetres.
+
+Whether the fast-fading envelope follows a Rayleigh or a Rician distribution depends on whether a strong, unobstructed line-of-sight (LOS) component reaches the receiver alongside the scattered multipath components:
+
+<Definition term="Rayleigh Fading">Rayleigh fading is the statistical model used to describe the rapidly varying envelope of a received signal when there is no dominant line-of-sight path — the received signal is the sum of many independent, similarly weak, randomly phased multipath components, none of which dominates. The resulting envelope amplitude follows a Rayleigh probability distribution, and this model is typical of dense urban and indoor non-line-of-sight environments.</Definition>
+
+| Aspect | Rayleigh fading | Rician fading |
+|---|---|---|
+| Line-of-sight path | None — purely scattered/reflected components | Present — one dominant LOS component plus scattered components |
+| Governing parameter | No LOS reference; envelope follows a Rayleigh distribution | Rician K-factor = ratio of LOS component power to scattered power |
+| Fade severity | Deeper, more frequent fades (worst case) | Shallower fades — the LOS component "floors" the signal, so it rarely disappears completely |
+| Typical environment | Dense urban streets, indoor NLOS, heavily obstructed microcells | Rural/suburban cells with a clear tower view, satellite links with open sky, LOS microcells |
+| As K-factor → 0 | — | Rician model converges to Rayleigh (no LOS advantage left) |
+| As K-factor → ∞ | — | Rician model converges to a non-fading (pure line-of-sight, AWGN-only) channel |
+
+The Rician K-factor is a useful single number for describing "how good" a channel is: a high K-factor means the link is dominated by a strong LOS path and is comparatively robust, while a K-factor near zero means the link is effectively Rayleigh and much more fade-prone. <Bn>রেইলি ফেডিং হয় যখন সরাসরি (লাইন অফ সাইট) কোনো পথ থাকে না, শুধু প্রতিফলিত সিগন্যাল থাকে। রাইসিয়ান ফেডিং হয় যখন একটা শক্তিশালী সরাসরি পথ থাকে, সাথে অন্য প্রতিফলিত পথও থাকে।</Bn>
+
+## Delay spread and coherence bandwidth
+
+Every multipath component arrives at a slightly different time. The spread of those arrival times, relative to the first (usually the direct or shortest) path, is the **delay spread**, and it is the direct cause of intersymbol interference (ISI) in digital transmission.
+
+<Definition term="Delay Spread">Delay spread (commonly measured as the rms delay spread, σ_τ) is the effective duration over which multipath energy arrives at a receiver, relative to the first arriving component. A large delay spread means later multipath copies of one symbol can smear into the time slot of the next symbol, causing intersymbol interference (ISI) once the delay spread becomes comparable to the symbol period.</Definition>
+
+Delay spread has a frequency-domain twin: the **coherence bandwidth**, the range of frequencies over which the channel's fading behaviour is highly correlated (i.e. a signal's different frequency components fade together rather than independently).
+
+<Definition term="Coherence Bandwidth">Coherence bandwidth (B_c) is the range of frequencies over which a multipath channel can be considered "flat" — passing all frequency components with approximately equal gain and linear phase. It is inversely proportional to the rms delay spread; a channel with a large delay spread has a small coherence bandwidth, and vice versa.</Definition>
+
+A widely used approximation for 50% frequency-correlation coherence bandwidth is:
+
+```text
+Bc ≈ 1 / (5·σ_τ)
+```
+
+**Worked example.** An urban macrocell has a measured rms delay spread of σ_τ = 2 µs (a typical value for this environment). Its coherence bandwidth is:
+
+```text
+Bc ≈ 1 / (5 × 2 µs) = 1 / (10 µs) = 100,000 Hz = 100 kHz
+```
+
+Now compare this against two candidate system bandwidths:
+
+- **System A, 50 kHz bandwidth:** since 50 kHz < 100 kHz (Bc), the channel is roughly flat across the whole signal bandwidth — **flat fading**, with negligible ISI; a simple receiver without an equalizer can usually cope.
+- **System B, 200 kHz bandwidth:** since 200 kHz > 100 kHz (Bc), different parts of the signal's spectrum fade independently — **frequency-selective fading**, meaning significant ISI, and the receiver needs an equalizer (or, in modern systems, techniques like OFDM subcarriers narrower than Bc) to recover the data reliably.
+
+The rule of thumb behind this: ISI becomes a serious problem once the symbol period Ts approaches or falls below the delay spread, because energy from one symbol then spills measurably into the next symbol's timing window.
+
+## The Doppler effect in mobile radio
+
+A stationary receiver experiences a fixed carrier frequency. A *moving* receiver — a phone in a car, say — experiences an apparent shift in the received frequency, exactly like the change in pitch of a passing ambulance siren. This is the **Doppler effect**, and in a multipath channel it happens independently for every incoming path, since each arrives from a different angle relative to the direction of motion.
+
+<Definition term="Doppler Shift">Doppler shift (f_d) is the apparent change in the received frequency of a radio signal caused by relative motion between transmitter and receiver. For a mobile moving at speed v, receiving a signal of wavelength λ arriving at angle θ relative to the direction of motion, the shift is f_d = (v·cos θ)/λ — maximum when moving directly toward the source (θ = 0°) and zero when moving perpendicular to it (θ = 90°).</Definition>
+
+```text
+f_d = (v · cos θ) / λ
+```
+
+**Worked example.** A car travels at 100 km/h directly toward a base station (θ = 0°, so cos θ = 1), receiving a 900 MHz signal.
+
+```text
+v = 100 km/h = 27.78 m/s
+λ = c / f = (3 × 10^8) / (900 × 10^6) = 0.333 m
+f_d(max) = v / λ = 27.78 / 0.333 ≈ 83.3 Hz
+```
+
+An 83 Hz shift sounds tiny next to a 900 MHz carrier, but it matters enormously for how *fast* the fading pattern changes — which is exactly what **coherence time** captures, the time-domain counterpart to coherence bandwidth: how long the channel's fading stays roughly constant before it changes meaningfully. A commonly used approximation is:
+
+```text
+Tc ≈ 0.423 / f_d(max)
+```
+
+For the example above: `Tc ≈ 0.423 / 83.3 ≈ 0.0051 s ≈ 5.1 ms`. The fading pattern the car experiences is only stable for about 5 milliseconds before it changes noticeably — a real constraint on how often a system must re-estimate the channel to keep up with a fast-moving user. A pedestrian at 5 km/h has a proportionally smaller shift and longer coherence time, which is why mobile systems are designed for a worst-case speed, not an average one. <Bn>ডপলার শিফট মানে গতিশীল রিসিভার সিগন্যালের ফ্রিকোয়েন্সিতে সামান্য পরিবর্তন অনুভব করে — কাছে আসার সময় বেশি, দূরে যাওয়ার সময় কম।</Bn>
+
+## Channel measurement and statistical modeling
+
+Two questions naturally follow: how do engineers actually find numbers like "delay spread = 2 µs" for a real environment, and why not just calculate everything exactly instead of using statistical models?
+
+**Channel sounding.** A channel sounder transmits a known wideband signal — a short pulse or pseudo-random (PN) sequence — and measures the received signal to reconstruct the channel's impulse response: how many multipath components arrive, with what delay and amplitude. Repeating this at many locations builds the statistical distributions (delay spread, K-factor, path-loss exponent) referenced throughout this chapter and the previous one.
+
+**Why statistical models, not purely deterministic calculation.** In principle, if the exact location of every building, tree, and vehicle were known, propagation could be calculated deterministically from electromagnetic theory. In practice this is impossible for mobile radio: the environment is enormous, constantly changing (moving vehicles, foliage in the wind, new construction), and the receiver itself moves continuously through it. Statistical models sidestep this by describing the channel's *behaviour* — the probability distribution of fade depth (Rayleigh/Rician), typical delay spread for "urban macrocell" as a category, the Doppler spectrum for a given mobile speed — fitted from large numbers of measurements, rather than the exact value at one exact instant. This is why designers use category tables like the path-loss exponent table in Chapter 1: broad environment statistics, not one-off exact geometry.
+
+## Simulation of radio channels
+
+Building a real base station and driving around with test phones to see if a design works is slow and expensive — so wireless networks are simulated extensively before deployment, using two complementary approaches:
+
+- **Ray-tracing simulators** are deterministic: given a detailed 3D map of buildings and terrain, they trace how radio rays reflect, diffract, and scatter through that specific geometry, predicting coverage and multipath structure for that exact site. Valuable for site-specific planning (e.g. a dense urban microcell), but computationally heavy and only as accurate as the input map.
+- **Statistical channel simulators** (Clarke's/Jakes' model for Rayleigh fading, or tapped-delay-line models from measured delay-spread statistics) generate synthetic but realistic fading waveforms without needing an exact map, making them cheap to run across thousands of simulated users. These are the workhorse for system-level evaluation — testing a proposed modulation, coding, or handover scheme across typical channel conditions before committing to real hardware and spectrum licences.
+
+In practice, network planners use both: ray-tracing for critical site-specific decisions (where exactly to place a tower in a dense city block), and statistical simulation for broad system design and standards development, where testing every possible real geometry would be infeasible.
+
+## Real-life example
+
+Consider a bus rapid transit corridor being planned in Dhaka, where passengers expect continuous 4G data service as the bus moves at up to 60 km/h through a mix of open road and dense market areas. In the open sections, the base station has a clear line of sight to the bus — a Rician channel with a high K-factor and gentle fading, but a Doppler shift that must be accounted for (using the f_d formula above) so the channel-estimation rate keeps up with a fast-moving receiver. Entering a dense market area, line of sight is lost behind buildings and stalls — the channel becomes Rayleigh, delay spread increases, and the coherence bandwidth may drop below the system's channel bandwidth, risking frequency-selective fading and ISI unless equalization or OFDM subcarrier spacing has enough margin. A planner would not calculate this street-by-street; instead they use statistical models calibrated to "dense urban" and "open road" categories, validated with limited drive-test measurement, and confirmed with system-level simulation before the corridor's base stations are built.
+
+## Key points
+
+<KeyPoints>
+- Multipath propagation is the arrival of multiple delayed, phase-shifted copies of one transmitted signal, combining constructively or destructively at the receiver — the root cause of small-scale fading.
+- Fast fading (multipath, over fractions of a wavelength) is distinct from slow fading (shadowing by large obstacles, over tens/hundreds of metres).
+- Rayleigh fading applies with no dominant line-of-sight path (dense urban/indoor NLOS); Rician fading applies with a dominant LOS path (rural/suburban/open LOS), characterized by the Rician K-factor.
+- Delay spread and coherence bandwidth are inverse Fourier-domain counterparts (Bc ≈ 1/(5·σ_τ)); ISI becomes significant once system bandwidth exceeds coherence bandwidth (or equivalently, symbol period approaches the delay spread).
+- Doppler shift f_d = (v·cos θ)/λ, maximal moving directly toward the source; coherence time (Tc ≈ 0.423/f_d) is the time-domain analog of coherence bandwidth.
+- Channel sounding (wideband pulse/PN-sequence measurement) builds the statistical distributions used in practice; statistical models are preferred over deterministic calculation because the mobile environment is too vast and dynamic to model exactly.
+- Ray-tracing (deterministic, site-specific) and statistical simulators (Clarke/Jakes, tapped-delay-line) are complementary tools used before real deployment.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Confusing small-scale (multipath) fading with large-scale (shadowing) fading — they operate on completely different distance/time scales and are modelled differently.
+- Applying Rayleigh fading to a scenario with a strong line-of-sight component — that calls for Rician fading with an appropriate K-factor instead.
+- Forgetting that coherence bandwidth and delay spread are inversely related — a *larger* delay spread gives a *smaller* coherence bandwidth, not a larger one.
+- Assuming ISI only depends on delay spread alone — it depends on delay spread *relative to the symbol period* (or equivalently, signal bandwidth relative to coherence bandwidth).
+- Using the wrong angle in the Doppler formula — f_d is maximum (not zero) when moving directly toward or away from the source (θ = 0°/180°), and zero when moving perpendicular to it (θ = 90°).
+- Treating Doppler shift as negligible because it looks small next to the carrier frequency — its effect on coherence time is what actually matters for system design, not its absolute size.
+- Assuming deterministic ray-tracing alone is sufficient for all planning — it is site-specific and computationally heavy; statistical models and simulation remain essential for general system design.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **Multipath** = many delayed/phase-shifted copies of one signal → constructive/destructive interference → small-scale fading.
+- **Fast fading** (multipath, short scale) vs **slow fading** (shadowing, large scale).
+- **Rayleigh** = no LOS (dense urban/indoor NLOS). **Rician** = LOS present, characterized by K-factor; K→0 becomes Rayleigh, K→∞ becomes non-fading.
+- **Bc ≈ 1/(5·σ_τ)** — large delay spread → small coherence bandwidth → ISI risk if system bandwidth > Bc.
+- **f_d = (v·cos θ)/λ**, max toward the source; **Tc ≈ 0.423/f_d** — faster motion → shorter coherence time.
+- Channel sounding (wideband pulse/PN sequence) measures real channels; statistical models are used because the mobile environment is too vast/dynamic for exact deterministic calculation.
+- Ray-tracing = deterministic, site-specific; statistical simulators (Clarke/Jakes, tapped-delay-line) = broad, cheap system-level testing before deployment.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No local past papers or official suggestion sheets exist for this subject, so this chapter is compiled from standard wireless-communications references rather than transcribed exam material — treat the question below as practice guidance on the pattern to expect, not an official past question. Likely exam angles: explain multipath with a diagram; contrast Rayleigh and Rician fading with their applicable environments; calculate coherence bandwidth from a given delay spread and judge ISI risk against a stated system bandwidth; calculate Doppler shift for a given speed/frequency/angle and relate it to coherence time; and explain why statistical models and simulation are used for mobile channel design.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of standard wireless-communications coursework">
+A mobile channel has an rms delay spread of 2 µs. (a) Calculate the coherence bandwidth and state whether a system with 150 kHz bandwidth would experience flat or frequency-selective fading. (b) A vehicle moves at 100 km/h directly toward a base station transmitting at 900 MHz; calculate the maximum Doppler shift and the approximate coherence time. (c) Explain why this channel would be described using a statistical model rather than an exact deterministic calculation.
+
+**Answer sketch:** (a) Bc ≈ 1/(5×2µs) = 100 kHz; since the system's 150 kHz bandwidth exceeds Bc, the channel is frequency-selective, so significant ISI is expected and equalization is needed. (b) λ = c/f = 0.333 m, v = 27.78 m/s, f_d = v/λ ≈ 83.3 Hz; Tc ≈ 0.423/83.3 ≈ 5.1 ms. (c) The environment (scatterers, building geometry, vehicle motion) is too complex, too vast, and too dynamic to calculate exactly at every instant, so the channel is instead characterized by measured statistical distributions (delay spread, Rayleigh/Rician fading, Doppler spectrum) that describe typical behaviour across many similar situations, which is also why simulation (ray-tracing for site-specific cases, statistical simulators for system-level testing) is used before real deployment.
+</QuestionCard>

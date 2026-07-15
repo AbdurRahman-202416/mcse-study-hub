@@ -1,0 +1,208 @@
+---
+title: Capacity Expansion, Mobility Management, and Wireless Security
+slug: capacity-mobility-and-security
+order: 5
+description: How cellular networks grow capacity through cell splitting and sectoring, how the network tracks and hands off a moving phone between cells, and why wireless demands its own security model.
+objectives:
+  - Explain cell splitting, cell sectoring, and microcell/overlay techniques for expanding cellular capacity
+  - Differentiate location management from handoff management as the two core mobility problems
+  - Compare hard handoff and soft handoff and identify which cellular technologies use each
+  - Explain why and how mobile devices manage transmit power, including open-loop vs closed-loop control
+  - Identify key wireless security threats and the countermeasures used to address them
+prerequisites:
+  - Wireless Network Topologies, Cellular Topology, Cell Fundamentals, Signal to Interference Ratio
+tags: [cellular, capacity-expansion, cell-splitting, cell-sectoring, mobility-management, handoff, handover, power-control, wireless-security]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+A cellular network is never finished growing — a cell that comfortably served a neighbourhood five years ago can be overwhelmed the day a shopping mall opens next to it, and a phone mid-call keeps moving even as it crosses into the next cell's territory. This chapter covers three linked problems every operator must solve once the basic cellular grid from the previous chapter is in place: squeezing more capacity out of a congested area, tracking a moving device and handing it off between cells without dropping the call, and protecting a medium that broadcasts every signal into open air. All three appear regularly as short-answer and broad questions on the exam.
+
+## In simple terms
+
+Think of a cellular network as a city's road network under constant renovation. When one intersection gets too much traffic, the city either builds smaller roundabouts to split the load (cell splitting), paints the intersection into separate directional lanes (sectoring), or adds a small local shortcut for the busiest block only (microcells). Separately, the city runs two different services: a lost-and-found desk that roughly knows where every car is (location management), and traffic police at every junction who wave a moving car onward without it stopping (handoff management). Finally, because radio waves travel through open air rather than a locked cable, the network needs locks of its own — passwords and secret codes (authentication and encryption) — since anyone nearby with the right receiver could otherwise listen in or pretend to be a legitimate user. <Bn>সেলুলার নেটওয়ার্ক একটি শহরের রাস্তার মতো — ভিড় কমাতে ছোট ছোট সেল তৈরি করা হয় (সেল স্প্লিটিং), বা একটি টাওয়ারকে তিন দিকে ভাগ করা হয় (সেক্টরিং); আর মোবাইল যখন এক সেল থেকে আরেক সেলে যায়, নেটওয়ার্ককে তার অবস্থান জানতে হয় এবং কল না কেটে হ্যান্ডঅফ করতে হয়।</Bn>
+
+## Capacity expansion techniques
+
+A cell's capacity — the number of simultaneous calls or data sessions it can carry — is fixed by how much spectrum is allocated to it and how that spectrum is reused across the network (recall frequency reuse and signal-to-interference ratio from the previous chapter). When subscriber density grows faster than a network was planned for, the operator has three main levers: shrink the cells, make each cell direction-aware instead of omnidirectional, or add a small extra coverage layer only where it is needed.
+
+### Cell splitting
+
+<Definition term="Cell Splitting">Cell splitting is the process of subdividing a congested cell into several smaller cells, each with its own base station transmitting at reduced power and reusing the available channel set, so that the same geographic area supports a proportionally larger number of simultaneous users.</Definition>
+
+The original macrocell is replaced by a cluster of smaller cells, typically at roughly half the radius of the original, each with its own base station. A smaller cell needs less transmit power to cover its shorter radius, so more of them can be packed into the same area while still respecting the reuse distance that keeps co-channel interference under control. Splitting is usually done gradually — only the congested cell is split first, leaving neighbours at their original size until they too become congested — which is why real networks end up with visibly different cell sizes in dense versus sparse areas.
+
+<Figure caption="Cell splitting: a single congested macrocell is subdivided into four smaller cells, each with its own lower-power base station, roughly quadrupling capacity in the same geographic footprint.">
+<svg viewBox="0 0 520 260" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing a large circle representing one macrocell on the left, and on the right the same area covered by four smaller circles each with their own base station">
+  <text x="120" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">Before splitting</text>
+  <circle cx="120" cy="140" r="95" fill="none" stroke="#2563eb" strokeWidth="2.5" />
+  <circle cx="120" cy="140" r="4" fill="#2563eb" />
+  <text x="120" y="160" textAnchor="middle" fontSize="11" fill="currentColor">1 base station</text>
+  <text x="120" y="175" textAnchor="middle" fontSize="11" fill="currentColor">1 cell, full power</text>
+
+  <text x="400" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">After splitting</text>
+  <circle cx="340" cy="90" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="460" cy="90" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="340" cy="190" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="460" cy="190" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="340" cy="90" r="3" fill="#059669" /><circle cx="460" cy="90" r="3" fill="#059669" />
+  <circle cx="340" cy="190" r="3" fill="#059669" /><circle cx="460" cy="190" r="3" fill="#059669" />
+  <text x="400" y="245" textAnchor="middle" fontSize="11" fill="currentColor">4 base stations, reduced power each</text>
+</svg>
+</Figure>
+
+### Cell sectoring
+
+<Definition term="Cell Sectoring">Cell sectoring keeps a cell's boundary the same size but replaces its single omnidirectional antenna with several directional antennas — typically three, each covering a 120° sector — so that each sector can be treated as a largely independent interference zone, improving the effective signal-to-interference ratio without shrinking cell radius.</Definition>
+
+Unlike splitting, sectoring does not add base stations or reduce cell radius — it reuses the same site and points three (occasionally six) directional antennas outward instead of one omnidirectional antenna. A directional antenna radiates strongly only into its own sector, so a mobile there receives much less co-channel interference than under omnidirectional coverage, letting the same channel set be reused at a shorter distance and increasing effective capacity. The tradeoff is added hardware at the base station (multiple antennas and transceivers) and the need to hand a call off between sectors of the same site, not just between different sites.
+
+<Figure caption="Cell sectoring: the same cell footprint is served by three 120° directional antennas from one central site instead of one omnidirectional antenna, reducing interference between the sectors of neighbouring cells.">
+<svg viewBox="0 0 300 300" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a circular cell divided into three 120-degree sectors radiating from a central tower">
+  <circle cx="150" cy="150" r="120" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+  <path d="M150,150 L150,30 A120,120 0 0,1 253.9,210 Z" fill="#2563eb" fillOpacity="0.25" stroke="#2563eb" strokeWidth="2" />
+  <path d="M150,150 L253.9,210 A120,120 0 0,1 46.1,210 Z" fill="#059669" fillOpacity="0.25" stroke="#059669" strokeWidth="2" />
+  <path d="M150,150 L46.1,210 A120,120 0 0,1 150,30 Z" fill="#d97706" fillOpacity="0.25" stroke="#d97706" strokeWidth="2" />
+  <circle cx="150" cy="150" r="6" fill="currentColor" />
+  <text x="150" y="145" textAnchor="middle" fontSize="10" fill="currentColor">Site</text>
+  <text x="195" y="85" fontSize="12" fill="currentColor">Sector A</text>
+  <text x="195" y="185" fontSize="12" fill="currentColor">Sector B</text>
+  <text x="70" y="185" fontSize="12" fill="currentColor">Sector C</text>
+</svg>
+</Figure>
+
+### Microcells and overlay systems
+
+Where splitting and sectoring reshape the whole regular grid, a microcell adds a small, low-power extra cell only where a hotspot needs relief — a busy street, a shopping complex, a stadium — while surrounding macrocells keep covering the wider area unchanged. Microcells are typically layered on top of the existing grid (an "overlay"), giving the network two tiers: the macrocell layer handles ordinary, fast-moving traffic, and the microcell layer absorbs dense, slow-moving traffic in the hotspot without redesigning the surrounding cell plan. This is cheaper and faster to deploy than resplitting an entire region, and is the usual fix when congestion is localized rather than city-wide.
+
+| Technique | How it works | Tradeoff |
+|---|---|---|
+| Cell splitting | Subdivide a congested cell into smaller cells, each with its own lower-power base station | Real capacity gain, but new sites, backhaul, and reuse-distance replanning needed |
+| Cell sectoring | Replace one omnidirectional antenna with 3 (or 6) directional antennas at the same site | No new sites, but extra antenna/transceiver hardware and intra-site handoff needed |
+| Microcells / overlay | Small low-power cell layered on the macrocell grid, only at hotspots | Fast, localized fix; does not scale city-wide, adds a second tier of handoff/location logic |
+
+## Mobility management
+
+A subscriber that never moved would make cellular networks almost as simple as wired ones. Because subscribers do move — across a room, or down a highway at 100 km/h — the network must continuously solve two distinct problems, and exam answers that blur them together lose marks.
+
+<Definition term="Location Management">Location management is the set of network functions that keep track of where a mobile device currently is — which cell or paging area it is registered in — so that an incoming call or packet can be routed to it, typically implemented through periodic registration updates from the device and a paging step when a call actually arrives.</Definition>
+
+Location management splits into two sub-tasks: **location update**, where the mobile or network keeps a record of the mobile's current area reasonably fresh, and **paging**, where, when a call arrives, the network broadcasts a locating message across the last known area to find the exact cell the mobile is in right now. There is a direct tradeoff: updating very frequently keeps the record precise but consumes signalling capacity and battery, while updating rarely saves resources but forces a wider, costlier paging search when a call arrives.
+
+<Definition term="Handoff (Handover)">Handoff, also called handover, is the process of transferring an active call or data session from one base station (cell) to another as a mobile device moves out of the range of its current cell and into the range of a neighbouring one, ideally without the user noticing any interruption.</Definition>
+
+Handoff management is the second core problem: once the network knows roughly where a mobile is, it must keep an *ongoing* connection alive as the mobile crosses cell boundaries. The base station (or the mobile itself, in modern systems) continuously monitors received signal strength; when the serving cell's signal weakens past a threshold while a neighbouring cell's is comparably stronger, the network initiates a handoff — assigning a new channel in the target cell and switching the call over within a fraction of a second. <Bn>হ্যান্ডঅফ শুরু হয় যখন বর্তমান সেলের সিগন্যাল প্রতিবেশী সেলের চেয়ে দুর্বল হয়ে যায়, সিগন্যাল একদম শূন্য হওয়ার আগেই — যাতে কল না কেটে নতুন সেলে সংযোগ স্থানান্তর করা যায়।</Bn>
+
+<Mermaid caption="A basic handoff: the mobile moves from Cell A toward Cell B, signal strength is monitored continuously, a handoff is triggered once the threshold is crossed, and the call is reassigned to Cell B." chart={`sequenceDiagram
+    participant MS as Mobile Station
+    participant A as Cell A (serving BS)
+    participant MSC as MSC / Switch
+    participant B as Cell B (target BS)
+
+    MS->>A: Active call, strong signal
+    Note over MS,A: MS moves toward Cell B boundary
+    A->>MSC: Report weakening signal from MS
+    MSC->>B: Query signal strength of MS
+    B-->>MSC: Signal at Cell B is stronger
+    MSC->>MSC: Handoff decision (threshold crossed)
+    MSC->>B: Allocate a channel for MS
+    MSC->>MS: Handoff command: switch to Cell B channel
+    MS->>B: Connected on new channel
+    MSC->>A: Release old channel
+    Note over MS,B: Call continues without interruption`} />
+
+Reading this diagram is the key exam skill: the trigger is a *relative* comparison of signal strengths, not an absolute drop-out, and the target channel is reserved before the old one is released — the ordering that separates the two handoff styles below.
+
+### Hard handoff vs soft handoff
+
+| Aspect | Hard handoff | Soft handoff |
+|---|---|---|
+| Connection style | Break-before-make — old channel released before the new one connects | Make-before-break — briefly connected to two+ base stations at once |
+| Typically used in | TDMA/FDMA systems such as GSM (each cell a different frequency/slot) | CDMA systems (neighbouring cells share frequency, codes distinguish users) |
+| User-perceived effect | A brief, usually imperceptible click or gap is possible | Virtually seamless — old link stays up until the new one is confirmed |
+| Resource cost | Lower — one channel in use at a time | Higher — extra channel/code resources tied up briefly |
+| Failure mode | Failed new-channel assignment can drop the call | More robust — old link is still active as a fallback |
+
+## Resource and power management
+
+Mobile devices cannot simply transmit at maximum power all the time, for two reasons that both matter for the exam: battery life, since transmit power is the largest drain on a handset's battery, and network-wide interference, since a mobile shouting at full power raises the noise floor for every other user sharing nearby spectrum — recall this is exactly what limits how tightly channels can be reused. Power management is therefore a capacity feature, not just a battery feature: the lower every mobile's power can safely be set, the more users the same spectrum can support.
+
+<Definition term="Power Control">Power control is the continuous process of adjusting a mobile device's (and sometimes a base station's) transmit power to the minimum level that still maintains acceptable signal quality at the receiver, balancing call quality against battery consumption and interference to other users.</Definition>
+
+Power control operates in two modes. **Open-loop** has the mobile estimate path loss purely from the strength of a received signal (a beacon or pilot channel) and set its own transmit power inversely, with no network feedback — fast but coarse, since uplink and downlink paths differ. **Closed-loop** has the base station directly measure the signal it receives and send back explicit power-up/down commands, a tight feedback loop correcting whatever open-loop got wrong. CDMA systems, covered next chapter, lean heavily on fast closed-loop control because of the near-far problem, where an unregulated nearby transmitter can drown out a distant one sharing the same frequency.
+
+## Security in wireless networks
+
+A wired cable is, at minimum, physically bounded — an attacker generally needs physical access to the wire or the switch to intercept traffic. A wireless network has no such boundary: every transmission is broadcast into open space and can be received by any device with a suitable antenna within range, whether or not that device is an intended recipient. This single fact is the root of nearly every wireless-specific security concern.
+
+- **Eavesdropping** — a passive attacker simply listens to transmissions in range; nothing about a broadcast medium prevents an unintended receiver from capturing the signal.
+- **Unauthorized access** — an attacker who is not a legitimate subscriber uses network resources by exploiting weak or absent authentication.
+- **Jamming** — an attacker transmits interfering signals on the same frequency to degrade or deny service, hard to fully prevent since anyone can transmit into shared spectrum.
+- **Spoofing / impersonation** — an attacker pretends to be a legitimate network element (a rogue base station) or a legitimate subscriber (identity cloning).
+
+Countermeasures work at different layers. **Authentication** verifies a subscriber (and ideally the network) is who it claims to be, typically via a challenge-response exchange built on a secret key never transmitted in the clear. **Encryption over the air interface** scrambles the payload so an eavesdropper captures only ciphertext. Cellular systems add a distinctive third layer: **SIM-based authentication**, where a tamper-resistant SIM stores a unique secret key that never leaves the card; the network sends a random challenge, the SIM computes a response internally, and only that response — never the key — crosses the air interface.
+
+<Callout variant="info" title="Why the secret key itself is never transmitted">
+If the SIM's key were sent over the air even once, an eavesdropper who captured it could clone the identity indefinitely. Challenge-response authentication proves possession of the key by computing the right response to an unpredictable challenge, without the key ever crossing the vulnerable broadcast medium.
+</Callout>
+
+## Real-life example
+
+Consider a fast-growing commercial strip in Dhaka such as Motijheel or Gulshan. As office towers fill up, the operator first tries cell sectoring — upgrading the rooftop site from an omnidirectional antenna to three sectored antennas — since it reuses the same site and tower lease. If demand keeps growing, the operator moves to cell splitting, adding lower-power sites nearby to shrink effective cell size in just that pocket, while a mall food court a block away might instead get a dedicated indoor microcell overlay. Meanwhile, a subscriber travelling by bus along the Dhaka–Chittagong highway experiences frequent handoffs as their phone moves between cells along the route, cooperating exactly as in the sequence diagram above — GSM uses hard handoff, so a brief, usually unnoticed gap is normal at each boundary. When that subscriber inserts their SIM in a new handset, the network authenticates them via challenge-response before allowing any calls, without ever transmitting their secret key over the air.
+
+## Key points
+
+<KeyPoints>
+- Splitting: smaller cells, new base stations. Sectoring: same site, directional antennas instead of one omnidirectional antenna. Microcell/overlay: small extra cell only at a hotspot.
+- Location management (find the mobile: update + paging) and handoff management (keep an active call alive across a boundary) are the two distinct mobility problems.
+- Handoff triggers on a *relative* comparison of signal strengths, not an absolute drop-out.
+- Hard handoff (break-before-make, TDMA/GSM) trades a possible brief gap for lower resource use; soft handoff (make-before-break, CDMA) trades extra resource use for near-seamlessness.
+- Power control conserves battery AND limits interference to other users. Open-loop = mobile self-estimates, no feedback; closed-loop = base station measures and commands directly.
+- Wireless is more vulnerable than wired because it is a broadcast medium with no physical boundary — threats: eavesdropping, unauthorized access, jamming, spoofing.
+- Authentication, over-the-air encryption, and SIM-based challenge-response (the secret key itself is never transmitted) are the core cellular countermeasures.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Confusing splitting (more, smaller cells) with sectoring (same site, directional antennas) — they solve congestion differently.
+- Treating location management and handoff management as the same thing — one is about an idle mobile, the other about an *active* session.
+- Describing handoff as triggered by signal strength hitting zero, rather than the serving cell becoming weaker than a neighbour by a set margin.
+- Mixing up hard and soft handoff — "hard = break first," "soft = keep both briefly."
+- Assuming power control exists purely for battery life — interference reduction is equally important and often more heavily tested.
+- Describing SIM authentication as transmitting the secret key over the air — the key never leaves the SIM; only the computed response does.
+- Assuming encryption alone secures a wireless link — encryption protects confidentiality, authentication is the separate mechanism against impersonation.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Capacity expansion: splitting (smaller cells), sectoring (directional antennas, same site), microcell/overlay (localized extra layer).
+- Mobility management = location management (update + paging) + handoff management (active call across cells).
+- Handoff trigger: serving signal weaker than a neighbour's by a threshold, not an absolute drop-out.
+- Hard handoff: break-before-make, TDMA/GSM. Soft handoff: make-before-break, CDMA, resource-heavier but near-seamless.
+- Power control: battery AND interference. Open-loop = self-estimate; closed-loop = base-station feedback.
+- Wireless vulnerability: broadcast medium, no physical boundary. Threats: eavesdropping, unauthorized access, jamming, spoofing.
+- Countermeasures: authentication (challenge-response), over-the-air encryption, SIM-based auth (key never crosses the air interface).
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This subject has no local past papers or suggestion sheets available yet, so the questions below are practice guidance on the pattern typically expected — comparison/differentiation questions (splitting vs sectoring, hard vs soft handoff, open-loop vs closed-loop) and short conceptual explanations (why wireless needs its own security model). Content in this chapter is compiled from standard wireless-communications references rather than transcribed from an official source — treat it as a strong study aid, not a substitute for teacher-provided notes.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU wireless-communications papers">
+Differentiate between cell splitting and cell sectoring, and give one tradeoff of each.
+
+**Answer sketch:** Splitting subdivides a congested cell into smaller cells, each with its own new, lower-power base station — tradeoff: needs new sites, backhaul, and reuse-distance replanning. Sectoring keeps the same site but replaces one omnidirectional antenna with directional sector antennas — tradeoff: needs intra-site handoff between sectors and extra antenna/transceiver hardware.
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={5} source="Practice question in the style of NU wireless-communications papers">
+Why is a wireless network inherently more vulnerable than a wired one? Name two specific threats this creates.
+
+**Answer sketch:** A wireless link broadcasts into open space with no physical boundary, so any receiver in range — not just the intended one — can capture the signal, unlike a wired link where interception needs physical access. This enables eavesdropping (passively listening) and spoofing/impersonation (a rogue device or base station pretending to be legitimate), among others such as jamming and unauthorized access.
+</QuestionCard>

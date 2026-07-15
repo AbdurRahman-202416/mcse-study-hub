@@ -1,0 +1,203 @@
+---
+title: GSM, CDMA, and Mobile Wide Area Networks
+slug: gsm-cdma-and-mobile-wan
+order: 6
+description: The Wireless WAN story from 1G to 3G — GSM's TDMA architecture, how CDMA lets many users share one frequency, IS-95, IMT-2000, and the packet-data path from CDPD through GPRS to early mobile Internet access via WAP.
+objectives:
+  - Explain GSM's TDMA-based architecture (MS, BTS, BSC, MSC) and how frames and time slots share one frequency
+  - Explain the code-division concept in CDMA with a worked example, and why the near-far problem makes power control critical
+  - Identify IS-95 as the first commercial CDMA cellular standard and IMT-2000 as the ITU's unifying 3G framework
+  - Describe how GPRS adds packet-switched data to GSM's circuit-switched voice infrastructure
+  - Explain what problem WAP solved for early mobile Internet access and why it was superseded
+  - Place GSM, GPRS, CDMA/IMT-2000, and their predecessors correctly on the 1G-to-3G generational timeline
+prerequisites:
+  - Capacity Expansion, Mobility Management, and Wireless Security
+  - Wireless Network Topologies, Cellular Topology, Cell Fundamentals, Signal to Interference Ratio
+tags: [gsm, tdma, cdma, is-95, imt-2000, gprs, wap, cdpd, mobile-wan, 2g, 3g]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+Almost every cellular technology a student has actually used — the 2G voice network their parents' first phones ran on, the GPRS "E" icon that once meant slow-but-working mobile internet, the 3G that finally made mobile browsing usable — traces back to the handful of standards this chapter covers. It is the densest chapter in the syllabus because it is also the one with the most acronyms an exam can ask you to define, differentiate, and place on a timeline: GSM, TDMA, CDMA, IS-95, IMT-2000, CDPD, GPRS, and WAP all appear here, and getting their relationships straight — which came before which, which is a standard versus a technology versus a framework — is worth more marks than memorizing any single one in isolation.
+
+## In simple terms
+
+Picture a single shared meeting room. GSM's approach (TDMA) is a strict schedule: each of eight people gets an exact turn to speak for a fixed slice of time, and no one may speak outside their slot — orderly, but the room sits briefly idle between turns. CDMA's approach is different: everyone in the room can talk at once, but each person speaks in a different, mutually distinguishable "language" (a code), and anyone who wants to hear a specific person's message simply filters for that language — messy in principle, elegant in practice, since no one has to wait for a turn. GPRS then adds a courier service to a phone-call-only building: the same corridors and doors (radio channels) that carried voice calls now also carry data packets, layered on top rather than replacing the voice system, and WAP was an early attempt to let a very small, low-power messenger device (a 1990s mobile phone) read a simplified version of the internet's oversized documents. <Bn>GSM একটি নির্দিষ্ট সময়ের পালা ভাগ করে দেয় (TDMA), আর CDMA-তে সবাই একসাথে কথা বলে কিন্তু আলাদা কোড ব্যবহার করে, যাতে প্রাপক শুধু তার নিজের কোডের বার্তা আলাদা করে নিতে পারে।</Bn>
+
+## GSM and TDMA technology
+
+<Definition term="GSM">GSM (Global System for Mobile Communications) is the classic second-generation (2G) cellular standard built on TDMA (Time Division Multiple Access), in which digital voice calls are carried by dividing each radio frequency channel into repeating time slots, with each active call assigned its own slot.</Definition>
+
+GSM was the standard that took cellular telephony from analog (1G) to digital (2G) at a mass-market scale, and its basic architecture is still the reference model most exam questions expect.
+
+<Mermaid caption="GSM's basic architecture: the mobile station reaches the base transceiver station over the air (Um), the BTS is controlled by a BSC, and the BSC connects into the mobile switching centre, which also consults the HLR/VLR to authenticate and locate subscribers and interconnects to the PSTN." chart={`flowchart LR
+    MS["Mobile Station (MS)"] -->|"Um: air interface"| BTS["Base Transceiver<br/>Station (BTS)"]
+    BTS -->|"Abis interface"| BSC["Base Station<br/>Controller (BSC)"]
+    BSC -->|"A interface"| MSC["Mobile Switching<br/>Centre (MSC)"]
+    MSC --> PSTN["PSTN / other networks"]
+    MSC -.->|"authenticate / locate"| HLR["HLR"]
+    MSC -.->|"authenticate / locate"| VLR["VLR"]`} />
+
+Four elements matter most: the **Mobile Station (MS)**, the actual handset plus its SIM; the **BTS (Base Transceiver Station)**, the radio tower a phone directly talks to over the air interface; the **BSC (Base Station Controller)**, which manages a group of BTSs, allocates radio channels, and coordinates handoffs between the BTSs it controls; and the **MSC (Mobile Switching Centre)**, which does the actual call switching and consults the HLR (Home Location Register) and VLR (Visitor Location Register) to authenticate subscribers and route calls — the location-management functions covered in the previous chapter.
+
+GSM's channel access is TDMA layered on top of FDMA: the allocated spectrum is first divided into carrier frequencies (FDMA), and each carrier is then divided in time into a repeating **frame** of eight **time slots**, each roughly 577 microseconds long, so the full frame repeats about every 4.615 milliseconds. Each active call is assigned one of the eight slots on a given carrier and transmits only in short bursts during its own slot, staying silent the rest of the frame — this is what lets one physical carrier frequency serve up to eight simultaneous calls, and it is also why a GSM handset's transmitter clicks on and off rapidly enough that early phones would audibly buzz nearby speakers picking up the burst pattern.
+
+<Figure caption="A GSM TDMA frame: one carrier frequency is time-divided into 8 repeating slots (~577 µs each), and a call assigned to slot 3 transmits only during its own slot within every frame.">
+<svg viewBox="0 0 560 140" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a GSM TDMA frame divided into 8 equal time slots, with slot 3 highlighted as assigned to one call">
+  <text x="280" y="18" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">One TDMA frame (~4.615 ms)</text>
+  <g transform="translate(20,35)">
+    <rect x="0" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="65" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="130" y="0" width="65" height="50" fill="#2563eb" fillOpacity="0.35" stroke="#2563eb" strokeWidth="2" />
+    <rect x="195" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="260" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="325" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="390" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="455" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <text x="32" y="30" textAnchor="middle" fontSize="11" fill="currentColor">0</text>
+    <text x="97" y="30" textAnchor="middle" fontSize="11" fill="currentColor">1</text>
+    <text x="162" y="30" textAnchor="middle" fontSize="11" fill="#2563eb" fontWeight="700">2</text>
+    <text x="227" y="30" textAnchor="middle" fontSize="11" fill="currentColor">3</text>
+    <text x="292" y="30" textAnchor="middle" fontSize="11" fill="currentColor">4</text>
+    <text x="357" y="30" textAnchor="middle" fontSize="11" fill="currentColor">5</text>
+    <text x="422" y="30" textAnchor="middle" fontSize="11" fill="currentColor">6</text>
+    <text x="487" y="30" textAnchor="middle" fontSize="11" fill="currentColor">7</text>
+  </g>
+  <text x="280" y="115" textAnchor="middle" fontSize="11" fill="currentColor">Slot 2 (~577 µs) assigned to one call — it transmits only during this slot, every frame</text>
+</svg>
+</Figure>
+
+### The mobile environment
+
+Before going further into CDMA and packet data, it is worth naming what specifically makes the *mobile* environment harder to design for than a fixed wired network: channel quality varies constantly as a device moves (fading, shadowing, changing distance to the base station); the device must support roaming across cells and even across operator/country boundaries without losing its identity; and both battery capacity and allocated spectrum bandwidth are hard, physical limits a fixed desktop connection never has to work around. Every technique in this chapter — TDMA slot assignment, CDMA power control, GPRS's on-demand packet allocation — exists partly as an answer to one or more of these three constraints.
+
+## CDMA technology
+
+<Definition term="CDMA">CDMA (Code Division Multiple Access) is a channel-access method in which multiple users transmit simultaneously on the same frequency and at the same time, each spread using a unique, mutually orthogonal code; a receiver recovers a specific user's signal by correlating the received composite signal against that user's own code.</Definition>
+
+Where TDMA separates users in time and FDMA separates them in frequency, CDMA separates users purely by code, letting every user occupy the same frequency at the same time. This works because the codes assigned to different users are **orthogonal** — mathematically, their pairwise correlation is zero — so a receiver that multiplies the combined received signal by one user's code and sums the result recovers that user's data cleanly, with the other users' contributions cancelling out.
+
+A minimal two-user example makes this concrete. Suppose two users are assigned these orthogonal 4-chip codes (a simple Walsh code pair) and each wants to send one data bit, value 1:
+
+| | Code (chips) | Data bit | Transmitted chip sequence |
+|---|---|---|---|
+| User A | +1, +1, +1, +1 | 1 | +1, +1, +1, +1 |
+| User B | +1, −1, +1, −1 | 1 | +1, −1, +1, −1 |
+
+Both sequences are transmitted at the same time on the same frequency, so the channel actually carries their sum: (+2, 0, +2, 0). A receiver recovering User A's bit correlates this composite signal against User A's own code, chip by chip: (2×1) + (0×1) + (2×1) + (0×1) = 4, a strong positive result that decodes to bit 1. A receiver recovering User B's bit correlates the same composite signal against User B's code instead: (2×1) + (0×−1) + (2×1) + (0×−1) = 4, also decoding cleanly to bit 1 — each receiver extracts its own user's bit from the shared signal purely because the codes are orthogonal, without either user's transmission needing to be separated in time or frequency first.
+
+<Bn>CDMA-তে সবাই একই ফ্রিকোয়েন্সিতে একসাথে পাঠায়, কিন্তু প্রত্যেকের কোড ভিন্ন হওয়ায় রিসিভার শুধু নিজের কোড দিয়ে গুণ করে নিজের ডেটা আলাদা করে নিতে পারে — এটাই অর্থোগোনাল কোডের শক্তি।</Bn>
+
+This same shared-frequency design creates CDMA's signature vulnerability: the **near-far problem**. Because every user's signal lands on the same frequency at the same time, a nearby transmitter's signal naturally arrives at the base station far stronger than a distant transmitter's, purely from path loss — and a strong-enough nearby signal can swamp a weak distant one even through an orthogonal code, since real-world codes are never perfectly orthogonal once noise and multipath are involved. This is precisely why CDMA systems rely on especially fast, tight closed-loop power control (introduced in the previous chapter): every mobile's transmit power must be continuously adjusted so that all signals arrive at the base station at roughly equal strength, regardless of how close or far each mobile actually is.
+
+### IS-95
+
+<Definition term="IS-95">IS-95 (cdmaOne) was the first commercially deployed CDMA-based cellular standard, introduced in the United States in the mid-1990s as a 2G alternative to TDMA-based systems like GSM, and it later formed the technical basis for CDMA2000, one branch of 3G CDMA standards.</Definition>
+
+IS-95 mattered historically because it proved CDMA's code-division approach — until then mostly a military and theoretical technique — could work as an ordinary commercial cellular system, delivering competitive voice capacity and, notably, better resistance to certain kinds of interference than the TDMA systems of its generation. It is remembered on exams mainly as "the first commercial CDMA standard" and as the direct technical ancestor of the CDMA2000 family of 3G standards.
+
+### IMT-2000
+
+<Definition term="IMT-2000">IMT-2000 (International Mobile Telecommunications-2000) is the International Telecommunication Union's umbrella framework defining the requirements a technology must meet to be called "3G" — including minimum data rates — and it deliberately unifies several underlying radio technologies (including CDMA2000 and WCDMA/UMTS) under one recognized global standard rather than mandating a single one.</Definition>
+
+IMT-2000 is best understood not as one specific radio technology but as a *framework of requirements* — a technology qualifies as 3G under IMT-2000 if it meets certain criteria (higher data rates than 2G, support for both circuit and packet services, improved spectral efficiency), and several genuinely different CDMA-based technologies developed by different regional standards bodies were all accepted as IMT-2000-compliant 3G standards. This is the key exam distinction: GSM and IS-95 are specific technologies; IMT-2000 is the ITU's unifying umbrella that specific 3G technologies must satisfy.
+
+## Mobile data networks and CDPD
+
+Before GPRS, an early and now largely historical approach to mobile data was **CDPD (Cellular Digital Packet Data)**, which sent packet data over the same analog cellular voice channels used by 1G networks (such as AMPS) by opportunistically using idle gaps between voice calls on those channels. CDPD is worth remembering mainly as a conceptual predecessor: it demonstrated that packet data could ride on top of a network built for circuit-switched voice, an idea GPRS would later implement far more efficiently and completely on a digital GSM network rather than an idle-gap-scavenging analog one.
+
+## GPRS
+
+<Definition term="GPRS">GPRS (General Packet Radio Service) is a 2.5G packet-switched data overlay added to GSM's existing TDMA infrastructure, letting a GSM network carry Internet-style packet data alongside its original circuit-switched voice service by adding new core-network elements (SGSN and GGSN) without replacing the underlying radio network.</Definition>
+
+GPRS is the technology that earned the "2.5G" label because it is neither a full new generation nor purely an addition — it reuses the existing GSM radio access network (the same BTSs and BSCs) but adds a parallel packet-switched core alongside the original circuit-switched core. Two new elements make this possible: the **SGSN (Serving GPRS Support Node)**, which handles packet delivery, mobility, and session management to and from mobiles, and the **GGSN (Gateway GPRS Support Node)**, which connects the mobile operator's packet network out to external networks such as the Internet.
+
+<Mermaid caption="GPRS as an overlay: voice traffic still flows through the original circuit-switched MSC path, while GPRS data traffic shares the same BTS/BSC radio infrastructure but diverges into a separate packet-switched path through the SGSN and GGSN." chart={`flowchart LR
+    MS["Mobile Station"] --> BTS["BTS"]
+    BTS --> BSC["BSC"]
+    BSC -->|"circuit-switched: voice"| MSC["MSC"] --> PSTN["PSTN"]
+    BSC -->|"packet-switched: GPRS data"| SGSN["SGSN"] --> GGSN["GGSN"] --> NET["Internet / packet data network"]`} />
+
+The practical benefit GPRS introduced was **on-demand, shared-bandwidth billing and allocation**: unlike a circuit-switched data call, which reserves an entire channel for the whole session whether or not data is actually flowing, GPRS allocates radio resources only while packets are actually being sent, and several users can share the same channel capacity for bursty traffic. This is also why GPRS was typically billed by data volume rather than connection time, a genuine shift in how mobile data was sold to subscribers.
+
+## Mobile Application Protocol (WAP)
+
+<Definition term="WAP">WAP (Wireless Application Protocol) is an early standardized protocol stack for accessing simplified, text-oriented internet content on constrained mobile devices — small screens, low bandwidth, limited processing power — through a markup language (WML) lighter than full HTML and a WAP gateway that translated between the mobile network and the ordinary web.</Definition>
+
+WAP addressed a real and specific problem of its era: late-1990s and early-2000s handsets had tiny monochrome or low-resolution screens, painfully limited processing power, and GPRS-class bandwidth that could not realistically render an ordinary HTML web page designed for a desktop browser. WAP's solution was to define its own lightweight content format (WML, Wireless Markup Language) and a WAP gateway that fetched and translated content specifically for these constraints, giving mobile users a stripped-down but functional way to check things like news headlines, weather, or bank balances directly on a phone.
+
+WAP was eventually superseded as the underlying constraints it was built around disappeared: 3G and later networks delivered far more bandwidth, handsets gained real processors, larger colour screens, and capable full browsers, and content simply moved toward standard mobile-optimized HTML/CSS rather than a separate WML ecosystem. The lesson worth remembering for the exam is not that WAP failed technically, but that it solved a problem — constrained devices on constrained networks — that better hardware and faster networks eventually made unnecessary.
+
+## The generational progression
+
+Tying the whole chapter together, cellular technology moved through clearly identifiable generations, each solving the previous generation's most pressing limitation:
+
+| Generation | Core technology | What changed | Representative example |
+|---|---|---|---|
+| 1G | Analog FDMA | Analog voice only, no data, weak security, poor spectral efficiency | AMPS |
+| 2G | Digital TDMA / early CDMA | Digital voice — better capacity, call quality, and basic authentication/encryption | GSM, IS-95 |
+| 2.5G | Packet-data overlay on 2G | Added always-available packet data without replacing the 2G radio network | GPRS (on GSM), CDPD (earlier, on 1G) |
+| 3G | CDMA-based, under IMT-2000 | Genuinely higher data rates, unified under one ITU framework, true mobile broadband | CDMA2000, WCDMA/UMTS |
+
+## Real-life example
+
+A Bangladeshi subscriber's phone history across the 2000s and 2010s traces this entire chapter. Their first-generation family handset in the early 2000s ran on GSM, placing ordinary voice calls over TDMA time slots exactly as described above, with the BTS-BSC-MSC chain routing every call and the SIM authenticating them via challenge-response. A few years later, the same SIM in a newer handset gained GPRS, letting them check email and browse a WAP-based mobile portal for cricket scores over a slow but always-available packet connection layered on the same GSM towers — no new towers were needed, only the operator's core network gaining SGSN/GGSN elements. When 3G finally arrived in Bangladesh, their new handset's underlying radio technology (WCDMA, one of the IMT-2000-compliant standards) delivered dramatically higher data rates, and by then full mobile browsers had made the old WAP/WML pages feel obsolete, exactly as this chapter describes.
+
+## Key points
+
+<KeyPoints>
+- GSM is a 2G, TDMA-based standard; its architecture chain is MS → BTS → BSC → MSC, with the MSC consulting the HLR/VLR.
+- TDMA divides one carrier frequency into repeating frames of time slots (8 in GSM); each call transmits only during its own assigned slot.
+- CDMA lets multiple users share the same frequency and time simultaneously, separated only by mutually orthogonal codes; a receiver correlates against its own code to recover its user's data.
+- The near-far problem — nearby signals swamping distant ones on a shared frequency — is why CDMA depends especially heavily on fast closed-loop power control.
+- IS-95 was the first commercial CDMA cellular standard (2G); IMT-2000 is the ITU's umbrella framework of requirements that several different 3G technologies (including CDMA2000 and WCDMA) satisfy — it is not itself one radio technology.
+- CDPD sent packet data over idle gaps in 1G analog voice channels; GPRS did the same job far more completely as a proper 2.5G packet overlay on digital GSM, via new SGSN/GGSN core elements.
+- GPRS reuses GSM's existing radio network (BTS/BSC) but adds a parallel packet-switched path, allocating bandwidth on demand rather than reserving a full circuit.
+- WAP solved constrained mobile web access (small screens, low bandwidth) via WML and a WAP gateway, and was superseded once 3G bandwidth and better handsets made full browsers practical.
+- Generational order: 1G analog voice → 2G digital TDMA/CDMA voice → 2.5G packet-data overlay → 3G CDMA-based mobile broadband under IMT-2000.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Calling IMT-2000 "a 3G technology" rather than the ITU framework that multiple different 3G technologies (CDMA2000, WCDMA/UMTS) are certified against.
+- Confusing IS-95 (a specific 2G CDMA standard) with CDMA (the general code-division access method) — IS-95 is one implementation of the CDMA concept, not a synonym for it.
+- Describing GPRS as a separate network built from scratch, rather than a packet-switched overlay reusing GSM's existing BTS/BSC radio infrastructure.
+- Placing CDPD after GPRS on the timeline — CDPD is the earlier, 1G-era, analog-channel approach; GPRS is the later, GSM-era, digital 2.5G approach.
+- Forgetting that CDMA users share the same frequency and time — the separation is by code only, not by any physical resource division.
+- Underestimating the near-far problem and treating power control in CDMA as merely a battery-saving feature rather than a mechanism the whole multiple-access scheme depends on to function.
+- Explaining WAP's decline as a failure of the protocol's design rather than as constrained-device/constrained-network conditions that later hardware and network generations simply removed.
+- Mixing up FDMA, TDMA, and CDMA — remember each separates users along a different axis: frequency, time, or code respectively.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- GSM: 2G, TDMA. Architecture: MS → BTS → BSC → MSC (+ HLR/VLR). One carrier = 8 time slots per frame, ~577 µs each.
+- CDMA: multiple users, same frequency and time, separated by orthogonal codes; receiver correlates against its own code. Near-far problem makes fast closed-loop power control essential.
+- IS-95: first commercial CDMA (2G) standard. IMT-2000: ITU's umbrella *framework* for 3G (not one technology) — covers CDMA2000, WCDMA/UMTS.
+- CDPD: packet data over idle 1G analog voice-channel gaps (historical). GPRS: proper 2.5G packet overlay on digital GSM, via SGSN/GGSN, on-demand bandwidth allocation.
+- WAP: WML + WAP gateway for constrained mobile web access; superseded once 3G bandwidth and full browsers made it unnecessary.
+- Generations: 1G analog voice → 2G digital TDMA/CDMA voice → 2.5G packet overlay (GPRS) → 3G CDMA/IMT-2000 mobile broadband.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This subject has no local past papers or suggestion sheets available yet, so the practice questions below illustrate the pattern typically expected on this topic: architecture-labelling questions (GSM's MS/BTS/BSC/MSC chain), differentiation questions (TDMA vs CDMA, IS-95 vs IMT-2000, CDPD vs GPRS), and short conceptual "why" questions (why CDMA needs tight power control, why WAP was superseded). Content in this chapter is compiled from standard wireless-communications references rather than transcribed from an official source — treat it as a strong study aid, not a substitute for teacher-provided notes.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU wireless-communications papers">
+Explain how CDMA allows multiple users to share the same frequency and time slot, and explain why power control is especially critical in CDMA systems.
+
+**Answer sketch:** CDMA assigns each user a unique, mutually orthogonal code; every user's data is spread using their own code and all users transmit simultaneously on the same frequency. A receiver recovers a specific user's data by correlating the combined received signal against that user's code — orthogonality makes other users' contributions cancel out (illustrate with a short worked example, e.g. two 4-chip Walsh codes summing and correctly decoding via correlation). Because all signals share the same frequency and time, a nearby transmitter's signal naturally arrives much stronger than a distant one purely from path loss (the near-far problem), which can swamp weaker distant signals even through imperfect real-world code orthogonality — so CDMA systems use fast closed-loop power control to keep all received signal strengths roughly equal regardless of distance.
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6} source="Practice question in the style of NU wireless-communications papers">
+Differentiate between IS-95 and IMT-2000, and explain how GPRS relates to GSM.
+
+**Answer sketch:** IS-95 is a specific, first-generation-of-CDMA commercial cellular standard (2G); IMT-2000 is the ITU's umbrella framework of requirements defining what counts as "3G," satisfied by several distinct technologies (CDMA2000, WCDMA/UMTS) rather than being one technology itself. GPRS is a 2.5G packet-switched data overlay added on top of GSM's existing TDMA radio network (reusing the same BTS/BSC) via new SGSN/GGSN core elements, letting a GSM network carry packet data alongside its original circuit-switched voice service without replacing the radio access network.
+</QuestionCard>

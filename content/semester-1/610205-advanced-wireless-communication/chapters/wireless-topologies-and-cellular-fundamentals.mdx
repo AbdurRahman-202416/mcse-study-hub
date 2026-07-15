@@ -1,0 +1,207 @@
+---
+title: Wireless Network Topologies and Cellular Fundamentals
+slug: wireless-topologies-and-cellular-fundamentals
+order: 4
+description: How wireless networks are physically organized — infrastructure vs ad hoc topologies — and the cellular concept itself, covering cell fundamentals, cluster size, frequency reuse, and Signal-to-Interference Ratio (SIR) with a worked example.
+objectives:
+  - Compare infrastructure-based and ad hoc wireless network topologies
+  - Explain why geographic areas are tiled into cells rather than served by one high-power tower
+  - Define cell, cluster size (N), frequency reuse factor, and co-channel cell
+  - Explain what Signal-to-Interference Ratio (SIR) measures and why co-channel interference limits capacity
+  - Calculate SIR in dB for a simple hypothetical cell layout
+  - Explain the tradeoff between cluster size, SIR, and system capacity
+prerequisites:
+  - Wireless Medium Access Techniques
+tags: [cellular-concept, frequency-reuse, cluster-size, co-channel-interference, signal-to-interference-ratio, sir, cell-topology, ad-hoc-network]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+Every wireless network needs a physical organizing principle: who talks to whom directly, and how is coverage over a wide area actually achieved. This chapter covers both questions — the basic topology choice between infrastructure-based and ad hoc networks, and the specific, exam-critical idea of cellular coverage, where a whole geographic region is tiled into cells so that scarce spectrum can be reused over and over. The cellular concept, cluster size, and Signal-to-Interference Ratio (SIR) together form one of the most reliably tested calculation-and-diagram topics in this subject, so this chapter treats them in full depth.
+
+## In simple terms
+
+There are really only two ways to organize a wireless network. In an infrastructure-based network, every device talks to a central point — a base station or access point — the way every phone in a house ultimately talks through the same router; devices don't need to know how to reach each other directly, only how to reach the center. In an ad hoc network there is no central point at all — devices talk directly to whichever neighbors are in range, and a message to someone far away hops from device to device, the way a rumor spreads person to person. Cellular networks are a particular, extremely successful application of the infrastructure idea: instead of covering a whole city with one enormous high-power tower (which would need an impossibly huge chunk of exclusive spectrum, since only one set of frequencies could ever be used anywhere in that coverage area), the city is broken into many small cells, each with a modest base station, and *the same frequencies are reused* in cells far enough apart not to interfere. That reuse is what lets a cellular network serve far more simultaneous callers, over a given amount of spectrum, than a single giant tower ever could. The one catch is that cells reusing the same frequency are never perfectly silent to each other — that leftover interference is what SIR measures, and it is the real limit on how tightly cells can be packed. <Bn>একটি বিশাল টাওয়ারের বদলে পুরো এলাকাকে ছোট ছোট সেলে ভাগ করে একই ফ্রিকোয়েন্সি বারবার ব্যবহার (frequency reuse) করা হয় — এতে ধারণক্ষমতা (capacity) অনেক বাড়ে, তবে একই ফ্রিকোয়েন্সি ব্যবহারকারী সেলগুলোর মধ্যে কিছুটা হস্তক্ষেপ (co-channel interference) থেকেই যায়।</Bn>
+
+## Wireless network topologies
+
+<Definition term="Infrastructure-based Topology">An infrastructure-based (or "star") wireless topology is one in which every mobile device communicates through a fixed central point — a base station or access point — rather than directly with other mobile devices; the central point handles coordination, resource allocation, and (if needed) forwarding traffic onward to a wired backbone.</Definition>
+
+<Definition term="Ad Hoc Topology">An ad hoc (or "mesh") wireless topology is one with no fixed central infrastructure; devices communicate directly, peer-to-peer, with whichever other devices are within radio range, and traffic to a device outside direct range is relayed hop by hop through intermediate devices.</Definition>
+
+<Mermaid caption="Infrastructure-based (star) topology versus ad hoc (mesh, peer-to-peer) topology. In infrastructure mode every device reaches every other device only via the base station; in ad hoc mode devices relay traffic directly through whichever neighbors are in range." chart={`flowchart LR
+  subgraph Infra["Infrastructure-based (star)"]
+    BS(("Base station / AP"))
+    A1["Device A"] --- BS
+    A2["Device B"] --- BS
+    A3["Device C"] --- BS
+    A4["Device D"] --- BS
+  end
+
+  subgraph AdHoc["Ad hoc (mesh, peer-to-peer)"]
+    B1["Device A"] --- B2["Device B"]
+    B2 --- B3["Device C"]
+    B1 --- B4["Device D"]
+    B4 --- B3
+  end`} />
+
+Infrastructure-based topologies dominate real cellular and Wi-Fi-hotspot deployments because a central base station simplifies coordination enormously: it schedules who transmits when (as in the TDMA/FDMA/CDMA schemes from the previous chapter), manages handoff as a device moves between coverage areas, and provides a single gateway to the wired network beyond. The tradeoff is dependence on that infrastructure: no base station, no network. Ad hoc topologies remove that dependence — useful wherever fixed infrastructure is impossible or has failed (disaster response, battlefield communication, temporary sensor deployment) — at the cost of much harder coordination, since routing, medium access, and even basic connectivity must be worked out cooperatively among the devices themselves. Mobile Ad hoc Networks (MANET), a specific and heavily standardized instance of the ad hoc idea, are covered in a later chapter.
+
+## The cellular concept
+
+Cellular systems are the dominant example of infrastructure-based wireless at wide-area scale, and the entire discipline exists to solve one specific problem: mobile radio spectrum is scarce and licensed, but the number of simultaneous users a network must support keeps growing. Two very different design choices attack this problem.
+
+**One giant tower.** Cover an entire city with a single, very high-power transmitter. This works for coverage — everyone in range can hear the tower — but fails on capacity: with only one transmitter for the whole city, only as many simultaneous calls can be carried as there are distinct channels in the assigned spectrum band, no matter how large the city or how many subscribers it has. Spectrum cannot expand to meet demand, so this approach hits a hard capacity ceiling almost immediately.
+
+**Many small cells with frequency reuse.** Instead, split the coverage area into many smaller cells, each served by its own lower-power base station using only a fraction of the total available channels. Because each cell's base station transmits at much lower power, the *same* set of frequencies used in one cell can be reused in another cell far enough away that the two signals do not meaningfully interfere. The number of simultaneous calls a network can carry, city-wide, becomes roughly the number of channels available to *one* cell multiplied by the number of cells packed into the coverage area — a number that keeps growing as cells are made smaller, unlike the one-tower approach. This is the entire point of the cellular concept: frequency reuse converts a fixed, scarce spectrum allocation into a capacity figure that scales with the *number of cells*, not just the amount of licensed spectrum.
+
+<Definition term="Cell">A cell is the geographic coverage area served by one base station in a cellular network, within which a fixed set of frequency channels (or, for CDMA systems, codes) is used to serve mobile users.</Definition>
+
+## Cell fundamentals, cluster size, and frequency reuse
+
+Cells are conventionally drawn as regular hexagons for planning purposes — not because real coverage areas are hexagonal (they are, in reality, irregular blobs shaped by terrain and buildings), but because hexagons tile a plane with no gaps or overlaps and closely approximate the roughly circular coverage of an omnidirectional antenna, making them the standard idealized model for capacity and interference analysis.
+
+<Definition term="Cluster Size">Cluster size (N) is the number of cells grouped together in a cellular system such that, collectively, they use the entire available set of channels exactly once, with no channel repeated within the cluster; the same cluster pattern is then repeated, tiling the whole coverage area, and channels only repeat again in a different cluster.</Definition>
+
+<Definition term="Frequency Reuse">Frequency reuse is the practice of using the same radio channels in geographically separated cells (specifically, cells in different clusters, or the same-numbered cell in different clusters) that are far enough apart for mutual interference to remain acceptably low, allowing a limited amount of licensed spectrum to serve an arbitrarily large coverage area as more clusters are added.</Definition>
+
+If the total available spectrum provides *C* channels and the cluster size is *N*, each cell within a cluster gets, on average, C/N channels — this ratio, 1/N, is the frequency reuse factor. A smaller N means each cell gets a larger share of the total channels (more capacity per cell, and reusing cells packed closer together); a larger N means a smaller share per cell but reusing cells spaced farther apart.
+
+<Definition term="Co-channel Interference">Co-channel interference is interference received by a mobile or base station from other cells using the *same* frequency channel (as opposed to adjacent-channel interference, from a nearby but different frequency); it is the direct, unavoidable side effect of reusing frequencies in a cellular layout, and it grows worse as reusing cells are placed closer together (smaller N).</Definition>
+
+The classic teaching layout uses a cluster size of **N = 7**, a small cluster size satisfying the standard hexagonal-geometry constraint N = i² + ij + j² for non-negative integers *i, j* (N = 7 comes from i = 2, j = 1) that also gives practical spacing between co-channel cells — small enough to be capacity-efficient, large enough that co-channel cells are not right next to each other.
+
+<Figure caption="A cluster of N = 7 hexagonal cells, each using a distinct frequency group (F1–F7). The pattern repeats across the coverage area; every cell labeled F1 in every repeated cluster reuses the identical frequency group and is a co-channel cell of every other F1 cell.">
+<svg viewBox="0 0 460 400" xmlns="http://www.w3.org/2000/svg" style={{width: '100%', height: 'auto', maxWidth: '480px'}}>
+  <defs>
+    <style>{`.hex { stroke: #64748b; stroke-width: 1.5; }
+    .lbl { font-size: 15px; font-family: sans-serif; text-anchor: middle; dominant-baseline: middle; font-weight: 600; }`}</style>
+  </defs>
+  {/* Center cell F4 */}
+  <polygon className="hex" points="230,120 268,142 268,186 230,208 192,186 192,142" fill="#fde68a" />
+  <text className="lbl" x="230" y="164">F4</text>
+
+  {/* Ring of 6 around center */}
+  <polygon className="hex" points="230,32 268,54 268,98 230,120 192,98 192,54" fill="#bfdbfe" />
+  <text className="lbl" x="230" y="76">F1</text>
+
+  <polygon className="hex" points="306,76 344,98 344,142 306,164 268,142 268,98" fill="#bbf7d0" />
+  <text className="lbl" x="306" y="120">F2</text>
+
+  <polygon className="hex" points="306,164 344,186 344,230 306,252 268,230 268,186" fill="#fecaca" />
+  <text className="lbl" x="306" y="208">F3</text>
+
+  <polygon className="hex" points="230,208 268,230 268,274 230,296 192,274 192,230" fill="#ddd6fe" />
+  <text className="lbl" x="230" y="252">F5</text>
+
+  <polygon className="hex" points="154,164 192,186 192,230 154,252 116,230 116,186" fill="#fed7aa" />
+  <text className="lbl" x="154" y="208">F6</text>
+
+  <polygon className="hex" points="154,76 192,98 192,142 154,164 116,142 116,98" fill="#a5f3fc" />
+  <text className="lbl" x="154" y="120">F7</text>
+
+  <text x="230" y="370" textAnchor="middle" fontSize="13" fontFamily="sans-serif" fill="#475569">One N = 7 cluster — F1 through F7 each used exactly once per cluster</text>
+</svg>
+</Figure>
+
+Within an N = 7 cluster, F1 through F7 each appear exactly once; the same seven-frequency-group pattern is then repeated as identical adjacent clusters tile outward to cover the full network area, so the nearest cell also using, say, F1 is in the neighboring cluster — the co-channel cell whose distance from this one determines how much co-channel interference the system experiences.
+
+## Signal-to-Interference Ratio (SIR)
+
+<Definition term="Signal-to-Interference Ratio (SIR)">Signal-to-Interference Ratio (SIR), also written S/I, is the ratio of the received power of the wanted (desired) signal to the total received power of unwanted co-channel interference from other cells reusing the same frequency; it is the key figure of merit for whether a cellular link will be usable in the presence of frequency reuse, distinct from the signal-to-noise ratio (SNR), which compares the signal only against thermal/receiver noise.</Definition>
+
+SIR matters because frequency reuse is not free: every cell that reuses a channel is a potential source of interference to every other cell using that channel, and a receiver cannot decode its wanted signal reliably if that interference is too strong relative to the signal itself. Conceptually:
+
+SIR = (received power of the desired signal) / (sum of received powers of all co-channel interfering signals)
+
+Since a hexagonal layout has, in the idealized model, six nearest co-channel interferers in the first tier around any given cell, the denominator is typically approximated as the sum of interference from those six nearest cells, since more distant co-channel cells contribute comparatively little — their signals have attenuated over a much greater distance.
+
+A cellular system is designed with a minimum acceptable SIR threshold (commonly cited as roughly 18 dB for acceptable analog voice quality, though the exact number is system-dependent) — if the actual SIR at a cell edge falls below that threshold, calls in that area experience unacceptable interference-driven quality degradation, regardless of how strong the *wanted* signal itself is.
+
+### Worked example: computing SIR in dB
+
+Consider a simplified hypothetical hexagonal layout where a mobile at a cell edge receives:
+
+- Desired signal power from its own serving base station: **S = 4 × 10⁻⁹ W**
+- Interference from the six nearest co-channel cells, each contributing (by symmetry, for simplicity) **I₁ = I₂ = ... = I₆ = 5 × 10⁻¹⁰ W**
+
+**Step 1 — total co-channel interference.**
+I_total = 6 × 5 × 10⁻¹⁰ W = 3 × 10⁻⁹ W
+
+**Step 2 — SIR as a linear ratio.**
+SIR (linear) = S / I_total = (4 × 10⁻⁹) / (3 × 10⁻⁹) = 1.33
+
+**Step 3 — convert to dB.**
+SIR (dB) = 10 × log₁₀(1.33) ≈ 10 × 0.124 ≈ **1.25 dB**
+
+This is deliberately a weak-SIR example: 1.25 dB is far below a typical acceptable threshold (commonly cited around 18 dB for analog voice), illustrating the edge-of-cell, worst-case condition planners must guard against — either by increasing cluster size N (spacing co-channel cells farther apart) or via other techniques covered later (sectorization, power control).
+
+## Cluster size vs SIR vs capacity — the tradeoff
+
+Cluster size N is the single dial that most directly trades capacity against interference: shrinking N packs more channels into each cell (higher capacity per cell) and packs co-channel cells physically closer together (worse SIR), while growing N does the reverse.
+
+| Cluster size (N) | Channels per cell (C/N) | Spacing between co-channel cells | Typical SIR | System capacity |
+|---|---|---|---|---|
+| Small (e.g., N = 3) | High (larger share of C) | Small — co-channel cells close together | Lower — more co-channel interference | Higher — more reused channels per unit area |
+| Medium (e.g., N = 7, classic case) | Moderate | Moderate | Moderate — the usual design compromise | Moderate |
+| Large (e.g., N = 12) | Low (smaller share of C) | Large — co-channel cells far apart | Higher — less co-channel interference | Lower — fewer reused channels per unit area |
+
+This table is the entire cluster-size design problem in miniature: a planner cannot maximize capacity and call quality (SIR) simultaneously by adjusting N alone — pushing N down raises capacity but degrades SIR, and pushing N up protects SIR but sacrifices capacity. This is exactly why cellular capacity-expansion techniques (cell splitting, sectorization, power control — covered in the next chapter) exist: they improve capacity *without* simply shrinking N.
+
+## Real-life example
+
+Picture a mobile operator planning coverage for Dhaka using a classic N = 7 cluster layout. A subscriber near the edge of one cell, farthest from her own serving base station and closest to the six nearest co-channel cells reusing her frequency group, experiences the network's worst-case SIR — the weak-signal, high-interference condition modeled in the worked example above. If the operator wants to serve more subscribers per cell (say, ahead of a traffic surge during a large public event), simply shrinking the cluster size to N = 3 would hand every cell a larger share of the spectrum — but it would also pull every co-channel cell closer together, dragging SIR down at exactly the cell edges where it is already weakest, likely below the acceptable threshold. This is precisely why real operators reach instead for cell splitting (adding more, smaller cells with lower-power base stations) or sectorization (directional antennas that reduce how much interference a cell sends toward its co-channel neighbors) — techniques that grow capacity while limiting the SIR damage that shrinking N would cause.
+
+## Key points
+
+<KeyPoints>
+- Infrastructure-based (star) topology routes all traffic through a central base station/AP; ad hoc (mesh) topology has devices relay directly through each other with no fixed center.
+- Cellular systems tile a coverage area into many small cells instead of using one giant tower, because reusing frequencies across cells scales capacity with the number of cells, not just the amount of licensed spectrum.
+- A cell is one base station's coverage area; hexagons are the idealized planning shape because they tile without gaps and approximate roughly circular real coverage.
+- Cluster size N = number of cells that together use the entire channel set exactly once, with the pattern repeating to tile the whole area; frequency reuse factor = 1/N.
+- N = 7 is the classic teaching cluster size, satisfying N = i² + ij + j².
+- Co-channel interference is interference from other cells reusing the same frequency; it is the direct cost of frequency reuse and grows worse as N shrinks.
+- SIR = desired signal power ÷ total co-channel interference power (commonly approximated using the six nearest first-tier co-channel cells); it is distinct from SNR, which compares against noise, not other cells' signals.
+- Smaller N → more capacity per cell but worse SIR; larger N → less capacity per cell but better SIR — the core cluster-size design tradeoff.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Confusing SIR with SNR — SIR compares the wanted signal against interference from other co-channel cells; SNR compares it against thermal/receiver noise. They are different quantities with different causes.
+- Assuming real cells are actually hexagonal — hexagons are only the idealized planning model; real coverage areas are irregular, shaped by terrain and obstacles.
+- Believing smaller cluster size (N) is always better because it raises capacity — it also worsens SIR by placing co-channel cells closer together; the choice is a tradeoff, not a one-directional improvement.
+- Forgetting to sum interference from *all* nearby co-channel cells (typically approximated as the six nearest in a hexagonal layout) and instead computing SIR against only one interferer.
+- Mixing up linear ratios and dB when computing SIR — always convert the final linear ratio to dB with 10·log₁₀(), and never average dB values directly when summing interference power (interference powers must be summed in linear watts first).
+- Treating frequency reuse factor (1/N) and cluster size (N) as the same number rather than reciprocals of each other.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Infrastructure-based = star, central base station; ad hoc = mesh, peer-to-peer relaying, no fixed center.
+- Cellular concept: many small cells + frequency reuse scales capacity with cell count, unlike one giant tower.
+- Cell = one base station's coverage area (idealized as a hexagon). Cluster size N = cells needed to use the whole channel set once before repeating. Frequency reuse factor = 1/N.
+- N = 7 is the classic case (N = i² + ij + j²).
+- Co-channel interference = interference from other cells reusing the same frequency — the cost of reuse.
+- SIR = desired signal power ÷ total co-channel interference power; convert to dB via 10·log₁₀(); typically approximated using the 6 nearest co-channel cells.
+- Worked example: S = 4×10⁻⁹ W, six interferers of 5×10⁻¹⁰ W each → I_total = 3×10⁻⁹ W → SIR ≈ 1.33 (linear) ≈ 1.25 dB (a deliberately weak, cell-edge example).
+- Smaller N = more capacity, worse SIR; larger N = less capacity, better SIR.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No official past paper for this subject is available locally yet, so this section — and the practice question below — is guidance on the pattern to expect from the syllabus outline, not a transcribed exam question. Based on the outline's "Wireless Network Topologies, Cellular Topology, Cell fundamentals, Signal to Interference Ratio," expect: (1) a compare/contrast question on infrastructure vs ad hoc topologies; (2) a "why hexagonal cells and frequency reuse" conceptual question, possibly wanting the N = 7 cluster diagram reproduced or labeled; (3) a numerical SIR calculation very similar in structure to the worked example above — practice converting the final linear ratio to dB confidently, since that step is where marks are most often lost.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) Define cluster size and frequency reuse, and explain why a smaller cluster size increases capacity but reduces SIR. (4)
+(b) A mobile receives a desired signal of 6 × 10⁻⁹ W. It experiences co-channel interference from six equal-strength interfering cells, each contributing 4 × 10⁻¹⁰ W. Calculate the SIR in dB. (4)
+
+**Answer sketch:** (a) Cluster size N is the number of cells that together use the full available channel set exactly once before the pattern repeats; frequency reuse factor is 1/N. A smaller N gives each cell a larger share of the channel set (C/N), raising capacity, but also places co-channel cells (which reuse the same frequency) closer together, increasing co-channel interference and lowering SIR — a direct tradeoff.
+(b) I_total = 6 × 4×10⁻¹⁰ = 2.4×10⁻⁹ W. SIR (linear) = 6×10⁻⁹ / 2.4×10⁻⁹ = 2.5. SIR (dB) = 10·log₁₀(2.5) ≈ 3.98 dB.
+</QuestionCard>

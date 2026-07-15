@@ -1,0 +1,176 @@
+---
+title: Wireless Medium Access Techniques
+slug: wireless-medium-access
+order: 3
+description: How a shared, error-prone wireless channel is divided among many users — fixed-assignment access (FDMA, TDMA, CDMA) for voice, random access (ALOHA, CSMA) for data, and how real systems blend the two.
+objectives:
+  - Explain why a shared wireless medium needs a formal access-control strategy, unlike a dedicated wired link
+  - Compare fixed-assignment (channelized) access and random access on delay, efficiency, and suitability for voice vs data
+  - Describe how FDMA, TDMA, and CDMA each divide the shared radio resource among users
+  - Explain how pure ALOHA and slotted ALOHA work, why collisions happen, and why slotting roughly doubles throughput
+  - Describe how CSMA reduces collisions compared to ALOHA, and why it still cannot eliminate them in a wireless setting
+  - Explain the challenge of carrying voice and data on one wireless system, and how reservation-based hybrid schemes like PRMA address it
+prerequisites:
+  - Air Interface Design and Radio Propagation
+tags: [medium-access-control, fdma, tdma, cdma, aloha, csma, prma, multiple-access, channelization]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+---
+
+A wired telephone line or an Ethernet cable is, from the point of view of one conversation, essentially private — two endpoints share a dedicated physical path and nobody else can accidentally talk over them. Radio spectrum is nothing like that: every device within range shares the same physical medium, and if two of them transmit on the same frequency at the same time, both signals arrive at the receiver mixed together and unreadable. Deciding *who gets to transmit, when, and how* is the job of medium access control (MAC), and it is one of the most exam-heavy topics in this course because the same handful of ideas — FDMA, TDMA, CDMA, ALOHA, CSMA — reappear later inside GSM, CDMA cellular systems, and Wi-Fi.
+
+## In simple terms
+
+Think of the wireless channel as a single meeting room with one microphone. If everyone is allowed to grab the microphone whenever they feel like talking, two people will sometimes start at the same instant and neither will be understood — a *collision*; systems that work this way are called random access. The alternative is a strict chairperson: assign each speaker a fixed turn, a fixed time slot, or a fixed "channel" (parallel side-conversations that never interfere, each using a different, mutually unintelligible code) so nobody ever has to guess when it is safe to talk. That is fixed-assignment (channelized) access. Voice calls need the chairperson approach because a stalled, colliding conversation is what you *hear* as a dropped or garbled call; bursty data traffic can tolerate the occasional collision-and-retry, so the free-for-all approach is often cheaper for it. <Bn>ওয়্যারলেস চ্যানেল একটামাত্র মাইক্রোফোনের মতো — সবাই একসাথে ব্যবহার করতে চাইলে সংঘর্ষ (collision) হয়। ভয়েস কলের জন্য নির্দিষ্ট পালা (fixed assignment) দরকার, কিন্তু ডেটার জন্য random access প্রায়ই বেশি কার্যকর।</Bn>
+
+## Why the shared medium needs an access strategy
+
+Three properties of the radio channel force this problem into the open:
+
+- **Broadcast nature.** A transmission radiates outward rather than traveling down a dedicated wire; any receiver tuned to that frequency and within range hears it, wanted or not.
+- **Collision-prone reception.** When two signals overlap in time and frequency at a receiver, it generally cannot separate them; both frames are usually lost.
+- **Scarce, regulated spectrum.** Unlike a wired network, where adding capacity often means running another cable, radio spectrum is a fixed, licensed, shared resource that cannot simply be expanded on demand.
+
+<Definition term="Medium Access Control (MAC)">Medium access control is the set of rules that decide which of several users sharing a common wireless channel is allowed to transmit at a given time and frequency, so as to avoid or manage collisions between simultaneous transmissions.</Definition>
+
+## Two broad families: fixed assignment vs random access
+
+<Definition term="FDMA">Frequency Division Multiple Access (FDMA) is a fixed-assignment access technique that divides the available spectrum into narrow, non-overlapping frequency channels and permanently (for the call's duration) assigns one channel to one user, so simultaneous users never interfere because each occupies a different slice of frequency.</Definition>
+
+<Definition term="TDMA">Time Division Multiple Access (TDMA) is a fixed-assignment access technique that divides time into repeating frames, each frame split into short time slots, and assigns one or more slots to each user; all users can share the same frequency channel because each transmits only during its own slot.</Definition>
+
+<Definition term="CDMA">Code Division Multiple Access (CDMA) is an access technique in which every user transmits simultaneously over the same frequency band and time, but each user's signal is spread using a unique, (near-)orthogonal code; the receiver uses the matching code to extract the desired signal from what looks, to any other code, like background noise.</Definition>
+
+The high-level split that this chapter is built around:
+
+| Aspect | Fixed assignment (channelized) | Random access |
+|---|---|---|
+| Resource allocation | Dedicated slice reserved in advance (frequency, time, or code) | No dedicated reservation; user transmits whenever it has data |
+| Typical use | Voice — needs low, predictable, constant delay | Data — bursty; can tolerate variable delay and retransmission |
+| Collisions | Designed out by construction, if allocation is correct | Possible by design; handled by retransmission |
+| Efficiency when traffic is steady/continuous | High — resource is fully used by the assigned owner | Can be poor — a dedicated slot for a mostly-silent user is wasted |
+| Efficiency when traffic is bursty/sporadic | Low — reserved capacity sits idle between bursts | Can be high — unused capacity is available to anyone with data |
+| Examples | FDMA, TDMA, CDMA | Pure ALOHA, slotted ALOHA, CSMA and its variants |
+
+Neither family is universally "better" — the right choice depends entirely on the traffic pattern, which is precisely why real systems (covered later in this chapter) often combine both.
+
+## Fixed assignment access for voice networks
+
+Voice calls most clearly justify fixed assignment: a call is a long-lived, continuous stream needing a steady trickle of bits with strictly bounded delay — a burst of extra delay is heard by the listener as a stutter or dropout. Reserving a dedicated resource in advance for the whole call removes any risk of collision or unpredictable delay.
+
+<Mermaid caption="How FDMA, TDMA, and CDMA each divide the same shared radio resource among four users (U1–U4). FDMA splits the frequency axis into non-overlapping bands; TDMA splits the time axis into repeating slots on one shared frequency; CDMA lets all users share the same time and frequency simultaneously, separated instead by orthogonal spreading codes." chart={`flowchart TB
+  subgraph FDMA["FDMA — split by frequency"]
+    direction TB
+    F1["U1: f1 band"]
+    F2["U2: f2 band"]
+    F3["U3: f3 band"]
+    F4["U4: f4 band"]
+  end
+
+  subgraph TDMA["TDMA — split by time (one shared frequency)"]
+    direction LR
+    T1["Slot 1: U1"] --> T2["Slot 2: U2"] --> T3["Slot 3: U3"] --> T4["Slot 4: U4"] --> T1r["Slot 1: U1 (next frame)"]
+  end
+
+  subgraph CDMA["CDMA — split by orthogonal code (same time + frequency)"]
+    direction TB
+    C1["U1 with code C1"]
+    C2["U2 with code C2"]
+    C3["U3 with code C3"]
+    C4["U4 with code C4"]
+    Air["Shared air interface\n(all codes overlap in time and frequency)"]
+    C1 --> Air
+    C2 --> Air
+    C3 --> Air
+    C4 --> Air
+  end`} />
+
+**FDMA** is conceptually the simplest: the available band is sliced into channels perhaps 25–30 kHz wide (as in analog cellular systems), and a user is assigned one channel for the call. A simple bandpass filter at the receiver isolates the wanted signal. The cost is that guard bands must separate adjacent channels to prevent leakage, wasting some spectrum, and a channel assigned to one caller is completely idle whenever that caller is silent — which, in ordinary conversation, is a surprisingly large fraction of the time.
+
+**TDMA** instead lets several users share one frequency channel by taking turns in time. A repeating frame is divided into slots; each user transmits a short burst only during its own slot and stays silent otherwise. Because slots share one frequency, TDMA needs precise synchronization and guard time between slots to absorb propagation-delay differences between users — but it needs no frequency guard bands the way FDMA does, and multiple slots can be assigned per user for higher data rates. TDMA is normally combined with FDMA in practice (a handful of wide FDMA carriers, each further divided into TDMA slots) — GSM is the classic example, covered in a later chapter.
+
+**CDMA** takes a fundamentally different approach: instead of separating users in frequency or time, it separates them mathematically. Each user's narrowband signal is multiplied by a unique spreading code before transmission, spreading it across a much wider bandwidth; at the receiver, correlating the received composite signal with the *same* code recovers the original signal, while every other user's signal — spread with a different, near-orthogonal code — remains spread out and looks like low-level noise. All users occupy the same frequency at the same time, so CDMA needs no frequency planning between neighboring cells, at the cost of tight power control (a nearby loud transmitter can drown out a distant weak one — the near-far problem) and more complex receivers.
+
+## Random access for data networks
+
+Data traffic — a web request, a short email, a sensor reading — is fundamentally different from a voice call: short, bursty, and unpredictable in arrival time. Reserving a permanent FDMA channel or TDMA slot for every device that *might* occasionally send a short burst would waste enormous capacity, since the reservation sits idle nearly all the time. Random access schemes solve this by letting any user transmit whenever it has data, accepting that collisions will sometimes happen, and recovering via retransmission rather than avoiding collisions by pre-allocation.
+
+<Definition term="ALOHA">ALOHA is a random access protocol, developed at the University of Hawaii, in which a station transmits a frame the instant it has data ready, with no coordination with other stations; if two transmissions overlap in time at the receiver, both are corrupted (a collision), and each sender independently retransmits after a random backoff.</Definition>
+
+**Pure ALOHA — how it fails.** Imagine two stations, A and B, sharing one channel with no coordination at all. Station A starts sending a frame at time *t*. Station B, unaware A is transmitting, starts its own frame at *t* + 0.3 frame-times, overlapping A's frame. Both frames arrive garbled and neither is decodable; each sender notices (via a missing acknowledgment) and retries after an independent random backoff — the randomness is essential, since retrying after the same fixed delay would just collide again, forever. The vulnerable period for any one frame in pure ALOHA is *twice* the frame transmission time: a collision occurs if any other station starts transmitting anywhere from one frame-time before to one frame-time after the frame in question begins.
+
+This wide vulnerable period caps pure ALOHA's maximum throughput at only about **18%** of the channel's raw capacity (S = G·e^(−2G), maximized at G = 0.5, giving S ≈ 1/(2e) ≈ 0.184) — even under the best offered load, over four-fifths of capacity is lost to collisions and idle time.
+
+**Slotted ALOHA — why it roughly doubles throughput.** A simple fix divides time into discrete slots exactly one frame-time long, and requires every station to start transmitting only at a slot boundary (needing loose synchronization, nothing as tight as TDMA). This halves the vulnerable period: two frames can now only collide if sent in the *same* slot, not merely overlapping arbitrarily. The same analysis with the halved vulnerable window gives maximum throughput S = G·e^(−G), maximized at G = 1, giving S ≈ 1/e ≈ **37%** — almost exactly double pure ALOHA's peak, for the modest cost of synchronizing to slot boundaries.
+
+<Definition term="CSMA">Carrier Sense Multiple Access (CSMA) is a random access protocol in which a station listens to (senses) the channel before transmitting, and only transmits if the channel is sensed idle, reducing — but in a wireless setting not eliminating — the chance of collision compared with ALOHA, which transmits without checking the channel at all.</Definition>
+
+**CSMA** improves on ALOHA with one added step: listen before you talk. If the channel is sensed busy, the station defers (persistence strategies vary — 1-persistent transmits the instant the channel frees up, non-persistent waits a random time before rechecking, p-persistent transmits with probability *p* once free). Because most stations now avoid starting on top of an obviously ongoing transmission, CSMA achieves noticeably higher throughput than plain ALOHA. Crucially, though, CSMA cannot fully solve collisions in a *wireless* setting: propagation delay means a station can sense the channel idle and start transmitting just before another station's ongoing transmission physically reaches it, and the well-known **hidden terminal problem** — two stations out of range of each other but both in range of a common receiver — means a station can sense "idle" and transmit while a hidden station is already sending, because it simply cannot hear it. These wireless-specific weaknesses are why Wi-Fi's actual protocol adds collision-avoidance handshaking on top of basic CSMA rather than relying on carrier sensing alone.
+
+## Integration of voice and data traffic
+
+A single modern wireless system rarely carries only voice or only data — it must carry both, and the two have almost opposite requirements. Voice needs a small number of bits delivered with **low, constant** delay and very little jitter, though idle time during silence is simply wasted, not harmful. Data can tolerate **variable, sometimes long** delay and bursty arrival, but wants high aggregate throughput and no system permanently reserving capacity for traffic that mostly isn't there.
+
+Serving both with a single, unmodified access scheme runs into trouble at either extreme: a purely fixed-assignment system wastes capacity holding channels open for silent voice users and idle data users, while a purely random-access system cannot bound the delay a voice call experiences under heavy contention, which real-time conversation cannot tolerate.
+
+The common answer is a **reservation-based hybrid** scheme: stations contend for access using a random-access mechanism only to *request* a reservation, and once granted, transmit their actual traffic in a reserved, collision-free slot for as long as they need it — combining random access's efficiency for sporadic requests with fixed assignment's predictability for the traffic that actually needs it.
+
+**Packet Reservation Multiple Access (PRMA)** is the classic teaching example of this hybrid idea. PRMA organizes time into TDMA-style frames of fixed slots. Any slot is, at any moment, either "available" (open to contention) or "reserved" (owned by one station for consecutive frames). A station with a new voice talkspurt or a data packet contends for an available slot using slotted-ALOHA-style random access; if its transmission succeeds without collision, the base station acknowledges it and the station keeps that same slot position reserved in every subsequent frame for as long as it has traffic to send, with no further contention needed. When the traffic ends, it releases the slot back to "available" for others. Voice is effectively given priority in claiming and holding reservations, since a dropped or delayed voice packet is far more noticeable than a delayed data packet, while data opportunistically uses whatever slots voice leaves unreserved — near-fixed-assignment predictability for active voice, statistical-multiplexing efficiency for everything else.
+
+## Real-life example
+
+Consider a small campus wireless deployment in Dhaka carrying both an internal voice-over-radio dispatch channel for campus security and a burst of student devices doing ordinary data traffic over the same shared spectrum. If the operator naively gave every security radio a permanently reserved TDMA slot and let every student device contend freely, two problems would appear quickly: slots reserved for radios silent for long stretches of a shift waste capacity that busy data users could have used, while a surge of simultaneous data contention (say, at the start of a lecture, when many devices reconnect at once) could, in a poorly designed pure-CSMA network, delay an urgent security transmission unacceptably. A PRMA-style scheme resolves both: the security radio's talkspurt claims a reserved slot only while actively speaking, freeing it immediately after, while student data packets fill remaining available slots via contention, backing off under load exactly as slotted ALOHA predicts — giving voice its low, dependable delay without permanently sacrificing capacity that data could otherwise use.
+
+## Key points
+
+<KeyPoints>
+- A shared wireless medium needs a MAC strategy because transmissions broadcast, collide when overlapping, and spectrum is a fixed, regulated resource — unlike a dedicated wired link.
+- Fixed assignment (FDMA, TDMA, CDMA) reserves a dedicated slice of frequency, time, or code in advance; it suits voice, which needs low, constant delay, but wastes capacity on idle or bursty users.
+- FDMA splits the frequency axis into channels; TDMA splits the time axis into slots on a shared frequency; CDMA lets all users share time and frequency, separated by orthogonal spreading codes.
+- Random access (ALOHA, CSMA) lets any station transmit when it has data, accepting collisions and recovering via retransmission; it suits bursty data traffic better than fixed assignment.
+- Pure ALOHA's vulnerable period is two frame-times, capping maximum throughput at about 18% (S = G·e^(−2G), max at G = 0.5).
+- Slotted ALOHA halves the vulnerable period to one frame-time by forcing transmissions to start only at slot boundaries, roughly doubling maximum throughput to about 37% (S = G·e^(−G), max at G = 1).
+- CSMA adds "listen before talk" to reduce collisions versus ALOHA, but propagation delay and the hidden terminal problem mean it cannot eliminate collisions in a wireless setting.
+- Voice needs low, constant delay; data can tolerate burstiness — carrying both on one system typically requires a reservation-based hybrid scheme.
+- PRMA is a classic hybrid example: stations contend (slotted-ALOHA style) for a TDMA slot, then hold that slot reserved, contention-free, for as long as their traffic (e.g., a voice talkspurt) continues.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Saying FDMA, TDMA, and CDMA are interchangeable ways of doing "the same thing" — they divide fundamentally different resources (frequency, time, code) and are frequently combined, not substituted for each other.
+- Forgetting that pure ALOHA's vulnerable period is *two* frame-times, not one — this is exactly why its peak throughput (≈18%) is half of slotted ALOHA's (≈37%), not merely "somewhat lower."
+- Assuming CSMA fully prevents collisions in wireless networks the way "listen before talk" suggests it should — the hidden terminal problem and propagation delay mean collisions still occur.
+- Treating random access as strictly "worse" than fixed assignment — each is better suited to a different traffic pattern (bursty vs continuous), which is the entire reason hybrid schemes like PRMA exist.
+- Describing PRMA as purely fixed-assignment or purely random access — it is specifically a hybrid: contention (random access) to acquire a slot, then a hold on that slot (fixed assignment) while traffic continues.
+- Mixing up G (offered load) and S (throughput) in the ALOHA formulas, or forgetting that maximum throughput occurs at a specific G (0.5 for pure ALOHA, 1 for slotted ALOHA), not as G grows without bound.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- MAC is needed because wireless is broadcast, collision-prone, and spectrum-limited.
+- Fixed assignment = FDMA (frequency split), TDMA (time split), CDMA (code split) — good for voice (continuous, delay-sensitive).
+- Random access = ALOHA, CSMA — good for data (bursty, delay-tolerant); works by accepting collisions and retransmitting.
+- Pure ALOHA: vulnerable period = 2 frame-times; max throughput ≈ 18% at G = 0.5.
+- Slotted ALOHA: vulnerable period = 1 frame-time; max throughput ≈ 37% at G = 1 — roughly double pure ALOHA.
+- CSMA: sense before transmit; reduces but does not eliminate collisions (propagation delay, hidden terminal problem).
+- Voice needs low/constant delay; data tolerates burstiness — combined systems typically use reservation-based hybrids.
+- PRMA: contend (slotted-ALOHA style) to claim a TDMA slot, hold it reserved while traffic continues, release it when done.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No official past paper for this subject is available locally yet, so this section — and the practice question below — is guidance on the expected pattern, not a transcribed exam question. Based on the outline's "Fixed Assignment Access for Voice Networks, Random Access for Data Networks, Integration of Voice and Data traffic," expect: (1) a definition/compare question on FDMA vs TDMA vs CDMA, likely wanting the diagram-style explanation of how each divides the resource; (2) a question on ALOHA throughput, specifically why slotted ALOHA doubles pure ALOHA's maximum throughput — know both formulas and the vulnerable-period reasoning, not just the two percentages; (3) a short-answer question on why voice and data need different access strategies and how a scheme like PRMA reconciles them.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) Explain, with reference to the vulnerable period, why slotted ALOHA achieves roughly double the maximum throughput of pure ALOHA. (4)
+(b) A wireless system must carry both voice calls and bursty data traffic. Explain why neither a pure fixed-assignment scheme nor a pure random-access scheme is ideal for this mix, and describe how PRMA addresses the problem. (4)
+
+**Answer sketch:** (a) Pure ALOHA's vulnerable period is two frame-times, giving S = G·e^(−2G) ≈ 18% at G = 0.5. Slotting confines collisions to same-slot transmissions only, halving the vulnerable period to one frame-time and giving S = G·e^(−G) ≈ 37% at G = 1 — roughly double. (b) Pure fixed assignment wastes capacity on silent voice users or occasional data senders; pure random access cannot bound voice delay under contention. PRMA lets stations contend for a TDMA slot, then hold it reserved, contention-free, while traffic continues, releasing it afterward — combining random access's efficiency for requests with fixed assignment's predictability for ongoing traffic.
+</QuestionCard>

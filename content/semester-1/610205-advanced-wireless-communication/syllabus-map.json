@@ -1,0 +1,10 @@
+[
+  { "topic": "Wireless Medium: Air Interface Design, Radio Propagation Mechanism, Path-loss Modeling and Signal Coverage", "chapters": ["air-interface-and-propagation"] },
+  { "topic": "Effect of Multipath and Doppler, Channel Measurement and Modelling, Simulation of Radio Channel", "chapters": ["multipath-doppler-and-channel-modeling"] },
+  { "topic": "Wireless Medium Access: Fixed Assignment Access for Voice Networks, Random Access for Data Networks, Integration of Voice and Data Traffic", "chapters": ["wireless-medium-access"] },
+  { "topic": "Wireless Network Topologies, Cellular Topology, Cell Fundamentals, Signal to Interference Ratio", "chapters": ["wireless-topologies-and-cellular-fundamentals"] },
+  { "topic": "Capacity Expansion, Mobility Management, Resources and Power Management, Security in Wireless Networks", "chapters": ["capacity-mobility-and-security"] },
+  { "topic": "Wireless WAN: GSM and TDMA Technology, Mobile Environment, CDMA Technology, IS95, IMT2000, Mobile Data Networks, CDPD Networks, GPRS, Mobile Application Protocol", "chapters": ["gsm-cdma-and-mobile-wan"] },
+  { "topic": "Wireless LANs and HiperLANs: Introduction to Wireless LANs, IEEE 802.11, WPAN IEEE 802.15, Mobile Ad Hoc Networks (MANET)", "chapters": ["wireless-lan-and-manet"] },
+  { "topic": "IEEE 802.16 (WiMAX), IEEE 802.21 (MIH), IEEE 802.15.7 (Visible Light Communication), IEEE 802.15.3c, WiMedia, Wireless Home Networking, Bluetooth Technology", "chapters": ["wimax-and-emerging-wireless-standards"] }
+]
