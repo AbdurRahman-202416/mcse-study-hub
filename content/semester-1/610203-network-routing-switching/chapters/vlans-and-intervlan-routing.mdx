@@ -1,0 +1,303 @@
+---
+title: VLANs and Inter-VLAN Routing
+slug: vlans-and-intervlan-routing
+order: 10
+description: How a single switch is carved into multiple logical broadcast domains with VLANs, how 802.1Q trunking carries several VLANs over one link, and the two ways to route between VLANs — router-on-a-stick and Layer 3 switching with SVIs.
+objectives:
+  - Explain why a switched network needs VLANs — broadcast domain control, security, and flexibility
+  - Differentiate an access port from a trunk port and state what each carries
+  - Describe 802.1Q frame tagging and identify the fields it adds to an Ethernet frame
+  - Configure VLANs, assign access ports, and configure a trunk port on a Cisco switch
+  - Configure router-on-a-stick using subinterfaces to route between VLANs
+  - Contrast router-on-a-stick with Layer 3 switching using SVIs, and state what VTP does
+prerequisites:
+  - Layer 2 Switching
+tags: [vlan, trunk, 802.1q, frame-tagging, router-on-a-stick, svi, inter-vlan-routing, vtp, dtp]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 11 (VLANs and InterVLAN Routing)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+---
+
+The previous chapter showed a switch learning MAC addresses and blocking loops with STP, but it treated the whole switch as one single network. In real networks that is almost never true — a switch on an office floor typically serves Sales, Accounts, and IT at the same time, and those groups should not see each other's broadcast traffic or be able to freely reach each other's hosts. VLANs solve exactly this problem, and because splitting a network into VLANs also splits it into separate subnets, inter-VLAN routing becomes the very next question this chapter has to answer. Both halves are core, heavily configured exam topics.
+
+## In simple terms
+
+Imagine one large open-plan office (one switch, one broadcast domain) where anyone shouting an announcement is heard by everybody, regardless of which department they actually work for. A VLAN is like building internal partition walls without physically moving any desks — Sales hears only Sales announcements, Accounts hears only Accounts announcements, even though everyone is still plugged into the exact same physical switch. A trunk link is the shared corridor between two buildings that carries conversations for *every* department at once, each labeled so the receiving building's receptionist knows which department each conversation belongs to — that label is 802.1Q tagging. And because the partition walls are real (VLANs are separate subnets), someone in Sales who needs to reach someone in Accounts still needs to leave through a door and go through a router — that is inter-VLAN routing. <Bn>VLAN হলো একই সুইচকে ভার্চুয়ালি একাধিক আলাদা নেটওয়ার্কে ভাগ করে ফেলা — প্রতিটি VLAN নিজের মতো একটি আলাদা ব্রডকাস্ট ডোমেইন ও সাবনেট, আর দুই VLAN-এর মধ্যে কথা বলতে হলে একটি রাউটার বা Layer 3 সুইচ প্রয়োজন।</Bn>
+
+## Why segment a switch into VLANs
+
+<Definition term="VLAN">A VLAN (virtual local area network) is a logical grouping of switch ports that behaves as its own separate broadcast domain and its own subnet, regardless of the physical layout of the switch or switches involved. Hosts in different VLANs cannot exchange traffic unless a Layer 3 device routes between them.</Definition>
+
+Without VLANs, every port on a switch — and every port on every switch cabled to it — sits in one flat broadcast domain: a single ARP request, a single DHCP discover, or any other broadcast frame is flooded out every port except the one it arrived on, no matter how unrelated the receiving hosts are to that broadcast. As a network grows past a handful of hosts, this flat design creates three concrete problems that VLANs were built to solve:
+
+- **Broadcast domain size.** More hosts sharing one broadcast domain means more broadcast traffic every device has to process, whether it needs the information or not. VLANs shrink each broadcast domain to just the hosts that actually belong together.
+- **Security.** In a flat network, any device plugged into any port can see broadcast traffic from, and in many cases attempt to reach, every other device on the switch. VLANs let an administrator isolate a sensitive group (say, a finance team) onto its own broadcast domain so that plugging a laptop into an unrelated port cannot casually reach it.
+- **Flexibility.** VLAN membership is a logical property of a port, not a physical one. Users can be grouped by function or department instead of by which cable happens to reach their desk, and moving a user to a different logical group is a one-line configuration change rather than a re-cabling job.
+
+<Mermaid caption="Before VLANs, one switch is one broadcast domain — Host A's broadcast reaches every host regardless of department. After creating three VLANs on the same physical switch, that same broadcast is contained inside Sales only; Admin and IT never see it." chart={`flowchart LR
+  subgraph Before["Before: one flat broadcast domain"]
+    direction TB
+    A1["Host A (Sales)"] -.broadcast reaches all.-> S1["Switch"]
+    S1 -.-> B1["Host B (Admin)"]
+    S1 -.-> C1["Host C (IT)"]
+  end
+  subgraph After["After: three VLANs, same physical switch"]
+    direction TB
+    A2["Host A — VLAN 10 (Sales)"] -->|"broadcast stays inside VLAN 10"| S2["Switch\n(VLAN 10, 20, 30 configured)"]
+    S2 -.blocked.-x B2["Host B — VLAN 20 (Admin)"]
+    S2 -.blocked.-x C2["Host C — VLAN 30 (IT)"]
+  end`} />
+
+This is the single most important idea in the chapter: creating VLANs does not add any new hardware and does not move a single cable — it is purely a configuration change on the switch, yet it produces the same isolation as if each department had bought its own separate switch.
+
+## Access ports vs trunk ports
+
+A switch port can be configured as exactly one of two types — never both at once:
+
+- **Access port** — belongs to and carries traffic for exactly one VLAN. Frames sent and received on an access port carry no VLAN tag at all; the switch simply assumes any frame arriving on that port belongs to whatever VLAN the port is assigned to, and strips any VLAN information before the frame ever reaches the connected device. Almost every end-host (PC, printer, phone) connects through an access port.
+- **Trunk port** — carries the traffic of multiple VLANs over a single physical link, distinguishing which frame belongs to which VLAN with a tag added to the frame. Trunk ports connect switches to other switches, a switch to a router doing inter-VLAN routing, or occasionally a switch to a server that needs to be a member of more than one VLAN at once.
+
+<Definition term="Trunk Port">A trunk port is a switch interface configured to carry the tagged traffic of multiple VLANs — from 1 to 4,094 of them — over a single physical link, most commonly between two switches or between a switch and a router performing inter-VLAN routing.</Definition>
+
+Without trunking, connecting two switches that both run several VLANs would need one separate cable — and one separate access port — per VLAN. A trunk link replaces that whole bundle of cables with a single link that both switches understand to be carrying every VLAN's traffic at once, each frame correctly labeled.
+
+## 802.1Q trunking — frame tagging
+
+A trunk port needs some way to tell every frame apart by VLAN as it crosses the link, since a plain Ethernet frame carries no such information. This is called frame tagging, and the IEEE standard that does it is **802.1Q**.
+
+<Definition term="802.1Q Tagging">IEEE 802.1Q is the standard trunking method that inserts a 4-byte tag into an Ethernet frame, immediately after the source MAC address, carrying a 12-bit VLAN ID field that identifies which VLAN the frame belongs to. The tag is added only while the frame travels across a trunk link and is stripped off again before the frame is delivered out an access port.</Definition>
+
+<Figure caption="An 802.1Q-tagged Ethernet frame: the 4-byte tag is inserted between the Source MAC address and the Type/Length field, adding a 12-bit VLAN ID that identifies which VLAN the frame belongs to as it crosses a trunk link.">
+<svg viewBox="0 0 1000 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an 802.1Q tagged Ethernet frame showing Destination MAC, Source MAC, an inserted 4-byte 802.1Q tag containing a 12-bit VLAN ID, Type/Length, Data, and Frame Check Sequence fields">
+  <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">802.1Q-tagged Ethernet frame</text>
+
+  <text x="90" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Destination MAC</text>
+  <text x="255" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Source MAC</text>
+  <text x="430" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">802.1Q Tag</text>
+  <text x="590" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Type/Length</text>
+  <text x="770" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Data</text>
+  <text x="925" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">FCS</text>
+
+  <rect x="20" y="70" width="140" height="80" fill="#2563eb" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="160" y="70" width="140" height="80" fill="#7c3aed" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="300" y="70" width="180" height="80" fill="#dc2626" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="480" y="70" width="140" height="80" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="620" y="70" width="300" height="80" fill="#d97706" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="920" y="70" width="60" height="80" fill="#64748b" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="90" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">dest.</text>
+  <text x="230" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">src.</text>
+  <text x="390" y="108" textAnchor="middle" fontSize="10" fill="#ffffff">TPID + TCI</text>
+  <text x="390" y="122" textAnchor="middle" fontSize="10" fill="#ffffff">(12-bit VLAN ID)</text>
+  <text x="550" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">type</text>
+  <text x="770" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">IP packet</text>
+
+  <text x="90" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="230" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="390" y="168" textAnchor="middle" fontSize="11" fill="currentColor">4 bytes (new)</text>
+  <text x="550" y="168" textAnchor="middle" fontSize="11" fill="currentColor">2 bytes</text>
+  <text x="770" y="168" textAnchor="middle" fontSize="11" fill="currentColor">46–1500 bytes</text>
+  <text x="950" y="168" textAnchor="middle" fontSize="11" fill="currentColor">4B</text>
+
+  <text x="390" y="200" textAnchor="middle" fontSize="11" fill="currentColor">CRC/FCS must be recalculated once the tag is inserted</text>
+</svg>
+</Figure>
+
+Two details from this diagram are the exam's favorite trap: first, the 12-bit VLAN ID field can theoretically number 2¹² = 4,096 VLANs, but 0 and 4,095 are reserved, leaving 4,094 usable VLAN IDs. Second, tagging exists purely for the trunk link's benefit — a switch strips the tag off completely before forwarding a frame out an access port, so the receiving PC's network card never sees or needs to understand 802.1Q at all.
+
+One VLAN on every trunk is treated specially: the **native VLAN** (VLAN 1 by default) is the one VLAN whose traffic crosses a trunk link *untagged*. Any frame that arrives on a trunk with no tag at all is assumed to belong to the native VLAN. Both ends of a trunk must agree on which VLAN is native — a mismatch does not usually break connectivity outright, but it does generate a `NATIVE_VLAN_MISMATCH` warning and, for security reasons, changing the native VLAN away from VLAN 1 is common practice in production networks.
+
+Cisco switches also support an older, Cisco-proprietary tagging method called **ISL (Inter-Switch Link)**, which fully encapsulates the frame with its own header rather than inserting a field into it. ISL only works between Cisco devices and has been steadily phased out; 802.1Q is now the default and, on most modern switch models, the only trunking method available, and it is the one worth knowing well for the exam.
+
+## Configuring VLANs
+
+Creating a VLAN and giving it a name is done in global configuration mode, one VLAN at a time:
+
+```text
+S1(config)#vlan 10
+S1(config-vlan)#name Sales
+S1(config-vlan)#vlan 20
+S1(config-vlan)#name Accounts
+S1(config-vlan)#vlan 30
+S1(config-vlan)#name IT
+S1(config-vlan)#exit
+```
+
+VLAN 1 always exists by default on every Cisco switch, cannot be renamed or deleted, and is the default VLAN every port belongs to until explicitly moved elsewhere — Cisco also treats it as the default native and management VLAN. Usable VLAN numbers run from 2 up to 1001 in day-to-day use (1002–1005 are reserved for legacy technologies); numbers above that are "extended-range" VLANs with restrictions of their own, so ordinary coursework and small-office designs rarely need them.
+
+`show vlan` confirms which VLANs exist and which access ports belong to each — but it only ever shows access ports, since a trunk port carries every VLAN and therefore does not "belong" to one:
+
+```text
+S1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+10   Sales                            active    Fa0/1, Fa0/2
+20   Accounts                         active    Fa0/3
+30   IT                               active    Fa0/4
+```
+
+Assigning a port to a VLAN is done under that specific interface, using `switchport mode access` to lock the port out of trunking negotiation first:
+
+```text
+S1(config)#interface fa0/1
+S1(config-if)#switchport mode access
+S1(config-if)#switchport access vlan 10
+S1(config-if)#interface fa0/2
+S1(config-if)#switchport mode access
+S1(config-if)#switchport access vlan 10
+```
+
+Configuring a trunk port uses the same `switchport mode` command family with `trunk` instead of `access`. On switches that still support both tagging methods, the encapsulation must be chosen explicitly before the mode can be set to trunk:
+
+```text
+S1(config)#interface fa0/24
+S1(config-if)#switchport trunk encapsulation dot1q
+S1(config-if)#switchport mode trunk
+```
+
+`show interfaces trunk` then confirms the trunk is up, which encapsulation it is running, its native VLAN, and which VLANs are allowed across it (all VLANs, by default):
+
+```text
+S1#show interfaces trunk
+Port        Mode             Encapsulation  Status        Native vlan
+Fa0/24      on               802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Fa0/24      1-4094
+```
+
+A port left in neither explicit mode uses Cisco's proprietary negotiation protocol, **DTP (Dynamic Trunk Protocol)**, to automatically negotiate access or trunk mode with whatever is on the other end of the cable. DTP is convenient for a lab but is usually disabled with `switchport nonegotiate` in production, since letting an unknown device auto-negotiate its way into a trunk — and thereby gain visibility into every VLAN — is a real security exposure.
+
+## Why VLANs need routing
+
+VLANs solve broadcast-domain and security problems precisely by making sure hosts in different VLANs *cannot* reach each other directly — which immediately creates a new requirement: legitimate traffic that does need to cross between VLANs (a Sales PC printing to a shared printer in IT, for instance) needs a Layer 3 device to route it, because a VLAN really is a separate subnet at Layer 3, not merely a label at Layer 2. This is called **inter-VLAN routing**, and Cisco networks implement it one of two ways: a router with a trunk connection to the switch (router-on-a-stick), or a Layer 3 switch routing on its own backplane using SVIs.
+
+## Router-on-a-stick
+
+<Definition term="Router-on-a-Stick">Router-on-a-stick (ROAS) is an inter-VLAN routing design where a single physical router interface is divided into multiple logical subinterfaces — one per VLAN — each running 802.1Q encapsulation and holding the default-gateway IP address for its VLAN's subnet, all reached over one trunk link back to the switch.</Definition>
+
+Rather than dedicating one entire physical router interface to each VLAN (which quickly runs out of interfaces as VLANs are added), router-on-a-stick creates several logical subinterfaces on top of a single physical interface, each tagged for one VLAN. The switch port facing the router must be a trunk port, since it now has to carry every VLAN's traffic to and from the router over that one cable.
+
+<Mermaid caption="Router-on-a-stick: a single physical router interface is split into three dot1Q subinterfaces, one per VLAN, all reached over one trunk link. Each subinterface's IP address is the default gateway for its VLAN's hosts." chart={`flowchart TD
+  R["Router — Gi0/0 (physical, no IP)"]
+  R --- S1["Gi0/0.10 — encapsulation dot1q 10\n10.10.10.1/24 (gateway for VLAN 10)"]
+  R --- S2["Gi0/0.20 — encapsulation dot1q 20\n10.10.20.1/24 (gateway for VLAN 20)"]
+  R --- S3["Gi0/0.30 — encapsulation dot1q 30\n10.10.30.1/24 (gateway for VLAN 30)"]
+  R ---|"one trunk link,\nall 3 VLANs tagged"| SW["Switch — trunk port"]
+  SW --- H1["VLAN 10 hosts (Sales)"]
+  SW --- H2["VLAN 20 hosts (Accounts)"]
+  SW --- H3["VLAN 30 hosts (IT)"]`} />
+
+The CLI transcript below matches this diagram — each `encapsulation dot1q` line ties that subinterface to one VLAN ID, and the IP address configured under it becomes the default gateway that every host in that VLAN is configured to use:
+
+```text
+Router(config)#interface gi0/0
+Router(config-if)#no shutdown
+Router(config-if)#interface gi0/0.10
+Router(config-subif)#encapsulation dot1q 10
+Router(config-subif)#ip address 10.10.10.1 255.255.255.0
+Router(config-subif)#interface gi0/0.20
+Router(config-subif)#encapsulation dot1q 20
+Router(config-subif)#ip address 10.10.20.1 255.255.255.0
+Router(config-subif)#interface gi0/0.30
+Router(config-subif)#encapsulation dot1q 30
+Router(config-subif)#ip address 10.10.30.1 255.255.255.0
+```
+
+On the switch side, the port connecting to the router simply needs to be a trunk, and each host-facing port needs to be an access port in the correct VLAN — nothing about VLAN configuration changes just because a router is now attached:
+
+```text
+S1(config)#interface fa0/24
+S1(config-if)#switchport trunk encapsulation dot1q
+S1(config-if)#switchport mode trunk
+```
+
+The subinterface number itself (`.10`, `.20`, `.30` above) is only locally significant on the router and does not have to match the VLAN ID — but matching them, as shown here, makes a configuration dramatically easier to read and troubleshoot later, and is standard practice. Note also that the native VLAN normally needs no subinterface at all: untagged frames for the native VLAN are handled by the physical interface itself (with its own IP address, if the native VLAN needs routing too), since 802.1Q never tags the native VLAN's traffic in the first place.
+
+Router-on-a-stick's practical downside is that every packet crossing between VLANs must physically leave the switch, cross the trunk link, get routed, and come back — turning that one link and the router's single interface into both a bandwidth bottleneck and a single point of failure as the number of VLANs and the volume of inter-VLAN traffic grows.
+
+## Layer 3 switching with SVIs
+
+<Definition term="SVI">A switched virtual interface (SVI) is a logical Layer 3 interface configured directly on a Layer 3 (multilayer) switch, one per VLAN, that lets the switch route between VLANs internally on its own backplane instead of sending traffic out to an external router.</Definition>
+
+A Layer 3 switch avoids router-on-a-stick's bottleneck entirely by routing on its own internal backplane. Configuration needs only two things: turning on IP routing globally, and then creating one virtual interface per VLAN that needs a gateway:
+
+```text
+S1(config)#ip routing
+S1(config)#interface vlan 10
+S1(config-if)#ip address 10.10.10.1 255.255.255.0
+S1(config-if)#no shutdown
+S1(config)#interface vlan 20
+S1(config-if)#ip address 10.10.20.1 255.255.255.0
+S1(config-if)#no shutdown
+```
+
+No external cabling, no trunk link, and no single physical interface are involved in inter-VLAN routing at all here — from the hosts' point of view a router still appears to exist (their default gateway still answers ARP and forwards packets), but it is entirely virtual, running inside the switch's own hardware. This is both faster and more resilient than router-on-a-stick, which is exactly why production networks favor Layer 3 switching wherever the budget allows a multilayer switch instead of a plain Layer 2 switch plus a separate router.
+
+## VTP modes, briefly
+
+Creating the same set of VLANs by hand on every switch in a large campus is repetitive and error-prone. **VLAN Trunk Protocol (VTP)** is Cisco's answer: switches in the same VTP domain share one VLAN database automatically over their trunk links, so a VLAN created once propagates everywhere. Three modes control how a switch participates:
+
+- **Server** — the default mode; VLANs can be created, renamed, or deleted, and every change is advertised to the rest of the VTP domain.
+- **Client** — accepts and applies VLAN changes advertised by a server but cannot create or modify VLANs locally.
+- **Transparent** — does not participate in the shared database at all; VLANs configured locally stay local and are not advertised, though the switch still forwards VTP advertisements it receives from other switches through to its trunk links.
+
+VTP's convenience carries a well-known risk: a transparent or misconfigured switch introduced into a domain with a higher VTP revision number can silently overwrite the VLAN database of every server and client switch in the domain, deleting VLANs network-wide in seconds. For that reason many real deployments run every switch in transparent mode deliberately and configure VLANs by hand, trading VTP's convenience for the certainty that one bad cable connection cannot wipe out the VLAN database campus-wide.
+
+## Real-life example
+
+A Dhaka-based BPO office has one access-layer switch serving 40 desks split across three teams — Customer Support, Billing, and IT — plus one router providing Internet access. Without VLANs, a broadcast storm or a compromised device on any one team's desk affects the whole floor. The administrator creates VLAN 10 (Support), VLAN 20 (Billing), and VLAN 30 (IT), assigns each desk's access port accordingly, and trunks the uplink to the router. Because the router only has one spare interface, router-on-a-stick is configured with three dot1Q subinterfaces, each holding the default gateway for its VLAN. Support staff can no longer see Billing's broadcast traffic at all, and if Billing's link needs to reach a shared file server sitting in the IT VLAN, that traffic is explicitly routed — and can be filtered with an ACL exactly as covered in the next chapter — rather than reachable by default the way it would be on a single flat switch.
+
+## Key points
+
+<KeyPoints>
+- A VLAN is a logical broadcast domain and subnet on a switch, independent of physical port layout; it exists purely in configuration.
+- VLANs shrink broadcast domains, add security isolation between groups, and let membership follow function rather than cabling.
+- An access port belongs to exactly one VLAN and carries untagged traffic; a trunk port carries multiple VLANs' tagged traffic over one link.
+- 802.1Q inserts a 4-byte tag (12-bit VLAN ID, up to 4,094 usable VLANs) between the source MAC and Type field; the native VLAN (default VLAN 1) crosses a trunk untagged.
+- Because VLANs are separate subnets, communication between them needs a Layer 3 device — this is inter-VLAN routing.
+- Router-on-a-stick uses dot1Q subinterfaces on one physical router interface, one per VLAN, over a trunk link to the switch — simple but a potential bottleneck and single point of failure.
+- Layer 3 switching uses SVIs (`interface vlan X`) plus `ip routing` to route between VLANs on the switch's own backplane — faster and more resilient, no external router needed.
+- VTP (server/client/transparent) can synchronize a VLAN database across switches automatically, but a stray higher-revision switch can also wipe it out network-wide — many production networks run transparent mode deliberately.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Forgetting that a newly created VLAN is unused until a port is explicitly assigned to it — all ports default to VLAN 1.
+- Configuring a port as both access and trunk, or forgetting `switchport mode access`/`switchport mode trunk` and relying on DTP to guess correctly.
+- Believing 802.1Q tagging is visible to end hosts — the tag exists only on trunk links and is always stripped before a frame leaves an access port.
+- Mismatching the native VLAN on the two ends of a trunk, which silently breaks untagged/management traffic while looking like a working trunk otherwise.
+- Assuming the router-on-a-stick subinterface number must match the VLAN ID — it is only locally significant, though matching it is good practice.
+- Putting an IP address directly under a router-on-a-stick's physical interface while subinterfaces are also configured, or forgetting `no shutdown` on the physical interface (subinterfaces stay down if the parent interface is administratively down).
+- Forgetting `ip routing` on a Layer 3 switch — without it, SVIs get IP addresses but the switch never actually routes between them.
+- Introducing a switch with a higher VTP revision number into a live VTP domain and unintentionally deleting every existing VLAN network-wide.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- VLAN = logical broadcast domain/subnet on a switch; separates traffic without new cabling or hardware.
+- Access port: one VLAN, untagged. Trunk port: many VLANs, tagged (802.1Q — 4-byte tag, 12-bit VLAN ID, up to 4,094 usable).
+- Native VLAN (default VLAN 1) crosses a trunk untagged; both trunk ends must agree on it.
+- `vlan [id]` / `name [name]` to create; `switchport access vlan [id]` on an access port; `switchport trunk encapsulation dot1q` + `switchport mode trunk` on a trunk port.
+- Inter-VLAN routing is required because VLANs are separate subnets: router-on-a-stick (dot1q subinterfaces over one trunk) or Layer 3 switching (`ip routing` + `interface vlan X` SVIs).
+- SVI = virtual Layer 3 interface on a multilayer switch; faster and more resilient than router-on-a-stick, no external router or trunk bottleneck.
+- VTP: server (creates/advertises), client (accepts, can't create), transparent (local only, passes advertisements through) — a wrong higher-revision server can wipe out VLANs domain-wide.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+VLAN questions on CCNA-style papers tend to test three things together: the access-vs-trunk distinction, reading or writing a `switchport` CLI transcript, and a router-on-a-stick subinterface configuration given an IP addressing scheme. Be ready to explain, in plain language, *why* VLANs still need a router even though everything sits on one switch — this "VLAN = separate subnet" idea is the connector between this chapter and the IP Routing chapters already covered. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+A switch has three VLANs — 10, 20, and 30 — each needing its own default gateway, but only one spare FastEthernet interface is free on the router. Explain what technique solves this, why a trunk port is required on the switch side, and write the router configuration that gives VLAN 10 the gateway 192.168.10.1/24.
+
+**Answer sketch:** Router-on-a-stick is the technique — one physical interface is divided into dot1Q subinterfaces, one per VLAN, each holding that VLAN's default-gateway address. A trunk port is required on the switch because a single physical link must now carry tagged traffic for all three VLANs at once, which only a trunk (not an access port) can do. Configuration: `interface fa0/0` / `no shutdown`, then `interface fa0/0.10` / `encapsulation dot1q 10` / `ip address 192.168.10.1 255.255.255.0`, repeated with the correct VLAN ID and subnet for VLANs 20 and 30.
+</QuestionCard>

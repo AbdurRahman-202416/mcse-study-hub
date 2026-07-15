@@ -226,4 +226,3 @@ A small office has 40 internal hosts on 192.168.5.0/24 and only one public IP ad
 
 **Answer sketch:** PAT (NAT overload) is the only workable choice — static NAT would need 40 public addresses (one per host) and dynamic NAT without overload would need enough addresses in the pool for every simultaneously active host, but only one address exists. Configuration: `access-list 1 permit 192.168.5.0 0.0.0.255` and `ip nat inside source list 1 interface Serial0/0 overload` (or an equivalent single-address pool with `overload`), plus `ip nat inside`/`ip nat outside` on the respective interfaces.
 </QuestionCard>
-</content>

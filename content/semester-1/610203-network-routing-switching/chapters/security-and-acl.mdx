@@ -279,4 +279,3 @@ Differentiate standard and extended access lists, including where each should be
 
 **Answer sketch:** Standard = source-only match, ranges 1–99/1300–1999, placed near destination to avoid over-blocking; extended = source+destination+protocol+port, ranges 100–199/2000–2699, placed near source. The range 192.168.30.0–192.168.30.31 is a block of 32, so the wildcard is 31: `access-list 10 deny 192.168.30.0 0.0.0.31` followed by `access-list 10 permit any`, applied outbound on the interface closest to the server hosting 192.168.30.100.
 </QuestionCard>
-</content>
