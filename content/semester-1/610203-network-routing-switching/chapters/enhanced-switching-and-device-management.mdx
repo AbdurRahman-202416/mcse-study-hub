@@ -1,0 +1,275 @@
+---
+title: Enhanced Switching Technologies and Device Management
+slug: enhanced-switching-and-device-management
+order: 14
+description: Two syllabus clauses in one chapter — EtherChannel link aggregation and Rapid Spanning Tree Protocol as the production-grade evolution of Layer 2 switching, followed by the device-management skills every administrator needs beyond basic configuration — IOS image handling, password recovery, and SNMP/NTP.
+objectives:
+  - Explain why EtherChannel is used and differentiate PAgP from LACP
+  - Configure and verify an EtherChannel bundle between two switches
+  - Explain how RSTP improves on classic STP's port states and convergence time
+  - Manage the Cisco IOS image in flash memory, including backing it up to and restoring it from a TFTP server
+  - Perform password recovery using ROMMON and the configuration register
+  - Explain, at a conceptual level, what SNMP and NTP each do for device management
+prerequisites:
+  - Layer 2 Switching
+  - Cisco's Internetworking Operating System (IOS)
+  - Managing a Cisco Internetwork
+tags: [etherchannel, pagp, lacp, rstp, spanning-tree, rommon, password-recovery, configuration-register, snmp, ntp, ios-image]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 15 (Enhanced Switched Technologies) and 16 (Managing Cisco Devices)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 (covers both the "ICND2, Enhanced Switched Technologies" and "Managing Cisco Devices" syllabus clauses)
+---
+
+This chapter answers two syllabus clauses at once — "ICND2, Enhanced Switched Technologies" and "Managing Cisco Devices" — because both are, in practice, what separates a lab exercise from a production network. The first half returns to the switching foundation built in [Layer 2 Switching](/subject/610203/layer-2-switching/) and [VLANs and Inter-VLAN Routing](/subject/610203/vlans-and-intervlan-routing/) and asks how a real network keeps redundant links usable instead of wastefully blocked, and how it converges faster than classic STP's slow 50 seconds. The second half goes beyond the CLI basics already covered in [Cisco's IOS](/subject/610203/cisco-ios/) and [Managing a Cisco Internetwork](/subject/610203/managing-a-cisco-internetwork/) chapters into skills that keep a device running and recoverable over its whole working life — managing the IOS image itself, recovering a locked-out device, and monitoring a fleet of devices remotely.
+
+## In simple terms
+
+Think back to STP blocking a redundant cable to stop a loop — that link still costs money to run, but it sits idle unless the primary fails. EtherChannel is what happens when you stop treating those redundant cables as rivals and instead bundle them into one fat logical pipe, so all of them carry traffic at once instead of one being wasted. RSTP, meanwhile, is the same idea applied to time: classic STP's five-state, 50-second convergence made sense when link failures were rare and machines were slow, but RSTP collapses that into three fast states because a modern network cannot afford to freeze for the better part of a minute every time a cable is unplugged. The second half of this chapter is a different kind of "keeping the lights on" — if a device's IOS image gets corrupted, you need to know how to reload it from a backup; if you inherit a router with an unknown enable password, you need a documented way back in that does not involve buying new hardware; and if you manage more than a handful of devices, you need one dashboard (SNMP) and one shared clock (NTP) rather than logging into each device by hand. <Bn>এই অধ্যায়ের প্রথম অংশ শেখায় কীভাবে অতিরিক্ত (redundant) লিংকগুলো অলসভাবে ব্লক না রেখে একসাথে ব্যবহার করা যায় (EtherChannel) এবং কীভাবে দ্রুত কনভার্জ করা যায় (RSTP); দ্বিতীয় অংশ শেখায় কীভাবে একটি ডিভাইসের IOS ইমেজ ব্যাকআপ রাখা যায়, পাসওয়ার্ড হারিয়ে গেলে তা রিকভার করা যায়, এবং SNMP ও NTP দিয়ে ডিভাইস মনিটর করা যায়।</Bn>
+
+## Part 1 — Enhanced Switched Technologies
+
+### Why bundle links: the EtherChannel problem
+
+A switched network with redundant links between switches runs into two separate costs, even though STP correctly prevents a loop. First, STP itself must put every redundant link except one into a blocking state, so extra bandwidth that was paid for sits completely unused during normal operation. Second, any Layer 3 routing protocol running over those same links (OSPF, EIGRP) can see each physical link as a separate path, adding unnecessary adjacency and routing overhead on top of the STP cost.
+
+<Definition term="EtherChannel">EtherChannel is Cisco's port-channeling technology that bundles two to eight physical Ethernet links between two switches (or a switch and a router/server) into a single logical link. STP and Layer 3 routing protocols treat the bundle as one link, so none of the member links are blocked by STP and only one adjacency forms across the whole bundle.</Definition>
+
+Once bundled, all member links carry traffic simultaneously — traffic is distributed across them by a hashing algorithm rather than one link sitting idle as an STP backup — and if one member link fails, the bundle simply continues running on the survivors without triggering an STP recalculation at all, since the logical channel itself never went down.
+
+### PAgP vs LACP
+
+Two negotiation protocols can automatically build an EtherChannel bundle and keep it consistent as links are added or fail; a bundle can also be built with no negotiation protocol at all (`mode on`), but this is fragile because nothing checks that both ends agree it should be forming a channel.
+
+| Aspect | PAgP | LACP |
+|---|---|---|
+| Origin | Cisco proprietary | IEEE 802.3ad, open standard |
+| Works with non-Cisco gear | No | Yes |
+| Active/initiating mode | `desirable` | `active` |
+| Passive/responding mode | `auto` | `passive` |
+| Static, no negotiation | `on` (shared keyword, not protocol-specific) | `on` |
+
+Whichever protocol is chosen, every member link in the bundle must share identical speed, duplex, and VLAN/trunking configuration — the negotiation protocol's job is largely to confirm that consistency and refuse to bundle a mismatched link, catching a misconfiguration automatically rather than letting it quietly break the channel.
+
+### Configuring and verifying EtherChannel
+
+The physical interfaces are configured identically first (trunking, in this example), then bundled into a channel group with a chosen negotiation mode, and finally the resulting logical `port-channel` interface itself is configured exactly as if it were a single physical trunk port:
+
+```text
+S1(config)#interface range gi0/1 - 2
+S1(config-if-range)#switchport trunk encapsulation dot1q
+S1(config-if-range)#switchport mode trunk
+S1(config-if-range)#channel-group 1 mode active
+S1(config-if-range)#exit
+S1(config)#interface port-channel 1
+S1(config-if)#switchport trunk encapsulation dot1q
+S1(config-if)#switchport mode trunk
+```
+
+`mode active` selects LACP and tells this switch to initiate negotiation; the far-end switch needs `active` or `passive`, matching the LACP family, not a PAgP keyword. Two commands confirm a bundle is actually up and useful:
+
+```text
+S1#show etherchannel summary
+Flags: D - down   P - in port-channel   S - Layer2   U - in use
+Group  Port-channel  Protocol   Ports
+1      Po1(SU)       LACP       Gi0/1(P)  Gi0/2(P)
+```
+
+`(P)` next to each physical interface confirms it is actually bundled into the port channel, not merely configured and waiting; `show etherchannel port-channel` gives more detail per bundle, including which protocol negotiated it and how long it has been up.
+
+### RSTP — building on classic STP
+
+[Layer 2 Switching](/subject/610203/layer-2-switching/) already covered classic 802.1d STP in full: root bridge election by Bridge ID, the root/designated/blocked port roles, and the Blocking → Listening → Learning → Forwarding state sequence that takes roughly 30–50 seconds to converge. That slowness is 802.1d's biggest real-world weakness, and it is exactly what **RSTP (802.1w)** was built to fix.
+
+<Definition term="RSTP">Rapid Spanning Tree Protocol (RSTP, IEEE 802.1w) is an evolution of classic STP that dramatically speeds up convergence after a topology change by collapsing STP's five port states into three and by proactively negotiating port roles with neighboring switches instead of passively waiting out fixed timers. RSTP still elects a single root bridge and calculates root/designated ports using the same cost logic as 802.1d.</Definition>
+
+The underlying election logic is unchanged — RSTP still picks the lowest Bridge ID as root and still calculates root, designated, and non-designated ports from link cost exactly as 802.1d does. What changes is how quickly a port gets there and what the "not currently forwarding" states are called:
+
+| Aspect | 802.1d (classic STP) | 802.1w (RSTP) |
+|---|---|---|
+| Port states | 5: Disabled, Blocking, Listening, Learning, Forwarding | 3: Discarding, Learning, Forwarding |
+| "Not forwarding" states | Disabled, Blocking, and Listening are three separate states | Merged into one state, Discarding |
+| Typical convergence | ~30–50 seconds with default timers | Sub-second to a few seconds in a stable topology |
+| New port roles | Root, Designated, Non-designated (blocked) | Root, Designated, plus **Alternate** (backup to the root port) and **Backup** (backup to a designated port on the same segment) |
+| Standard vs Cisco | IEEE 802.1d; PVST+ is Cisco's per-VLAN proprietary extension | IEEE 802.1w; Rapid PVST+ is Cisco's per-VLAN extension of it |
+| Backward compatible | — | Yes — falls back to 802.1d behavior automatically on a per-port basis against an older switch |
+
+RSTP's speed comes from being **proactive** rather than purely timer-driven: instead of a blocked port silently waiting through Listening and Learning delays before it dares forward, RSTP switches actively exchange information about the current topology, so a switch can bring an **alternate port** (its designated backup path to the root) straight into forwarding the moment its primary root port fails, without needing to rediscover the whole topology from scratch. This is precisely why the Alternate and Backup roles exist — they give a switch a pre-computed fallback instead of forcing a fresh election every time.
+
+Cisco IOS runs Rapid PVST+ (a separate RSTP instance per VLAN) rather than bare RSTP, and enabling it is a single global command:
+
+```text
+S1(config)#spanning-tree mode rapid-pvst
+```
+
+```text
+S1#show spanning-tree summary
+Switch is in rapid-pvst mode
+Root bridge for: VLAN10 VLAN20
+```
+
+Because this is a global, not per-interface, command, converting an entire switch from classic STP to RSTP genuinely is this simple — the harder part, as always, is making sure every switch in the topology is configured consistently, since a mix of RSTP and 802.1d switches still works (RSTP falls back gracefully) but only gets RSTP's speed benefit on the RSTP-to-RSTP links. <Bn>RSTP-এর মূল সুবিধা হলো এটি Alternate ও Backup পোর্ট রোল আগে থেকেই হিসাব করে রাখে, ফলে প্রধান লিংক নষ্ট হলে ৫০ সেকেন্ড অপেক্ষা না করে কয়েক সেকেন্ডের মধ্যেই ব্যাকআপ পোর্ট ফরওয়ার্ডিং শুরু করে দেয়।</Bn>
+
+### Layer 3 switching, recapped
+
+[VLANs and Inter-VLAN Routing](/subject/610203/vlans-and-intervlan-routing/) already introduced SVIs and `ip routing` as the way a multilayer switch performs inter-VLAN routing internally on its backplane instead of needing an external router-on-a-stick. It is worth restating here for one reason specific to this chapter: an EtherChannel bundle between two Layer 3 switches can itself be configured as a routed Layer 3 port-channel rather than a Layer 2 trunk, giving a single logical high-bandwidth routed link between switches — the same bundling and negotiation concepts covered above, just carrying routed IP traffic instead of VLAN-tagged frames.
+
+## Part 2 — Managing Cisco Devices
+
+### Managing the IOS image in flash
+
+[Managing a Cisco Internetwork](/subject/610203/managing-a-cisco-internetwork/) already covered backing up and restoring the *configuration* — running-config and startup-config — to a TFTP server. This section covers a different file entirely: the IOS *image* itself, the software that actually runs the device, which lives in flash memory rather than NVRAM.
+
+Before loading a new IOS image, `show flash` confirms how much room is available and what is already stored there:
+
+```text
+Router#show flash
+-#- --length-- -----date/time------ path
+1    45392400 Apr 14 2026 05:31:44  c2900-universalk9-mz.SPA.bin
+
+18620416 bytes available (45395968 bytes used)
+```
+
+If a new image is larger than the free space shown, IOS will prompt to erase the existing image first — a genuinely risky moment, since an interrupted or failed copy with the old image already erased can leave a router with no IOS to boot at all. Backing up the current image before ever attempting an upgrade is the safe habit:
+
+```text
+Router#copy flash tftp
+Source filename []? c2900-universalk9-mz.SPA.bin
+Address or name of remote host []? 10.10.10.5
+Destination filename [c2900-universalk9-mz.SPA.bin]? [Enter]
+```
+
+Restoring or upgrading works the same way in reverse, pulling a file from the TFTP server back into flash:
+
+```text
+Router#copy tftp flash
+Address or name of remote host []? 10.10.10.5
+Source filename []? c2900-universalk9-mz.SPA.bin
+Destination filename [c2900-universalk9-mz.SPA.bin]? [Enter]
+```
+
+`show version` is the other half of image management — beyond the IOS version and uptime already introduced in the Managing a Cisco Internetwork chapter, its last line always reports the current **configuration register** value, which controls how the device boots and is central to the password recovery procedure covered next.
+
+### Password recovery
+
+Every Cisco device stores a 16-bit configuration register in NVRAM that controls its boot behavior, and its default value is `0x2102` — telling the router to load the IOS from flash and load the saved configuration from NVRAM as normal. Bit 6 of that register is the one that matters for password recovery: turning it on (making the register `0x2142`) tells the device to boot while completely ignoring the saved configuration in NVRAM — including whatever password is set in it.
+
+<Definition term="ROMMON">ROM monitor (ROMMON) mode is a minimal, low-level command environment stored in ROM that a Cisco device drops into when the normal boot sequence is deliberately interrupted (or when it cannot find a usable IOS image). It is used for manufacturing tests, IOS recovery, and — combined with the configuration register — password recovery, and shows the distinctive `rommon 1 >` prompt.</Definition>
+
+<Steps>
+
+### Step 1 — Interrupt the boot sequence into ROMMON
+
+Reboot the device and send a break signal (typically Ctrl+Break, or Ctrl+Shift+6 then `b`, depending on the terminal program) during the first moment of boot, before the IOS loads. The device drops to the `rommon 1 >` prompt instead of continuing its normal boot.
+
+### Step 2 — Change the configuration register to bypass NVRAM
+
+At the ROMMON prompt, set the register to ignore the saved configuration on the next boot:
+
+```text
+rommon 1 > confreg 0x2142
+rommon 2 > reset
+```
+
+### Step 3 — Bypass startup-config on reload
+
+The device reloads with bit 6 set, so it boots with no configuration applied at all rather than loading the (password-protected) startup-config. When prompted for setup mode, answer no, then press Enter for user mode and type `enable` to reach privileged mode — no password is required, since nothing was loaded.
+
+### Step 4 — Copy the real configuration back in and reset the password
+
+The startup-config in NVRAM was never erased — it was only skipped on this one boot — so it can now be loaded manually and edited:
+
+```text
+Router#copy startup-config running-config
+Router#config t
+Router(config)#enable secret NewPassword123
+Router(config)#interface gi0/0
+Router(config-if)#no shutdown
+```
+
+Interfaces that were administratively shut down in the saved configuration are not automatically re-enabled by this copy, so re-checking `no shutdown` on any interface that should be active is an easy step to forget here.
+
+### Step 5 — Restore the configuration register and save
+
+```text
+Router(config)#config-register 0x2102
+Router(config)#end
+Router#copy running-config startup-config
+Router#reload
+```
+
+Resetting the register back to its default value is what makes the device load its (now password-corrected) startup-config normally on every future boot — skipping this step leaves the device permanently bypassing NVRAM on every reload, which looks like the configuration is not "saving" even though it actually is. <Bn>কনফিগারেশন রেজিস্টার 0x2142 করলে রাউটার শুধু পরের একবার বুটের সময় NVRAM-এর সেভ করা কনফিগারেশন উপেক্ষা করে — কনফিগারেশনটি মুছে যায় না, শুধু এড়িয়ে যাওয়া হয়। তাই কাজ শেষে অবশ্যই আবার 0x2102-এ ফিরিয়ে আনতে হবে।</Bn>
+
+</Steps>
+
+### show version and licensing, briefly
+
+Beyond IOS version, uptime, and the configuration register, `show version` also reports the hardware platform, installed memory, and — on newer ISR-series routers — feature license status. A router shipped with a universal image can have optional feature sets (security, data, unified communications) unlocked with a license key without reinstalling any software; `show version` reports which technology package is currently active, which is the fastest way to confirm a missing feature is a licensing gap rather than a configuration mistake.
+
+### SNMP, conceptually
+
+<Definition term="SNMP">Simple Network Management Protocol (SNMP) is a protocol that lets a central network management station (NMS) monitor and, within limits, configure many network devices remotely. The NMS polls devices with GET requests for values held in a hierarchical Management Information Base (MIB), and devices can proactively send TRAP messages the moment something goes wrong, rather than waiting to be asked.</Definition>
+
+SNMP exists because logging into dozens or hundreds of devices individually to check interface counters, CPU load, or error rates simply does not scale. An SNMP-enabled device exposes a MIB — a structured tree of manageable values (interface status, traffic counters, temperature, and so on) — that an NMS can query on a schedule (polling) or be alerted about the instant a threshold is crossed (a trap), turning what would otherwise be constant manual checking into an automated dashboard. Early SNMP versions (v1, v2c) authenticate with a plaintext "community string," which is a real security weakness on an untrusted network; SNMPv3 is the version worth remembering for the exam because it adds genuine authentication and encryption instead of a shared plaintext string anyone on the wire could read.
+
+### NTP, conceptually
+
+<Definition term="NTP">Network Time Protocol (NTP) synchronizes a device's clock to an accurate, agreed-upon time source, keeping every device on a network within milliseconds of the same time. Devices can be configured as NTP clients pointing at one or more authoritative servers, and Cisco devices can also act as an NTP server for others.</Definition>
+
+An unsynchronized clock is a small setting with an outsized consequence: [IP Services and Systematic Troubleshooting](/subject/610203/ip-services-and-troubleshooting/) already showed syslog messages being timestamped and shipped to a central server, and that timestamp is only useful for correlating an incident across multiple devices if every device's clock actually agrees. Reading a security log, correlating an EtherChannel or RSTP topology-change event across two switches, or simply trusting that "the outage started at 14:32" means the same thing on every device — all of it depends on NTP quietly keeping every clock in step.
+
+## Real-life example
+
+A regional ISP's core consists of two switches connected by four Gigabit links for redundancy and bandwidth. Left unbundled, STP would block three of the four links, wasting three-quarters of the purchased bandwidth, and both switches still run classic 802.1d, so any link failure costs the network up to 50 seconds of instability while STP reconverges. The network team bundles all four links into one LACP EtherChannel and switches both switches to `spanning-tree mode rapid-pvst`, so the bundle uses all four links simultaneously and any real topology change elsewhere in the network converges in under a few seconds instead of the better part of a minute. Months later, a technician inherits a branch router with an unknown enable password after the original administrator leaves the company; rather than requesting a factory reset that would erase every interface and routing configuration, they perform password recovery through ROMMON, preserving the existing startup-config and only resetting the password. Both switches and the branch router report into the same SNMP-monitored NMS dashboard, and because every device runs NTP against the same source, the timestamps in the syslog server's records line up precisely enough to reconstruct exactly what happened, in what order, across all three devices.
+
+## Key points
+
+<KeyPoints>
+- EtherChannel bundles 2–8 physical links into one logical link so STP does not block any of them and only one routing adjacency forms across the bundle.
+- PAgP (Cisco proprietary: desirable/auto) and LACP (IEEE 802.3ad, vendor-neutral: active/passive) both negotiate a bundle automatically; `channel-group [n] mode on` statically forces one with no negotiation at all.
+- RSTP (802.1w) keeps 802.1d's root-bridge-by-Bridge-ID election logic but collapses five port states into three (Discarding/Learning/Forwarding) and adds Alternate/Backup port roles for near-instant failover, converging in seconds instead of ~30–50.
+- `spanning-tree mode rapid-pvst` is a single global command that switches a whole device from classic STP to Rapid PVST+.
+- `show flash` and `copy flash tftp` / `copy tftp flash` manage the IOS *image* in flash — a different job from backing up the *configuration* (NVRAM) covered in Managing a Cisco Internetwork.
+- Password recovery works by using ROMMON to set the configuration register to 0x2142, which makes the device skip its saved (password-protected) configuration on the next boot only; the saved configuration is not erased and is reloaded manually, then the register is reset to 0x2102.
+- SNMP lets a central NMS poll devices (GET) and receive proactive alerts (TRAP) via a hierarchical MIB; SNMPv3 adds real authentication and encryption over v1/v2c's plaintext community strings.
+- NTP synchronizes device clocks, which matters directly for correlating syslog timestamps across multiple devices during troubleshooting.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Mixing PAgP and LACP keywords on the two ends of the same bundle (e.g., `desirable` on one side, `passive` on the other) — they do not interoperate; both ends must speak the same protocol.
+- Bundling physical links with mismatched speed, duplex, or trunk configuration and being surprised when the channel refuses to form or silently excludes a link.
+- Assuming RSTP changes how the root bridge is elected — it does not; only the port-state model and convergence speed change.
+- Confusing IOS image backup (`copy flash tftp`, in flash) with configuration backup (`copy running-config tftp`, in NVRAM) — they back up two completely different files.
+- Forgetting to reset the configuration register back to 0x2102 after password recovery, leaving the device permanently skipping its saved configuration on every future reload.
+- Forgetting `no shutdown` on interfaces after copying startup-config to running-config during password recovery — a shut interface in the saved configuration stays shut.
+- Treating SNMP v1/v2c community strings as a real security control — they are sent in clear text and are trivially sniffable; SNMPv3 is the version that actually authenticates and encrypts.
+- Assuming a device's clock is "close enough" without NTP — a few seconds of drift is enough to make correlating a multi-device incident from syslog timestamps genuinely unreliable.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- EtherChannel: bundles 2–8 links; PAgP (desirable/auto, Cisco) or LACP (active/passive, IEEE) negotiate it; `mode on` = static, no negotiation.
+- `channel-group [n] mode active|passive|desirable|auto|on`, then configure the resulting `interface port-channel [n]` like any trunk/access port.
+- RSTP (802.1w): same root-bridge election as 802.1d, but 3 states (Discarding/Learning/Forwarding) not 5, plus Alternate/Backup port roles, converging in seconds not ~30–50s. Enable with `spanning-tree mode rapid-pvst`.
+- IOS image management: `show flash` (what's stored), `copy flash tftp` (backup image), `copy tftp flash` (restore/upgrade image) — distinct from config backup.
+- Password recovery: ROMMON → `confreg 0x2142` → reset → skip setup mode → `copy start run` → change password → `no shutdown` any needed interfaces → `config-register 0x2102` → `copy run start` → reload.
+- `show version`: IOS version, uptime, hardware, license package, and — last line — the current configuration register value.
+- SNMP: NMS polls devices (GET) via a MIB and receives TRAP alerts; use SNMPv3 for real authentication/encryption.
+- NTP: synchronizes clocks across devices — essential for making syslog timestamps comparable during multi-device troubleshooting.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+Expect this chapter to be examined from both angles separately, since it answers two distinct syllabus clauses. The switching half tends to test the PAgP-vs-LACP keyword table and the 802.1d-vs-802.1w port-state comparison; the device-management half tends to test the password recovery sequence as an ordered list — know every step, in order, including the two moments (skip-configuration-on-this-boot, and restore-the-register-afterward) that are easy to get backwards. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+An administrator is locked out of a router's privileged EXEC mode because the enable secret password is unknown, and the existing interface and routing configuration must not be lost. Describe the password recovery procedure, including what the configuration register value 0x2142 actually does and why the register must be restored to 0x2102 afterward.
+
+**Answer sketch:** Interrupt the boot into ROMMON, set `confreg 0x2142`, and reset — this bit-6 change tells the device to skip loading its saved (NVRAM) configuration on the very next boot only, without erasing it, so the device comes up with no password set. Answer no to setup mode, reach privileged mode with no password required, then `copy startup-config running-config` to load the real configuration back in, change the enable secret, and re-enable any interfaces that came up administratively shut. Finally set `config-register 0x2102` (the default) and save — without this last step the device would keep skipping its saved configuration on every future reload, which is not the intended permanent behavior.
+</QuestionCard>

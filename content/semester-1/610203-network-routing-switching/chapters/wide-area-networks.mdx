@@ -1,0 +1,229 @@
+---
+title: Wide Area Networks
+slug: wide-area-networks
+order: 17
+description: The final syllabus clause and a course capstone — how a WAN differs from a LAN, the topologies and connection types service providers offer, HDLC vs PPP encapsulation with PAP/CHAP authentication, and how VLANs, NAT, ACLs, and routing already covered in this course all meet at the WAN edge.
+objectives:
+  - Differentiate a WAN from a LAN in terms of ownership, distance, and who provides the link
+  - Compare point-to-point, hub-and-spoke, and mesh WAN topologies
+  - Describe leased lines, circuit switching, packet switching, MPLS, and broadband/Metro Ethernet conceptually
+  - Compare HDLC and PPP as WAN Data Link encapsulations, and PAP vs CHAP as PPP authentication methods
+  - Configure PPP encapsulation and CHAP authentication on a Cisco serial interface
+  - Explain how VLANs, NAT, ACLs, and routing combine at a small enterprise's WAN edge
+prerequisites:
+  - Security and Access Control Lists
+  - Network Address Translation (NAT)
+  - VLANs and Inter-VLAN Routing
+tags: [wan, leased-line, circuit-switching, packet-switching, mpls, hdlc, ppp, pap, chap, hub-and-spoke, mesh-topology]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 21 (Wide Area Networks)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+  - type: ai-generated
+    citation: Course-wide WAN-edge synthesis diagram
+---
+
+Every chapter so far has stayed inside a single building's network — VLANs on a switch, routing between subnets, NAT and ACLs at one router. This final chapter looks outward: how does that whole internal network actually reach the rest of the world? A wide area network (WAN) is the leased, provider-owned link that connects one site to another, or a whole private network to the Internet, and it is where nearly everything this course has covered — VLANs, routing, NAT, ACLs — actually gets put to use at once. This chapter closes the course by walking through WAN fundamentals and then explicitly tying every earlier chapter together at the point where a small enterprise network meets its ISP.
+
+## In simple terms
+
+A LAN is the network inside your own house — you own the wiring, you decide the layout, and you can rearrange it any time for free. A WAN is more like the phone line or the road connecting your house to the rest of the city: you do not own the road itself, you pay a provider (a telecom company or ISP) for the right to use it, and how much you pay usually depends on distance and how much of that shared infrastructure you want dedicated just to you. Some WAN connections are like a private driveway reserved entirely for your use, always available (leased lines); some are like a phone call that only exists while you are actually talking (circuit switching); and some are like a shared highway where many companies' traffic mixes together and you only pay for what you actually send (packet switching, MPLS). PPP and HDLC, covered later in this chapter, are simply the "language" two routers agree to speak once that link is actually up. <Bn>WAN হলো এমন একটি নেটওয়ার্ক সংযোগ যা আপনি নিজে মালিক নন, বরং একটি সার্ভিস প্রোভাইডারের কাছ থেকে ভাড়া নেন — LAN-এর ঠিক বিপরীত, যেখানে পুরো অবকাঠামোটাই আপনার নিজের।</Bn>
+
+## LAN vs WAN
+
+| Aspect | LAN | WAN |
+|---|---|---|
+| Ownership | Owned outright by the organization | Leased from a service provider |
+| Typical distance | One building or campus | City, country, or global |
+| Who provides the link | The organization's own cabling | A telco/ISP's toll network |
+| Typical technologies | Ethernet, VLANs, switching | Leased lines, Frame Relay, MPLS, cellular |
+| Typical Data Link encapsulation | Ethernet (802.3) | HDLC, PPP, Frame Relay |
+| Cost driver | Mostly a one-time hardware/cabling cost | Ongoing, usage- or distance-based provider billing |
+
+Distance and raw bandwidth alone do not reliably separate a LAN from a WAN any more — modern wireless LANs cover real distance, and some leased WAN links now run very fast. The one distinction that consistently holds is ownership: a LAN is infrastructure you own outright; a WAN is infrastructure you lease from a service provider, which is why WAN planning is as much a contract and cost decision as it is a technical one.
+
+<Definition term="WAN">A wide area network (WAN) is a network that connects geographically separated sites — or a private network to the Internet — using infrastructure typically leased from a telecommunications provider or ISP, rather than infrastructure the organization owns and cables itself.</Definition>
+
+## WAN topologies
+
+How multiple sites are wired together over WAN links is itself a design decision, independent of which specific technology carries the traffic:
+
+- **Point-to-point** — a single dedicated link directly joining exactly two sites. Simple and predictable, but does not scale — connecting many sites this way needs a separate link between every pair that needs to talk directly.
+- **Hub-and-spoke (star)** — one central site (the hub, often the head office or data center) has a dedicated link to every remote site (spoke); spokes do not connect directly to each other. This is the most common and most cost-effective design for an organization with one main site and several branches, since it needs only N links for N spokes rather than a link for every possible pair.
+- **Full mesh** — every site has a dedicated link to every other site. This gives the best redundancy and the lowest latency between any two sites (traffic never has to pass through a third site), but the number of links grows very quickly — for N sites, a full mesh needs N(N−1)/2 links, which becomes expensive fast as sites are added.
+- **Partial mesh** — a middle ground: some but not all sites are directly connected, typically the busiest or most latency-sensitive pairs, while less critical pairs still route through an intermediate site.
+
+<Mermaid caption="Hub-and-spoke vs full mesh for four sites. Hub-and-spoke needs only 4 links and is cheap to scale, but every spoke-to-spoke conversation must pass through the hub. Full mesh needs 6 links for the same four sites, giving direct site-to-site paths at a steeper cost." chart={`flowchart TD
+  subgraph HubSpoke["Hub-and-spoke — 4 links"]
+    direction TB
+    HQ1["HQ (hub)"]
+    B1["Branch 1"]
+    B2["Branch 2"]
+    B3["Branch 3"]
+    HQ1 --- B1
+    HQ1 --- B2
+    HQ1 --- B3
+  end
+  subgraph FullMesh["Full mesh — 6 links"]
+    direction TB
+    HQ2["HQ"]
+    C1["Branch 1"]
+    C2["Branch 2"]
+    C3["Branch 3"]
+    HQ2 --- C1
+    HQ2 --- C2
+    HQ2 --- C3
+    C1 --- C2
+    C2 --- C3
+    C1 --- C3
+  end`} />
+
+A Frame Relay or MPLS-based WAN commonly implements hub-and-spoke logically even over what looks like one shared cloud connection — the head office router terminates one physical link to the provider but reaches every branch through it, exactly the way a hub router is the center of a "star" of virtual circuits over a shared provider network, without needing a separate physical link to each individual branch.
+
+## WAN connection types
+
+Beyond topology, a WAN link can be purchased in fundamentally different ways:
+
+<Definition term="Leased Line">A leased line is a dedicated, always-available, point-to-point WAN connection reserved exclusively for one customer between two fixed locations, typically running HDLC or PPP encapsulation over a synchronous serial link. It is the most predictable and most expensive WAN connection type, priced mainly by distance and bandwidth rather than by actual usage.</Definition>
+
+- **Leased lines (dedicated)** — a pre-established, always-on path reserved for one customer, from the CPE (customer premises equipment) at one site straight through the provider's network to the CPE at the other. No setup delay before data can flow, since the circuit is permanently established; this reliability is exactly why it costs the most.
+- **Circuit switching** — think of a phone call: a dedicated path is established only for the duration of the "call" and torn down afterward, billed by usage rather than a flat monthly rate. Traditional dial-up modems and ISDN are circuit-switched; low bandwidth, but genuinely cost-effective for occasional or backup connectivity.
+- **Packet switching** — many customers share the provider's underlying infrastructure, and each customer is billed roughly according to what they actually send rather than for a permanently reserved path — cheaper than a leased line for bursty traffic, but throughput is not guaranteed the way a dedicated line's is. Frame Relay and X.25 are classic packet-switched WAN technologies.
+- **MPLS (MultiProtocol Label Switching)** deliberately blends both ideas — packets are forwarded quickly inside the provider's core based on a label rather than a full routing lookup at every hop, giving much of packet switching's cost efficiency with much of circuit switching's predictability. Many providers have replaced older Frame Relay offerings with MPLS-based services for exactly this reason.
+- **Broadband and Metro Ethernet** — cable and DSL bring cost-effective, always-on Internet access to a single site over existing telco or cable-TV infrastructure; Metro Ethernet extends that idea across a metropolitan area, letting a business connect multiple offices in the same city using a plain Ethernet handoff instead of a traditional serial WAN interface, often riding over the provider's own MPLS core without the customer needing to manage MPLS directly.
+
+<Definition term="MPLS">MultiProtocol Label Switching (MPLS) is a provider WAN technology that forwards traffic inside the provider's network using short labels attached at the network edge, rather than a full routing-table lookup at every hop, combining much of packet switching's cost efficiency with much of circuit switching's predictability. It commonly carries Frame-Relay-replacement WAN services and Metro Ethernet traffic alike.</Definition>
+
+## WAN encapsulation: HDLC vs PPP
+
+Whatever connection type carries the bits, a serial WAN interface still needs a Data Link layer encapsulation to frame them — this is a genuinely separate decision from topology or connection type, and it is where Cisco routers spend most of their WAN-specific configuration.
+
+| Aspect | HDLC | PPP |
+|---|---|---|
+| Standard | ISO bit-oriented standard, but Cisco's implementation is proprietary | Open, industry-standard (non-proprietary) |
+| Works between different router vendors | No — Cisco HDLC only talks to Cisco HDLC | Yes |
+| Authentication | None | Optional — PAP or CHAP |
+| Multiple Layer 3 protocols on one link | Only via each vendor's own proprietary extension | Yes, natively, via NCP |
+| Default on Cisco serial interfaces | Yes | No — must be explicitly configured |
+| Typical use | Cisco-to-Cisco leased-line links, where its simplicity is enough | Any multi-vendor link, or any link needing authentication, dynamic addressing, or compression |
+
+<Definition term="HDLC">High-Level Data-Link Control (HDLC) is a bit-oriented Data Link layer protocol and Cisco's default encapsulation on serial interfaces. Cisco's HDLC implementation is proprietary — because the generic HDLC standard has no field identifying which Layer 3 protocol it is carrying, each vendor adds its own proprietary header to solve that, meaning Cisco HDLC will not interoperate with another vendor's HDLC.</Definition>
+
+<Definition term="PPP">Point-to-Point Protocol (PPP) is an open, non-proprietary Data Link layer protocol for point-to-point serial links, built from a Link Control Protocol (LCP) that establishes and configures the link and a Network Control Protocol (NCP) that lets multiple Layer 3 protocols share it. Unlike HDLC, PPP supports optional authentication (PAP or CHAP), compression, and multilink bundling.</Definition>
+
+PPP's practical advantage is straightforward: HDLC being proprietary means a Cisco router talking to another vendor's router over a leased line simply cannot use HDLC — the link would never come up — so PPP becomes necessary the moment a WAN link is not Cisco-to-Cisco, and it is frequently preferred even on all-Cisco links purely for the authentication, dynamic addressing, and multilink features HDLC lacks entirely.
+
+### PAP vs CHAP
+
+PPP's optional authentication phase can use either of two methods, and the difference between them is a favorite exam comparison:
+
+| Aspect | PAP | CHAP |
+|---|---|---|
+| Full name | Password Authentication Protocol | Challenge Handshake Authentication Protocol |
+| How credentials travel | Username and password sent in clear text | A hashed (MD5) challenge/response — the password itself is never sent |
+| When authentication happens | Once, at initial link establishment only | At initial link establishment, and periodically afterward |
+| Relative security | Weak | Much stronger |
+| Exam-preferred choice | Rarely, unless required for compatibility | The default recommendation |
+
+CHAP's periodic re-checking is a real security feature, not just a formality: because CHAP challenges the link again during the session, not only at startup, it protects against a link being quietly taken over or replaced mid-session in a way a one-time PAP check at the very start could never detect.
+
+## Configuring PPP on a Cisco router
+
+Enabling PPP itself needs only one command per interface, on both ends of the link:
+
+```text
+Router(config)#interface s0/0
+Router(config-if)#encapsulation ppp
+```
+
+Authentication requires a small amount of setup first — a hostname (if not already set) and a locally stored username/password pair matching the *remote* router's hostname, since CHAP/PAP authenticate by hostname, not by interface:
+
+```text
+RouterA(config)#hostname RouterA
+RouterA(config)#username RouterB password Cisco123
+RouterA(config)#interface s0/0
+RouterA(config-if)#encapsulation ppp
+RouterA(config-if)#ppp authentication chap
+```
+
+The password configured with `username RouterB password Cisco123` must be identical on both routers — RouterB's own configuration would mirror this with `username RouterA password Cisco123` — because CHAP's hash comparison only succeeds if both sides are working from the same shared secret. `debug ppp authentication` shows the exchange happening live and is the fastest way to confirm CHAP is actually completing rather than silently failing:
+
+```text
+RouterA#debug ppp authentication
+Se0/0 CHAP: O CHALLENGE id 219 len 27 from "RouterA"
+Se0/0 CHAP: I CHALLENGE id 208 len 27 from "RouterB"
+Se0/0 CHAP: O RESPONSE id 208 len 27 from "RouterA"
+Se0/0 CHAP: I RESPONSE id 219 len 27 from "RouterB"
+Se0/0 CHAP: O SUCCESS id 219 len 4
+Se0/0 CHAP: I SUCCESS id 208 len 4
+```
+
+One very common real-world fault is an encapsulation mismatch — one end of a serial link left on the default HDLC while the other has been changed to PPP. The link's Physical layer comes up (the cable and clocking are fine), but the Data Link layer never establishes, since the two ends are speaking mutually unintelligible framing; `show interface` reporting the line protocol as down while the interface itself is up is the classic symptom, and the fix is simply making sure `encapsulation ppp` (or, deliberately, `no encapsulation ppp` to fall back to HDLC) is set identically on both ends. <Bn>দুই পাশের সিরিয়াল ইন্টারফেসে ভিন্ন এনক্যাপসুলেশন (একদিকে HDLC, অন্যদিকে PPP) থাকলে ফিজিক্যাল লিংক আপ থাকলেও লাইন প্রোটোকল ডাউন দেখাবে — কারণ দুই পাশ একে অপরের ফ্রেম বুঝতেই পারছে না।</Bn>
+
+## Course tie-together: a small enterprise WAN edge
+
+Every earlier chapter in this course meets at exactly one point in a real network: the router sitting at the edge, where the internal switched network stops and the WAN link begins.
+
+<Mermaid caption="A small enterprise network end to end: VLANs segment the internal switch, a Layer 3 device routes between them, the edge router applies NAT and an ACL before traffic leaves, and a WAN link — running PPP or HDLC — carries that traffic to the ISP. Every labeled stage was covered in an earlier chapter of this course." chart={`flowchart LR
+  H1["VLAN 10 hosts"] --> SW["Access switch\n(VLANs + trunking)"]
+  H2["VLAN 20 hosts"] --> SW
+  SW -->|"trunk"| L3["Layer 3 switch / router-on-a-stick\n(inter-VLAN routing)"]
+  L3 --> ER["Edge router\nNAT (PAT) + outbound ACL"]
+  ER -->|"WAN link: PPP/HDLC,\nleased line or MPLS"| ISP["ISP / Internet"]`} />
+
+Reading this diagram left to right retraces the whole course: hosts sit in VLANs configured exactly as in [VLANs and Inter-VLAN Routing](/subject/610203/vlans-and-intervlan-routing/), reaching each other across VLANs through the router-on-a-stick or SVI inter-VLAN routing covered in that same chapter; the edge router applies the ACL logic from [Security and Access Control Lists](/subject/610203/security-and-acl/) to control exactly what traffic is allowed to leave (or enter), and performs the NAT/PAT translation from [Network Address Translation (NAT)](/subject/610203/nat/) so that private RFC 1918 addresses used internally can share a single public address on the Internet; and finally, the WAN link itself — this chapter's subject — carries that translated, filtered traffic across a leased line or provider network using PPP or HDLC framing to reach the ISP. None of these pieces is optional in a real deployment, and none of them was designed to work in isolation — a WAN link with no NAT would need a public address for every host, and NAT with no ACL would translate and forward literally anything a host originates, filtered or not.
+
+## Real-life example
+
+A small trading company in Chattogram has one head office and two smaller branch offices. Because branch-to-branch traffic is rare (most traffic is branches reporting sales data back to head office), the company chooses a hub-and-spoke design with head office as the hub, needing only two WAN leased lines instead of the three a full mesh between three sites would require. Each branch's internal network is split into a Sales VLAN and an Admin VLAN with inter-VLAN routing on a small Layer 3 switch; at the edge, PAT shares the single ISP-assigned address among every internal host, and an extended ACL permits only the specific application traffic head office needs from each branch while denying everything else. The WAN links themselves run PPP with CHAP authentication rather than the router default of HDLC, both because one branch's router is a different vendor's hardware bought secondhand, and because CHAP's periodic re-authentication gives the company real assurance that a link cannot be quietly hijacked mid-session — a concern the company's auditors specifically raised.
+
+## Key points
+
+<KeyPoints>
+- A WAN is leased provider infrastructure connecting distant sites or a network to the Internet; a LAN is infrastructure the organization owns outright — ownership, not distance or bandwidth, is the reliable distinguishing factor.
+- WAN topologies: point-to-point (simple, doesn't scale), hub-and-spoke (N links for N spokes, cost-effective, spoke-to-spoke traffic transits the hub), full mesh (N(N−1)/2 links, best redundancy and latency, expensive to scale), partial mesh (a deliberate middle ground).
+- Leased lines are dedicated and always-on (most predictable, most expensive); circuit switching pays per "call" (ISDN/dial-up); packet switching shares infrastructure and bills by usage (Frame Relay, X.25); MPLS blends packet-switching economics with circuit-switching predictability.
+- HDLC is Cisco's proprietary default serial encapsulation with no authentication; PPP is open, supports PAP/CHAP authentication, and is required whenever a link is not Cisco-to-Cisco.
+- PAP sends credentials in clear text, once, at link startup; CHAP hashes credentials and re-challenges periodically throughout the session — CHAP is the stronger, generally preferred choice.
+- `encapsulation ppp` plus `ppp authentication chap`, with matching `username [remote-hostname] password [secret]` on both routers, is the core PPP/CHAP configuration.
+- A mismatched encapsulation between the two ends of a serial link brings the Physical layer up but leaves the line protocol down — the classic WAN troubleshooting symptom.
+- A real enterprise WAN edge combines VLANs, inter-VLAN routing, ACLs, and NAT with the WAN link itself — none of these pieces from earlier chapters works in isolation at the network edge.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Defining a WAN purely by distance or bandwidth rather than ownership — modern wireless LANs can span real distance, and some leased WAN links are very fast; "leased from a provider" is the reliable test.
+- Confusing hub-and-spoke's link count (N for N spokes) with full mesh's (N(N−1)/2) — a very common arithmetic slip under exam pressure as site counts grow.
+- Assuming Cisco HDLC will interoperate with another vendor's router — it will not, because each vendor's HDLC extension for identifying Layer 3 protocols is proprietary.
+- Configuring PPP encapsulation on only one end of a serial link and being confused why the interface is up but the line protocol is down.
+- Believing PAP is "good enough" for a production link — it sends credentials in clear text and authenticates only once; CHAP's hashed, periodic re-authentication is the safer default choice.
+- Forgetting that CHAP's `username` command must reference the *other* router's hostname, not the local one, and that the shared password must match exactly on both ends.
+- Treating NAT, ACLs, and WAN encapsulation as unrelated topics rather than three pieces that all sit together at the same edge router in a real deployment.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- WAN vs LAN: leased vs owned infrastructure — the reliable distinguishing test.
+- Topologies: point-to-point, hub-and-spoke (N links), full mesh (N(N−1)/2 links), partial mesh.
+- Connection types: leased line (dedicated, always-on, priciest), circuit switching (pay-per-call, ISDN/dial-up), packet switching (shared, usage-billed, Frame Relay/X.25), MPLS (label-based, blends both).
+- HDLC: Cisco default, proprietary, no authentication. PPP: open standard, supports PAP/CHAP, multilink, compression.
+- PAP: clear-text, once at startup. CHAP: hashed, repeated through the session — the preferred choice.
+- Config: `encapsulation ppp` both ends; `username [remote hostname] password [secret]` + `ppp authentication chap` for authentication.
+- Mismatched encapsulation = interface up, line protocol down.
+- Course tie-together: VLANs → inter-VLAN routing → ACL + NAT at the edge router → WAN link (PPP/HDLC) → ISP.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+As the final syllabus clause, WAN questions tend to combine a definitional comparison (LAN vs WAN, or HDLC vs PPP, or PAP vs CHAP) with a short PPP/CHAP configuration write-up — practice writing the full `hostname` / `username` / `encapsulation ppp` / `ppp authentication chap` sequence from memory on both ends of a link, since a partial answer (only one router's side) is a common way marks are lost. Because this chapter closes the course, also be ready for a synthesis-style question asking how VLANs, NAT, and ACLs combine at a WAN edge — reason through the diagram in this chapter's tie-together section rather than trying to memorize it as a fixed answer. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+Two routers from different vendors must be connected over a leased line, and the company's auditors require that the link re-verify the identity of both routers periodically throughout the session, not only when it first comes up. Identify the correct WAN encapsulation and authentication method for this requirement, explain why the alternatives are unsuitable, and write the configuration for one side of the link (hostname RouterA connecting to RouterB, shared password `LinkSecret1`).
+
+**Answer sketch:** PPP is required instead of HDLC because HDLC is Cisco-proprietary and will not interoperate between different vendors' routers. CHAP is required instead of PAP because CHAP alone re-authenticates periodically throughout the session (via repeated hashed challenges) — PAP authenticates only once, in clear text, at initial link establishment, which does not meet the auditors' requirement. Configuration on RouterA: `hostname RouterA`, `username RouterB password LinkSecret1`, `interface s0/0`, `encapsulation ppp`, `ppp authentication chap` — with RouterB mirroring this using `username RouterA password LinkSecret1` on its own side.
+</QuestionCard>

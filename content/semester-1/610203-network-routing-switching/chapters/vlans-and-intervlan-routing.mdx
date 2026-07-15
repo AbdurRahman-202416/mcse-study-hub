@@ -218,7 +218,7 @@ S1(config-if)#switchport mode trunk
 
 The subinterface number itself (`.10`, `.20`, `.30` above) is only locally significant on the router and does not have to match the VLAN ID — but matching them, as shown here, makes a configuration dramatically easier to read and troubleshoot later, and is standard practice. Note also that the native VLAN normally needs no subinterface at all: untagged frames for the native VLAN are handled by the physical interface itself (with its own IP address, if the native VLAN needs routing too), since 802.1Q never tags the native VLAN's traffic in the first place.
 
-Router-on-a-stick's practical downside is that every packet crossing between VLANs must physically leave the switch, cross the trunk link, get routed, and come back — turning that one link and the router's single interface into both a bandwidth bottleneck and a single point of failure as the number of VLANs and the volume of inter-VLAN traffic grows.
+Router-on-a-stick's practical downside is that every packet crossing between VLANs must physically leave the switch, cross the trunk link, get routed, and come back — turning that one link and the router's single interface into both a bandwidth bottleneck and a single point of failure as the number of VLANs and the volume of inter-VLAN traffic grows. <Bn>Router-on-a-stick-এ প্রতিটি VLAN-এর জন্য একটি করে সাবইন্টারফেস তৈরি হয়, কিন্তু সবগুলো একই ফিজিক্যাল ট্রাঙ্ক লিংক ব্যবহার করে — তাই VLAN বাড়লে এই একটি লিংকই ব্যান্ডউইথ সংকট তৈরি করতে পারে।</Bn>
 
 ## Layer 3 switching with SVIs
 
@@ -246,7 +246,7 @@ Creating the same set of VLANs by hand on every switch in a large campus is repe
 - **Client** — accepts and applies VLAN changes advertised by a server but cannot create or modify VLANs locally.
 - **Transparent** — does not participate in the shared database at all; VLANs configured locally stay local and are not advertised, though the switch still forwards VTP advertisements it receives from other switches through to its trunk links.
 
-VTP's convenience carries a well-known risk: a transparent or misconfigured switch introduced into a domain with a higher VTP revision number can silently overwrite the VLAN database of every server and client switch in the domain, deleting VLANs network-wide in seconds. For that reason many real deployments run every switch in transparent mode deliberately and configure VLANs by hand, trading VTP's convenience for the certainty that one bad cable connection cannot wipe out the VLAN database campus-wide.
+VTP's convenience carries a well-known risk: a transparent or misconfigured switch introduced into a domain with a higher VTP revision number can silently overwrite the VLAN database of every server and client switch in the domain, deleting VLANs network-wide in seconds. For that reason many real deployments run every switch in transparent mode deliberately and configure VLANs by hand, trading VTP's convenience for the certainty that one bad cable connection cannot wipe out the VLAN database campus-wide. <Bn>VTP সার্ভার মোডে একটি VLAN তৈরি করলে তা পুরো ডোমেইনের সব সুইচে ছড়িয়ে যায় — কিন্তু ভুলবশত একটি উচ্চ revision number-এর সুইচ যোগ হলে পুরনো VLAN তথ্য মুছে যেতে পারে, তাই অনেক নেটওয়ার্কেই VTP transparent মোডে রেখে হাতে হাতে VLAN কনফিগার করা হয়।</Bn>
 
 ## Real-life example
 
