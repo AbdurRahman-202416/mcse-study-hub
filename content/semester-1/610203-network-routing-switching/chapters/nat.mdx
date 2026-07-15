@@ -1,0 +1,229 @@
+---
+title: Network Address Translation (NAT)
+slug: nat
+order: 12
+description: Why NAT exists, the four address terms every NAT question uses, and the three ways to configure it — static, dynamic, and PAT/overload — the one actually running on nearly every home and small-office router.
+objectives:
+  - Explain why NAT exists — IPv4 exhaustion, RFC 1918 private addressing, and hiding internal structure
+  - Define inside/outside local/global addresses and trace how they change as a packet crosses a NAT router
+  - Differentiate static NAT, dynamic NAT, and PAT (NAT overload) and choose the right one for a scenario
+  - Explain how port numbers let PAT share one public address among many internal hosts
+  - Configure static NAT, dynamic NAT with a pool, and PAT, and verify each with show commands
+prerequisites:
+  - Security and Access Control Lists
+  - Introduction to TCP/IP
+tags: [nat, pat, nat-overload, inside-local, inside-global, outside-local, outside-global, rfc-1918, static-nat, dynamic-nat]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 13 (Network Address Translation)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+---
+
+Every home router, office gateway, and campus firewall performs Network Address Translation dozens of times a second without anyone noticing — it is the quiet reason the internet did not run out of addresses years ago, and it is one of the most reliably tested configuration topics on the exam. This chapter builds directly on the previous one: NAT configurations lean on the exact same access-list syntax just covered to decide which traffic gets translated, so the two topics are best understood back to back.
+
+## In simple terms
+
+Imagine an office where every employee has an internal extension number, but the building only owns a handful of real outside phone lines. When someone dials out, the receptionist assigns them a free outside line for the call and remembers, in a logbook, which extension is using which line so the return call reaches the right desk. That logbook is the NAT table, the outside phone lines are public IP addresses, and the private extensions are the RFC 1918 addresses used inside the office. PAT takes this further: rather than needing one outside line per simultaneous call, the receptionist reuses a single outside line for many calls at once, telling them apart by a callback code (the port number) instead. <Bn>NAT হলো একজন রিসেপশনিস্ট যে ভেতরের এক্সটেনশন নম্বরগুলোকে বাইরের সীমিত ফোন লাইনের সাথে মিলিয়ে দেয়, আর PAT একটাই বাইরের লাইন ব্যবহার করে অনেকগুলো কলকে পোর্ট নম্বর দিয়ে আলাদা করে।</Bn>
+
+## Why NAT exists
+
+<Definition term="NAT">Network Address Translation (NAT) is the process, performed by a router or firewall, of rewriting the source and/or destination IP address of a packet as it crosses between two networks — typically between a private internal network and the public Internet.</Definition>
+
+NAT was originally created to slow the exhaustion of the IPv4 address space, the same problem that motivates CIDR and subnetting elsewhere in this course. Instead of needing a globally unique public address for every device, an organization addresses internal hosts from the private ranges reserved by RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 — recapped from [Introduction to TCP/IP](/subject/610203/introduction-to-tcpip/)) and translates only at the border. NAT is also useful whenever:
+
+- A network needs Internet access but its hosts do not have globally unique addresses.
+- An organization switches ISPs and would otherwise have to renumber every internal host.
+- Two networks merge and happen to use overlapping private address ranges.
+- Internal network structure should stay hidden from outside observers — NAT incidentally obscures exactly how many hosts exist and how they are addressed internally.
+
+| Advantages | Disadvantages |
+|---|---|
+| Conserves scarce public IPv4 addresses | Adds a small switching-path delay for the translation itself |
+| Solves address-overlap problems during mergers | Breaks true end-to-end IP traceability |
+| Avoids renumbering when changing ISPs | A handful of applications that embed IP addresses in their payload misbehave through NAT |
+
+NAT is normally configured on a **border router** — the device sitting between the trusted private network and the untrusted Internet — because that is the one place every outbound and inbound packet is guaranteed to pass.
+
+## NAT terminology
+
+Four terms describe an address depending on which side of the translation it is viewed from, and whether translation has already happened:
+
+| Term | Meaning |
+|---|---|
+| Inside local | The private (usually RFC 1918) address of an internal host, before translation |
+| Inside global | The public address that internal host is translated to, as seen from the outside |
+| Outside local | The address of the outside destination host, as it is known on the inside network (usually identical to outside global) |
+| Outside global | The real, public address of the outside destination host |
+
+<Definition term="Inside Local Address">The inside local address is a host's own private address on the internal network — the address it is actually configured with — before any NAT translation has taken place.</Definition>
+
+<Definition term="Inside Global Address">The inside global address is the public address an internal host is translated to for its traffic to cross the Internet. It is the address the outside world sees as the source of that host's packets.</Definition>
+
+<Mermaid caption="Host 10.1.1.1 sends a packet to Internet host 63.40.7.3. Crossing the NAT router, the source address changes from the inside local address to the inside global address; the reverse translation happens on the way back." chart={`flowchart LR
+  H["Inside host<br/>10.1.1.1 (inside local)"] -->|"src=10.1.1.1<br/>dst=63.40.7.3"| R["NAT router<br/>rewrites source address,<br/>records mapping in NAT table"]
+  R -->|"src=170.168.2.2 (inside global)<br/>dst=63.40.7.3 (outside global)"| B["Internet host<br/>63.40.7.3"]
+  B -.->|"reply: src=63.40.7.3<br/>dst=170.168.2.2"| R
+  R -.->|"NAT table lookup restores<br/>dst=10.1.1.1"| H`} />
+
+Reading this diagram is the key exam skill: only the **source** address changes on the way out (inside local becomes inside global); the destination host's own address, whether called outside local or outside global here, stays the real public address throughout, since in the vast majority of setups the two are identical. The router's NAT table is what makes the return trip possible — without a recorded mapping, the router would have no way to know which internal host a returning reply belongs to.
+
+## Static NAT vs dynamic NAT vs PAT
+
+<Definition term="PAT (NAT Overload)">Port Address Translation (PAT), also called NAT overload, is a form of dynamic NAT that maps many inside local addresses to a single inside global address, using a unique source port number for each translated session to tell the internal hosts apart. It is the NAT mode used by nearly all home and small-office routers.</Definition>
+
+| Type | Mapping | Address requirement | Typical use case |
+|---|---|---|---|
+| Static NAT | One inside local ↔ one fixed inside global, always the same pair | One public address per translated host | Publishing an internal server (web, mail) at a fixed public address |
+| Dynamic NAT | One inside local ↔ one inside global, picked from a pool, first-come-first-served | Enough public addresses for every simultaneous user — no port sharing | Migrating a network, or when address hiding matters more than address savings |
+| PAT (overload) | Many inside locals ↔ one inside global, disambiguated by source port | As few as a single public address for thousands of hosts | Home/small-office Internet access, the default choice almost everywhere today |
+
+Static NAT needs one real Internet address per host, which defeats NAT's address-conservation purpose for ordinary user traffic — it earns its keep when a fixed, predictable public address is the actual goal, such as a server outside users must always find at the same address. Dynamic NAT shares a pool rather than hard-wiring one address per host, but still needs one free public address per host active at the same moment, so it does not solve address exhaustion on its own. PAT is what actually solved that problem: since the Transport-layer port identifies each host in the NAT table, one inside global address can theoretically support close to 65,000 simultaneous sessions.
+
+## PAT explained — why one address is enough
+
+A router's NAT table for PAT stores more than just an address pair — it also stores the port number, since the port is doing the job an entire address used to do. Three internal hosts sharing the single public address 170.168.2.1 might look like this in the table:
+
+| Inside local | Inside global | Outside global |
+|---|---|---|
+| 10.1.1.1:1026 | 170.168.2.1:1026 | 63.40.7.3:80 |
+| 10.1.1.2:1025 | 170.168.2.1:1025 | 63.40.7.3:80 |
+| 10.1.1.3:1024 | 170.168.2.1:1024 | 63.40.7.3:80 |
+
+All three hosts appear to the outside web server as the same source address, 170.168.2.1, but with three different source ports. When a reply arrives addressed to 170.168.2.1:1026, the router checks the NAT table, sees that port maps back to 10.1.1.1:1026, rewrites the destination accordingly, and forwards it — the port number alone is enough to route the reply to the correct internal host even though the destination IP address on the reply is identical for all three.
+
+<Bn>PAT-এ একটাই পাবলিক আইপি ব্যবহার হয়, কিন্তু প্রতিটি হোস্টের জন্য আলাদা পোর্ট নম্বর ব্যবহার করে রাউটার বুঝে নেয় কোন রিপ্লাই কোন হোস্টের জন্য।</Bn>
+
+## Configuring static NAT
+
+Static NAT ties one specific inside local address permanently to one specific inside global address:
+
+```text
+Router(config)#ip nat inside source static 10.1.1.1 170.46.2.2
+Router(config)#interface Ethernet0
+Router(config-if)#ip address 10.1.1.10 255.255.255.0
+Router(config-if)#ip nat inside
+Router(config-if)#interface Serial0
+Router(config-if)#ip address 170.46.2.1 255.255.255.0
+Router(config-if)#ip nat outside
+```
+
+`ip nat inside source static` is the actual translation rule — inside local 10.1.1.1 always becomes inside global 170.46.2.2, in both directions, permanently. The `ip nat inside` and `ip nat outside` commands on the two interfaces are equally mandatory: they tell the router which side of every translation is which, and NAT simply will not run without both being set correctly.
+
+## Configuring dynamic NAT with a pool
+
+Dynamic NAT translates a whole matching network to an address drawn from a pool, rather than one address to one fixed address:
+
+```text
+Router(config)#ip nat pool todd 170.168.2.3 170.168.2.254 netmask 255.255.255.0
+Router(config)#access-list 1 permit 10.1.1.0 0.0.0.255
+Router(config)#ip nat inside source list 1 pool todd
+Router(config)#interface Ethernet0
+Router(config-if)#ip address 10.1.1.10 255.255.255.0
+Router(config-if)#ip nat inside
+Router(config-if)#interface Serial0
+Router(config-if)#ip address 170.168.2.1 255.255.255.0
+Router(config-if)#ip nat outside
+```
+
+Here the standard ACL — built with exactly the syntax from [Security and Access Control Lists](/subject/610203/security-and-acl/) — is not used to block or permit traffic for security purposes; it is reused to define **interesting traffic**, the set of source addresses that should be pulled into the NAT process at all. `ip nat inside source list 1 pool todd` ties that interesting-traffic definition to the pool of addresses named `todd`. If the pool runs out of free addresses because more internal hosts are active than the pool has room for, additional translation attempts simply fail until an address is released — a very common real-world troubleshooting scenario worth remembering.
+
+## Configuring PAT (NAT overload)
+
+PAT is dynamic NAT with exactly one change — the `overload` keyword — and typically a pool that has shrunk to a single address, often the router's own outside interface address:
+
+```text
+Router(config)#ip nat pool globalnet 170.168.2.1 170.168.2.1 netmask 255.255.255.0
+Router(config)#access-list 1 permit 10.1.1.0 0.0.0.255
+Router(config)#ip nat inside source list 1 pool globalnet overload
+Router(config-if)#interface Ethernet0/0
+Router(config-if)#ip address 10.1.1.10 255.255.255.0
+Router(config-if)#ip nat inside
+Router(config-if)#interface Serial0/0
+Router(config-if)#ip address 170.168.2.1 255.255.255.0
+Router(config-if)#ip nat outside
+```
+
+For a home or small-office router with only one ISP-assigned address, IOS offers an even shorter one-line form that skips the pool entirely and overloads directly onto the outside interface's own address:
+
+```text
+Router(config)#ip nat inside source list 1 interface Serial0/0 overload
+```
+
+Both forms need the same `access-list 1` defining interesting traffic and the same `ip nat inside`/`ip nat outside` interface commands as dynamic NAT — `overload` is genuinely the only conceptual difference between dynamic NAT and PAT.
+
+## Verifying NAT
+
+```text
+Router#show ip nat translations
+Pro  Inside global          Inside local              Outside local        Outside global
+tcp  170.168.2.1:11003      10.1.1.1:11003            172.40.2.2:23        172.40.2.2:23
+tcp  170.168.2.1:1067       10.1.1.1:1067             172.40.2.3:23        172.40.2.3:23
+```
+
+`show ip nat translations` is the first command to reach for. Port numbers appearing in the Pro/Inside global columns are the tell-tale sign of PAT — a static or dynamic (non-overloaded) NAT entry shows a clean one-to-one address pair with no ports at all, since there is nothing there to disambiguate.
+
+```text
+Router#show ip nat statistics
+```
+
+`show ip nat statistics` gives the bigger picture: a summary of the configuration, counts of active translations by type, hits versus misses against existing mappings, and — with the `pool` keyword — how many addresses in a dynamic pool have been allocated versus how many remain free, which is the fastest way to confirm a pool has simply run out of room.
+
+Two more commands round out day-to-day NAT work: `debug ip nat` shows each translation as it happens (an asterisk means the packet was fast-switched), and `clear ip nat translation *` wipes dynamic entries from the table — useful before reconfiguring a pool, since IOS refuses to change or remove a pool while any of its addresses are still mapped. Static entries are never removed by this command. Many "NAT isn't working" problems are not NAT problems at all — they are ordinary routing mistakes, since a router still needs a valid route to forward a packet after its address has been rewritten.
+
+## Real-life example
+
+A small Dhaka retail business gets a single public IP address from its ISP for its office router, with 20 staff laptops and desktops addressed from 192.168.1.0/24 behind it. Static NAT is not appropriate here — the business does not have 20 spare public addresses and does not need one, since no outside party needs to reach any of these laptops directly. Dynamic NAT would need a pool of 20 public addresses to guarantee simultaneous access, which the business simply does not have. The only mode that fits is PAT: `ip nat inside source list 1 interface Serial0/0/0 overload`, with an ACL permitting 192.168.1.0/24 as interesting traffic. All 20 devices browse the Internet simultaneously through the single public address, distinguished only by source port — exactly the setup Lammle describes running at his own home office.
+
+## Key points
+
+<KeyPoints>
+- NAT rewrites IP addresses crossing a router, primarily to conserve public IPv4 addresses and let RFC 1918 private ranges be used internally.
+- Inside local = private address before translation; inside global = public address after translation; outside local/global = the destination host's address, almost always identical to each other.
+- Static NAT: fixed one-to-one mapping, needs one public address per host — best for publishing a server at a stable address.
+- Dynamic NAT: one-to-one mapping drawn from a pool, still needs one public address per simultaneous user.
+- PAT (NAT overload): many-to-one mapping disambiguated by source port — the mode that actually solved IPv4 exhaustion, and what home/office routers run.
+- The ACL used in dynamic NAT/PAT configs defines "interesting traffic" for translation, not a security permit/deny decision.
+- `ip nat inside` and `ip nat outside` on the correct interfaces are mandatory for every NAT mode.
+- `show ip nat translations` shows current mappings (ports present = PAT); `show ip nat statistics` shows pool usage and hit/miss counts.
+- Most "NAT broken" symptoms trace back to an ordinary routing misconfiguration, not the NAT commands themselves.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Swapping inside global and inside local — inside local is always the private, pre-translation address; inside global is always the public, post-translation address of an *inside* host.
+- Assuming outside local and outside global are different addresses — in almost every real configuration they are the same, the destination host's genuine public address.
+- Forgetting the `overload` keyword when PAT is intended, silently leaving the router running plain dynamic NAT and exhausting its pool with far fewer simultaneous users than expected.
+- Forgetting `ip nat inside` or `ip nat outside` on an interface — NAT translates nothing until both sides of the border are correctly marked.
+- Treating the ACL in a dynamic NAT/PAT configuration as a security filter — it only selects which traffic is interesting for translation, an entirely different job from the ACLs in the previous chapter.
+- Sizing a dynamic NAT pool for fewer addresses than the number of hosts that can be active simultaneously, then being confused when new translations fail.
+- Blaming NAT for a connectivity failure that is actually a missing route to the translated (post-NAT) address.
+- Believing `show ip nat translations` with no ports visible proves PAT is not running — it proves the opposite is *not* shown; absence of ports means static or non-overloaded dynamic NAT, not that NAT is broken.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- NAT exists to conserve public IPv4 addresses, ease ISP renumbering, and resolve address overlap during mergers.
+- Inside local (private, pre-translation) → inside global (public, post-translation); outside local/global = destination's public address, usually identical.
+- Static NAT: 1:1 fixed mapping. Dynamic NAT: 1:1 from a pool. PAT/overload: many:1, disambiguated by port — what most routers actually run.
+- Static: `ip nat inside source static [local] [global]`.
+- Dynamic: `ip nat pool [name] [start] [end] netmask [mask]` + ACL (interesting traffic) + `ip nat inside source list [acl] pool [name]`.
+- PAT: same as dynamic + `overload` keyword, often with a pool of just one address (or `interface [id] overload` for a single ISP-assigned address).
+- Always set `ip nat inside` / `ip nat outside` on the correct interfaces.
+- Verify: `show ip nat translations` (ports = PAT), `show ip nat statistics` (pool usage, hits/misses), `debug ip nat` (real-time), `clear ip nat translation *` (reset dynamic entries).
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+NAT questions on Cisco-style exams almost always give you a scenario — a number of inside hosts, a small number of public addresses — and expect you to pick the right NAT mode and derive the correct pool/wildcard mask using the same block-size math from subnetting and ACLs. Be ready to read a `show ip nat translations` table and say, from the presence or absence of port numbers alone, whether it is PAT or a one-to-one mode. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU CCNA-based papers">
+A small office has 40 internal hosts on 192.168.5.0/24 and only one public IP address, 203.0.113.10, assigned by its ISP. Which type of NAT should be configured, and why would the other two types be unsuitable here? Give the two configuration lines that would make this work, assuming the ISP-facing interface already carries the address 203.0.113.10.
+
+**Answer sketch:** PAT (NAT overload) is the only workable choice — static NAT would need 40 public addresses (one per host) and dynamic NAT without overload would need enough addresses in the pool for every simultaneously active host, but only one address exists. Configuration: `access-list 1 permit 192.168.5.0 0.0.0.255` and `ip nat inside source list 1 interface Serial0/0 overload` (or an equivalent single-address pool with `overload`), plus `ip nat inside`/`ip nat outside` on the respective interfaces.
+</QuestionCard>
+</content>

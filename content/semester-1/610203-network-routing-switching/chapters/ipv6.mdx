@@ -1,0 +1,275 @@
+---
+title: Internet Protocol Version 6 (IPv6)
+slug: ipv6
+order: 13
+description: Why IPv4 ran out of room, how a 128-bit IPv6 address is written and compressed, the address types a device can hold, how SLAAC and DHCPv6 hand out addresses automatically, and how the simplified IPv6 header compares to IPv4's.
+objectives:
+  - Explain why IPv4 address exhaustion made IPv6 necessary and state the size of an IPv6 address
+  - Write a full IPv6 address in compressed (zero-suppressed) form and expand a compressed address back to its full form
+  - Identify the IPv6 address types and unicast subtypes and state each one's prefix
+  - Describe how SLAAC uses router solicitation/advertisement and EUI-64 to auto-assign an address, and contrast it with DHCPv6 and static addressing
+  - Compare the IPv6 header to the IPv4 header and explain why it is simpler despite carrying a much longer address
+  - Configure a basic IPv6 address on a Cisco interface using ipv6 address and ipv6 enable
+prerequisites:
+  - Introduction to TCP/IP
+  - Easy Subnetting
+tags: [ipv6, slaac, eui-64, link-local, dual-stack, nat64, ipv6-header, dhcpv6, ipv6-addressing]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 14 (Internet Protocol Version 6 (IPv6))
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+---
+
+Every IPv4 chapter so far has quietly assumed there are enough addresses to go around, and that assumption breaks down in the real world — the entire 32-bit IPv4 space, roughly 4.3 billion addresses, was never going to cover a world of billions of phones, routers, cameras and smart devices. IPv6 is the industry's replacement address family: a 128-bit address space so large it will not run out in any practical timeframe, plus a redesigned, simpler packet header. Expect exam questions on writing/compressing addresses, naming address types, and explaining SLAAC — this is one of the most literal, memorisable topics in the syllabus.
+
+## In simple terms
+
+IPv6 solves the same problem IPv4 solves — giving every device a unique address so packets can be routed to it — but with an address four times longer (128 bits instead of 32), written in hexadecimal and separated by colons instead of decimal separated by dots. Because 128 bits is enormous, IPv6 also builds in a shorthand for writing addresses and, even better, a way for a device to construct its own address automatically the moment it plugs into a network — no DHCP server strictly required. <Bn>IPv6 হলো IPv4-এর মতোই একটি অ্যাড্রেসিং সিস্টেম, কিন্তু অ্যাড্রেসের আকার অনেক বড় (128 বিট) এবং ডিভাইস নিজে থেকেই নিজের অ্যাড্রেস তৈরি করতে পারে।</Bn>
+
+## Why the world needed IPv6
+
+IPv4's 32-bit field allows for about 4.3 billion addresses in theory, and a chunk of those were never usable publicly at all (reserved, private, multicast and experimental ranges eat into the total). That sounds like a lot until you count devices instead of people: a single household today might have a phone, a laptop, a smart TV, a router and a few IoT gadgets all wanting an address, and mobile carriers multiply that by millions of subscribers. CIDR, NAT and private RFC 1918 addressing (covered in the TCP/IP chapter) bought the industry time by letting many private hosts share a few public addresses, but they only delayed exhaustion — regional registries have already run out of fresh IPv4 blocks to hand out.
+
+IPv6 makes address scarcity a non-issue: 128 bits gives roughly 3.4 × 10^38 addresses, enough for every device that will plausibly ever be manufactured to hold a unique, globally routable address with room to spare. Beyond sheer size, IPv6 also cleans up features IPv4 bolted on as afterthoughts — built-in IPsec support, a simpler and faster header, and a rethought autoconfiguration/multicast model that removes IPv4's noisy, disruptive broadcasts entirely.
+
+<Definition term="IPv6">Internet Protocol version 6 — the next-generation Network-layer addressing protocol using 128-bit addresses (versus IPv4's 32 bits), written in hexadecimal and separated by colons, designed primarily to resolve IPv4 address exhaustion while also simplifying the packet header and adding built-in support for autoconfiguration, security and multicast.</Definition>
+
+## Writing an IPv6 address
+
+An IPv6 address is 128 bits long, split into eight groups of 16 bits each, and each 16-bit group is written as four hexadecimal digits, separated by colons rather than dots. A full address looks like this:
+
+```text
+2001:0db8:3c4d:0012:0000:0000:1234:56ab
+```
+
+The first 48 bits (`2001:0db8:3c4d`) are typically the global routing prefix an ISP or registry assigns, the next 16 bits (`0012`) are a subnet ID a company can use for its own internal subnetting, and the last 64 bits (`0000:0000:1234:56ab`) are the interface ID that uniquely identifies the host. That 64-bit network/subnet + 64-bit host split is the norm for IPv6 unicast addressing, unlike IPv4 where the split varies with the subnet mask.
+
+Because full addresses are long and full of zeros, IPv6 allows two shorthand rules when writing an address:
+
+1. **Leading zero suppression** — drop any leading zeros within each 16-bit block (but keep at least one digit per block).
+2. **Zero compression** — replace one, and only one, contiguous run of all-zero blocks with a double colon (`::`).
+
+The `::` shorthand can only be used **once** in an address, because if you used it twice a reader would have no way to know how many zero blocks belong in each gap. If an address genuinely needs two separate all-zero runs compressed, only the longer run can use `::`; the other has to be written out with its zeros.
+
+**Worked example 1 — leading zeros only.** Starting from `2001:0db8:3c4d:0012:0000:0000:1234:56ab`, drop the leading zeros in each block: `2001:db8:3c4d:12:0:0:1234:56ab`.
+
+**Worked example 2 — zero compression.** Continuing from example 1, the two consecutive all-zero blocks (`0:0`) become a double colon: `2001:db8:3c4d:12::1234:56ab`. This is the fully compressed, correct short form of the original address.
+
+**Worked example 3 — why you can't compress twice.** Take `2001:0000:0000:0012:0000:0000:1234:56ab`, which has two separate runs of zero blocks. It is tempting to write `2001::12::1234:56ab`, but this is illegal — a device reading it cannot tell whether two blocks belong in the first gap and two in the second, or three and one, or some other split. The only legal compressed form replaces just one run: `2001::12:0:0:1234:56ab` (compressing the first, larger run) — the second run must stay written out.
+
+<Callout variant="tip" title="Bracket rule for URLs">Because a colon already means "port number" in a URL, an IPv6 literal address must be wrapped in square brackets when used in a browser or configuration string, e.g. `http://[2001:db8:3c4d:12::1234:56ab]/page.html`. This is also why DNS remains just as important with IPv6 — nobody wants to type these by hand any more than necessary.</Callout>
+
+## IPv6 address types
+
+IPv4 has three kinds of address behaviour: unicast (one-to-one), broadcast (one-to-all) and multicast (one-to-many-in-a-group). IPv6 keeps two of those and drops the third entirely — **there is no broadcast in IPv6** — replacing it with a third behaviour of its own:
+
+- **Unicast** — a packet addressed to a unicast address is delivered to exactly one interface. This is the everyday host-to-host address type, with several subtypes covered below.
+- **Multicast (FF00::/8)** — delivered to every interface that has joined that multicast group; any address starting with `FF` is instantly recognisable as multicast. IPv6 leans on multicast far more heavily than IPv4 did, including for the neighbour-discovery process described later.
+- **Anycast** — the same address is assigned to multiple interfaces (typically routers), and a packet sent to it goes to only the nearest one in routing-distance terms — a "one-to-nearest" address useful for load-balancing identical services. Anycast is configured on routers only and can never be a source address.
+
+Eliminating broadcast is a deliberate win: IPv4 broadcast traffic interrupts every device on a segment whether relevant or not, and a broadcast storm can bring a LAN to its knees. IPv6 replaces every job broadcast used to do with a targeted multicast instead.
+
+### Unicast subtypes
+
+| Subtype | Prefix | Purpose |
+|---|---|---|
+| Global unicast | 2000::/3 | Publicly routable on the internet — the IPv6 equivalent of a public IPv4 address. An ISP typically hands out at least a /48, giving room for a 16-bit subnet field and a 64-bit interface ID. |
+| Link-local | FE80::/10 | Automatically present on every IPv6-enabled interface; valid only on the local link and never routed. Comparable in spirit to IPv4's APIPA (169.254.x.x) self-assigned addresses. |
+| Unique local | FC00::/7 | The IPv6 replacement for IPv4's RFC 1918 private addressing — routable within a site or across a set of private sites, but not intended for the public internet, and statistically very unlikely to collide with anyone else's. |
+| Loopback | ::1 (i.e. 0:0:0:0:0:0:0:1) | Equivalent to IPv4's 127.0.0.1 — a host testing its own IP stack without generating real network traffic. |
+
+<Definition term="Link-Local Address">An IPv6 unicast address in the FE80::/10 range that a device automatically assigns to every IPv6-enabled interface for communication with other devices on the same physical link only; link-local addresses are never routed beyond that link, similar in purpose to IPv4's APIPA range.</Definition>
+
+Every IPv6-capable interface gets a link-local address automatically the moment IPv6 is enabled, even before it has a global address — that alone is enough for the neighbour-discovery and autoconfiguration process below to run. `2001:0DB8::/32` is reserved purely for documentation and textbook examples (why it appears throughout this chapter), and `::` (all zeros) is the equivalent of IPv4's `0.0.0.0`, typically seen before a host has obtained a real address.
+
+## How a device gets an IPv6 address
+
+A device can end up with an IPv6 address in one of three ways: it can build one for itself (SLAAC), request one from a server (DHCPv6), or have one typed in by an administrator (static). All three matter for the exam, and Cisco routers support all three.
+
+### Stateless Address Autoconfiguration (SLAAC)
+
+<Definition term="SLAAC">Stateless Address Autoconfiguration — the IPv6 process by which a device builds its own global unicast address without contacting any server, by combining a network prefix learned from a router advertisement with an interface identifier it generates itself (commonly via EUI-64), and without any central record of which address was handed to which device.</Definition>
+
+The word "stateless" is the key: unlike DHCP, no server keeps a record ("state") of who has which address — the device works it out on its own and simply uses it.
+
+<Steps>
+### Step 1 — the host asks for a prefix
+
+The device does not yet know its network prefix, so it multicasts a **router solicitation (RS)** to the all-routers address `FF02::2` — an ICMPv6 type 133 message — so it does not have to wait for the next scheduled router announcement.
+
+### Step 2 — the router answers with a prefix
+
+A router on the same link replies with a **router advertisement (RA)**, multicast to the all-nodes address `FF02::1` (ICMPv6 type 134). Routers send RAs periodically anyway, but the RS/RA exchange gets a newly connected host the prefix immediately.
+
+### Step 3 — the host builds its own interface ID
+
+Having learned the /64 prefix from the RA, the device still needs the other 64 bits — the interface ID — and typically builds this from its own 48-bit MAC address using **EUI-64**: the MAC is split in half and padded in the middle with `FFFE`, and the 7th bit of the first byte (the U/L, "universal/local" bit) is flipped to mark the address as globally or locally unique.
+
+### Step 4 — duplicate address detection
+
+Before using the address, the device sends a neighbor solicitation asking the local link "does anyone already have this address?" This duplicate address detection (DAD) is a formality — the odds of a collision are vanishingly small — but IPv6 performs it anyway.
+</Steps>
+
+<Definition term="EUI-64">Extended Unique Identifier, 64-bit — the method IPv6 uses to turn a 48-bit MAC address into a 64-bit interface ID by splitting the MAC address in half, inserting the fixed value FFFE in the middle, and flipping the 7th bit (the universal/local bit) of the first byte.</Definition>
+
+Worked EUI-64 example: a MAC address of `0060:d673:1987` is split and padded to `0260:d6ff:fe73:1987`. Notice the `ff:fe` inserted in the middle and the leading byte changing from `00` to `02` — `00000000` becomes `00000010` once the 7th bit is flipped, which in hex is 0x02. The same pattern applies to `0090:2716:fd0f`, which becomes interface ID `0290:27ff:fe16:fd0f`.
+
+### DHCPv6 (stateful configuration)
+
+DHCPv6 works much like IPv4 DHCP — a server tracks ("stateful") which address it has leased to whom — but it only gets involved because the RA a host receives during SLAAC can flag that a DHCPv6 server exists. If no router replies at all, the host multicasts a DHCP solicit message to `ff02::1:2`. DHCPv6 stays relevant because SLAAC alone carries no DNS server or domain-name information, so many networks combine SLAAC (for the address) with DHCPv6 (for DNS and other options) — sometimes called stateless DHCPv6.
+
+### Static assignment
+
+Just as with IPv4, an administrator can type a full IPv6 address directly onto an interface — the least flexible day-to-day option but the most predictable, which matters for servers, routers and other infrastructure other configuration needs to reference reliably.
+
+## The IPv6 header: simpler despite being bigger
+
+A natural guess is that because an IPv6 address is four times the size of an IPv4 address, the header must be four times bigger too — 80 bytes instead of 20. That guess is wrong: IPv6's designers stripped the header down to fewer, streamlined fields, so the fixed header is only 40 bytes — twice IPv4's size, not four times — while still carrying addresses four times longer. Anything IPv4 handled in extra fields, IPv6 now handles through optional extension headers tacked on after the fixed header, only when needed.
+
+| IPv4 header field | IPv6 equivalent | What changed |
+|---|---|---|
+| Header Length (variable, with options) | *(removed)* | IPv6's header is always a fixed 40 bytes — no variable-length options in the base header |
+| Type of Service | Traffic Class | Same idea (marking priority/QoS), renamed |
+| *(none)* | Flow Label | New 24-bit field marking packets that belong to the same flow, enabling faster flow-based forwarding decisions |
+| Total Length | Payload Length | IPv4 measured the whole packet; IPv6 measures only the payload after the fixed header |
+| Protocol | Next Header | Points to the next extension header or upper-layer protocol, supporting chainable optional headers |
+| Time to Live (TTL) | Hop Limit | Same job (prevents infinite loops), renamed |
+| Header Checksum | *(removed)* | IPv6 drops the header checksum entirely — Data Link and Transport layers already checksum their own data, so this was redundant overhead recalculated at every hop |
+| Source/Destination Address (32 bits each) | Source/Destination Address (128 bits each) | Four times longer, as expected |
+
+Dropping the header checksum is a meaningful efficiency win: every IPv4 router had to recompute it at each hop (because TTL changes each hop), and IPv6 designers decided that cost was not worth paying given upper-layer protocols already validate data integrity.
+
+<Figure caption="The fixed 40-byte IPv6 header: eight fields, no header checksum, and no options — anything extra rides in optional extension headers chained off Next Header.">
+<svg viewBox="0 0 1000 300" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the IPv6 header showing Version, Traffic Class and Flow Label in the first row, Payload Length, Next Header and Hop Limit in the second row, and the 128-bit Source and Destination Address fields below">
+  <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">IPv6 header (40 bytes fixed)</text>
+
+  <rect x="20" y="35" width="120" height="50" fill="#2563eb" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="140" y="35" width="200" height="50" fill="#7c3aed" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="340" y="35" width="300" height="50" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="80" y="55" textAnchor="middle" fontSize="11" fill="#ffffff">Version</text>
+  <text x="80" y="70" textAnchor="middle" fontSize="10" fill="#ffffff">4 bits</text>
+  <text x="240" y="55" textAnchor="middle" fontSize="11" fill="#ffffff">Traffic Class</text>
+  <text x="240" y="70" textAnchor="middle" fontSize="10" fill="#ffffff">8 bits</text>
+  <text x="490" y="55" textAnchor="middle" fontSize="11" fill="#ffffff">Flow Label</text>
+  <text x="490" y="70" textAnchor="middle" fontSize="10" fill="#ffffff">20 bits</text>
+
+  <rect x="20" y="95" width="230" height="50" fill="#d97706" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="250" y="95" width="230" height="50" fill="#dc2626" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="480" y="95" width="160" height="50" fill="#0891b2" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="135" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">Payload Length</text>
+  <text x="135" y="130" textAnchor="middle" fontSize="10" fill="#ffffff">16 bits</text>
+  <text x="365" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">Next Header</text>
+  <text x="365" y="130" textAnchor="middle" fontSize="10" fill="#ffffff">8 bits</text>
+  <text x="560" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">Hop Limit</text>
+  <text x="560" y="130" textAnchor="middle" fontSize="10" fill="#ffffff">8 bits</text>
+
+  <rect x="20" y="155" width="620" height="60" fill="#334155" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="330" y="180" textAnchor="middle" fontSize="12" fontWeight="700" fill="#ffffff">Source Address</text>
+  <text x="330" y="198" textAnchor="middle" fontSize="10" fill="#ffffff">16 bytes, 128 bits</text>
+
+  <rect x="20" y="225" width="620" height="60" fill="#1e293b" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="330" y="250" textAnchor="middle" fontSize="12" fontWeight="700" fill="#ffffff">Destination Address</text>
+  <text x="330" y="268" textAnchor="middle" fontSize="10" fill="#ffffff">16 bytes, 128 bits</text>
+</svg>
+</Figure>
+
+Reading top to bottom: the first row packs Version, Traffic Class and Flow Label into one 32-bit word; the second packs Payload Length, Next Header and Hop Limit into the next 32-bit word; the remaining 256 bits split evenly between Source and Destination Address. Eight fields, no checksum, no inline options — that compactness is why IPv6 routers process headers faster despite the much longer addresses.
+
+## Basic IPv6 interface configuration
+
+IPv6 forwarding is off by default on a Cisco router and must be turned on globally before any interface can route IPv6 traffic; each interface must then be given an address (or simply enabled) individually.
+
+```text
+Router(config)#ipv6 unicast-routing
+Router(config)#interface gigabitethernet0/0
+Router(config-if)#ipv6 address 2001:db8:3c4d:1::/64 eui-64
+Router(config-if)#no shutdown
+```
+
+The `eui-64` keyword tells the interface to keep the /64 prefix as typed but build its own interface ID from its MAC address, exactly as SLAAC would. A full 128-bit address can also be typed in manually instead, if a fixed value is required:
+
+```text
+Router(config-if)#ipv6 address 2001:db8:3c4d:1:0260:d6ff:fe73:1987/64
+```
+
+If all that is needed is a link-local address — for instance, a small lab segment that will never be routed — `ipv6 enable` turns IPv6 on for that interface and lets it auto-generate a link-local FE80::/10 address without any global address at all:
+
+```text
+Router(config-if)#ipv6 enable
+```
+
+Verification uses the same style of `show` commands as IPv4:
+
+```text
+Router#show ipv6 interface brief
+GigabitEthernet0/0    [up/up]
+    FE80::260:D6FF:FE73:1987
+    2001:DB8:3C4D:1:260:D6FF:FE73:1987
+```
+
+Notice two addresses appear on the one interface: the automatic link-local address and the configured global address — this is normal and expected, not a misconfiguration.
+
+## IPv4-to-IPv6 transition mechanisms
+
+The internet cannot switch from IPv4 to IPv6 overnight, so three coexistence strategies are commonly named in networking courses and exams.
+
+**Dual-stack** runs IPv4 and IPv6 side by side on the same device and interface, each with its own address, letting the device pick whichever protocol the destination supports. It is the most straightforward, most widely deployed strategy, since it needs no translation — both protocols just work independently until IPv4 can eventually be retired.
+
+**Tunneling** wraps IPv6 packets inside IPv4 packets (or vice versa) so they can cross a network that only understands the other protocol, unwrapping again at the far end — useful for connecting isolated IPv6 "islands" across an IPv4-only backbone without every router in between needing to understand both protocols.
+
+**NAT64** translates between IPv6-only and IPv4-only networks at a gateway, similar in spirit to ordinary NAT but translating protocol families instead of just addresses — it lets an IPv6-only client reach an IPv4-only server when neither side runs dual-stack, typically at the edge of a network that has gone IPv6-only internally but still needs to reach the (still mostly IPv4) internet.
+
+<Definition term="Dual-Stack">A transition strategy in which a device or network runs both IPv4 and IPv6 simultaneously on the same interfaces, using each protocol independently depending on what the destination supports, until a full migration to IPv6-only becomes practical.</Definition>
+
+## Real-life example
+
+Picture a Dhaka-based ISP rolling out IPv6 to home routers while most of its infrastructure — and most sites its customers visit — still runs IPv4. Every home router is configured dual-stack: it keeps its familiar private IPv4 address on the LAN side (handed out by ordinary DHCP) while also enabling `ipv6 unicast-routing` and letting each device SLAAC its own global IPv6 address from the ISP's delegated prefix. A smart TV boots up, sends a router solicitation, receives the /64 prefix in the router's advertisement, builds its EUI-64 interface ID from its Wi-Fi MAC, runs duplicate address detection, and is online with a global IPv6 address — no DHCP server ever touched on the IPv6 side. If a laptop needs an old IPv4-only server, NAT64 at the ISP's edge quietly translates, and the customer never notices which protocol carried the request.
+
+## Key points
+
+<KeyPoints>
+- IPv4's ~4.3 billion addresses could not keep up with the number of internet-connected devices; IPv6 uses 128-bit addresses (~3.4 × 10^38), solving exhaustion for the foreseeable future.
+- An IPv6 address is eight 16-bit hex blocks separated by colons; leading zeros in a block can be dropped, and exactly one contiguous run of all-zero blocks can be replaced with `::`.
+- IPv6 has unicast, multicast (FF00::/8) and anycast — there is no broadcast in IPv6.
+- Unicast subtypes: global unicast (2000::/3, publicly routable), link-local (FE80::/10, local-link only, auto-assigned), unique local (FC00::/7, private-style), loopback (::1).
+- SLAAC: host sends a router solicitation (RS, FF02::2, ICMPv6 type 133); router replies with a router advertisement (RA, FF02::1, ICMPv6 type 134) carrying the prefix; host builds its interface ID via EUI-64 (MAC address split, FFFE inserted, 7th bit flipped) and runs duplicate address detection.
+- DHCPv6 is stateful (server tracks leases) and fills gaps SLAAC leaves, like DNS server information; static assignment is manual and predictable.
+- The IPv6 header is a fixed 40 bytes with eight fields — no header checksum, no inline options — despite carrying addresses four times longer than IPv4's; extra information rides in optional extension headers chained via Next Header.
+- `ipv6 unicast-routing` enables IPv6 forwarding globally; `ipv6 address <prefix>/<length> eui-64` or a full manual address configures an interface; `ipv6 enable` gives link-local-only connectivity.
+- Transition mechanisms: dual-stack (both protocols side by side), tunneling (wrap one protocol inside the other to cross an incompatible network), NAT64 (translate between IPv6-only and IPv4-only networks).
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Trying to use `::` twice in the same address — only one contiguous run of zero blocks can ever be compressed, no matter how many separate runs exist.
+- Forgetting that leading zeros can be dropped but a block can never be left completely empty in its written-out form (e.g. `0012` becomes `12`, not blank).
+- Confusing link-local (FE80::/10, automatic, local-link only) with unique local (FC00::/7, the RFC 1918-style private range) — they are not the same thing.
+- Assuming IPv6 has a broadcast address the way IPv4 does — it does not; multicast and anycast cover every job broadcast used to do.
+- Mixing up SLAAC (stateless, no server tracks who has what) with DHCPv6 (stateful, server tracks leases) — SLAAC alone carries no DNS or domain information.
+- Forgetting to flip the 7th (U/L) bit when computing an EUI-64 interface ID by hand — this is a common exam trap.
+- Assuming the IPv6 header is four times the size of IPv4's because the address is — it is only twice the size (40 bytes vs 20), because so many fields were removed or simplified.
+- Forgetting `ipv6 unicast-routing` — without it, a Cisco router will not forward IPv6 packets even if individual interfaces have IPv6 addresses configured.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- IPv6 = 128-bit addresses, 8 hex blocks separated by colons; drop leading zeros per block; replace one contiguous all-zero run with `::` (once only).
+- Address types: unicast (one-to-one), multicast FF00::/8 (one-to-many), anycast (one-to-nearest). No broadcast.
+- Unicast subtypes: global unicast 2000::/3 (public), link-local FE80::/10 (local link, automatic), unique local FC00::/7 (private-style), loopback ::1.
+- SLAAC: RS (FF02::2, ICMPv6 133) → RA (FF02::1, ICMPv6 134, carries prefix) → EUI-64 interface ID (MAC split + FFFE + flipped 7th bit) → duplicate address detection.
+- DHCPv6 = stateful (tracks leases, carries DNS/options); static = manual, fixed.
+- IPv6 header: fixed 40 bytes, 8 fields, no checksum, no inline options (extension headers via Next Header) — vs IPv4's 20-byte header with a checksum and possible options.
+- Config: `ipv6 unicast-routing` (global) → `ipv6 address <prefix>/<len> eui-64` or full address, or `ipv6 enable` for link-local only.
+- Transition: dual-stack (run both), tunneling (wrap one protocol in the other), NAT64 (translate IPv6-only ↔ IPv4-only).
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No local past papers exist for 610203 yet, so treat every item below as practice-style guidance, not a transcribed official question — but IPv6 is explicitly named in the syllabus and is a heavily tested CCNA-aligned topic. Likely angles: compress a given full IPv6 address (or expand a compressed one) correctly, including the "why can't you use `::` twice" trap; name the address type given a prefix (FE80::/10, FC00::/7, FF00::/8, 2000::/3); walk through the SLAAC RS/RA/EUI-64 sequence from memory, including the multicast addresses and ICMPv6 type numbers; compute an EUI-64 interface ID from a given MAC address, remembering to flip the 7th bit; compare the IPv6 header field-by-field against IPv4's and explain why it is only twice the size, not four times; and write the two configuration commands (`ipv6 unicast-routing`, `ipv6 address ... eui-64`) needed to bring up a basic IPv6 interface. Redrawing the header Figure and re-deriving one EUI-64 example from a fresh MAC address covers most of this at once.
+</ExamTip>

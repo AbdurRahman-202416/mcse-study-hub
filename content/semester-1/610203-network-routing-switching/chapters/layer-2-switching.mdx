@@ -1,0 +1,264 @@
+---
+title: Layer 2 Switching
+slug: layer-2-switching
+order: 9
+description: How a switch learns MAC addresses and builds its address table, the three switch functions, why Layer 2 loops are dangerous, and how Spanning Tree Protocol elects a root bridge and moves ports through states to keep a redundant network loop-free.
+objectives:
+  - Explain how a switch learns MAC addresses and builds its MAC address table from incoming frames
+  - Describe the three switch forwarding functions — address learning, forward/filter decisions, loop avoidance
+  - Explain why Layer 2 loops are dangerous and identify the specific failure modes they cause
+  - Describe how STP elects a root bridge and assigns root, designated, and blocked port roles
+  - List the STP port states in order and explain what happens in each
+  - Configure a switch's management IP address and basic port settings from the CLI
+prerequisites:
+  - Ethernet Networking and Data Encapsulation (Chapter 1)
+  - Cisco's Internetworking Operating System (IOS) (Chapter 5)
+tags: [layer-2-switching, mac-address-table, cam-table, spanning-tree-protocol, stp, root-bridge, broadcast-storm, port-security]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 10 (Layer 2 Switching)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 — this chapter covers the "Layer 2 Switching" clause of the syllabus
+---
+
+Every Ethernet LAN you have studied so far — from basic encapsulation to IP routing — ultimately rides on top of switches doing their real job: moving frames between ports at wire speed using nothing but hardware (MAC) addresses. This chapter goes under the hood of that process — how a switch builds its address table from scratch, why redundant switch links are simultaneously the best and worst thing you can add to a network, and how Spanning Tree Protocol keeps that redundancy safe. It is also the foundation for the next chapter, VLANs, which reuses the same switch hardware to create logically separate networks.
+
+## In simple terms
+
+A switch starts life knowing nothing — it has never seen a single device on the network, and the only thing it can do is listen. Every time a frame arrives on a port, the switch peeks at *who sent it* and writes down "this address lives behind this port." Over time, purely by listening to normal traffic, the switch builds a complete map of which device sits behind which port, without ever being told directly, and once it knows where a destination lives it forwards frames only out that one port instead of blasting them everywhere — that is what makes a switch dramatically more efficient than a hub. The one danger is that cabling two switches together more than once for redundancy can create a loop, and unlike a routed IP network, a Layer 2 frame has no TTL to expire it — a looping frame can circle forever, doubling itself every trip round the loop. Spanning Tree Protocol's job is to find that redundant cabling and deliberately switch off just enough of it to leave exactly one active path between any two points, while keeping the backup path ready in case the primary fails. <Bn>সুইচ প্রথমে কিছুই জানে না — শুধু ফ্রেম শুনে শুনে কোন MAC address কোন পোর্টের পেছনে আছে তা শেখে। আর একাধিক সংযোগ (redundant link) থাকলে লুপ তৈরি হতে পারে, যা Spanning Tree Protocol একটি পোর্ট ব্লক করে ঠেকায়।</Bn>
+
+## The three switch functions at Layer 2
+
+Every Layer 2 switch, regardless of vendor or model, performs exactly three jobs. Understanding these three functions is the foundation for everything else in this chapter.
+
+- **Address learning** — the switch inspects the *source* MAC address of every incoming frame and records it in its MAC address table, together with the port the frame arrived on.
+- **Forward/filter decisions** — the switch inspects the *destination* MAC address of every incoming frame and, if that address is already known, forwards the frame out only the correct port instead of every port.
+- **Loop avoidance** — when redundant links exist between switches, the switch runs Spanning Tree Protocol to prevent the loops those redundant links would otherwise create.
+
+<Definition term="MAC Address Table">The MAC address table (also called the CAM table, for Content Addressable Memory, or the forward/filter table) is the database a switch builds by recording the source MAC address of every frame it receives, paired with the port that frame arrived on. The switch consults this table to decide whether to forward a frame out a single port or flood it out every port.</Definition>
+
+A switch is best understood as a fast, hardware-based multiport bridge: its reason for existing is to break up collision domains, done with dedicated ASICs instead of software, giving wire-speed, low-latency forwarding. Because a switch only reads the frame header — never the Layer 3 packet inside — this is much faster and simpler than routing.
+
+## How a switch learns MAC addresses: a step-by-step trace
+
+When a switch is first powered on, its MAC address table is completely empty. The table fills in purely by observing normal traffic — nobody has to configure it. Walk through what happens as four hosts, A, B, C, and D, connected to ports Fa0/0 through Fa0/3, start talking:
+
+<Steps>
+
+### Step 1 — Host A sends a frame to Host B
+
+Host A (MAC `0000.8c01.000A`) sends a frame addressed to Host B (MAC `0000.8c01.000B`). This frame arrives on the switch's Fa0/0 port.
+
+### Step 2 — The switch learns Host A's location
+
+The switch reads the *source* address of the frame, `0000.8c01.000A`, and writes it into the MAC address table against port Fa0/0. The table now has one entry.
+
+### Step 3 — The switch floods, because it does not yet know Host B
+
+The switch checks its table for the *destination* address, `0000.8c01.000B` — it is not there yet. With no idea which port Host B sits behind, the switch has no choice but to flood the frame out every active port except the one it arrived on (Fa0/0). Hosts C and D receive a copy of this frame too, even though it was never meant for them; they simply ignore it because the destination address does not match their own.
+
+### Step 4 — Host B replies, and the switch learns Host B's location
+
+Host B answers Host A. This reply arrives on Fa0/1, so the switch records `0000.8c01.000B` against port Fa0/1. The table now has two entries.
+
+### Step 5 — A and B can now talk point-to-point
+
+With both MAC addresses known, all further frames between A and B are forwarded — never flooded — straight to the correct port. Hosts C and D never see this conversation, and their own addresses still are not in the table because they have not sent a frame yet.
+
+</Steps>
+
+If Host A and Host B stay silent past the table's aging timer, the switch quietly removes their entries — a stale entry pointing at a device that has moved or gone offline is worse than no entry, since a fresh flood at least reaches every port.
+
+## Forward/filter decisions in detail
+
+Once an address is known, the switch's job on every subsequent frame is simple: look up the *destination* MAC address.
+
+- If the destination address **is** in the table, the frame is sent only out the matching port — called **frame filtering**, since the switch actively withholds the frame from every other segment.
+- If the destination address **is not** in the table, the frame is **flooded** out every active port except the one it arrived on, exactly as in Step 3 above.
+- If the frame is a **broadcast** (destination `FFFF.FFFF.FFFF`), the switch floods it out every active port except the source port, every single time. This matters: a switch, on its own, only ever breaks up *collision* domains — never the *broadcast* domain. Every port stays part of one single broadcast domain unless you configure VLANs (next chapter).
+
+The *source* address is always checked first, on every frame, so the table stays current — even a frame whose destination is already known still refreshes the source-address entry for the sending device.
+
+**Worked example.** Suppose `show mac address-table` on a switch reports:
+
+```text
+Switch#sh mac address-table
+Vlan    Mac Address       Type          Ports
+----    -----------       --------      -----
+   1    0005.dccb.d74b    DYNAMIC       Fa0/1
+   1    000a.f467.9e80    DYNAMIC       Fa0/3
+   1    000a.f467.9e8c    DYNAMIC       Fa0/3
+```
+
+A frame arrives with source MAC `0005.dccb.d74b` and destination MAC `000a.f467.9e8c`. Since the destination is already in the table against Fa0/3, the switch forwards the frame out Fa0/3 only. Had the destination been unknown, the switch would instead have flooded it out every port except the one it arrived on.
+
+## Why Layer 2 loops are dangerous
+
+Redundant links between switches are good practice — one failed cable or dead switch should not take down the whole LAN. But a redundant link left unmanaged is a serious hazard, because Ethernet frames carry no equivalent of an IP packet's TTL, so nothing stops a frame from circling a loop forever. Three specific failure modes follow directly from this:
+
+- **Broadcast storms** — a broadcast frame flooded out multiple redundant links keeps being re-flooded by every switch in the loop, endlessly, consuming all available bandwidth until the segment is unusable.
+
+<Definition term="Broadcast Storm">A broadcast storm is the uncontrolled, endless re-flooding of broadcast (or flooded unknown-destination) frames around a Layer 2 loop. Because Ethernet frames carry no TTL to expire them, each pass around the loop adds more copies of the frame to the network, rapidly consuming all available bandwidth until the segment stops functioning.</Definition>
+
+- **Duplicate frame delivery** — a unicast frame sent toward a destination reachable by two different paths can arrive at that destination twice (or more), once from each path, generating needless work for the receiving device.
+- **MAC address table instability** — because the same source address can arrive on the switch from two different directions almost simultaneously (having circled part of the loop), the switch keeps rewriting which port that address is "behind," a condition sometimes called *thrashing* the MAC table. A switch busy thrashing can fail to forward legitimate traffic at all.
+
+<Mermaid caption="A looped topology: two switches connected by two separate links create a Layer 2 loop. A broadcast entering on Segment 1 is flooded out Segment 2, arrives back at the originating switch, and is flooded out Segment 1 again — repeating without end unless one link is blocked." chart={`flowchart LR
+  SA["Switch A"] ---|Segment 1| SB["Switch B"]
+  SA ---|Segment 2| SB
+  H1["Host"] --- SA
+  H1 -.->|broadcast frame| SA`} />
+
+These problems compound each other: a broadcast storm racing around a loop while the MAC table thrashes can bring frame switching to a complete halt. Spanning Tree Protocol exists specifically to prevent this while still letting you keep the redundant cabling as a standby path.
+
+## Spanning Tree Protocol
+
+<Definition term="Spanning Tree Protocol">Spanning Tree Protocol (STP) is a Layer 2 protocol that prevents loops in a switched network with redundant links by electing one switch as the root bridge and then selectively blocking just enough ports elsewhere in the topology so that exactly one active path exists between any two points — while keeping blocked ports ready to activate automatically if the active path fails.</Definition>
+
+STP achieves loop-free redundancy in two stages: first it elects a single **root bridge** to act as the reference point for the whole topology, then every other switch works out its own best (lowest-cost) path back to that root bridge and assigns a role to each of its ports based on that calculation.
+
+### Root bridge election
+
+Every switch running STP has a **Bridge ID**, made of two parts: a configurable **priority** (default 32,768, always a multiple of 4,096) and the switch's own MAC address. The switch with the numerically **lowest Bridge ID wins the election** and becomes the root bridge — priority is compared first, and only if two switches share the same priority does the tie get broken by the lowest MAC address.
+
+<Definition term="Root Bridge">The root bridge is the single switch elected, by lowest Bridge ID (priority, then MAC address), to be the reference point of an STP topology. Every other switch calculates its own best path back to the root bridge, and every port on the root bridge itself becomes a designated port, since the root bridge is by definition the shortest path to itself.</Definition>
+
+Once elected, every non-root switch assigns exactly one of its own ports as its **root port** — the lowest-cost path back to the root bridge — and, on each shared segment, exactly one switch's port becomes the **designated port**, responsible for forwarding onto it. Every other port on a redundant link is placed into the **blocked** state, cutting the loop while staying ready to take over.
+
+| Port role | Meaning |
+|---|---|
+| **Root port** | One per non-root switch: lowest-cost path to the root bridge; always forwards. |
+| **Designated port** | One per segment: forwards traffic onto it. Every port on the root bridge is designated. |
+| **Blocked port** | Would create a loop if forwarding; receives BPDUs but forwards no data. |
+
+### Worked example: root bridge election across three switches
+
+Consider three switches — S1, S2, and S3 — cabled together with redundant links, exactly the kind of triangle topology that needs STP.
+
+| Switch | Priority | MAC address | Bridge ID (effective) |
+|---|---|---|---|
+| S1 | 32,768 | `001c.575e.c8c0` | 32768.001c.575e.c8c0 |
+| S2 | 32,768 | `b414.89d9.18c0` | 32768.b414.89d9.18c0 |
+| S3 | 4,096 | `ecc8.8202.82c0` | 4096.ecc8.8202.82c0 |
+
+All three priorities start at the factory default of 32,768 — except here the administrator deliberately lowered S3's priority to 4,096 to force it to become the root bridge, a common practice since leaving election to chance often picks whichever switch happened to power on first, not the actual core switch. Since 4,096 is numerically lower, **S3 wins on priority alone** — the MAC tie-breaker is never needed. S3 becomes the root bridge and every port on it becomes designated. S1 and S2 each pick their own root port (lowest-cost link back to S3), and on the segment between S1 and S2, whichever has the lower Bridge ID becomes designated there, leaving the other blocked.
+
+### Port states
+
+Before a port settles into its final forwarding-or-blocked role, STP moves it through a defined sequence of states, giving the whole topology time to agree on roles before any switch risks forwarding into a loop.
+
+<Definition term="Port State">A port state is the stage of a switch port's progress through Spanning Tree Protocol's loop-prevention process — Blocking, Listening, Learning, or Forwarding — controlling whether that port forwards data frames, learns MAC addresses, both, or neither, at any given moment.</Definition>
+
+<Mermaid caption="STP port states, in order. A newly active port begins in Blocking, and only reaches Forwarding once the whole topology has had time to agree on root bridge, root ports, and designated ports — around 30-50 seconds with default timers." chart={`stateDiagram-v2
+  [*] --> Blocking
+  Blocking --> Listening: timer expires
+  Listening --> Learning: 15s (listen for BPDUs, no MAC learning yet)
+  Learning --> Forwarding: 15s (MAC addresses now learned)
+  Forwarding --> [*]
+  Blocking --> Blocking: stays blocked if not selected as root/designated port`} />
+
+- **Blocking** — receives BPDUs (the messages switches exchange to run STP) to stay aware of the topology, but forwards no data and learns no addresses. A redundant port that lost the root/designated election permanently sits here.
+- **Listening** — selected to move toward forwarding and actively participates in the election, but still forwards no data and learns no addresses.
+- **Learning** — begins populating the MAC address table from frames it sees, but still does not forward data — this avoids forwarding based on an incomplete table.
+- **Forwarding** — normal operation; forwards data and learns addresses.
+
+With STP's original default timers this progression takes roughly 30-50 seconds after a link comes up — the delay behind a switch port's link light going amber before finally turning green.
+
+## Basic switch configuration CLI
+
+Switches ship with every port already active, and unlike a router, a switch needs no IP address at all to do its actual job of Layer 2 forwarding — it learns addresses and switches frames straight out of the box. The only reason to configure an IP address is **in-band management** — so an administrator can Telnet or SSH into the switch over the network. That address is never placed on a physical port; it goes on the logical **management VLAN interface**, `interface vlan 1`, by default.
+
+```text
+Switch>en
+Switch#config t
+Switch(config)#hostname S1
+S1(config)#enable secret todd
+S1(config)#int f0/15
+S1(config-if)#description 1st connection to S3
+S1(config-if)#int f0/17
+S1(config-if)#description 1st connection to S2
+S1(config-if)#line con 0
+S1(config-line)#password console
+S1(config-line)#login
+S1(config-line)#line vty 0 15
+S1(config-line)#password telnet
+S1(config-line)#login
+S1(config-line)#int vlan 1
+S1(config-if)#ip address 192.168.10.17 255.255.255.240
+S1(config-if)#no shut
+S1(config-if)#exit
+S1(config)#banner motd #this is my S1 switch#
+S1(config)#exit
+S1#copy run start
+```
+
+Notice there is no `ip address` under a physical `f0/x` interface — physical switch ports carry no IP address in normal Layer 2 operation. Setting port speed and duplex explicitly, rather than trusting auto-negotiation, is done directly under the physical interface:
+
+```text
+S1(config)#int f0/1
+S1(config-if)#speed 100
+S1(config-if)#duplex full
+```
+
+A mismatched duplex setting is a classic real-world fault — it shows up as a port LED alternating green and amber, and as slow performance with scattered collisions rather than an outright failure, making it harder to chase down than a dead link.
+
+To reach a switch from outside its own subnet, also set a default gateway, from global configuration mode:
+
+```text
+S1(config)#ip default-gateway 192.168.10.30
+```
+
+## Real-life example
+
+A small ISP in Dhaka runs its access-layer network on three stacked switches connecting customer premises equipment. To guard against a single failed uplink taking the whole POP offline, the network team deliberately cables two separate links between every pair of switches — exactly the redundant-link topology this chapter describes. Without STP, this design would broadcast-storm itself within seconds, since every broadcast would loop endlessly around the double-cabled triangle. With STP running, the switch deliberately given the lowest priority becomes the root bridge, one of each redundant pair of links is calculated as active and the other blocked, and customers see a stable network — until a technician accidentally unplugs the active fiber. STP then detects the change, unblocks the standby link, and traffic resumes without anyone needing to intervene manually.
+
+## Key points
+
+<KeyPoints>
+- A switch's MAC address table starts empty and is built purely by observing the *source* address of every incoming frame, paired with the port it arrived on.
+- The three switch functions are address learning, forward/filter decisions, and loop avoidance.
+- Known destination → forward out that one port (filtering); unknown destination or broadcast → flood out every port except the source port.
+- A switch only breaks up collision domains by default — never the broadcast domain; that requires VLANs (next chapter).
+- Layer 2 loops cause broadcast storms, duplicate frames, and MAC table thrashing, because Ethernet frames have no TTL.
+- STP elects a root bridge by lowest Bridge ID (priority, then MAC), then assigns root ports, designated ports, and blocked ports so exactly one active path exists between any two points.
+- STP port states in order: Blocking → Listening → Learning → Forwarding; only Forwarding learns addresses and forwards data.
+- Switches need an IP address only for in-band management, under the logical `interface vlan 1`, never a physical port.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Believing a switch needs an IP address to forward frames at Layer 2 — the IP address is purely for managing the switch itself.
+- Mixing up which address gets learned (*source*) versus which gets looked up (*destination*) — this reverses the whole address-learning explanation.
+- Assuming an unknown destination MAC means the switch drops the frame — it floods it out every port except the source port instead.
+- Thinking a switch breaks up broadcast domains by default — it only breaks up collision domains until VLANs are configured.
+- Describing STP as preventing "IP routing loops" — it solves a Layer 2 problem, unrelated to Layer 3 routing loops.
+- Getting the Bridge ID comparison backwards — the *lowest* value wins the root bridge election, not the highest.
+- Assuming a blocked STP port is disabled — it still receives BPDUs and can transition to forwarding if the topology changes.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- MAC address table: learns *source* addresses from incoming frames, paired with the receiving port; consulted for *destination* addresses on every frame.
+- Three switch functions: address learning, forward/filter decisions, loop avoidance.
+- Known destination → forward out one port. Unknown destination or broadcast → flood out all ports except the source port.
+- Switches break up collision domains only, never broadcast domains, by default.
+- Loop dangers: broadcast storms, duplicate frames, MAC table thrashing — all because Ethernet frames have no TTL.
+- STP root bridge election: lowest Bridge ID (priority first, default 32,768; then lowest MAC) wins.
+- Port roles: root port, designated port (one per segment), blocked port (everything else redundant).
+- Port states in order: Blocking → Listening → Learning → Forwarding.
+- Switch IP address goes under `interface vlan 1`, never a physical port, purely for in-band management.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+Layer 2 switching questions on CCNA-style papers typically test the address-learning trace (given a small topology and a sequence of frames, state what the MAC table looks like afterward) and the STP fundamentals — root bridge election by Bridge ID, port roles, and the port state sequence. Be ready to reproduce the Blocking → Listening → Learning → Forwarding sequence from memory and to explain, in your own words, why a Layer 2 loop is dangerous when an IP routing loop would simply time out via TTL. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+Explain the three functions of a Layer 2 switch. Using a simple four-host example, trace how a switch builds its MAC address table from an empty state. Then explain what a broadcast storm is and how Spanning Tree Protocol prevents it.
+
+**Answer sketch:** Name and define address learning, forward/filter decisions, and loop avoidance. Trace the table build-up: Host A's frame to Host B arrives, source address A is learned against its port, destination B is unknown so the frame floods; B replies, source address B is learned, and now A and B can exchange frames directly without flooding. Define a broadcast storm as broadcast frames endlessly re-flooded around a Layer 2 loop because Ethernet frames carry no TTL. Explain that STP elects a root bridge by lowest Bridge ID, then assigns root/designated ports and blocks the remaining redundant ports so only one active loop-free path exists, while the blocked port stays ready to activate if the active path fails.
+</QuestionCard>

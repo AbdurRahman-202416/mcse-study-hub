@@ -20,15 +20,15 @@ sources:
     citation: NU MCSE Syllabus, Course 610203 (Managing a Cisco Internetwork)
 ---
 
-Knowing how to move around the Cisco CLI, covered in the previous chapter, is only step one. A device that has never been given a hostname, a password, or a documented backup is a device waiting to cause a bad night for whoever is on call. This chapter covers the daily-driver skills of running a Cisco network — checking what a device is doing, locking it down, discovering what it is connected to, and making sure a single mistake or power failure never means starting from zero.
+Knowing how to move around the Cisco CLI, covered in the previous chapter, is only step one. A device with no hostname, no password, and no documented backup is a device waiting to cause a bad night for whoever is on call. This chapter covers the daily-driver skills of running a Cisco network — checking what a device is doing, locking it down, discovering what it is connected to, and ensuring a single mistake or power failure never means starting from zero.
 
 ## In simple terms
 
-If the previous chapter taught you how to speak to a router or switch, this chapter teaches you how to actually run one responsibly. That means checking its current state before touching anything, giving it an identity and a lock (hostname and passwords), letting it introduce itself to its neighbors automatically (CDP), and always keeping a spare copy of its configuration somewhere safe (backup). The single habit that separates a calm administrator from a panicking one is simple: verify first, assume nothing is broken until the verification commands actually say so. <Bn>একটা ডিভাইস ম্যানেজ করা মানে শুধু কনফিগার করা নয় — এর বর্তমান অবস্থা যাচাই করা, তাকে একটা নাম ও পাসওয়ার্ড দেওয়া, প্রতিবেশী ডিভাইসগুলো সম্পর্কে জানা, এবং কনফিগারেশনের একটা ব্যাকআপ রাখা।</Bn>
+If the previous chapter taught you how to speak to a router or switch, this one teaches you how to run one responsibly: check its current state before touching anything, give it an identity and a lock (hostname and passwords), let it introduce itself to its neighbors automatically (CDP), and always keep a spare copy of its configuration safe (backup). The habit that separates a calm administrator from a panicking one is simple: verify first, assume nothing is broken until the commands actually say so. <Bn>একটা ডিভাইস ম্যানেজ করা মানে শুধু কনফিগার করা নয় — এর বর্তমান অবস্থা যাচাই করা, তাকে একটা নাম ও পাসওয়ার্ড দেওয়া, প্রতিবেশী ডিভাইসগুলো সম্পর্কে জানা, এবং কনফিগারেশনের একটা ব্যাকআপ রাখা।</Bn>
 
 ## The Show Commands Every Administrator Needs
 
-Before changing anything on a device, an experienced administrator looks first. The `show` family of commands is how you look, and a handful of them cover almost every everyday question you will ask.
+Before changing anything, an experienced administrator looks first. The `show` family of commands is how you look, and a handful of them cover almost every everyday question you will ask.
 
 | Command | What it tells you |
 |---|---|
@@ -47,13 +47,13 @@ None of the commands in this section make a network faster — they make it safe
 
 **Hostname.** The `hostname` command sets the device's identity, shown right in the prompt. It has no effect on how the network actually routes or switches traffic — it is purely local and administrative — but a name that maps to a device's physical location makes it far easier to confirm you are configuring the right box before you make a change.
 
-**Passwords.** A Cisco device recognizes several distinct passwords, each protecting a different door: a **console password** for local access through the console port, a **VTY (Telnet/SSH) password** for remote access through the virtual terminal lines (without it, remote login is refused outright), and an **enable password / enable secret** protecting the jump from user EXEC into privileged EXEC. The enable secret is the newer, encrypted form and always overrides the older enable password if both are set — the device even warns you if you try to set them to the same value, since that defeats the point of having the stronger one.
+**Passwords.** A Cisco device recognizes several distinct passwords, each protecting a different door: a **console password** for local access, a **VTY (Telnet/SSH) password** for remote access through the virtual terminal lines (without it, remote login is refused outright), and an **enable password / enable secret** protecting the jump from user EXEC into privileged EXEC. The enable secret is the newer, encrypted form and always overrides the older enable password if both are set.
 
-Setting a console or VTY password is not enough on its own — you must also apply the `login` command on that line, or the device will never actually prompt for it. This ordering is deliberate: the IOS refuses to let a line demand a login with no password configured, since that would lock everyone out.
+Setting a console or VTY password is not enough on its own — the `login` command must also be applied on that line, or the device will never prompt for it. This is deliberate: the IOS refuses to let a line demand a login with no password configured, since that would lock everyone out.
 
-<Definition term="Enable Secret">The enable secret is an encrypted password that controls access to privileged EXEC mode. It is encrypted by default (unlike the older enable password) and always takes priority over an enable password if both happen to be configured on the same device.</Definition>
+<Definition term="Enable Secret">The enable secret is an encrypted password that controls access to privileged EXEC mode. It is encrypted by default (unlike the older enable password) and always takes priority if both are configured on the same device.</Definition>
 
-**Banners.** A banner displays a message to anyone connecting to the device — most commonly a legal warning that unauthorized access is prohibited. The most widely used is the message-of-the-day (MOTD) banner, shown to everyone regardless of connection method; a login banner shows after the MOTD but before the actual login prompt. Both are set with a delimiting character that marks where the message text ends.
+**Banners.** A banner displays a message to anyone connecting — most commonly a legal warning that unauthorized access is prohibited. The message-of-the-day (MOTD) banner is shown to everyone regardless of connection method; a login banner shows after the MOTD but before the login prompt. Both are set with a delimiting character marking where the message ends.
 
 Here is a realistic transcript covering hostname, banner, console password, VTY password, and enable secret in one session:
 
@@ -77,13 +77,13 @@ DhakaCore1(config-line)#end
 DhakaCore1#
 ```
 
-Read top to bottom: the hostname changes immediately (the prompt updates from `Switch` to `DhakaCore1`), the MOTD banner is entered between the delimiting `#` characters, the enable secret protects privileged mode from then on, and both the console line and the full VTY range (0–15, all sixteen sessions) get their own password plus the `login` command that actually activates the check. Without that `login` line, anyone reaching that line sails straight through with no password prompt at all.
+The hostname changes immediately (the prompt updates from `Switch` to `DhakaCore1`), the MOTD banner sits between the delimiting `#` characters, the enable secret protects privileged mode from then on, and both the console line and the full VTY range (0–15) get their own password plus the `login` command that actually activates the check. Without that `login` line, anyone reaching that line sails straight through with no password prompt.
 
 <Bn>একটা সাধারণ ভুল: শুধু `password` কমান্ড দিলেই পাসওয়ার্ড কার্যকর হয় না — তার সাথে অবশ্যই `login` কমান্ড দিতে হবে, নাহলে ডিভাইসটি কখনোই পাসওয়ার্ড জিজ্ঞেস করবে না।</Bn>
 
 ## Cisco Discovery Protocol (CDP)
 
-<Definition term="CDP">Cisco Discovery Protocol (CDP) is a Cisco-proprietary protocol that lets a router or switch automatically discover and share basic information — hostname, platform, local and remote interface, and capability — with directly (Layer-2) connected neighboring Cisco devices, without needing any IP addressing configured first.</Definition>
+<Definition term="CDP">Cisco Discovery Protocol (CDP) is a Cisco-proprietary protocol that lets a device automatically discover and share basic information — hostname, platform, interface, and capability — with directly (Layer-2) connected neighboring Cisco devices, without any IP addressing configured first.</Definition>
 
 CDP runs on all Cisco devices by default, sending a packet out every active interface roughly every 60 seconds and holding what it learns from neighbors for about 180 seconds before discarding it — both timers are tunable. `show cdp neighbors` surfaces what has been learned: the neighbor's hostname (device ID), the local interface you hear them on, remaining holdtime, capability, hardware platform, and the port ID on their side. Because CDP packets are not forwarded beyond a directly attached device, what you see is always exactly your immediate neighbors — nothing further.
 
@@ -93,31 +93,31 @@ That same convenience is CDP's security downside — it tells anyone on a connec
 
 ## Backing Up and Restoring the Configuration
 
-Every change you type in configuration mode lands in the running-config, in RAM. If the device reboots or loses power before you have saved that change, it is gone — the device comes back up running whatever was last saved in NVRAM. Because of that, saving and backing up configuration is not a one-time task; it is a habit to repeat after every meaningful change.
+Every change you type in configuration mode lands in the running-config, in RAM. If the device reboots before you save, it is gone — the device comes back up running whatever was last saved in NVRAM. Saving and backing up configuration is therefore a habit to repeat after every meaningful change, not a one-time task.
 
-<Definition term="TFTP">Trivial File Transfer Protocol (TFTP) is a simple, unauthenticated file-transfer protocol commonly used to copy Cisco IOS configuration files (and IOS images) to and from a TFTP server on the network — a lightweight way to keep an off-device backup of a router or switch configuration.</Definition>
+<Definition term="TFTP">Trivial File Transfer Protocol (TFTP) is a simple, unauthenticated file-transfer protocol commonly used to copy Cisco IOS configuration files (and IOS images) to and from a server on the network — a lightweight way to keep an off-device backup of a configuration.</Definition>
 
 <Steps>
 
 ### Step 1 — Verify the current configuration first
 
-Before backing anything up, confirm what you are actually backing up. Run `show running-config` to see the live configuration in RAM, and `show startup-config` to see what NVRAM currently holds. If the two differ, decide deliberately which one you actually want saved — do not assume they already match.
+Confirm what you are actually backing up. Run `show running-config` for the live RAM configuration, and `show startup-config` for what NVRAM holds. If the two differ, decide deliberately which one you want saved — do not assume they match.
 
 ### Step 2 — Save running-config into NVRAM
 
-Run `copy running-config startup-config` (or `copy run start`). The device confirms the destination filename (usually `startup-config`) and writes the file — the everyday save that ensures a reload brings the device back up exactly as it is running now.
+Run `copy running-config startup-config` (or `copy run start`). The device confirms the destination filename (usually `startup-config`) and writes the file — the everyday save that ensures a reload brings the device back up exactly as it runs now.
 
 ### Step 3 — Make a second, off-device backup to a TFTP server
 
-Run `copy running-config tftp` (or `copy run tftp`). You are prompted for the TFTP server's address and a filename — by default the device suggests the hostname plus `-confg`. This matters because NVRAM lives inside the device itself: if the hardware fails outright, an on-device save is no help, but a copy on a TFTP server survives regardless.
+Run `copy running-config tftp` (or `copy run tftp`), giving the TFTP server's address and a filename (the device defaults to the hostname plus `-confg`). This matters because NVRAM lives inside the device: if the hardware fails outright, an on-device save is no help, but a TFTP copy survives regardless.
 
 ### Step 4 — Restore when needed
 
-Use `copy tftp running-config` (merges into the live configuration) or `copy tftp startup-config` (writes straight to NVRAM for the next reload). Because the file is plain ASCII text, you can also edit it before restoring. One detail to remember: after copying a configuration onto a freshly erased device, interfaces still come up administratively shut down by default and must be brought up with `no shutdown`.
+Use `copy tftp running-config` (merges into the live configuration) or `copy tftp startup-config` (writes straight to NVRAM). Because the file is plain ASCII text, it can also be edited before restoring. Remember: interfaces on a freshly erased device come up administratively shut down by default and must be brought up with `no shutdown`.
 
 ### Step 5 — Know how to erase and start clean
 
-If you genuinely need to wipe a device back to a factory-like state, `erase startup-config` clears NVRAM, and a subsequent `reload` (answering "no" to the save prompt) brings the device back up in setup mode with no saved configuration at all. This is destructive and should only be used deliberately.
+To wipe a device to a factory-like state, `erase startup-config` clears NVRAM; a subsequent `reload` (answering "no" to the save prompt) brings the device up in setup mode with no saved configuration. This is destructive and only for deliberate use.
 
 </Steps>
 
@@ -127,19 +127,19 @@ Once a device has an IP address, you no longer need a console cable to reach it 
 
 <Definition term="SSH">Secure Shell (SSH) is a remote-access protocol that encrypts the entire session, including usernames and passwords, between the client and the Cisco device. It requires a hostname, a domain name, a locally configured username/password, and a generated RSA key pair before it can be enabled.</Definition>
 
-Telnet sends everything — including your password — as plain, unencrypted text; anyone observing the traffic in between can read it. SSH encrypts the whole session using generated encryption keys, so the same captured traffic is unreadable. That single difference is why SSH is strongly preferred for production devices, and why Telnet should be reserved for isolated lab or classroom environments.
+Telnet sends everything — including your password — as plain, unencrypted text; anyone observing the traffic can read it. SSH encrypts the whole session with generated keys, so the same captured traffic is unreadable. That single difference is why SSH is preferred for production devices, and Telnet is reserved for isolated lab environments.
 
-Setting up SSH takes a short, fixed sequence: set a hostname, set a domain name (`ip domain-name`) — both required for key generation — create a local username and password, generate the RSA key pair with `crypto key generate rsa`, optionally force SSH version 2, and restrict the VTY lines to accept only SSH with `transport input ssh` (as opposed to `transport input telnet` or the dangerously permissive `transport input all`).
+Setting up SSH is a short, fixed sequence: set a hostname and a domain name (`ip domain-name`, both required for key generation), create a local username and password, generate the RSA key pair with `crypto key generate rsa`, optionally force SSH version 2, and restrict the VTY lines to `transport input ssh` (instead of `transport input telnet` or the dangerously permissive `transport input all`).
 
-Whichever protocol reaches the device, the VTY password protects only user EXEC access — reaching privileged EXEC still requires the enable password or enable secret. A device with a VTY password but no enable secret lets a remote user log in, then flatly refuses `enable` with "no password set" — exactly the layered security that keeps a leaked Telnet or SSH password from being an automatic full compromise.
+Whichever protocol reaches the device, the VTY password protects only user EXEC access — privileged EXEC still requires the enable password or enable secret. A device with a VTY password but no enable secret lets a remote user log in, then flatly refuses `enable` with "no password set" — a deliberate second layer that keeps a leaked Telnet or SSH password from being an automatic full compromise.
 
 ## Verification and the Troubleshooting Mindset
 
-The most valuable habit in this chapter is not any single command — it is the discipline of verifying before assuming something is broken. When a report comes in that "the network is down," the productive first move is never to start reconfiguring; it is to run the show commands from earlier in this chapter and actually look. `show ip interface brief` shows in one screen which interfaces are up. `show cdp neighbors` confirms what is actually plugged in versus what documentation claims. `show running-config` confirms the configuration genuinely matches what you believe was applied, rather than an unsaved change lost on a reload. Only once verification narrows down where the problem lives does it make sense to change anything — changing configuration on a hunch is how a small problem becomes two problems.
+The most valuable habit in this chapter is not any single command — it is verifying before assuming something is broken. When a report comes in that "the network is down," the productive first move is never to reconfigure; it is to run the show commands above and actually look. `show ip interface brief` shows in one screen which interfaces are up. `show cdp neighbors` confirms what is actually plugged in versus what documentation claims. `show running-config` confirms the configuration genuinely matches what was applied, rather than an unsaved change lost on a reload. Only once verification narrows down where the problem lives does it make sense to change anything — changing configuration on a hunch is how a small problem becomes two.
 
 ## Real-life example
 
-A branch office reports "the switch is not working." Instead of swapping hardware, the on-call engineer verifies in order. `show ip interface brief` shows every port up except the uplink to the router — one line already narrows the search. `show cdp neighbors` confirms the router is still seen as a neighbor, so the physical link and CDP layer are fine — the fault is more likely configuration than cable. `show running-config` reveals the uplink interface was accidentally left `shutdown` after maintenance the night before; `show startup-config` confirms this was never actually saved that way, meaning it was a live, unsaved mistake. A single `no shutdown` restores service. The engineer then runs `copy running-config startup-config` so the fix survives a reload, and `copy running-config tftp` to refresh the off-device backup — closing the loop instead of leaving the fix sitting only in RAM.
+A branch office reports "the switch is not working." Instead of swapping hardware, the on-call engineer verifies in order. `show ip interface brief` shows every port up except the uplink to the router — one line already narrows the search. `show cdp neighbors` confirms the router is still seen as a neighbor, so the physical link is fine — the fault is more likely configuration than cable. `show running-config` reveals the uplink was accidentally left `shutdown` after maintenance the night before; `show startup-config` confirms this was never saved, meaning it was a live, unsaved mistake. A single `no shutdown` restores service. The engineer then runs `copy running-config startup-config` so the fix survives a reload, and `copy running-config tftp` to refresh the off-device backup.
 
 ## Key points
 
@@ -160,11 +160,10 @@ A branch office reports "the switch is not working." Instead of swapping hardwar
 <CommonMistakes>
 - Setting a console or VTY password but forgetting the `login` command — the device never actually prompts for it.
 - Assuming `show running-config` and `show startup-config` are always identical — the difference is exactly what an unsaved change looks like.
-- Forgetting to save after a fix. A change only survives a reload once `copy running-config startup-config` has run.
+- Forgetting to save after a fix; a change only survives a reload once `copy running-config startup-config` has run.
 - Relying only on NVRAM for backup and never making an off-device TFTP copy — a dead device takes its NVRAM down with it.
 - Leaving CDP enabled on internet-facing or untrusted interfaces, handing an attacker free reconnaissance.
-- Believing a VTY password alone secures a device — without an enable password/secret too, a remote user is only one weak layer away from privileged access.
-- Using Telnet in production "just this once" — every character, including the password, crosses the network in plain text.
+- Believing a VTY password alone secures a device, or that Telnet is fine "just this once" in production — both skip a real layer of protection.
 - Jumping straight to reconfiguring or replacing hardware before running a single show command to verify where the problem actually is.
 </CommonMistakes>
 
@@ -184,17 +183,17 @@ A branch office reports "the switch is not working." Instead of swapping hardwar
 ## Exam focus
 
 <ExamTip>
-No official past papers exist locally for this subject yet, so treat the two questions below as practice guidance on the kind of thing examiners typically ask from this material — not a transcription of any specific paper. Expect a question asking you to list verification commands and what each reveals, and a scenario question where you must decide what to check (and in what order) before touching the configuration — answer those with the verify-first mindset from this chapter, not a jump straight to a fix.
+No official past papers exist locally for this subject yet, so treat the two questions below as practice guidance on the kind of thing examiners typically ask — not a transcription of any specific paper. Expect a question listing verification commands and what each reveals, and a scenario question on what to check, and in what order, before touching the configuration — answer with the verify-first mindset from this chapter, not a jump straight to a fix.
 </ExamTip>
 
 <QuestionCard provenance="practice" marks={8} source="Practice question in the style of MCSE 610203">
 Explain Cisco Discovery Protocol: what it discovers, how to view that information, and why an administrator might disable it.
 
-**Answer sketch:** CDP is a Cisco-proprietary protocol enabled by default that lets directly connected Cisco devices exchange hostname, platform, capability, and interface information without needing IP addressing. `show cdp neighbors` displays device ID, local interface, holdtime, capability, platform, and port ID for each neighbor; CDP only reveals directly attached devices, never anything beyond them. It is disabled (`no cdp run` globally or `no cdp enable` per interface) on interfaces facing untrusted networks because it freely discloses hostname, platform, and IOS details that are useful to an attacker.
+**Answer sketch:** CDP is a Cisco-proprietary protocol, enabled by default, that lets directly connected Cisco devices exchange hostname, platform, capability, and interface information without IP addressing. `show cdp neighbors` displays device ID, local interface, holdtime, capability, platform, and port ID for each neighbor; it only reveals directly attached devices. It is disabled (`no cdp run` globally or `no cdp enable` per interface) on interfaces facing untrusted networks because it discloses hostname, platform, and IOS details useful to an attacker.
 </QuestionCard>
 
 <QuestionCard provenance="practice" marks={6} source="Practice question in the style of MCSE 610203">
 Describe the steps to back up a router's configuration to NVRAM and to a TFTP server, and explain why both are recommended.
 
-**Answer sketch:** `copy running-config startup-config` saves the live RAM configuration into NVRAM so it survives a reload. `copy running-config tftp` sends a second copy to a TFTP server, prompting for the server address and a filename. Both matter because NVRAM is inside the device itself — if the hardware fails outright, only an external TFTP backup can be used to restore the configuration onto replacement hardware.
+**Answer sketch:** `copy running-config startup-config` saves the live RAM configuration into NVRAM so it survives a reload. `copy running-config tftp` sends a second copy to a TFTP server, prompting for the server address and a filename. Both matter because NVRAM is inside the device itself — if the hardware fails outright, only an external TFTP backup can restore the configuration onto replacement hardware.
 </QuestionCard>

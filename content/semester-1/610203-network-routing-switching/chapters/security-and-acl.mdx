@@ -1,0 +1,282 @@
+---
+title: Security and Access Control Lists
+slug: security-and-acl
+order: 11
+description: Basic network security building blocks — AAA and password recap — followed by the real workhorse of Cisco security, the access control list, covering standard, extended, and named ACLs, wildcard masking, and where to apply a list for maximum efficiency.
+objectives:
+  - Explain AAA (authentication, authorization, accounting) and how it relates to the passwords already configured on a device
+  - Recap console, VTY, and enable-secret password security and add VTY access restriction with access-class
+  - Differentiate standard and extended ACLs by what fields each can match
+  - Trace how a router processes a packet against an ACL — top-down, first-match, implicit deny
+  - Calculate a wildcard mask for a host, a full subnet, or an odd-sized block of addresses
+  - Write, apply, and verify standard and extended numbered ACLs, and describe named ACLs
+prerequisites:
+  - Managing a Cisco Internetwork (Chapter 6)
+  - Easy Subnetting
+tags: [security, aaa, acl, access-control-list, standard-acl, extended-acl, wildcard-mask, named-acl, access-group, access-class]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 12 (Security)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 (covers both the "Security" and "Access Control List (ACL)" syllabus clauses)
+---
+
+This chapter answers two syllabus clauses at once — "Security" and "Access Control List (ACL)" — because in practice they are one continuous story: a router's built-in login passwords stop someone from *managing* the device, while ACLs stop unwanted traffic from *passing through* it. Both are core exam topics and both are exactly what a working network administrator configures in the first hour of setting up any router. Master the wildcard-mask math and the standard-vs-extended distinction here, and NAT in the next chapter — which quietly reuses ACLs to pick which traffic gets translated — will feel familiar rather than new.
+
+## In simple terms
+
+Think of a router as a building. Basic security is the front-desk sign-in sheet — who is allowed to log into the building's control room at all, and what they can touch once inside (that is AAA and the console/VTY/enable-secret passwords, recapped briefly below). An ACL is a completely different thing: a checklist taped to a door inside the building that a security guard reads for every single parcel that tries to pass through — "parcels from address X: reject; everything else: let through." The guard reads the checklist top to bottom, stops at the very first line that matches, and if a parcel matches nothing on the list at all, the unwritten last rule is always "reject it anyway." <Bn>ACL হলো রাউটারের একটা চেকলিস্ট — প্রতিটি প্যাকেট উপর থেকে নিচে লাইন ধরে যাচাই করা হয়, প্রথম মিল পাওয়া মাত্র সিদ্ধান্ত নেওয়া হয়, আর তালিকার শেষে না-লেখা একটা নিয়ম সবসময় থাকে: "যা তালিকায় নেই, তা বাতিল।"</Bn>
+
+## Basic security concepts — AAA recap
+
+Most enterprise-grade device security is organized around three questions, together called **AAA**:
+
+<Definition term="AAA">AAA stands for Authentication, Authorization, and Accounting — the three questions a secured device asks of anyone trying to use it: who are you (authentication), what are you allowed to do (authorization), and what did you actually do (accounting, i.e. logging for later audit).</Definition>
+
+- **Authentication** proves identity — a username/password pair, or in larger networks, a login checked against a central server (RADIUS or TACACS+) instead of a password stored locally on every device.
+- **Authorization** decides what an authenticated user is permitted to do once logged in — full privileged access, or a restricted view-only account.
+- **Accounting** records what happened — which commands were typed, when a session started and ended — so that unusual activity can be traced back to a specific login afterward.
+
+On a single small/medium router without a central AAA server, these three ideas are approximated with the local mechanisms already covered in [Managing a Cisco Internetwork](/subject/610203/managing-a-cisco-internetwork/): a **console password** for physical access, a **VTY password** for remote Telnet/SSH access (with the `login` command switching the check on), and an **enable secret** guarding the jump into privileged EXEC mode. That chapter is worth a quick re-read if any of those three terms feel unfamiliar — this chapter does not repeat the CLI transcript, only the underlying idea, before moving to ACLs.
+
+One gap that recap leaves open: a VTY password alone accepts a login attempt from *any* source IP address that can reach the router. ACLs close exactly that gap, as shown later in this chapter with the `access-class` command — an access list applied not to a physical interface but directly to the VTY lines themselves, so only a chosen management subnet is even allowed to attempt the login.
+
+## Introduction to access control lists
+
+<Definition term="ACL">An access control list (ACL) is an ordered list of permit/deny conditions ("test statements") that a router compares every packet against. Once created, an ACL does nothing on its own — it must be applied to an interface (or a line) and a traffic direction before it filters anything.</Definition>
+
+Building an ACL is exactly like writing a chain of if-then statements: if a packet matches this line's condition, take that line's action (permit or drop) and stop; otherwise move to the next line. Three rules govern this every time, without exception:
+
+1. A packet is compared against ACL lines strictly in order — line 1, then line 2, then line 3, and so on.
+2. Comparison stops at the first match. Once a line matches, its action is taken and no further lines are even examined.
+3. If a packet matches nothing in the whole list, it is dropped anyway — the **implicit deny** at the end.
+
+<Definition term="Implicit Deny">The implicit deny is an unwritten "deny all" rule that Cisco IOS automatically appends to the end of every access control list. A list with only deny statements — or an empty list applied to an interface — therefore blocks all traffic that reaches it, because nothing was ever explicitly permitted.</Definition>
+
+<Mermaid caption="ACL processing logic — every packet is tested top-down against the list until the first match, and anything left unmatched hits the implicit deny." chart={`flowchart TD
+  P["Incoming/outgoing packet on the filtered interface"] --> L1{"Line 1 condition match?"}
+  L1 -->|yes| A1["Take line 1's action (permit/deny) — stop"]
+  L1 -->|no| L2{"Line 2 condition match?"}
+  L2 -->|yes| A2["Take line 2's action (permit/deny) — stop"]
+  L2 -->|no| L3{"Line 3 condition match? ..."}
+  L3 -->|yes| A3["Take line 3's action (permit/deny) — stop"]
+  L3 -->|no| ID["No line matched"]
+  ID --> DD["Implicit deny — packet dropped"]`} />
+
+This single flowchart explains almost every ACL exam trap: forgetting a `permit` statement turns an otherwise-correct list into a total traffic blackout, and an added line always lands at the *bottom* of the list, meaning careless ordering can let an early broad `permit any` swallow a more specific rule that was meant to come first.
+
+## Standard vs extended ACLs
+
+There are two functional types of ACL. Named ACLs (covered later) are not a third type — they are standard or extended lists that happen to be identified by a name instead of a number.
+
+| Aspect | Standard ACL | Extended ACL |
+|---|---|---|
+| Can match on | Source IP address only | Source IP, destination IP, protocol (TCP/UDP/ICMP/etc.), and source/destination port |
+| Granularity | Coarse — permits/denies an entire conversation regardless of destination or service | Fine — can allow one host to reach one server on exactly one port while denying everything else |
+| Numbered range | 1–99, expanded 1300–1999 | 100–199, expanded 2000–2699 |
+| Best placed | As close to the **destination** as possible | As close to the **source** as possible |
+| Typical use | Blocking a whole subnet from a whole destination network; VTY access-class | Allowing a specific service (HTTP, Telnet, FTP) between specific hosts/networks |
+
+<Definition term="Standard ACL">A standard ACL filters traffic using only the packet's source IP address. Because it cannot see the destination or the service being used, IOS best practice places it as close to the destination network as possible, otherwise it accidentally blocks the source from reaching every destination, not just the intended one.</Definition>
+
+<Definition term="Extended ACL">An extended ACL filters traffic using source IP, destination IP, the Layer 3 protocol, and the Layer 4 port number (for TCP/UDP). Because it can be this specific, best practice places it as close to the source as possible, so unwanted traffic is dropped before it consumes any bandwidth crossing the rest of the network.</Definition>
+
+The placement rule follows from the granularity difference: a standard list can only say "block this source," so putting it near the source would block that source from *every* destination reachable through the router — placing it near the destination confines the damage to the one network intended. An extended list can be as narrow as "this source, to this destination, on this port," so there is no such risk, and placing it near the source saves bandwidth by dropping unwanted traffic at the first hop.
+
+## Wildcard masks
+
+<Definition term="Wildcard Mask">A wildcard mask is a 32-bit value paired with an address in an ACL line, where a binary 0 means "this bit must match exactly" and a binary 1 means "this bit can be anything." It is the arithmetic inverse of a subnet mask — subtract each subnet-mask octet from 255 to get the matching wildcard octet.</Definition>
+
+Wildcard masks look like subnet masks written backwards, and that is exactly what they are: `255 − subnet-mask-octet = wildcard-octet`, for each of the four octets. A /24 mask of 255.255.255.0 inverts to a wildcard of 0.0.0.255; a /27 mask of 255.255.255.224 inverts to 0.0.0.31.
+
+**Worked example 1 — a single host.** To match exactly one address, every bit must be exact, so the wildcard is all zeros:
+
+```text
+172.16.30.5 0.0.0.0
+```
+
+This is precisely what the keyword `host` means — `host 172.16.30.5` and `172.16.30.5 0.0.0.0` are interchangeable, and IOS always stores the `host` form in the running-config.
+
+**Worked example 2 — a whole /24 subnet.** The mask 255.255.255.0 inverts to 0.0.0.255: the first three octets must match exactly, and the last octet can be anything:
+
+```text
+172.16.30.0 0.0.0.255
+```
+
+This matches every address from 172.16.30.0 through 172.16.30.255 — the entire subnet in one line.
+
+**Worked example 3 — an odd-sized block of subnets.** Wildcard masks are also how an ACL matches a range that is *not* a clean subnet boundary written in dotted-decimal, using the same block-size logic as subnetting: the wildcard is always one less than the block size. To match the four networks from 172.16.16.0 through 172.16.19.255 (a block size of 4), the wildcard is 3:
+
+```text
+172.16.16.0 0.0.3.255
+```
+
+The starting network number must always land on a multiple of the block size (0, 4, 8, 12 … for a block of 4; 0, 8, 16, 24 … for a block of 8), exactly as in subnetting — you cannot start a block-size-4 range at 172.16.17.0.
+
+<Bn>ওয়াইল্ডকার্ড মাস্ক মনে রাখার সহজ কৌশল: সাবনেট মাস্ককে ২৫৫ থেকে বিয়োগ করলেই ওয়াইল্ডকার্ড পাওয়া যায়, আর ব্লক সাইজ থেকে ১ বিয়োগ করলেই রেঞ্জের ওয়াইল্ডকার্ড পাওয়া যায়।</Bn>
+
+Two extra shortcuts save typing: the keyword `any` is identical to writing the address 0.0.0.0 with wildcard 255.255.255.255 (no bit needs to match), and `access-list 10 permit ip any any` is the standard way to close an extended list once every intended deny has been written.
+
+## Numbered ACL ranges
+
+| ACL type | Standard range | Expanded range |
+|---|---|---|
+| Standard | 1–99 | 1300–1999 |
+| Extended | 100–199 | 2000–2699 |
+
+The number chosen when the ACL is created is what tells IOS which syntax to expect on every subsequent line — typing `access-list 10 …` locks that list into standard syntax (source only), while `access-list 110 …` locks it into extended syntax (source, destination, protocol, port).
+
+## Worked example — standard ACL to block a subnet from a server
+
+A company has a Sales LAN (172.16.40.0/24) and a Finance LAN reachable through router Lab_A's Fa0/1 interface. Sales must be blocked from Finance entirely, but Sales must still reach the Internet and the Marketing LAN through the same router.
+
+<Steps>
+
+### Step 1 — write the test statements
+
+```text
+Lab_A(config)#access-list 10 deny 172.16.40.0 0.0.0.255
+Lab_A(config)#access-list 10 permit any
+```
+
+The first line denies the entire Sales subnet using the wildcard for a /24. The second line is mandatory — without it, the implicit deny would silently block everyone else too, including traffic that has nothing to do with Sales.
+
+### Step 2 — choose inbound or outbound, and the right interface
+
+Because this is a *standard* list — source address only — it must sit as close to the *destination* (Finance) as possible. Applying it inbound on the interface facing Sales would deny Sales from reaching every network through this router, not just Finance. The correct interface is the one leading toward Finance, filtering as the traffic leaves:
+
+```text
+Lab_A(config)#interface fa0/1
+Lab_A(config-if)#ip access-group 10 out
+```
+
+### Step 3 — verify the effect
+
+Sales can still ping the Internet and Marketing (their traffic never crosses Fa0/1), but any packet from 172.16.40.0/24 trying to exit Fa0/1 toward Finance is silently dropped.
+
+</Steps>
+
+## Worked example — extended ACL to allow only HTTP/HTTPS to a web server
+
+A branch network (192.168.177.0/24) should reach a company web server at 172.22.89.26 using HTTP (TCP/80) and HTTPS (TCP/443) only — no other service, from any source, should reach that server, while all other traffic elsewhere on the network is unaffected.
+
+<Steps>
+
+### Step 1 — permit the two allowed services, then deny the rest of the server, then permit everything else
+
+```text
+Lab_A(config)#access-list 110 permit tcp any host 172.22.89.26 eq 80
+Lab_A(config)#access-list 110 permit tcp any host 172.22.89.26 eq 443
+Lab_A(config)#access-list 110 deny ip any host 172.22.89.26
+Lab_A(config)#access-list 110 permit ip any any
+```
+
+Line order matters here because of first-match: the two permits for ports 80 and 443 must come *before* the broad deny of the whole server, or the deny would catch HTTP/HTTPS traffic too and the permits below it would never be reached. The final `permit ip any any` leaves every other conversation on the network untouched.
+
+### Step 2 — apply it close to the source
+
+Extended ACLs filter on destination too, so there is no risk of over-blocking — apply it as close to the source as possible so unwanted traffic never wastes bandwidth crossing the network:
+
+```text
+Lab_A(config)#interface fa0/0
+Lab_A(config-if)#ip access-group 110 in
+```
+
+### Step 3 — remember the exception to the "extended = near source" rule
+
+If the goal is instead to allow only *one specific host* to reach a server while every other rule about the rest of the network must stay untouched, placing the list near the destination can be correct even for an extended ACL — always re-check what the actual requirement is rather than applying the placement rule mechanically.
+
+</Steps>
+
+## Applying ACLs — inbound vs outbound, and general rules
+
+An ACL only takes effect once it is tied to an interface (`ip access-group`) or a line (`access-class`) with `in` or `out`:
+
+- **Inbound (`in`)** — packets are checked *before* the router even attempts to route them. A denied packet never touches the routing table, saving a lookup.
+- **Outbound (`out`)** — packets are already routed and queued for a specific exit interface, *then* checked against the list before being sent.
+
+A handful of rules apply regardless of type: only one ACL per interface, per protocol, per direction is allowed (a second list on the same interface/direction would be unreachable, since the first list's implicit deny would already consume every non-matching packet); new lines are always appended to the bottom of a numbered list, which is why editing numbered ACLs is best done in a text editor and pasted back in; and ACLs filter only traffic passing *through* the router, never traffic the router itself originates.
+
+## Restricting VTY access with a standard ACL
+
+Filtering every interface to protect Telnet/SSH access does not scale — it would need to run on every active interface and add latency to all traffic, not just login attempts. The efficient approach is a standard ACL applied directly to the VTY lines with `access-class`, checked only when someone actually attempts to log in:
+
+```text
+Lab_A(config)#access-list 50 permit host 172.16.10.3
+Lab_A(config)#line vty 0 4
+Lab_A(config-line)#access-class 50 in
+```
+
+Because of the implicit deny, only 172.16.10.3 can now Telnet or SSH into this router, regardless of which of the router's own interface addresses was used as the destination — no destination address needs to be specified at all, since reaching a VTY line already implies terminal access. In production, permitting an entire admin subnet (with a `/x 0.0.0.x`-style wildcard) rather than a single host is the more realistic pattern.
+
+## Named ACLs
+
+Named ACLs are functionally identical to numbered ones — they are still either standard or extended — but are created and edited differently:
+
+```text
+Lab_A(config)#ip access-list standard BlockSales
+Lab_A(config-std-nacl)#deny 172.16.40.0 0.0.0.255
+Lab_A(config-std-nacl)#permit any
+Lab_A(config-std-nacl)#exit
+Lab_A(config)#interface fa0/1
+Lab_A(config-if)#ip access-group BlockSales out
+```
+
+The clear advantage over a numbered list is readability at scale ("BlockSales" instead of a bare "10") and, more importantly, the ability to insert, edit, or delete a single line without destroying the whole list — something numbered ACLs cannot do, since removing one line from a numbered ACL removes the entire list. `show access-list` reveals per-line sequence numbers (10, 20, 30 …) on numbered and named lists alike, and a new line can be inserted at a specific sequence number to slot it exactly where intended.
+
+## Real-life example
+
+A small ISP office in Dhaka has one router serving three departments — Sales, Marketing, and Finance — plus one link to the Internet. The administrator needs two things: stop Sales from reaching the Finance file server entirely, and let only the Marketing manager's laptop use HTTPS to that server for a dashboard, while every other Marketing/Internet path stays untouched. A standard ACL (source-only) placed outbound toward Finance handles the first requirement cleanly. The second genuinely needs an extended ACL, since it must match a specific source host, destination, and port (443) — placed inbound as close to the manager's port as practical, so unwanted traffic never crosses the network before being evaluated. Both lists coexist without conflict because they sit on different interfaces in different directions.
+
+## Key points
+
+<KeyPoints>
+- AAA = Authentication (who), Authorization (what they can do), Accounting (what they did); on a single router these map loosely onto console/VTY passwords, privilege levels, and logging.
+- Console, VTY, and enable-secret passwords (recapped from Managing a Cisco Internetwork) control device login; ACLs control traffic passing through the device — two separate layers of security.
+- Standard ACLs match source IP only (range 1–99, 1300–1999); extended ACLs match source, destination, protocol, and port (range 100–199, 2000–2699).
+- Processing is always top-down, first-match, with an implicit deny at the end of every list — a list with no permit statement denies everything.
+- Wildcard mask = 255 minus each subnet-mask octet; for an odd block, wildcard = block size − 1, and the starting address must land on a multiple of the block size.
+- Place standard ACLs close to the destination; place extended ACLs close to the source — because standard lists cannot see the destination, over-blocking is the risk near the source.
+- Inbound filters before routing (saves a lookup on denied packets); outbound filters after routing, just before the packet leaves the interface.
+- `access-class` applies a standard ACL directly to the VTY lines to restrict remote login by source address, without adding latency to every interface.
+- Named ACLs are standard/extended lists identified by name instead of number, with the added ability to edit a single line without deleting the whole list.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Forgetting the final `permit` statement — the implicit deny then blocks all traffic, not just the intended target.
+- Placing a standard ACL near the source, accidentally blocking that source from every destination instead of just one.
+- Writing an extended ACL's more specific `permit` lines *after* a broader `deny`, so first-match never lets the permit fire.
+- Confusing the wildcard mask with the subnet mask — a wildcard of 0.0.0.255 is not "255.255.255.0 written differently," it is its inverse.
+- Trying to remove a single line from a numbered ACL and accidentally deleting the entire list — only named ACLs support single-line edits.
+- Assuming two ACLs can sit on one interface in the same direction for the same protocol — only one is allowed; a second silently overwrites or conflicts with the first.
+- Filtering VTY access with an extended ACL and `ip access-group` on every interface instead of the far simpler standard ACL with `access-class` on the VTY lines.
+- Believing ACLs alone are a full "security solution" — they filter traffic through the router but do nothing to protect the router's own management access, which still needs its own passwords.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- AAA: Authentication, Authorization, Accounting. Local approximation = console/VTY passwords + enable secret + logging.
+- Standard ACL: source IP only, range 1–99 / 1300–1999, place near destination.
+- Extended ACL: source + destination + protocol + port, range 100–199 / 2000–2699, place near source.
+- Processing: top-down, first match wins, implicit deny at the end.
+- Wildcard = 255 − subnet-mask octet, or block size − 1 for a range; block must start on a multiple of its size.
+- `ip access-group [number|name] in|out` on an interface; `access-class [number] in` on VTY lines.
+- Named ACL: `ip access-list standard|extended <name>` then enter lines without repeating `access-list`; supports single-line edit/delete via sequence numbers.
+- `show access-list`, `show ip interface`, `show running-config` verify ACL content and placement.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This topic answers two syllabus clauses directly, so expect it to be tested from both angles: a short AAA/password recap question, and a much heavier ACL question requiring either wildcard-mask arithmetic or a full write-and-apply exercise. The block-size method for wildcards (worked example 3 above) is the single most exam-tested skill in this chapter — practice it until the block-size-minus-one shortcut is automatic. Since no official past paper for this subject is available locally yet, treat the question below as practice guidance on the pattern to expect, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+Differentiate standard and extended access lists, including where each should be applied and why. A network has hosts 192.168.30.0 through 192.168.30.31 that must be blocked from a server at 192.168.30.100. Write the wildcard mask needed to match this range and the standard ACL that blocks it.
+
+**Answer sketch:** Standard = source-only match, ranges 1–99/1300–1999, placed near destination to avoid over-blocking; extended = source+destination+protocol+port, ranges 100–199/2000–2699, placed near source. The range 192.168.30.0–192.168.30.31 is a block of 32, so the wildcard is 31: `access-list 10 deny 192.168.30.0 0.0.0.31` followed by `access-list 10 permit any`, applied outbound on the interface closest to the server hosting 192.168.30.100.
+</QuestionCard>
+</content>

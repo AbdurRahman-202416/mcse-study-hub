@@ -28,9 +28,9 @@ TCP/IP is a stack of four layers, each doing one job, that together move data fr
 
 ## A brief history of TCP/IP
 
-TCP/IP grew out of Cold War-era research, not a corporate product launch. The US Department of Defense's Advanced Research Projects Agency (ARPA) built ARPANET, an early experimental network, in 1957 partly in reaction to the Soviet Union's launch of Sputnik. The protocol that became TCP first appeared in 1973 and split into TCP and IP in 1978. By 1983 TCP/IP had formally replaced the older Network Control Protocol (NCP) as ARPANET's official transport standard. Much of the practical development happened outside the military, at UC Berkeley, where researchers bundled TCP/IP into their Berkeley Software Distribution (BSD) version of Unix — this is how the suite spread through academia and became the foundation of the modern internet.
+TCP/IP grew out of Cold War-era research, not a corporate product launch. The US Department of Defense's Advanced Research Projects Agency (ARPA) built ARPANET, an early experimental network, in 1957, partly in reaction to the Soviet launch of Sputnik. The protocol that became TCP first appeared in 1973 and split into TCP and IP in 1978. By 1983 TCP/IP had formally replaced the older Network Control Protocol (NCP) as ARPANET's official transport standard. Much of the practical development happened outside the military, at UC Berkeley, where researchers bundled TCP/IP into their Berkeley Software Distribution (BSD) Unix — how the suite spread through academia and became the foundation of the modern internet.
 
-Two design goals explain why TCP/IP still dominates networking. First, the DoD wanted a network that could survive partial destruction, so the design avoids single points of failure — if one path fails, data finds another way through. Second, once the US government began certifying that new standards met open, non-proprietary criteria, no single vendor could lock the protocol down with private extensions. That open-systems approach is why a Cisco router, a Linux server and a Windows laptop can all exchange data on the same network without needing to know anything about each other.
+Two design goals explain why TCP/IP still dominates networking: the DoD wanted a network that could survive partial destruction, so the design avoids single points of failure; and once the US government began certifying new standards as open and non-proprietary, no single vendor could lock the protocol down. That open-systems approach is why a Cisco router, a Linux server and a Windows laptop can all exchange data on the same network without needing to know anything about each other.
 
 ## The DoD model and the TCP/IP protocol suite
 
@@ -104,7 +104,7 @@ Before any data flows, the two TCP stacks must agree to open a virtual circuit �
     C->>S: Data segment
     S->>C: ACK`} />
 
-Reading the diagram: the client picks a starting sequence number (100) and sends a SYN-only segment. The server responds with its own starting number (300) and, in the same segment, acknowledges the client by setting ack = 101 — the combined segment is why step two is called "SYN-ACK". The client then acknowledges the server with ack = 301. Both sides now know each other's starting sequence number, so every later segment can be tracked, reordered if needed, and confirmed. Teardown works symmetrically: each side sends a FIN and receives an ACK. <Bn>থ্রি-ওয়ে হ্যান্ডশেক মানে সংযোগ স্থাপনের আগে SYN, SYN-ACK, ACK — এই তিনটি বার্তা আদান-প্রদান, যাতে দুজনেই নিশ্চিত হয় যে অপরপক্ষ প্রস্তুত।</Bn>
+Reading the diagram: the client picks a starting sequence number (100) and sends a SYN-only segment. The server responds with its own starting number (300) and, in the same segment, acknowledges the client with ack = 101 — why step two is called "SYN-ACK". The client then acknowledges the server with ack = 301. Both sides now know each other's starting sequence number, so every later segment can be tracked and confirmed. Teardown works symmetrically: each side sends a FIN and receives an ACK. <Bn>থ্রি-ওয়ে হ্যান্ডশেক মানে সংযোগ স্থাপনের আগে SYN, SYN-ACK, ACK — এই তিনটি বার্তা আদান-প্রদান।</Bn>
 
 ### TCP segment format basics
 
@@ -121,7 +121,7 @@ UDP's header, by contrast, has only source port, destination port, length and ch
 
 <Definition term="Port Number">A 16-bit number, carried in the TCP or UDP header, that identifies which application or service a segment belongs to on a given host — letting one IP address support many simultaneous conversations. Well-known ports (0–1023) are reserved for standard services; the source host typically picks a dynamic port above 1023.</Definition>
 
-TCP and UDP use port numbers because the Transport layer has no concept of hardware or logical addresses — only ports. The source host dynamically assigns its own source port (1024–65535) so the destination can tell simultaneous sessions apart; the destination port tells the receiving host which service the segment is meant for.
+TCP and UDP use port numbers because the Transport layer has no concept of hardware or logical addresses — only ports. The source host dynamically assigns its own source port (1024–65535) to tell simultaneous sessions apart; the destination port tells the receiving host which service the segment is meant for.
 
 | Port | Protocol | Transport |
 |---|---|---|
@@ -140,7 +140,7 @@ Notice DNS appears on both transports — UDP for ordinary lookups (fast, low ov
 
 ## The Internet layer: IP, ICMP, ARP and RARP
 
-The Internet layer exists for two reasons: routing packets between networks, and giving every upper-layer protocol one consistent network interface regardless of the physical medium underneath.
+The Internet layer exists for two reasons: routing packets between networks, and giving every upper-layer protocol one consistent interface regardless of the physical medium underneath.
 
 - **IP (Internet Protocol)** is effectively the Internet layer itself — every other protocol here supports it. IP reads a packet's destination address and, using a routing table, picks the best next hop.
 - **ICMP (Internet Control Message Protocol)** is IP's diagnostics service, reporting problems like "destination unreachable" or "time exceeded" (TTL hit zero before arrival). `ping` and `traceroute` are built on ICMP.
@@ -231,28 +231,27 @@ Picture a small ISP branch office in Dhaka setting up a LAN for 40 staff compute
 ## Common mistakes
 
 <CommonMistakes>
-- Confusing "unreliable" (UDP's technical meaning: no delivery guarantee) with "useless" — UDP is the correct, deliberate choice for DNS, DHCP, streaming and VoIP.
-- Forgetting that 127 is excluded from the usable Class A range because the entire 127.0.0.0/8 block is reserved for loopback.
-- Mixing up ARP and RARP — ARP finds a MAC address from a known IP address; RARP does the reverse (finds an IP address from a known MAC address).
-- Writing the three-way handshake as only two steps (forgetting that the server's SYN-ACK is really two flags combined in one segment, and that the client must still send the final ACK).
+- Confusing "unreliable" (UDP's technical meaning: no delivery guarantee) with "useless" — UDP is the deliberate choice for DNS, DHCP, streaming and VoIP.
+- Forgetting 127 is excluded from the usable Class A range because 127.0.0.0/8 is reserved for loopback.
+- Mixing up ARP and RARP — ARP finds a MAC from a known IP; RARP does the reverse.
+- Writing the handshake as only two steps — the server's SYN-ACK is two flags in one segment, and the client must still send the final ACK.
 - Misremembering DNS as UDP-only — it uses UDP for normal lookups but TCP for large responses and zone transfers.
-- Treating "Host-to-Host layer" and "Transport layer" as different things — Cisco exam material uses both names interchangeably for the same DoD-model layer.
-- Assuming any address that "looks private" (like 172.33.x.x) is inside the RFC 1918 block — the Class B private range only covers 172.16.0.0 through 172.31.255.255, so 172.32.x.x and above are public.
-- Getting FTP's ports backwards — 21 is the control connection, 20 is the data connection; both belong to FTP, not just one port.
+- Treating "Host-to-Host layer" and "Transport layer" as different things — they are the same DoD-model layer.
+- Assuming any address that "looks private" (like 172.33.x.x) is RFC 1918 — the Class B private range stops at 172.31.255.255.
+- Getting FTP's ports backwards — 21 is control, 20 is data; both belong to FTP.
 </CommonMistakes>
 
 ## Quick revision
 
 <RevisionBox>
-- DoD model: Process/Application → Host-to-Host (Transport) → Internet → Network Access. Born from 1950s–80s DoD/ARPANET research; open standard, no single vendor lock-in.
-- Application layer protocols: Telnet (23, cleartext), FTP (20/21), TFTP (UDP, no auth), SMTP (25), DNS (53, TCP/UDP), DHCP/BOOTP (67/68, UDP), HTTP (80)/HTTPS (443), SNMP (UDP).
+- DoD model: Process/Application → Host-to-Host (Transport) → Internet → Network Access. Born from DoD/ARPANET research; open standard, no vendor lock-in.
+- Application protocols: Telnet (23, cleartext), FTP (20/21), TFTP (UDP, no auth), SMTP (25), DNS (53, TCP/UDP), DHCP/BOOTP (67/68, UDP), HTTP (80)/HTTPS (443), SNMP (UDP).
 - TCP = connection-oriented, reliable, sequenced, windowed. UDP = connectionless, unreliable, unsequenced, no flow control.
 - Three-way handshake: SYN → SYN-ACK → ACK, then data flows.
 - Internet layer: IP routes; ICMP reports errors (ping/traceroute); ARP finds MAC from IP; RARP finds IP from MAC.
 - Binary octet value = sum of place values (128-64-32-16-8-4-2-1) where the bit is 1.
 - Classes: A 1–126 (/8), B 128–191 (/16), C 192–223 (/24), D 224–239 (multicast), E 240–255 (research). 127.x is loopback, excluded from A.
-- RFC 1918 private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
-- APIPA self-assigned range: 169.254.0.1–169.254.255.254 (means DHCP failed).
+- RFC 1918: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. APIPA: 169.254.0.1–169.254.255.254 (DHCP failed).
 </RevisionBox>
 
 ## Exam focus

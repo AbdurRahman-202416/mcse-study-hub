@@ -96,19 +96,19 @@ Ethernet is a **contention-based** media access method: every host shares the sa
 
 ### Half-duplex vs full-duplex
 
-**Half-duplex** uses a single wire pair, sends or receives but not both at once, needs CSMA/CD, tops out around 30–40% real efficiency, and is mandatory whenever a hub is anywhere in the path. **Full-duplex** uses two wire pairs — one to transmit, one to receive — so both ends talk simultaneously with no collisions and no CSMA/CD needed; it requires a genuine point-to-point link (switch↔host, switch↔switch, switch↔router, router↔router, host↔host) and is never possible through a hub. Ports auto-negotiate speed and duplex; if that fails, both fall back to 10 Mbps half-duplex — one reason engineers hard-set speed/duplex on important links.
+**Half-duplex** uses one wire pair, sends or receives but not both, needs CSMA/CD, tops out around 30–40% real efficiency, and is mandatory wherever a hub sits in the path. **Full-duplex** uses two wire pairs — transmit and receive separately — so both ends talk at once with no collisions and no CSMA/CD; it needs a genuine point-to-point link (switch↔host/switch/router, router↔router/host) and is never possible through a hub. Ports auto-negotiate speed/duplex; on failure both sides fall back to 10 Mbps half-duplex, so engineers often hard-set important links instead.
 
 ### Ethernet cabling
 
-Three UTP (unshielded twisted-pair) wirings cover almost every Cisco lab scenario, all using the same RJ45 connector but different pin mappings at each end:
+Three UTP wirings cover almost every Cisco scenario, all on the same RJ45 connector but different pin mappings:
 
 | Cable type | Pins connected | Used to connect |
 |---|---|---|
-| Straight-through | 1↔1, 2↔2, 3↔3, 6↔6 (same pin both ends) | Host to switch/hub; router to switch/hub |
-| Crossover | 1↔3, 2↔6 (transmit pins on one end to receive pins on the other) | Switch↔switch; hub↔hub; host↔host; router↔router; router direct to host |
-| Rolled (rollover) | All 8 pins reversed end to end (1↔8, 2↔7, …) | PC to a router/switch **console** port — configuration only, never Ethernet data |
+| Straight-through | 1↔1, 2↔2, 3↔3, 6↔6 | Host↔switch/hub; router↔switch/hub |
+| Crossover | 1↔3, 2↔6 (Tx pins to Rx pins) | Switch↔switch; hub↔hub; host↔host; router↔router; router direct to host |
+| Rolled (rollover) | All 8 pins reversed (1↔8, 2↔7, …) | PC to a router/switch **console** port only — never Ethernet data |
 
-Rule of thumb: **like device to like device → crossover; unlike device to unlike device → straight-through** (switch-to-router is the classic exception — still straight-through). The rolled cable is only for out-of-band console management (9600 bps, 8 data bits, no parity, no flow control). Gigabit wiring (1000Base-T) uses all four pairs instead of two but follows the same logic. Fibre-optic cabling (single-mode for long runs, multimode for shorter campus runs) replaces copper wherever distance or interference makes UTP unsuitable.
+Rule of thumb: **like device → crossover; unlike device → straight-through** (switch-to-router is the classic exception, still straight-through). The rolled cable is only for out-of-band console management (9600 bps, 8 data bits, no parity, no flow control). Gigabit wiring (1000Base-T) uses all four pairs but the same crossover/straight-through logic. Fibre (single-mode long-haul, multimode shorter campus runs) replaces copper wherever distance or interference makes UTP unsuitable.
 
 ## MAC addressing
 
@@ -245,7 +245,7 @@ Picture a small ISP office in Uttara, Dhaka. A support engineer's laptop opens a
 ## Exam focus
 
 <ExamTip>
-There is no local past paper on record for 610203 yet, so treat this as **AI-generated practice guidance on likely angles**, not a guarantee — cross-check against your teacher's suggestion sheet if one is issued. Expect some combination of: (1) define/differentiate collision domain vs broadcast domain, often via a hub/switch/router diagram to count domains; (2) draw/label the 7 OSI layers with PDU names, or a matching/fill-in-the-blank table; (3) compare OSI and TCP/IP layer by layer; (4) explain CSMA/CD, or contrast half- vs full-duplex; (5) name the cable type connecting a given pair of devices; (6) label the Ethernet frame fields with byte sizes; (7) trace Data→Segment→Packet→Frame→Bits and explain what changes at each router hop.
+There is no local past paper on record for 610203 yet, so treat this as **AI-generated practice guidance on likely angles**, not a guarantee — cross-check against your teacher's suggestion sheet if one is issued. Expect some combination of: define/differentiate collision vs broadcast domain (often via a hub/switch/router diagram to count domains); draw/label the 7 OSI layers with PDU names, or a matching/fill-in-the-blank table; compare OSI and TCP/IP layer by layer; explain CSMA/CD, or contrast half- vs full-duplex; name the cable type connecting a given device pair; label the Ethernet frame fields with byte sizes; trace Data→Segment→Packet→Frame→Bits and explain what changes at each router hop.
 
 <QuestionCard provenance="practice" marks={10}>Draw the seven layers of the OSI model, name the PDU at each layer, and state each layer's main job. — Use the Mermaid diagram and bullet list in "The OSI reference model" above.</QuestionCard>
 

@@ -1,0 +1,282 @@
+---
+title: IP Services and Systematic Troubleshooting
+slug: ip-services-and-troubleshooting
+order: 15
+description: How hosts get an address automatically over DHCP, how a relay agent forwards that request across a subnet boundary, how syslog centralizes device messages by severity, and a systematic method for tracking down IP, IPv6, and VLAN faults.
+objectives:
+  - Explain the DHCP DORA process and why each of its four messages is needed
+  - Configure DHCP relay (IP helper-address) for a subnet whose DHCP server is remote
+  - Configure a basic Cisco IOS DHCP pool and read its verification output
+  - List syslog's eight severity levels and explain why centralized logging matters
+  - Apply a systematic, six-step method to troubleshoot IP, IPv6, and VLAN problems
+  - Diagnose and fix a router-on-a-stick subinterface misconfiguration using show commands
+prerequisites:
+  - VLANs and Inter-VLAN Routing
+  - Cisco's Internetworking Operating System (IOS)
+tags: [dhcp, dora, dhcp-relay, ip-helper-address, syslog, snmp, ntp, troubleshooting, router-on-a-stick, inter-vlan-routing]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 17 (IP Services) and 18 (Troubleshooting IP, IPv6, and VLANs)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 — this chapter covers both the "IP Services" and "Troubleshooting IP, IPv6, and VLANs" clauses of the syllabus
+---
+
+Every host on a real network needs an address before it can do anything else, and every network engineer eventually gets the call that says "nothing works" with no further detail. This chapter covers both halves of that reality: how DHCP hands out addresses automatically (including the trick that lets one DHCP server serve subnets it isn't directly attached to), how syslog turns scattered device messages into a searchable history, and — because the whole point of studying troubleshooting is to actually be fast at it under exam or job pressure — a systematic method for chasing down IP, IPv6, and VLAN faults instead of guessing. This single chapter answers two full clauses of the syllabus at once: "IP Services" and "Troubleshooting IP, IPv6, and VLANs," because in practice they are the same skill applied in opposite directions — one configures the service, the other fixes it when it breaks.
+
+## In simple terms
+
+DHCP is the office receptionist who hands every new arrival a desk number, a phone extension, and directions to the front door, automatically, without anyone having to write it down by hand. Syslog is the building's logbook — every door alarm, every light left on, every incident gets a timestamped entry that security can review later, sorted by how serious it was. And systematic troubleshooting is simply refusing to poke at random switches when something goes wrong — instead you state the problem precisely, gather evidence, form one theory, test it, fix it, and write down what happened so the next person (possibly you, in six months) doesn't have to start from zero. <Bn>DHCP হলো এমন একজন রিসেপশনিস্ট যে প্রতিটি নতুন কম্পিউটারকে স্বয়ংক্রিয়ভাবে একটি IP ঠিকানা, সাবনেট মাস্ক এবং গেটওয়ে দিয়ে দেয় — কাউকে হাতে করে সেট করতে হয় না। আর সিস্টেমেটিক ট্রাবলশুটিং মানে এলোমেলোভাবে অনুমান না করে ধাপে ধাপে সমস্যাটা খুঁজে বের করা।</Bn>
+
+## DHCP and the DORA process
+
+<Definition term="DHCP">Dynamic Host Configuration Protocol (DHCP) is an Application layer protocol (UDP ports 67 server, 68 client) that automatically assigns an IP address, subnet mask, default gateway, DNS server, and lease time to a host, removing the need to configure each host's IP settings by hand.</Definition>
+
+Without DHCP, every laptop, phone, and printer on a network would need its IP address, mask, gateway, and DNS server typed in manually — workable for a handful of servers with fixed addresses, unmanageable for hundreds of client devices that come and go daily. DHCP solves this with a four-message exchange between the client and the server, usually remembered by the acronym **DORA**.
+
+<Definition term="DORA Process">DORA is the sequence of four DHCP messages exchanged to lease an IP address: DHCPDISCOVER (client broadcasts, looking for any DHCP server), DHCPOFFER (a server replies with a proposed address and settings), DHCPREQUEST (the client broadcasts back, formally asking to accept that specific offer), and DHCPACK (the server confirms the lease). All four messages happen before the client has a usable IP address.</Definition>
+
+<Mermaid caption="The DORA process: a DHCP client leases an address in four broadcast/unicast exchanges before it has any usable IP configuration of its own." chart={`sequenceDiagram
+    participant C as Client (no IP yet)
+    participant S as DHCP Server
+    C->>S: 1. DHCPDISCOVER (broadcast, src 0.0.0.0)
+    S-->>C: 2. DHCPOFFER (proposed IP, mask, gateway, lease time)
+    C->>S: 3. DHCPREQUEST (broadcast, accepting one offer)
+    S-->>C: 4. DHCPACK (lease confirmed)
+`} />
+
+Two details explain *why* it takes four messages instead of two. First, the client has no IP address yet, so **DHCPDISCOVER** is a broadcast (destination 255.255.255.255, source 0.0.0.0) — there is no way to unicast to a server whose address you don't know, from a device with no address of its own. Second, on a segment with more than one DHCP server, several servers might answer the same DISCOVER with different offers; the client's **DHCPREQUEST** is also broadcast, so every server sees which offer was accepted and the losers withdraw automatically. Only after the matching **DHCPACK** does the client start using the leased address.
+
+<Bn>DORA-কে মনে রাখার সহজ উপায়: Discover (ক্লায়েন্ট খুঁজছে), Offer (সার্ভার প্রস্তাব দিচ্ছে), Request (ক্লায়েন্ট সেই প্রস্তাব গ্রহণ করছে), Acknowledge (সার্ভার নিশ্চিত করছে) — চারটি ধাপই ব্রডকাস্ট বা ইউনিকাস্টের মাধ্যমে ঘটে, তবে প্রথম দুটি ধাপে ক্লায়েন্টের কোনো IP ঠিকানাই থাকে না।</Bn>
+
+A host that fails to complete DORA on a Windows machine typically self-assigns an APIPA address (169.254.0.1–169.254.255.254) — a strong, memorable sign that the DHCP exchange never completed, covered already in the TCP/IP foundations chapter.
+
+## DHCP relay: the IP helper-address
+
+DORA's first message is a broadcast, and routers do not forward broadcasts between subnets by default — that is precisely what keeps broadcast domains contained. This creates an obvious problem: a company rarely runs a DHCP server on every single subnet, so a client's DHCPDISCOVER would simply die at the router if nothing were done about it.
+
+<Definition term="IP Helper Address">The IP helper-address (`ip helper-address`) is a Cisco IOS interface command that turns a router's LAN-facing interface into a DHCP relay agent: it converts an incoming DHCP broadcast into a unicast packet addressed to a specified remote DHCP server, then relays the server's reply back to the originating subnet, so a single central DHCP server can serve subnets it is not directly attached to.</Definition>
+
+The interface configured with `ip helper-address` listens for DHCP broadcasts on its own subnet, rewrites them as unicast packets destined for the configured server, and forwards them like any other routed packet. When the server replies, a field in the original broadcast called `giaddr` tells it which subnet to route the offer back toward, and the router relays the reply down to the client's subnet. From the client's point of view nothing looks different — it still sees a normal DORA exchange — but the actual DHCP server can now sit anywhere reachable by IP, not just on the local segment.
+
+```text
+R1(config)#interface gigabitEthernet 0/0
+R1(config-if)#ip address 192.168.20.1 255.255.255.0
+R1(config-if)#ip helper-address 10.10.10.5
+```
+
+This single line is enough: any DHCPDISCOVER arriving on GigabitEthernet 0/0 is now relayed as a unicast to 10.10.10.5 instead of being silently dropped at the subnet boundary. `ip helper-address` also relays a few other broadcast-based UDP services (such as TFTP and DNS) by default, though DHCP relay is by far the most common reason it appears in a config.
+
+## Basic Cisco IOS DHCP pool configuration
+
+A Cisco router can act as the DHCP server itself for small sites, rather than relaying to an external one. Configuring a pool is a short sequence: name the pool, define the network and mask it will hand out addresses from, set the default router and DNS server options, exclude any addresses that must stay static (like the router's own interface and any servers), and optionally set a lease time.
+
+```text
+R1(config)#ip dhcp excluded-address 192.168.20.1 192.168.20.10
+R1(config)#ip dhcp pool SALES_VLAN
+R1(dhcp-config)#network 192.168.20.0 255.255.255.0
+R1(dhcp-config)#default-router 192.168.20.1
+R1(dhcp-config)#dns-server 8.8.8.8
+R1(dhcp-config)#lease 7
+R1(dhcp-config)#exit
+```
+
+`ip dhcp excluded-address` is configured globally, before the pool, and reserves a range (here, .1 through .10) that the pool will never hand out — this always has to include the default gateway address and any other statically addressed devices on that subnet, since the DHCP process itself has no idea those addresses are already taken. Verification is one command:
+
+```text
+R1#show ip dhcp binding
+IP address       Client-ID/Hardware address    Lease expiration       Type
+192.168.20.11     0100.1a2b.3c4d.5e             Jul 20 2026 09:14 AM   Automatic
+192.168.20.12     0100.5f6a.7b8c.9d             Jul 20 2026 09:41 AM   Automatic
+```
+
+`show ip dhcp binding` lists every address currently leased out, to which client, and when the lease expires — the fastest way to confirm the pool is actually working and to spot address exhaustion before users start complaining.
+
+## Syslog: centralizing device messages
+
+By default a Cisco device sends its log messages only to its own console line and a small memory buffer — useful while you're connected, useless the moment you disconnect or the device reloads. Syslog fixes this by shipping a copy of every message to a central server, time-stamped and sequenced, so the whole network's history is searchable from one place.
+
+<Definition term="Syslog">Syslog is a standard for logging system messages from network devices to a centralized server. Each message carries a facility, a severity level (0–7), and a description, letting an administrator filter, search, and be alerted on messages by how serious they are rather than reading every line from every device by hand.</Definition>
+
+Every syslog message carries a single-digit severity code from 0 (most severe) to 7 (least severe):
+
+| Severity | Name | Meaning |
+|---|---|---|
+| 0 | Emergency | System is unusable |
+| 1 | Alert | Immediate action needed |
+| 2 | Critical | Critical condition |
+| 3 | Error | Error condition |
+| 4 | Warning | Warning condition |
+| 5 | Notification | Normal but significant condition |
+| 6 | Information | Normal informational message |
+| 7 | Debugging | Debugging message |
+
+Configuring a logging trap level is inclusive downward: `logging trap warnings` (level 4) sends everything from level 0 through 4 — emergencies, alerts, critical, errors, *and* warnings — not level 4 alone. This trips up almost everyone the first time, because the CLI lists the levels alphabetically by keyword (`alerts`, `critical`, `debugging`...), not numerically, making the real severity order easy to forget under exam pressure.
+
+```text
+R1(config)#logging host 10.10.10.5
+R1(config)#service timestamps log datetime msec
+R1(config)#logging trap warnings
+```
+
+The first line points the router at the syslog server; the second stamps every message with a real date and time (useless without a synchronized clock — see NTP below); the third limits what gets sent to severities 0–4. Centralized logging matters for three reasons: a reload wipes a device's local buffer, so anything not shipped off-box is lost forever; correlating an outage across many devices is only realistic when every log sits in one searchable place with matching timestamps; and a syslog server can alert an administrator the moment a chosen severity arrives, turning a passive log into an early-warning system.
+
+## SNMP and NTP, briefly
+
+Two more device-management protocols round out this syllabus clause but are covered in depth in the [Enhanced Switching and Device Management](/subject/610203/enhanced-switching-and-device-management/) chapter, so only a short recap belongs here. **SNMP** (Simple Network Management Protocol) lets a network management station (NMS) poll devices for statistics with GET messages and receive unsolicited TRAP messages when something goes wrong, organized around a hierarchical Management Information Base (MIB); SNMPv3 is the version that adds real authentication and encryption over the plaintext community strings of v1/v2c. **NTP** (Network Time Protocol) synchronizes every device's clock to a common, accurate source — and it matters directly to this chapter, because a syslog message's timestamp is only meaningful for correlating events across multiple devices if every device's clock actually agrees.
+
+## A systematic troubleshooting methodology
+
+Guessing wastes time and can make a fault worse by introducing a second, unrelated change on top of the first. The method below applies to any IP, IPv6, or VLAN problem and mirrors how real network operations teams work a ticket.
+
+<Steps>
+
+### Step 1: Define the problem precisely
+
+Turn a vague complaint ("the network is down") into a testable statement: which hosts, which destination, which symptom, since when, what changed recently. "PC1 on VLAN 20 cannot reach PC2 on VLAN 10, since this morning, after a router reload" can be tested; "the internet is broken" cannot.
+
+### Step 2: Gather information with show and debug commands
+
+Collect facts before forming a theory — `show ip interface brief`, `show vlan brief`, `show interfaces trunk`, `show run interface <if>`, `show ip route`, `ping`, and `traceroute` are the workhorses. Use `debug` sparingly and only after `show` commands have narrowed the search, since debug output can be heavy and risky to CPU load on a busy production router.
+
+### Step 3: Establish a theory of probable cause
+
+Pick the single most likely explanation — a wrong mask, a missing trunk, a misconfigured subinterface, a blocking access list. Resist "fixing" three things at once; if you change three things and the problem disappears, you never learn which change actually mattered.
+
+### Step 4: Test the theory
+
+Verify the specific configuration or state your theory predicts is wrong, with the exact show command that confirms or refutes it, before touching the running configuration. If the evidence doesn't match, return to Step 3 with a new theory rather than guessing further.
+
+### Step 5: Fix the problem and verify full functionality
+
+Apply the minimal correcting change, then re-test not just the original symptom but the broader functionality around it — restoring ping while a higher-layer protocol stays broken (an overlooked ACL, say) is not actually finished.
+
+### Step 6: Document the solution
+
+Record the symptom, the root cause, and the fix. This is the step skipped under time pressure — and exactly the record that saves the next engineer, or your future self, from repeating the whole investigation.
+
+</Steps>
+
+<Bn>এই ছয়টি ধাপ মূলত বৈজ্ঞানিক পদ্ধতির মতো — সমস্যা নির্দিষ্ট করা, তথ্য সংগ্রহ করা, একটি অনুমান করা, সেই অনুমান পরীক্ষা করা, সমাধান করে যাচাই করা, এবং শেষে লিখে রাখা — যাতে ভবিষ্যতে একই সমস্যা দ্রুত সমাধান করা যায়।</Bn>
+
+## Worked troubleshooting scenario: inter-VLAN routing failure
+
+A small office runs router-on-a-stick inter-VLAN routing: a single trunk link from switch S1 to router R1's Gi0/0, carrying VLAN 10 (Sales, 192.168.10.0/24) and VLAN 20 (Accounting, 192.168.20.0/24), each routed through its own subinterface on R1. A help desk ticket reports that Accounting users can reach each other but cannot reach anything outside their own VLAN, including the internet and the Sales file share.
+
+**Step 1 — define the problem.** Hosts on VLAN 20 (Accounting) cannot reach any destination outside VLAN 20; hosts on VLAN 10 (Sales) report no issues.
+
+**Step 2 — gather information.** Start from the switch side working toward the router, since Sales (also on the same trunk) works fine — that already rules out a fully dead trunk or a switch-wide fault.
+
+```text
+S1#show interfaces trunk
+Port      Mode     Encapsulation  Status        Native vlan
+Gi0/1     on       802.1q         trunking      1
+
+S1#show vlan brief
+VLAN Name    Status    Ports
+---- ------- --------- -------------------------------
+10   Sales   active    Gi0/2, Gi0/3
+20   Accounting active  Gi0/4, Gi0/5
+```
+
+The trunk is up, and both VLANs exist with the right ports assigned — the switch side looks clean. Move to the router:
+
+```text
+R1#show ip interface brief
+Interface              IP-Address     OK? Method Status  Protocol
+GigabitEthernet0/0      unassigned     YES unset  up      up
+GigabitEthernet0/0.10   192.168.10.1   YES manual up      up
+GigabitEthernet0/0.20   192.168.20.1   YES manual up      up
+```
+
+Both subinterfaces show up/up with plausible addresses — nothing obviously wrong yet, which is exactly why the physical and Layer 2 checks in Step 2 matter before jumping to conclusions. The next command is the one that actually exposes the fault:
+
+```text
+R1#show running-config interface gigabitEthernet 0/0.20
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 30
+ ip address 192.168.20.1 255.255.255.0
+```
+
+**Step 3 — theory.** Subinterface Gi0/0.20 is tagged for **VLAN 30**, not VLAN 20 — a typo in the `encapsulation dot1Q` statement. The subinterface never actually receives any frames tagged VLAN 20 from the trunk, because no such VLAN tag exists on this trunk; the interface merely shows up/up because the parent physical interface and the trunk itself are fine, which is exactly why this fault hides from a casual glance at `show ip interface brief`.
+
+**Step 4 — test the theory.** Compare against the working subinterface: `show running-config interface gigabitEthernet 0/0.10` confirms `encapsulation dot1Q 10` correctly matches VLAN 10. The mismatch is isolated to the .20 subinterface alone, consistent with the symptom being confined to VLAN 20 users only.
+
+**Step 5 — fix and verify.**
+
+```text
+R1(config)#interface gigabitEthernet 0/0.20
+R1(config-subif)#encapsulation dot1Q 20
+R1(config-subif)#end
+R1#ping 192.168.20.100
+```
+
+Correcting the VLAN tag to 20 lets frames from Accounting hosts actually reach the subinterface configured with their default gateway address. A follow-up ping from an Accounting host to the Sales file share and to an internet address confirms full connectivity is restored, not just the router's own reachability.
+
+**Step 6 — document.** The ticket closes noting the root cause (subinterface encapsulation tagged the wrong VLAN ID) and the fix, so if a similar "one VLAN can't route out" report appears again, checking `show running-config interface` for a VLAN-tag mismatch is the very first thing tried.
+
+## Show and debug commands for this chapter's scope
+
+| Command | Platform | What it tells you |
+|---|---|---|
+| `show ip dhcp binding` | Cisco IOS | Lists active DHCP leases handed out by the router's own DHCP server |
+| `show ip interface <if>` | Cisco IOS | Confirms whether `ip helper-address` is set on an interface |
+| `debug ip dhcp server events` | Cisco IOS | Shows DHCP DORA messages as the router's DHCP process handles them, in real time |
+| `show logging` | Cisco IOS | Displays the local log buffer, current trap level, and syslog server destination |
+| `show run \| include logging` | Cisco IOS | Quickly lists every logging-related configuration line |
+| `show vlan brief` | Cisco IOS | Confirms a VLAN exists and which ports belong to it |
+| `show interfaces trunk` | Cisco IOS | Confirms a link is actually trunking, and which VLANs and native VLAN it carries |
+| `show ip interface brief` | Cisco IOS | Quick up/down and IP-address summary across all interfaces and subinterfaces |
+| `show running-config interface <if>` | Cisco IOS | The definitive check for a subinterface's exact `encapsulation dot1Q` VLAN tag |
+| `ping` / `traceroute` | Cisco IOS / Windows / Linux | Reachability and hop-by-hop path testing, same role as in general IP troubleshooting |
+
+## Real-life example
+
+A university computer lab in Rajshahi runs three VLANs off one router-on-a-stick link — Students, Faculty, and Lab-Printers — with a central DHCP server reached through `ip helper-address` on each subinterface. One morning only Lab-Printers starts failing to lease addresses; the other two VLANs are unaffected. Step 1 narrows the symptom to one VLAN; Step 2's `show running-config interface` on that subinterface shows the `ip helper-address` line is missing entirely, apparently dropped during a copy-paste when the printer VLAN was added last week. Step 3's theory — no relay configured, so DHCPDISCOVER broadcasts never reach the remote server — is confirmed in Step 4 by comparing against the Students subinterface, which has the line intact. Step 5 adds `ip helper-address 10.20.1.5` and confirms with `show ip dhcp binding` that new leases start appearing. Step 6 documents the fix and flags the copy-paste risk for future VLAN rollouts — a small, preventable gap the systematic method found in minutes instead of hours of undirected poking.
+
+## Key points
+
+<KeyPoints>
+- DHCP's DORA process (Discover, Offer, Request, Acknowledge) leases an address in four broadcast/unicast messages; the first two happen before the client has any IP address at all, which is why DISCOVER must be a broadcast.
+- `ip helper-address`, configured on a router's LAN-facing interface, converts DHCP (and other UDP broadcast) requests into unicast packets so a single central DHCP server can serve subnets it isn't directly attached to.
+- A Cisco router can act as its own DHCP server with `ip dhcp pool`, `network`, `default-router`, and `dns-server`; always pair it with `ip dhcp excluded-address` for the gateway and any static hosts.
+- Syslog severity runs 0 (Emergency, most severe) to 7 (Debugging, least severe); a configured trap level is inclusive of every more-severe level below it, not just that one level.
+- SNMP (polling + traps via an NMS and MIB) and NTP (clock synchronization, which makes syslog timestamps meaningful across devices) are covered in depth in the device-management chapter; know their role here, not their full configuration.
+- Troubleshoot systematically: define the problem, gather information, form one theory, test it, fix and verify broadly, then document — never skip straight to changing configuration.
+- A router-on-a-stick fault where one VLAN can route out but not another, while the trunk and both subinterfaces show up/up, is a classic sign to check `show running-config interface` for a mismatched `encapsulation dot1Q` VLAN tag.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Forgetting DHCPDISCOVER must be a broadcast — a common exam trap is describing the whole DORA exchange as unicast because the client "already has an IP," when in fact it does not until DHCPACK.
+- Placing `ip helper-address` on the wrong interface — it belongs on the router interface facing the client's subnet, not facing the DHCP server.
+- Forgetting `ip dhcp excluded-address` — without it, the router's own DHCP pool can hand out the default gateway's address to a client, breaking the whole subnet.
+- Reading `logging trap warnings` as "only warning-level messages" instead of correctly as "levels 0 through 4 inclusive."
+- Trusting `show ip interface brief` alone on a router-on-a-stick problem — up/up on a subinterface only confirms the interface is administratively enabled and the parent link is up, not that its VLAN tag is correct.
+- Skipping Step 3 (forming one specific theory) and instead changing several settings simultaneously — this may fix the symptom while leaving the actual root cause, and the real lesson, undiscovered.
+- Skipping Step 6 (documentation) under time pressure — the fastest-looking fix is not actually finished until the next person can find out what happened without repeating the whole investigation.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- **DORA**: Discover (broadcast) → Offer → Request (broadcast) → Acknowledge. Client has no IP until ACK.
+- **ip helper-address**: on the client-facing router interface; relays DHCP broadcasts as unicast to a remote server.
+- **Router DHCP pool**: `ip dhcp excluded-address` (before the pool) → `ip dhcp pool <name>` → `network` / `default-router` / `dns-server` / `lease`. Verify with `show ip dhcp binding`.
+- **Syslog severities**: 0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notification, 6 Information, 7 Debugging. A trap level includes everything more severe than it too.
+- **SNMP/NTP**: recap only here — full depth in the device-management chapter. SNMP = polling + traps via NMS/MIB; NTP = clock sync, needed for syslog timestamps to line up across devices.
+- **Six-step troubleshooting**: define → gather info → theory → test theory → fix and verify → document.
+- **Router-on-a-stick fault pattern**: one VLAN works, another doesn't, both subinterfaces up/up → check `encapsulation dot1Q` VLAN ID with `show running-config interface`.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No official past paper for 610203 was available locally, so treat the example below as practice guidance on the pattern to expect, not a transcribed exam question. Given this chapter spans two syllabus clauses, expect questions from both directions: a configuration/definition angle (explain DORA, configure `ip helper-address`, list syslog severities in order) and a diagnostic angle (given a small topology and a symptom, apply the six-step method and spot a subinterface, trunk, or VLAN misconfiguration using the show commands in this chapter). Practice reproducing the DORA sequence and the syslog severity table completely from memory — both are exactly the kind of detail that is easy to half-remember under exam pressure.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+Explain the DHCP DORA process and how `ip helper-address` lets one DHCP server serve multiple subnets. Then, given a router-on-a-stick config where one VLAN's subinterface shows up/up but its hosts cannot reach any other network, describe a systematic method to find and fix the fault.
+
+**Answer sketch:** DORA = DHCPDISCOVER (broadcast, no IP yet) → DHCPOFFER → DHCPREQUEST (broadcast) → DHCPACK. `ip helper-address`, on the interface facing the client subnet, converts the broadcast DISCOVER into a unicast to the configured server and relays the reply back, since routers don't forward broadcasts across subnets by default. For the fault: define the symptom as one VLAN only, gather evidence with `show vlan brief`, `show interfaces trunk`, and `show running-config interface` on the affected subinterface, theorize a mismatched `encapsulation dot1Q` tag, confirm against a working subinterface, correct the tag, and verify with ping before documenting.
+</QuestionCard>
