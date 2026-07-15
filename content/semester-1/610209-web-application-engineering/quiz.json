@@ -1,0 +1,916 @@
+[
+  {
+    "id": "610209-quiz-001",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which of the following best describes the relationship between 'the internet' and 'the web'?",
+    "options": [
+      "They are two names for exactly the same thing",
+      "The web is the physical wiring; the internet is an application built on it",
+      "The internet is the underlying network; the web is one HTTP-based application built on top of it",
+      "The internet only carries email, the web only carries HTTP"
+    ],
+    "answerIndex": 2,
+    "answerText": "The internet is the underlying network; the web is one HTTP-based application built on top of it",
+    "explanation": "The internet is infrastructure (routers, cables, addressing); the web is a service running on that infrastructure using HTTP-speaking clients and servers.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-002",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: DNS resolution happens as part of the HTTP protocol itself.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "DNS resolves the hostname to an IP address before the HTTP exchange begins; it is a separate step, not part of HTTP.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-003",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which HTTP method is idempotent but NOT considered 'safe'?",
+    "options": [
+      "GET",
+      "POST",
+      "PUT",
+      "HEAD"
+    ],
+    "answerIndex": 2,
+    "answerText": "PUT",
+    "explanation": "PUT changes server state (not safe) but repeating the identical PUT any number of times leaves the resource in the same final state (idempotent). GET and HEAD are both safe and idempotent; POST is neither.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-004",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "A user submits valid login credentials but gets a 403 Forbidden response. What does this most likely mean?",
+    "options": [
+      "The server does not know who the user is",
+      "The user's credentials were rejected as invalid",
+      "The server knows who the user is, but they are not permitted to perform this action",
+      "The requested resource does not exist"
+    ],
+    "answerIndex": 2,
+    "answerText": "The server knows who the user is, but they are not permitted to perform this action",
+    "explanation": "403 means 'I know who you are, and you're still not allowed' - unlike 401, which means authentication itself failed or is missing.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-005",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "In one sentence, explain what it means for HTTP to be 'stateless.'",
+    "answerText": "The server retains no memory of any previous request; each request must carry all information the server needs to process it.",
+    "explanation": "Statelessness keeps servers simple and scalable; cookies and sessions are application-level workarounds layered on top, not a change to HTTP's fundamental statelessness.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-006",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "What does a Set-Cookie response header combined with a session ID achieve?",
+    "options": [
+      "It makes HTTP itself stateful",
+      "It lets the server look up real state it stores, keyed by the ID the client resends every request",
+      "It encrypts the HTTP connection",
+      "It forces the browser to cache the page"
+    ],
+    "answerIndex": 1,
+    "answerText": "It lets the server look up real state it stores, keyed by the ID the client resends every request",
+    "explanation": "The server stores actual state itself, keyed by a random session ID; the client only holds and resends that ID via a cookie, simulating continuity on a fundamentally stateless protocol.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-007",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What was the primary limitation of the classic CGI (Common Gateway Interface) execution model?",
+    "options": [
+      "It could not generate dynamic content at all",
+      "It required a fresh OS process to be forked for every single request, which is expensive under load",
+      "It only worked with static HTML files",
+      "It could not read query strings"
+    ],
+    "answerIndex": 1,
+    "answerText": "It required a fresh OS process to be forked for every single request, which is expensive under load",
+    "explanation": "CGI's dynamic-content idea was sound; it was superseded because spawning and tearing down an OS process per request does not scale, not because it produced incorrect output.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-008",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "Nginx's event-driven concurrency model was developed largely to answer which problem?",
+    "options": [
+      "The need for stronger process isolation",
+      "The 'C10K problem' of serving many thousands of simultaneous connections efficiently",
+      "The lack of a scripting language on the server",
+      "The need to support XML natively"
+    ],
+    "answerIndex": 1,
+    "answerText": "The 'C10K problem' of serving many thousands of simultaneous connections efficiently",
+    "explanation": "Nginx uses few worker processes, each a non-blocking event loop, avoiding a dedicated thread/process per connection - specifically built to handle very high connection counts efficiently.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-009",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "An operations team sees thousands of slow POST /apply requests and 500 errors during peak hours; the error log shows the handler re-initializing from scratch every hit. What architecture is most likely causing this, and what is the standard fix?",
+    "answerText": "A legacy CGI-style handler forking a new process per request; fix by migrating to a persistently running application process, optionally with an event-driven reverse proxy in front.",
+    "explanation": "Re-initializing from scratch on every hit is the signature of a CGI-style process-per-request handler; the fix is a persistent application process rather than one process per request.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-010",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What is the core difference in philosophy between HTML 4.01 and XHTML 1.0?",
+    "options": [
+      "HTML 4.01 was stricter, XHTML was more forgiving",
+      "HTML 4.01 was loosely SGML-based and forgiving; XHTML reformulated HTML as strict XML",
+      "They are identical, only the name differs",
+      "XHTML added semantic elements that HTML 4.01 lacked"
+    ],
+    "answerIndex": 1,
+    "answerText": "HTML 4.01 was loosely SGML-based and forgiving; XHTML reformulated HTML as strict XML",
+    "explanation": "XHTML 1.0 imported XML's strict well-formedness rules, where a single unclosed tag could break the entire page, unlike HTML 4.01's tolerant SGML-based parsing.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-011",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: HTML5 requires authors to write strictly valid, XML-like markup, just like XHTML did.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "HTML5 relaxed authoring strictness while precisely specifying browser parsing/error-recovery behavior, so even slightly malformed markup renders identically across conforming browsers instead of breaking the page.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-012",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "An element has `width: 300px`, `padding: 20px` (all sides), and `border: 2px` (all sides), with default `box-sizing: content-box`. What is its total rendered width?",
+    "options": [
+      "300px",
+      "322px",
+      "340px",
+      "344px"
+    ],
+    "answerIndex": 3,
+    "answerText": "344px",
+    "explanation": "300 (content) + 20 + 20 (left+right padding) + 2 + 2 (left+right border) = 344px, since content-box sizing adds padding and border on top of the declared width.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-013",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "Which selector has HIGHER specificity: `#sidebar .widget ul li.active a` or `.widget a`, and why?",
+    "options": [
+      "`.widget a`, because it appears simpler",
+      "`#sidebar .widget ul li.active a`, because it contains an ID selector",
+      "They are equal, so source order decides",
+      "Neither - specificity does not apply to nested selectors"
+    ],
+    "answerIndex": 1,
+    "answerText": "#sidebar .widget ul li.active a, because it contains an ID selector",
+    "explanation": "Specificity is compared as a tuple (IDs, classes, elements) left to right; having 1 ID beats any number of extra classes or elements in the other selector, so the ID-containing selector wins regardless of source order.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-014",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Name two concrete reasons semantic HTML5 elements (header, nav, article) are preferred over generic divs.",
+    "answerText": "Accessibility (screen readers expose them as navigable landmarks) and SEO (search crawlers weight meaningfully-tagged content more highly).",
+    "explanation": "A div carries no inherent meaning; semantic elements assert what the content actually is, which both assistive technology and search engines rely on.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-015",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "Given `.sidebar { flex: 1 1 200px; }` and `.content { flex: 3 1 600px; }` inside a flex container with spare horizontal room, which element grows faster to fill that space?",
+    "answerText": ".content grows three times as fast as .sidebar",
+    "explanation": "The first number in the flex shorthand is the grow factor; .content's grow factor of 3 versus .sidebar's 1 means .content claims three times as much of any extra space.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-016",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What does it mean for a W3C specification to become a formal 'Recommendation'?",
+    "options": [
+      "It becomes a legally enforceable law",
+      "It is the final stage of the standards process, defining interoperable behavior browser vendors commit to implementing consistently",
+      "It means only one browser vendor supports it",
+      "It means the specification can never be updated again"
+    ],
+    "answerIndex": 1,
+    "answerText": "It is the final stage of the standards process, defining interoperable behavior browser vendors commit to implementing consistently",
+    "explanation": "A Recommendation is not a law - no one is arrested for invalid HTML - but it precisely defines behavior so pages render consistently across conforming browsers.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-017",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: CSS properties like margin, padding, and border inherit from parent to child elements by default.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Most layout-related properties (margin, padding, border, width) do not inherit by default; only certain text-related properties (color, font-family) do.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-018",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which of these is NOT one of XML's well-formedness rules?",
+    "options": [
+      "Exactly one root element",
+      "Attribute values must be quoted",
+      "Element and attribute names must match a predefined vocabulary like HTML's tag set",
+      "Tags must be properly nested with no overlap"
+    ],
+    "answerIndex": 2,
+    "answerText": "Element and attribute names must match a predefined vocabulary like HTML's tag set",
+    "explanation": "XML is extensible - authors define their own tag vocabulary. Well-formedness is purely about syntax rules (root element, closing, nesting, quoting, escaping), not about using a fixed vocabulary.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-019",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "Is the following XML well-formed? `<a><b></a></b>`",
+    "answerText": "No",
+    "explanation": "Tags must close in the reverse order they opened; here <b> is closed after <a>, violating the proper-nesting rule (overlapping tags).",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-020",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "In `xmlns:cat=\"http://example.com/catalog\"`, the URI only needs to be globally ____, not a real fetchable resource.",
+    "answerText": "unique",
+    "explanation": "A namespace URI acts purely as a unique identifier; it does not need to resolve to any real, fetchable web resource.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-021",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Why are XML Namespaces needed?",
+    "options": [
+      "To make XML files smaller",
+      "To prevent tag-name collisions when combining different XML vocabularies in one document",
+      "To validate that an XML document is well-formed",
+      "To convert XML into HTML automatically"
+    ],
+    "answerIndex": 1,
+    "answerText": "To prevent tag-name collisions when combining different XML vocabularies in one document",
+    "explanation": "Namespaces qualify element/attribute names with a URI-based identifier so tag names from different vocabularies (e.g. two different <name> elements) can coexist without ambiguity.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-022",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which statement correctly distinguishes DTD from XSD?",
+    "options": [
+      "DTD is written in XML with rich data types; XSD uses its own non-XML syntax",
+      "DTD has no real data-type system and uses its own syntax; XSD is written in XML with rich data types",
+      "They are functionally identical, just different file extensions",
+      "XSD cannot validate namespaced documents"
+    ],
+    "answerIndex": 1,
+    "answerText": "DTD has no real data-type system and uses its own syntax; XSD is written in XML with rich data types",
+    "explanation": "DTD predates XSD and inherits from SGML - its own syntax, untyped text content. XSD is itself XML, with rich built-in types and full namespace support.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-023",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which XML processing model is best suited to extracting a few totals from a multi-gigabyte XML export?",
+    "options": [
+      "DOM, because it allows random access",
+      "SAX, because it streams the document with low, roughly constant memory usage",
+      "XQuery, because it compiles to native code",
+      "XSLT, because it transforms documents fastest"
+    ],
+    "answerIndex": 1,
+    "answerText": "SAX, because it streams the document with low, roughly constant memory usage",
+    "explanation": "SAX is event-driven and forward-only, never holding the whole document in memory - ideal for huge files processed once. DOM would try to load the entire file into memory and could exhaust it.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-024",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Name one capability DOM has that SAX does not.",
+    "answerText": "DOM allows random access and in-place modification of the document tree; SAX is forward-only and read-only.",
+    "explanation": "DOM builds a full in-memory, mutable tree; SAX only fires sequential, one-way callback events and cannot modify anything.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-025",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "What does the FLWOR structure in XQuery stand for?",
+    "options": [
+      "For-Loop-While-Or-Return",
+      "For-Let-Where-Order by-Return",
+      "Find-List-Where-Output-Result",
+      "Filter-Lookup-Write-Output-Read"
+    ],
+    "answerIndex": 1,
+    "answerText": "For-Let-Where-Order by-Return",
+    "explanation": "FLWOR = for-let-where-order by-return, the structure XQuery uses to query XML data, conceptually similar to how SQL queries a relational database.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-026",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What is the main purpose of XSLT?",
+    "options": [
+      "To query XML data and filter results",
+      "To transform an XML document into another format, such as HTML, via template matching",
+      "To validate an XML document's structure",
+      "To compress XML files for storage"
+    ],
+    "answerIndex": 1,
+    "answerText": "To transform an XML document into another format, such as HTML, via template matching",
+    "explanation": "XSLT matches patterns in a source document via templates and specifies what output each match should produce, commonly reshaping XML into HTML.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-027",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What is the defining difference between static file serving and server-side programming?",
+    "options": [
+      "Static serving is always faster over HTTPS",
+      "Server-side programming executes code per request to generate a response that can vary; static serving returns the same file to every visitor",
+      "Server-side programming cannot use a database",
+      "Static files cannot be served over HTTP"
+    ],
+    "answerIndex": 1,
+    "answerText": "Server-side programming executes code per request to generate a response that can vary; static serving returns the same file to every visitor",
+    "explanation": "Static file serving returns bytes already on disk unchanged; server-side programming runs code per request, allowing the response to vary by user, input, or stored data.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-028",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: A foreign key in one table must reference a primary key value that actually exists in the referenced table.",
+    "answerBool": true,
+    "answerText": "True",
+    "explanation": "A foreign key creates a link that enforces referential integrity - the referenced row must exist, which is exactly why the database blocks an INSERT referencing a nonexistent id.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-029",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "Given Users(id, name, email) and Orders(id, user_id, product, amount), what is wrong with this query: `UPDATE Users SET email = 'new@example.com';`",
+    "answerText": "It has no WHERE clause, so it changes the email of every row in the Users table, not just one intended user.",
+    "explanation": "UPDATE (and DELETE) without a WHERE clause affects every row in the table - one of the most common and damaging real-world SQL mistakes.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-030",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "What problem does normalization solve?",
+    "options": [
+      "It makes queries run without any WHERE clause",
+      "It reduces redundant, repeated data by splitting information into related tables connected by keys",
+      "It removes the need for foreign keys",
+      "It converts SQL into an ORM automatically"
+    ],
+    "answerIndex": 1,
+    "answerText": "It reduces redundant, repeated data by splitting information into related tables connected by keys",
+    "explanation": "Normalization moves shared facts (like a user's name/email) into their own table, referenced by a key, instead of duplicating them across every row that needs them.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-031",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "List the four steps of the Data Access Model in order.",
+    "answerText": "Open a connection, execute a query, map the results, release the connection.",
+    "explanation": "Every database interaction follows this sequence regardless of the underlying technology (JDBC, PDO, a Node.js driver); skipping the release step exhausts the connection pool over time.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-032",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "What is the 'object-relational impedance mismatch' that ORMs solve?",
+    "options": [
+      "The mismatch between HTTP and HTTPS",
+      "The mismatch between how object-oriented code naturally thinks (objects, methods) and how a relational database only understands (tables, rows, keys)",
+      "The mismatch between SQL and NoSQL databases",
+      "The mismatch between client-side and server-side validation"
+    ],
+    "answerIndex": 1,
+    "answerText": "The mismatch between how object-oriented code naturally thinks (objects, methods) and how a relational database only understands (tables, rows, keys)",
+    "explanation": "An ORM automatically translates between application objects and database rows, letting a developer write user.orders instead of managing SQL text and manual row-mapping directly.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-033",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: Using an ORM eliminates the need to ever understand the underlying SQL.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "An ORM generates SQL underneath; diagnosing a slow or incorrect query still requires reading and understanding the generated SQL.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-034",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What does TypeScript add on top of plain JavaScript?",
+    "options": [
+      "A new runtime that replaces the browser's JavaScript engine",
+      "Optional static type annotations, checked by a compiler before the code runs",
+      "Automatic database access",
+      "Built-in HTML rendering"
+    ],
+    "answerIndex": 1,
+    "answerText": "Optional static type annotations, checked by a compiler before the code runs",
+    "explanation": "TypeScript is a superset of JavaScript that adds compile-time type checking, then transpiles down to plain JavaScript to actually run.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-035",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "In plain JavaScript, what does `calculateTotal(10, \"3 units\")` return, given `function calculateTotal(price, quantity) { return price * quantity; }`?",
+    "answerText": "NaN, with no error raised",
+    "explanation": "\"3 units\" cannot be coerced to a valid number for multiplication, so JavaScript silently returns NaN rather than raising a type error - exactly the bug class TypeScript's compile-time checks are designed to catch.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-036",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "What triggers a React component to re-render when using useState?",
+    "options": [
+      "Directly mutating the state variable (e.g. count = count + 1)",
+      "Calling the setter function returned by useState (e.g. setCount(count + 1))",
+      "Reloading the whole page",
+      "Adding a new CSS class"
+    ],
+    "answerIndex": 1,
+    "answerText": "Calling the setter function returned by useState (e.g. setCount(count + 1))",
+    "explanation": "React only knows to re-render when the setter function is called; directly mutating the variable does not notify React of any change.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-037",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: Node.js achieves high concurrency by running many requests in parallel across multiple threads.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Node.js uses a single main thread with a non-blocking event loop; concurrency comes from never blocking on slow I/O, not from parallel threads.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-038",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "What does the Node.js event loop do when it encounters a slow operation like a database query?",
+    "answerText": "It hands the operation off, moves on to process other pending work, and runs a queued callback once the operation completes.",
+    "explanation": "This is why one thread can handle many concurrent, I/O-heavy connections without needing a dedicated thread per connection.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-039",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "In a REST API, what should a successful resource-creation request (POST) typically return?",
+    "options": [
+      "200 OK",
+      "201 Created",
+      "302 Found",
+      "404 Not Found"
+    ],
+    "answerIndex": 1,
+    "answerText": "201 Created",
+    "explanation": "A REST API should return the status code matching what actually happened; 201 Created specifically signals a new resource was successfully created.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-040",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What does 'mobile-first' design mean in responsive UI?",
+    "options": [
+      "Building only a mobile app, no website",
+      "Writing base CSS for the smallest screen first, then layering complexity on for larger screens via media queries",
+      "Designing for desktop first, then removing features for mobile",
+      "Using only fixed pixel widths for consistency"
+    ],
+    "answerIndex": 1,
+    "answerText": "Writing base CSS for the smallest screen first, then layering complexity on for larger screens via media queries",
+    "explanation": "Mobile-first avoids the more error-prone process of stripping complexity down for small screens after designing for desktop.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-041",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "In the classic 3-tier web architecture, what is the strict rule about how layers communicate?",
+    "options": [
+      "Any layer can call any other layer directly for performance",
+      "A layer only ever talks to its immediate neighbor - Presentation never talks to Data directly",
+      "The Data layer must call the Presentation layer to render results",
+      "There is no restriction; layering is just a naming convention"
+    ],
+    "answerIndex": 1,
+    "answerText": "A layer only ever talks to its immediate neighbor - Presentation never talks to Data directly",
+    "explanation": "This 'no skipping layers' rule is what keeps the architecture actually layered instead of merely labeled that way, enabling independent evolution of each layer.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-042",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: Deciding whether a discount is allowed belongs in the Presentation Layer.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Business rules and decisions (like discount eligibility) belong in the Business Layer; the Presentation Layer only displays the answer it is given.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-043",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "In MVC, which component is responsible for receiving the request, invoking business logic, and selecting a view?",
+    "options": [
+      "Model",
+      "View",
+      "Controller",
+      "DAO"
+    ],
+    "answerIndex": 2,
+    "answerText": "Controller",
+    "explanation": "The Controller is the coordinator - it deliberately contains as little logic as possible, directing traffic between Model and View rather than doing business or rendering work itself.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-044",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "A Controller has a large if/else block dispatching on an 'action' request parameter, and it keeps growing as new features are added. Which design pattern directly addresses this?",
+    "answerText": "The Command pattern",
+    "explanation": "The Command pattern turns each action into its own class implementing a common execute() interface, replacing the conditional chain with a lookup table the Controller dispatches through.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-045",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "What is the main criticism of the Service Locator pattern that led modern frameworks to favor Dependency Injection instead?",
+    "options": [
+      "Service Locator is slower at runtime",
+      "Service Locator hides a class's dependencies inside method bodies, making the code harder to test and reason about",
+      "Service Locator cannot cache lookups",
+      "Service Locator only works with relational databases"
+    ],
+    "answerIndex": 1,
+    "answerText": "Service Locator hides a class's dependencies inside method bodies, making the code harder to test and reason about",
+    "explanation": "Dependency Injection makes dependencies explicit (usually as constructor parameters), making them visible and easy to substitute with fakes for testing, unlike Service Locator's hidden internal lookups.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-046",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "What is the core payoff of the DAO pattern if a database technology later changes?",
+    "answerText": "Only the DAO's concrete implementation needs a new class; every business-layer class that calls the DAO interface's methods continues to compile and run unchanged.",
+    "explanation": "The business layer depends only on the DAO interface's methods (findById, save), never on the underlying database technology, so swapping databases only requires a new implementation class.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-047",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What is the relationship between a JSP file and a Servlet?",
+    "options": [
+      "They are completely unrelated technologies",
+      "A JSP is compiled by the servlet container into an ordinary Servlet class before it runs",
+      "A Servlet is a simplified version of a JSP",
+      "JSP replaces the need for a servlet container entirely"
+    ],
+    "answerIndex": 1,
+    "answerText": "A JSP is compiled by the servlet container into an ordinary Servlet class before it runs",
+    "explanation": "A JSP file is never executed directly - the container compiles it into a Servlet the first time it is requested, and that generated Servlet runs on every subsequent request.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-048",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "True or False: PHP runs on the Java Virtual Machine, the same as Servlets and JSP.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "PHP runs on its own interpreter, typically inside Apache/Nginx via a module or FastCGI, entirely independent of the JVM that Servlets/JSP run on.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-049",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which three JDBC interfaces do almost all the work of connecting to and querying a database?",
+    "options": [
+      "Socket, Stream, Buffer",
+      "Connection, PreparedStatement, ResultSet",
+      "Request, Response, Session",
+      "Model, View, Controller"
+    ],
+    "answerIndex": 1,
+    "answerText": "Connection, PreparedStatement, ResultSet",
+    "explanation": "Connection represents an open link to the database, PreparedStatement a parameterized SQL statement ready to run, and ResultSet the rows returned by a query.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-050",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "What is wrong with this JDBC code: `Statement stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(\"SELECT * FROM users WHERE username = '\" + username + \"'\");`",
+    "answerText": "It builds SQL by string concatenation with unvalidated user input, making it vulnerable to SQL injection.",
+    "explanation": "An attacker-controlled username could inject characters that change the query's meaning entirely; the fix is a PreparedStatement with a ? placeholder and setString() binding.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-051",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "In the mapping of MVC to Java/PHP web technologies, what plays the role of the View?",
+    "options": [
+      "A Servlet's doGet() method",
+      "A JDBC-backed DAO",
+      "A JSP page or PHP template rendering already-fetched data",
+      "The ConnectionPool"
+    ],
+    "answerIndex": 2,
+    "answerText": "A JSP page or PHP template rendering already-fetched data",
+    "explanation": "JSP/PHP templates are written mostly as HTML with display-oriented tags, looping over data the Controller already fetched, with no business logic of their own.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-052",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "A ____ is a precompiled SQL statement with placeholder parameters, whose values are bound separately after compilation rather than concatenated into the SQL text.",
+    "answerText": "PreparedStatement",
+    "explanation": "Because the database treats bound parameters strictly as data, never as SQL syntax, PreparedStatement is the standard defense against SQL injection.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-053",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "What does network-level security (SSL/TLS) protect, that application-level security does not?",
+    "options": [
+      "It protects data while it travels between client and server",
+      "It protects the application from malicious input like SQL injection",
+      "It protects against weak passwords",
+      "It replaces the need for server-side validation"
+    ],
+    "answerIndex": 0,
+    "answerText": "It protects data while it travels between client and server",
+    "explanation": "TLS secures the transport (confidentiality, integrity, server authentication); it says nothing about whether the application itself handles received data safely.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-054",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "What does a TLS certificate actually prove?",
+    "options": [
+      "That the site's content is trustworthy and free of scams",
+      "That the connection uses the fastest available cipher",
+      "The server's identity - that a trusted CA vouches this domain is who it claims to be",
+      "That the site has no security bugs"
+    ],
+    "answerIndex": 2,
+    "answerText": "The server's identity - that a trusted CA vouches this domain is who it claims to be",
+    "explanation": "A certificate proves identity, not trustworthiness of content - a phishing site can hold a perfectly valid certificate for its own deceptive domain.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-055",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "A login query is built as `\"SELECT * FROM users WHERE username='\" + user + \"'\"`. An attacker enters `admin'--` as the username. What does the database actually execute, and what happens?",
+    "answerText": "SELECT * FROM users WHERE username='admin' (the rest is commented out by --); the attacker is logged in as admin with no password check.",
+    "explanation": "-- starts a line comment in SQL, discarding everything after it, so the WHERE clause effectively becomes just username='admin', bypassing the password check entirely.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-056",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: Client-side JavaScript form validation is sufficient security protection on its own.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "Client-side validation runs entirely inside the browser, which the user fully controls; a tool like curl can bypass it completely, so every security-relevant check must be repeated server-side.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-057",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "A comment a user submitted months ago still contains a `<script>` tag that fires every time any visitor loads that product page. Is this stored or reflected XSS, and why?",
+    "answerText": "Stored XSS - the payload was saved permanently in the application's own data and now attacks every future viewer, not just one tricked victim.",
+    "explanation": "Reflected XSS would require a crafted URL and a specific victim clicking it; here the payload persists in the database and fires for anyone loading the page.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-058",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "What is the standard fix for cross-site scripting (XSS)?",
+    "options": [
+      "Using HTTPS everywhere",
+      "Output encoding (escaping HTML-special characters) at the point data is written into HTML",
+      "Using a PreparedStatement",
+      "Increasing session timeout"
+    ],
+    "answerIndex": 1,
+    "answerText": "Output encoding (escaping HTML-special characters) at the point data is written into HTML",
+    "explanation": "Converting characters like <, >, & into entity equivalents (e.g. via htmlspecialchars()) at the point of output renders a script payload as inert text instead of executable code.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-059",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "Name the three parts a written security policy typically covers, at minimum.",
+    "answerText": "Acceptable use, data handling, and incident response.",
+    "explanation": "A policy is a human agreement, not a technical control; it defines what must be true, while the technical mechanisms (encryption, validation) make it actually true.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-060",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "How does privacy differ from security in a web application context?",
+    "options": [
+      "They are the same thing with different names",
+      "Security protects against unauthorized access; privacy governs what happens to data even for those who ARE authorized",
+      "Privacy only applies to government websites",
+      "Security is a legal concept while privacy is a technical one"
+    ],
+    "answerIndex": 1,
+    "answerText": "Security protects against unauthorized access; privacy governs what happens to data even for those who ARE authorized",
+    "explanation": "A fully secure system (strong TLS, hashed passwords, no SQLi/XSS) can still be privacy-invasive by over-collecting, over-retaining, or over-sharing data through its own legitimate access.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-061",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: P3P is a widely-adopted, actively-used current standard for browser-based privacy negotiation.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "P3P saw low adoption and is now a legacy, syllabus-only topic - the industry moved to explicit, regulation-driven consent banners instead.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-062",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Which data-handling principle means 'collect only what is actually needed for the stated purpose'?",
+    "options": [
+      "Purpose limitation",
+      "Data minimization",
+      "Retention limits",
+      "Breach notification"
+    ],
+    "answerIndex": 1,
+    "answerText": "Data minimization",
+    "explanation": "Data minimization means every extra field collected (e.g. a phone number on a newsletter signup) is an extra liability if the database is ever breached.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-063",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "A logged-in customer changes a URL's orderId parameter and successfully views another customer's order. Which check failed here?",
+    "answerText": "Authorization - the server verified the user was logged in (authentication) but never checked that this specific user actually owned that specific order.",
+    "explanation": "Authentication and authorization are independent checks; a system can pass one and fail the other, and this is a classic broken-authorization example.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-064",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "In role-based access control (RBAC), how is a new user typically granted a set of permissions?",
+    "options": [
+      "By individually configuring dozens of permission flags for that user",
+      "By assigning the user one or more predefined roles, each with attached permissions",
+      "By giving the user administrator access by default",
+      "RBAC does not support adding new users"
+    ],
+    "answerIndex": 1,
+    "answerText": "By assigning the user one or more predefined roles, each with attached permissions",
+    "explanation": "Permissions are defined once per role; adding a user is a one-line role assignment rather than hand-picking individual permission flags, which is far easier to audit at scale.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-065",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "What is the main practical trade-off between session-based auth and token-based (JWT) auth?",
+    "options": [
+      "Session-based auth cannot use cookies",
+      "Session-based auth allows instant revocation by deleting the server-side record; a signed JWT remains valid until expiry unless extra revocation infrastructure exists",
+      "JWTs cannot carry any user information",
+      "Session-based auth is always faster over the network"
+    ],
+    "answerIndex": 1,
+    "answerText": "Session-based auth allows instant revocation by deleting the server-side record; a signed JWT remains valid until expiry unless extra revocation infrastructure exists",
+    "explanation": "Session data lives on the server so it can be revoked instantly; a JWT's claims live inside the signed token itself and remain valid until expiry unless a revocation list is added.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-066",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Why do merchants typically use a payment gateway instead of handling card numbers directly?",
+    "options": [
+      "Gateways are required by web browsers",
+      "It shrinks the merchant's PCI-DSS compliance scope and concentrates high-risk card data with a security specialist",
+      "Gateways make checkout pages load faster",
+      "It removes the need for HTTPS on the checkout page"
+    ],
+    "answerIndex": 1,
+    "answerText": "It shrinks the merchant's PCI-DSS compliance scope and concentrates high-risk card data with a security specialist",
+    "explanation": "Meeting PCI-DSS directly is expensive and ongoing; routing card entry through a gateway's hosted form means the merchant's own servers can avoid ever seeing raw card numbers at all.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-067",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "Name two Mobile Financial Services (MFS) providers significant in the Bangladeshi e-commerce market.",
+    "answerText": "bKash, Nagad (or Rocket).",
+    "explanation": "MFS lets customers pay directly from a mobile-money account tied to their phone number, without needing a traditional bank card - very significant given Bangladesh's mobile-money penetration.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-068",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "True or False: In the case study's checkout flow, the merchant's own database stores the customer's raw card number for future reference.",
+    "answerBool": false,
+    "answerText": "False",
+    "explanation": "The order record stores only a payment reference/status from the gateway - never a raw card number - keeping the merchant outside the heaviest PCI-DSS scope.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-069",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "In the checkout case study, which pattern from the design-patterns chapter hides the SQL/JDBC calls behind a clean method like findById()?",
+    "options": [
+      "The Command pattern",
+      "The Service Locator pattern",
+      "The DAO pattern",
+      "The Singleton pattern"
+    ],
+    "answerIndex": 2,
+    "answerText": "The DAO pattern",
+    "explanation": "A DAO (e.g. ProductDao) isolates persistence logic behind an interface, so the rest of the application never depends on database details directly.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-070",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Which infrastructure choice typically offers faster iteration speed and lower hosting cost for a small-to-medium e-commerce store: PHP or J2EE?",
+    "options": [
+      "J2EE, because it uses an application server",
+      "PHP, due to cheap shared hosting and no compile/deploy step to see a change",
+      "Both are identical in cost and iteration speed",
+      "Neither - both require a dedicated cloud provider"
+    ],
+    "answerIndex": 1,
+    "answerText": "PHP, due to cheap shared hosting and no compile/deploy step to see a change",
+    "explanation": "PHP files are served directly by a script-friendly web server, allowing edit-refresh iteration on cheap shared/VPS hosting, while J2EE needs an application server and a build/deploy step.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  }
+]

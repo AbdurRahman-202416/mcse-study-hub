@@ -1,0 +1,158 @@
+[
+  {
+    "id": "610209-viva-001",
+    "question": "In one sentence, what is the difference between the internet and the web?",
+    "answer": "The internet is the underlying global network of routers, cables, and addressing; the web is one application built on top of it, defined by clients, servers, and HTTP as the shared protocol.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-002",
+    "question": "Why is GET considered 'safe' but POST is not?",
+    "answer": "Safe means the request does not change server state. GET is purely retrieval and never modifies anything, while POST typically creates or changes a resource (e.g. placing an order), so it is not safe.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-003",
+    "question": "What is the practical difference between 401 and 403?",
+    "answer": "401 Unauthorized means the server doesn't know who you are - fixable by logging in. 403 Forbidden means the server knows exactly who you are, and you're still not permitted.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-004",
+    "question": "Why does an ID selector always beat any number of class selectors in CSS specificity?",
+    "answer": "Specificity is compared as a tuple (IDs, classes, elements) left to right; a difference in the ID count is decided before the class or element counts are even examined, so one extra ID always wins.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-005",
+    "question": "Why must an XML document have exactly one root element to be well-formed?",
+    "answer": "XML's well-formedness rules require a single top-level element containing everything else; a document with two sibling top-level elements has no single structural container and a strict parser must reject it.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-006",
+    "question": "Why is it dangerous to build a SQL query by string-concatenating user input?",
+    "answer": "The user's input becomes part of the SQL text itself, so an attacker can inject characters (like ' OR '1'='1) that change the query's actual meaning - the root cause of SQL injection.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-007",
+    "question": "Why is Node.js able to handle thousands of concurrent connections with a single thread?",
+    "answer": "It never blocks on slow operations; instead it hands them off and moves on to other pending work, running a queued callback once the operation finishes - concurrency from not waiting, not from parallel threads.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-008",
+    "question": "In MVC, why is the Controller described as containing 'as little logic as possible'?",
+    "answer": "The Controller is a coordinator, not a worker - it extracts input, calls the Model for business logic, and picks a View to render, but never performs the business work or rendering itself.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-009",
+    "question": "What does a TLS certificate prove, and what is a common misconception about it?",
+    "answer": "It proves the server's identity - that a trusted CA vouches this domain is who it claims to be. The misconception is assuming it also proves the site's content or intentions are trustworthy, which it does not.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-010",
+    "question": "Why is client-side JavaScript form validation not considered real security?",
+    "answer": "It runs entirely inside the browser, which the user fully controls; a tool like curl can send a raw HTTP request bypassing the browser and any client-side check entirely.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-011",
+    "question": "How do stored XSS and reflected XSS differ in who they affect?",
+    "answer": "Stored XSS saves the payload in the application's own data, attacking every future visitor who views the page. Reflected XSS lives only in a crafted URL and needs a specific victim to click it.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-012",
+    "question": "Is a fully secure system automatically privacy-respecting? Why or why not?",
+    "answer": "No - a system can use strong TLS, hashed passwords, and be immune to SQLi/XSS, and still over-collect, over-retain, or sell user data, since every such action was performed by an authorized party using its own legitimate access.",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-013",
+    "question": "Explain the client-server-protocol model, and describe the structure of an HTTP request and response with an example.",
+    "answer": "The web rests on a client (browser) requesting, a server (web server software) responding, and a protocol (HTTP) both obey. A request = request line (method, path, version) + headers + blank line + optional body, e.g. 'GET /page HTTP/1.1' with a Host header. A response = status line (version, code, reason) + headers + blank line + body, e.g. 'HTTP/1.1 200 OK' followed by Content-Type and the HTML body.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-014",
+    "question": "Compare SAX and DOM as XML processing models, and state one scenario where each is preferred.",
+    "answer": "SAX: event-driven, streaming, low/constant memory, forward-only, read-only - best for one-pass extraction from very large files. DOM: full in-memory tree, memory proportional to size, random access, mutable - best for smaller documents needing interactive navigation, search, or editing. Neither is universally better; the choice depends on document size and whether modification is needed.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-015",
+    "question": "Given Users(id, name, email) and Orders(id, user_id, product, amount), write a SQL query listing product and amount for every order over 1000 placed by 'Karima Begum', and explain the JOIN.",
+    "answer": "SELECT Orders.product, Orders.amount FROM Orders JOIN Users ON Orders.user_id = Users.id WHERE Users.name = 'Karima Begum' AND Orders.amount > 1000; The JOIN matches each Orders row to its Users row via the user_id/id key relationship, so the query can filter by the user's name even though that name is stored only once, in Users.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-016",
+    "question": "A login query is built as \"SELECT * FROM users WHERE username='\" + user + \"' AND password='\" + pass + \"'\". Show what happens with username admin'-- and rewrite it safely.",
+    "answer": "The query becomes SELECT * FROM users WHERE username='admin'--' AND password='...' ; -- comments out the rest, so it executes as WHERE username='admin', logging the attacker in with no password check. Safe rewrite: PreparedStatement stmt = connection.prepareStatement(\"SELECT * FROM users WHERE username = ? AND password = ?\"); stmt.setString(1, user); stmt.setString(2, pass); ResultSet rs = stmt.executeQuery(); - the bound values are treated strictly as data, never as SQL syntax.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-017",
+    "question": "Explain the MVC pattern and trace a 'view product' request through Controller, Model, and View.",
+    "answer": "Model holds data/business logic; View renders it; Controller coordinates. Trace: request arrives at a Controller (e.g. a Servlet's doGet()), which extracts the product id, calls ProductService.getProductById() (the Model), receives the result, and selects a View (e.g. product-detail.jsp) to render it - the Controller itself never computes a price or touches the database directly.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-018",
+    "question": "Explain the TLS handshake step by step, and what it ultimately achieves.",
+    "answer": "ClientHello (browser announces supported versions/ciphers) -> ServerHello + Certificate (server picks a cipher, sends its CA-signed certificate) -> Key exchange (both sides derive a shared symmetric session key without transmitting it) -> Encrypted communication (all further HTTP traffic uses that session key). This achieves confidentiality, integrity, and server authentication for the connection.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-019",
+    "question": "Trace the actors and flow of an online card payment, and explain why a merchant uses a payment gateway.",
+    "answer": "Customer -> merchant checkout -> payment gateway -> acquiring bank -> card network -> issuing bank, with approval/decline flowing back the same path. A gateway is used because handling raw card numbers directly would place the merchant's own systems under full PCI-DSS compliance scope - an expensive, ongoing burden best delegated to a specialist whose entire business is meeting that standard.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-020",
+    "question": "Design a permission table for Admin, Editor, and Viewer roles in a document system, and explain how RBAC checks access.",
+    "answer": "View: all three roles Yes. Edit: Admin and Editor Yes, Viewer No. Delete: Admin only. Manage roles: Admin only. RBAC checks access by looking up what the user's assigned role(s) permit, rather than maintaining a separate permission list per individual user - scaling cleanly as the user base grows.",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-021",
+    "question": "In a software engineering interview, you're asked to explain MVC to a teammate unfamiliar with the pattern. How would you frame it?",
+    "answer": "I'd say MVC exists to stop three different kinds of code - data/rules, rendering, and request coordination - from tangling together. Model owns the data and business rules and doesn't know a web request is even happening; View only renders what it's given; Controller is a thin coordinator that reads the request, asks the Model for what it needs, and hands the result to a View. I'd add that this is exactly why a bug report like 'the total is wrong' tells you to look in the Model, not the template - the separation itself narrows down where to debug.",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-022",
+    "question": "A backend interview asks you to explain how you would prevent SQL injection in a new codebase, beyond just 'use PreparedStatement.'",
+    "answer": "I'd say the core discipline is: user input should never become part of the SQL text itself, only ever bound as data through a parameterized query (PreparedStatement in Java, equivalent parameter binding in other stacks) - never string concatenation, and never manual escaping as the primary defense, since ad-hoc escaping is fragile and attackers find ways around it. I'd also mention that this needs to be a team-wide code-review convention, not a one-off fix, since a single string-concatenated query anywhere in the codebase reopens the same vulnerability.",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-023",
+    "question": "An interviewer asks how a REST API endpoint you built should behave when a client requests a resource that doesn't exist. How do you answer, and what does it show about your understanding of HTTP?",
+    "answer": "I'd return 404 Not Found with a JSON error body describing what wasn't found, not a 200 OK with an empty or null payload - the status code should always match what actually happened, reusing the standard HTTP status-code vocabulary rather than inventing a custom in-body error scheme. This shows I understand that in REST, the HTTP status code IS part of the API contract, not just plumbing - clients and monitoring tools rely on it to distinguish success from failure without parsing the body.",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-024",
+    "question": "A security-focused interview asks: 'Our checkout form has a hidden price field the client submits back to us - what's your first concern?' How would you respond?",
+    "answer": "My first concern is that this is exactly the form-tampering pattern where the server ends up trusting client-supplied data for something security- or money-relevant - a user could edit that hidden field, or bypass the form entirely with curl, and submit whatever price they choose. I'd fix it by having the server look up the authoritative price for that product from its own database at checkout time and ignore whatever price value the client submitted, since client-side validation and hidden fields are never a security boundary.",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-025",
+    "question": "An interviewer asks how you'd explain the difference between authentication and authorization to a junior developer who just introduced a bug where users could view each other's orders by editing a URL.",
+    "answer": "I'd explain that their code correctly checked authentication (the user is logged in) but skipped authorization (does THIS user actually own THIS order). I'd point out these are two separate checks that must both pass, and the fix is adding an ownership check - comparing the order's owner to the currently authenticated user's id - before returning any order data, rather than assuming 'logged in' implies 'allowed to see everything.'",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-026",
+    "question": "An e-commerce infrastructure interview asks why your team chose to integrate bKash/MFS payments alongside card payments for a Bangladesh-focused storefront, not just cards.",
+    "answer": "I'd explain that mobile-money penetration in Bangladesh is far higher than card ownership for large parts of the population, so treating MFS as optional would exclude a large share of potential customers, not just an edge case. Architecturally I'd add that MFS integrates the same way a card gateway does - the checkout page hands off to an external payment step and waits for a pass/fail result - so supporting both is mainly an integration-and-testing cost, not a redesign of the checkout flow itself.",
+    "category": "interview"
+  }
+]

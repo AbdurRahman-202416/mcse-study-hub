@@ -1,0 +1,524 @@
+[
+  {
+    "id": "610209-q-001",
+    "text": "Explain the client-server-protocol model of the web, and describe the sequence of events (including DNS) that happens between a user typing a URL and the browser beginning to render a page.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Client-Server Model and DNS",
+    "answerOutline": "The web is built from three cooperating roles: a client (browser) that requests, a server (web server software) that responds, and a protocol (HTTP) both sides obey.\nThe internet is the underlying network; the web is one application running on top of it using this triangle.\nBefore any HTTP exchange, the browser must resolve the URL's hostname to an IP address using DNS, the internet's distributed address book.\nSequence: (1) browser resolves hostname via DNS, (2) browser opens a TCP connection to that IP, (3) browser sends an HTTP GET request, (4) server sends back an HTTP response (status + headers + HTML), (5) browser parses the HTML and repeats steps 2-4 for each embedded CSS/JS/image resource.\nA single 'page load' is therefore dozens of separate client-server-protocol conversations, not one."
+  },
+  {
+    "id": "610209-q-002",
+    "text": "Draw out the structure of a complete HTTP request and a complete HTTP response, labeling every part, and explain the purpose of the Host header.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTTP Message Structure",
+    "answerOutline": "Request = request line (method, path, HTTP version) + headers (one per line) + blank line + optional body.\nResponse = status line (version, status code, reason phrase) + headers + blank line + body.\nExample request line: GET /articles/web-basics HTTP/1.1. Example status line: HTTP/1.1 200 OK.\nHeaders carry metadata: Host, User-Agent, Accept, Cookie on requests; Content-Type, Content-Length, Set-Cookie on responses.\nHost states which website on this server should handle the request, since one physical server can host many domains (virtual hosting); it has been mandatory since HTTP/1.1.\nThe blank line is not decorative - it is the required separator that tells the parser headers have ended and the body (if any) begins next."
+  },
+  {
+    "id": "610209-q-003",
+    "text": "Compare the GET, POST, PUT, PATCH, and DELETE HTTP methods in terms of safety and idempotency, explaining why this distinction matters for browsers and proxies.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTTP Methods",
+    "answerOutline": "Safety = does the request change anything on the server? Idempotency = does repeating the identical request any number of times leave the server in the same final state as doing it once?\nGET: safe, idempotent - pure retrieval.\nPOST: not safe, not idempotent - submitting 'create an order' twice typically creates two orders.\nPUT: not safe, but idempotent - replacing a resource with the same data twice leaves it in the same final state.\nPATCH: not safe, generally not idempotent - a partial update like 'increment stock by 1' gives a different result each time it repeats.\nDELETE: not safe, but idempotent - deleting an already-deleted resource still leaves it deleted.\nThis matters because browsers/proxies may silently auto-retry safe or idempotent requests on network failure, but must never auto-retry a POST, since a silent retry could duplicate an order."
+  },
+  {
+    "id": "610209-q-004",
+    "text": "List the five HTTP status code families by leading digit, and explain the practical difference between a 401 and a 403 response.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTTP Status Codes",
+    "answerOutline": "1xx Informational - provisional, rarely seen directly by application code.\n2xx Success - request received, understood, and accepted (e.g. 200 OK).\n3xx Redirection - further action needed, usually a different URL (301 permanent, 302 temporary).\n4xx Client Error - the request itself was malformed or not permitted (400, 401, 403, 404).\n5xx Server Error - the server failed on an otherwise valid request (500).\n401 Unauthorized means 'I don't know who you are' - authentication is missing or rejected, fixable by logging in.\n403 Forbidden means 'I know who you are, and you're still not allowed' - identity is established but permission is denied regardless of credentials."
+  },
+  {
+    "id": "610209-q-005",
+    "text": "Explain what it means for HTTP to be stateless, and describe how cookies and sessions work together to let a web application remember a logged-in user.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Statelessness, Cookies, and Sessions",
+    "answerOutline": "Statelessness: the server treats every request as completely independent, retaining no memory of any previous request from the same client; each request must carry all information the server needs.\nStatelessness keeps servers simple and scalable - any server in a pool can handle any request without shared per-client memory.\nCookies: small key-value pairs the server asks the browser to store (Set-Cookie response header) and the browser automatically resends on every later request (Cookie request header) - just data traveling inside otherwise-stateless requests.\nSessions: the server generates a random session ID, stores the real state itself keyed by that ID, and gives the client only the ID via a cookie; every later request arrives with that ID, letting the server look up 'whose state is this.'\nTogether this simulates continuity on a protocol that fundamentally has none."
+  },
+  {
+    "id": "610209-q-006",
+    "text": "Explain what CGI is and the problem it solved, why it is now mostly superseded, and compare the three main web server concurrency models (process-per-request, thread pool, event-driven).",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "CGI and Web Server Modes",
+    "answerOutline": "CGI (Common Gateway Interface): lets a web server run an external program per request, passing request data via environment variables and standard input, and streaming the program's standard output back as the HTTP response - the earliest standard mechanism for dynamic content.\nCGI is disfavored not because it produces wrong output, but because of how it runs: a fresh OS process is forked and torn down per request, and process creation is expensive under load.\nModern servers instead keep the application running persistently and handle each request as a cheaper unit (thread, coroutine, callback) inside that already-running process.\nProcess-per-request (Apache prefork): new OS process per request - strong isolation, memory-heavy, high context-switch overhead.\nThread pool (Apache worker): pool of processes each running many threads - lower memory than prefork, but a bug in one thread risks the process.\nEvent-driven (Nginx): few worker processes each a non-blocking event loop juggling many connections - high concurrency, modest memory, but handler code must avoid blocking the loop."
+  },
+  {
+    "id": "610209-q-007",
+    "text": "Trace the evolution from HTML 4.01 through XHTML 1.0 to HTML5, explaining why each transition happened and what trade-off it made.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTML Evolution",
+    "answerOutline": "HTML 4.01 (late 1990s): written against SGML, tolerant of sloppy markup - unclosed tags, unquoted attributes - because browsers were expected to guess and recover.\nXHTML 1.0 (2000): reformulated HTML as an application of XML, importing XML's strict well-formedness rules - lowercase tags, explicit closing, quoted attributes, proper nesting. This let XML tooling process web pages reliably, but a single unclosed tag or stray '&' could break the entire page.\nHTML5 (2014 Recommendation): walked authoring strictness back while keeping browser behavior fully standardized via a precise, deterministic parsing and error-recovery algorithm every browser must implement identically - malformed markup renders the same way everywhere instead of dying.\nHTML5 also added native semantic and multimedia elements (header, nav, article, video, canvas) that XHTML lacked.\nOverall trade-off arc: loose-and-inconsistent -> strict-but-fragile -> forgiving-but-precisely-specified."
+  },
+  {
+    "id": "610209-q-008",
+    "text": "Describe the CSS box model with reference to its four layers, and explain why a 300px-wide element with 20px padding and a 2px border can occupy 344px of horizontal space by default.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "CSS Box Model",
+    "answerOutline": "The box model, outside to in: margin (space outside the border, between boxes), border, padding (space inside the border), content.\nAn element's total on-screen size is the sum of all four layers.\nBy default box-sizing is content-box, meaning the width/height set in CSS applies only to the content box; padding and border are added on top.\n300px content width + 20px left padding + 20px right padding + 2px left border + 2px right border = 344px total rendered width.\nThis surprises most learners, which is why real stylesheets frequently set box-sizing: border-box globally, redefining width/height to include padding and border so the declared size is the final rendered size."
+  },
+  {
+    "id": "610209-q-009",
+    "text": "Calculate the CSS specificity of the selector `#sidebar .widget ul li.active a` and compare it against `.widget a`, explaining which rule wins when both target the same element and why.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "CSS Specificity (worked example)",
+    "answerOutline": "Specificity is a tuple (IDs, classes/attributes/pseudo-classes, elements), compared left to right; higher in an earlier category always outranks any number in a later one.\n`.widget a`: 0 IDs, 1 class (.widget), 1 element (a) -> (0, 1, 1).\n`#sidebar .widget ul li.active a`: 1 ID (#sidebar), 2 classes (.widget, .active), 3 elements (ul, li, a) -> (1, 2, 3).\nComparing tuple by tuple from the left: (1, 2, 3) beats (0, 1, 1) purely because it has more IDs (1 vs 0) - the comparison stops there; class and element counts are never even checked once the ID count differs.\nThe second rule wins regardless of source order, since specificity is checked before source order; only when specificity ties does the cascade fall back to whichever rule appears later in the stylesheet."
+  },
+  {
+    "id": "610209-q-010",
+    "text": "Explain why semantic HTML5 elements like header, nav, main, and article matter for accessibility and SEO, compared to an equivalent structure built entirely from generic div elements.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Semantic HTML and Accessibility",
+    "answerOutline": "A div carries no meaning beyond being a generic container, even if given a class name like 'nav' - the tag itself asserts nothing.\nSemantic elements (header, nav, main, article, footer) assert what the content actually is, which two audiences rely on beyond the visual browser.\nAccessibility: screen readers expose semantic elements as navigable landmarks, letting a visually impaired user jump directly to 'main content' or 'navigation' instead of reading the whole page linearly.\nSEO: search engine crawlers weight content inside article/h1/h2 more meaningfully than identical text inside an unlabeled div, because the tag itself signals structure and importance.\nVisually a div-only page and a semantic page can look identical, but only the semantic version is understood correctly by tools beyond the rendering browser itself."
+  },
+  {
+    "id": "610209-q-011",
+    "text": "Write a CSS Flexbox layout for a page with a sidebar and main content area that stacks to a single column on screens narrower than 600px. Explain what each property does.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Flexbox Responsive Layout (code)",
+    "answerOutline": "Code:\n.page { display: flex; flex-wrap: wrap; gap: 1rem; }\n.sidebar { flex: 1 1 200px; }\n.content { flex: 3 1 600px; }\n@media (max-width: 600px) {\n  .sidebar, .content { flex-basis: 100%; }\n}\nExplanation: display: flex turns .page into a flex container laying children out in a row by default.\nflex shorthand sets grow, shrink, and basis (starting size) together; .content grows three times as fast as .sidebar once there is spare horizontal room.\nflex-wrap: wrap lets children drop to a new row instead of being squeezed.\nThe media query overrides flex-basis to 100% under 600px, so each box takes a full-width row on narrow screens - a working responsive layout with no fixed pixel widths in the final rendered size."
+  },
+  {
+    "id": "610209-q-012",
+    "text": "What is the W3C, and what does it mean in practice for a specification to be a 'standard'? Why did the lack of standardization in the 1990s 'browser wars' matter for developers?",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "W3C and Web Standards",
+    "answerOutline": "The W3C (World Wide Web Consortium), founded by Tim Berners-Lee in 1994, develops and publishes open specifications (HTML, CSS, XML, and others) defining how the web works, through a public process with browser vendors, industry members, and independent experts.\nA 'standard' (formally a Recommendation) is not a law - no one is arrested for invalid HTML - but it defines exactly how conforming software must behave, so pages render consistently across browsers.\nDuring the 1990s browser wars, vendors shipped incompatible proprietary extensions, forcing developers to write 'best viewed in Netscape' pages or maintain separate code paths per browser - an expensive, fragile way to build anything.\nFollowing W3C standards buys cross-browser consistency, longevity, and accessibility/tooling compatibility."
+  },
+  {
+    "id": "610209-q-013",
+    "text": "List the well-formedness rules every XML document must obey, and state which rule (if any) each of the following documents violates: (i) `<a><b></a></b>`, (ii) `<price currency=BDT>850</price>`, (iii) a document with both a `<catalog>` and a sibling `<report>` at the top level.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XML Well-Formedness",
+    "answerOutline": "Well-formedness rules: exactly one root element; every element properly closed (matching end tag or self-closing); proper nesting with no overlap; attribute values always quoted; case-sensitive tag matching; special characters (<, >, &) escaped as entities.\n(i) `<a><b></a></b>` violates proper nesting - tags must close in the reverse order they opened; <b> closes after <a> here, which overlaps.\n(ii) `<price currency=BDT>850</price>` violates the quoted-attribute rule - BDT must be written as \"BDT\".\n(iii) A document with two top-level siblings (<catalog> and <report>) violates the single-root-element rule.\nA parser must reject all three outright, with no error-recovery guessing the way HTML5 allows."
+  },
+  {
+    "id": "610209-q-014",
+    "text": "Explain why XML Namespaces are needed, and write a namespace-qualified XML example combining a catalog vocabulary and a supplier vocabulary that both define a `name` element.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XML Namespaces",
+    "answerOutline": "Problem: combining two XML vocabularies in one document can create tag-name collisions - e.g. both a catalog vocabulary and a supplier vocabulary might use <name>, with no way to tell them apart by tag name alone.\nNamespaces fix this by prefixing element names with a label bound, via xmlns, to a unique URI.\nExample:\n<cat:catalog xmlns:cat=\"http://example.com/catalog\" xmlns:sup=\"http://example.com/supplier\">\n  <cat:product id=\"P001\">\n    <cat:name>Wireless Mouse</cat:name>\n    <sup:supplier><sup:name>Dhaka Tech Distributors</sup:name></sup:supplier>\n  </cat:product>\n</cat:catalog>\nThe URI does not need to be a real fetchable resource - only globally unique - so cat:name and sup:name are unambiguous even though their local part is identical."
+  },
+  {
+    "id": "610209-q-015",
+    "text": "Compare DTD and XML Schema (XSD) as validation mechanisms across syntax, data types, and namespace support, and explain why XSD is generally preferred today.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "DTD vs XSD",
+    "answerOutline": "DTD (Document Type Definition): predates XSD, inherited from XML's SGML ancestry; declares allowed elements/attributes and nesting but has no real data-type system (everything is untyped text); uses its own non-XML syntax; limited, awkward namespace support.\nXSD (XML Schema): a W3C standard written in XML itself; supports rich built-in data types (string, decimal, boolean, date) and custom restrictions; full native namespace support; supports complex types, extension, and reuse via includes.\nBoth only govern validity (conformance to a specific schema) on top of well-formedness (basic syntax legality) - a document can be well-formed but still invalid against a schema.\nXSD is generally preferred because real applications need type checking (e.g. catching a price of \"cheap\" instead of a decimal), which DTD simply cannot express."
+  },
+  {
+    "id": "610209-q-016",
+    "text": "Compare SAX and DOM as XML processing models across memory usage, access pattern, and mutability, and state one concrete scenario where each is the clearly better choice.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SAX vs DOM",
+    "answerOutline": "SAX (Simple API for XML): event-driven, streaming - the parser reads sequentially and fires callback events (startElement, characters, endElement) without ever holding the whole document in memory. Memory usage is low and roughly constant regardless of file size; access is forward-only; it is read-only, cannot modify the document.\nDOM (Document Object Model): tree-based - the parser reads the entire document and builds an in-memory tree of node objects that can be traversed, searched, and modified freely. Memory usage is proportional to document size; access is random, in any direction; it is fully mutable.\nScenario for SAX: extracting a handful of totals from a multi-gigabyte XML transaction log - DOM would try to load the whole file into memory and could exhaust it.\nScenario for DOM: letting a user interactively browse, search, and edit a modest configuration file - DOM's ability to jump anywhere in the tree and change it is exactly what is needed.\nNeither is universally better; the choice is a genuine engineering trade-off based on document size and whether modification is needed."
+  },
+  {
+    "id": "610209-q-017",
+    "text": "Write an XQuery FLWOR expression that selects product names priced above 1000 in BDT from a catalog.xml file, ordered by price descending, and explain each clause.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XQuery (code)",
+    "answerOutline": "Code:\nfor $p in doc(\"catalog.xml\")//product\nwhere $p/price/@currency = \"BDT\" and $p/price > 1000\norder by $p/price descending\nreturn $p/name/text()\nExplanation: 'for' binds $p to every product element anywhere in catalog.xml (// searches at any depth).\n'where' filters, keeping only products priced in BDT above 1000.\n'order by ... descending' sorts the surviving results by price, highest first.\n'return' produces the final output - here just the text of each matching product's name element.\nThis FLWOR (for-let-where-order by-return) structure lets XQuery query XML data much the way SQL queries a relational database."
+  },
+  {
+    "id": "610209-q-018",
+    "text": "Write a complete XSLT stylesheet that transforms a product catalog XML document (root `<catalog>` with repeated `<product id=\"...\">` children containing `<name>` and `<price currency=\"...\">`) into an HTML table listing ID, name, and price. Explain what each XSLT instruction does.",
+    "provenance": "practice",
+    "marks": 12,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XSLT Transformation (code-writing)",
+    "answerOutline": "Code:\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">\n  <xsl:template match=\"/catalog\">\n    <html>\n      <body>\n        <h2>Product Catalog</h2>\n        <table border=\"1\">\n          <tr><th>ID</th><th>Name</th><th>Price</th></tr>\n          <xsl:for-each select=\"product\">\n            <tr>\n              <td><xsl:value-of select=\"@id\"/></td>\n              <td><xsl:value-of select=\"name\"/></td>\n              <td><xsl:value-of select=\"price\"/> <xsl:value-of select=\"price/@currency\"/></td>\n            </tr>\n          </xsl:for-each>\n        </table>\n      </body>\n    </html>\n  </xsl:template>\n</xsl:stylesheet>\nExplanation: <xsl:template match=\"/catalog\"> fires once, for the document root.\n<xsl:for-each select=\"product\"> loops over every product child.\n<xsl:value-of select=\"...\"> pulls a specific element's text or attribute value into the output.\nRunning this against the source XML produces one HTML <tr> per product with its id, name, and price+currency - the same underlying data can be reshaped into a completely different presentation without duplicating the source."
+  },
+  {
+    "id": "610209-q-019",
+    "text": "Explain what server-side programming means, and give three concrete differences between static file serving and server-side programming.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Server-Side Programming Fundamentals",
+    "answerOutline": "Server-side programming is code that executes on the web server (not the visitor's browser) to process a request, typically read/write data, and generate the HTTP response.\nStatic file serving: response = bytes already on disk; identical response for every visitor; cannot read/write a database mid-request; fast but inflexible.\nServer-side programming: response = generated by executing code per request; response can vary by user, input, stored data, time; routinely reads/writes a database; flexible but must be written and secured carefully.\nExample: a product page that shows a different price/stock count per visit versus an unchanging 'About Us' HTML file served as-is."
+  },
+  {
+    "id": "610209-q-020",
+    "text": "Define primary key and foreign key, and using the Users(id, name, email) and Orders(id, user_id, product, amount, order_date) schema, explain how user_id in Orders relates to id in Users.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Primary and Foreign Keys",
+    "answerOutline": "Primary key: a column (or set of columns) whose value uniquely identifies each row in a table - no two rows share it, and it may never be NULL.\nForeign key: a column in one table holding the primary key value of a row in another table, creating a link and enforcing that the referenced row must actually exist.\nUsers.id is the primary key of Users - unique per user.\nOrders.user_id is a foreign key referencing Users.id, so every order says exactly which user placed it, without repeating that user's name and email in every order row.\nThis is a classic one-to-many relationship: one user can place many orders, but each order belongs to exactly one user; the database refuses to insert an order whose user_id has no matching row in Users."
+  },
+  {
+    "id": "610209-q-021",
+    "text": "Given Users(id, name, email) and Orders(id, user_id, product, amount, order_date), write a SQL JOIN query that lists the product and amount of every order over 1000, alongside the name of the user who placed it.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SQL JOIN (code-writing)",
+    "answerOutline": "Code:\nSELECT Users.name, Orders.product, Orders.amount\nFROM Orders\nJOIN Users ON Orders.user_id = Users.id\nWHERE Orders.amount > 1000;\nExplanation: JOIN Users ON Orders.user_id = Users.id tells the database, for every Orders row, find the matching Users row and stitch the two together into one result row.\nWHERE Orders.amount > 1000 filters after the join, keeping only qualifying orders.\nThe result reads naturally (e.g. 'Rahim Uddin bought a Monitor for 8500.00') even though the name is stored only once, in Users, never copied into Orders - the JOIN is what makes the two-table normalized design pay off at query time."
+  },
+  {
+    "id": "610209-q-022",
+    "text": "Explain normalization using a before/after example: show a flat, unnormalized table combining user and order data, and explain the data-integrity problems it causes compared to the split Users/Orders design.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Normalization",
+    "answerOutline": "Normalization: organizing tables/columns to minimize redundant data, by splitting information into separate related tables connected through keys instead of repeating it in one flat table.\nFlat table example: a single table with id, name, email, product, amount, order_date repeats the user's name and email on every order row they place.\nProblems: updating a user's email means updating every one of their order rows, risking inconsistency if even one row is missed; a user with zero orders cannot be represented at all; deleting a user's last order accidentally loses their contact info.\nSplitting into Users (id, name, email) and Orders (id, user_id FK, product, amount, order_date) fixes all three: each user's details are stored exactly once, referenced by user_id, so an UPDATE to Users automatically applies to every order that references that user.\nExam-relevant rule of thumb: if a fact is being repeated across many rows, it probably belongs in its own table, referenced by a key."
+  },
+  {
+    "id": "610209-q-023",
+    "text": "Describe the four steps of the Data Access Model that server-side code follows every time it talks to a database, and explain the real-world consequence of skipping the final step.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "The Data Access Model",
+    "answerOutline": "Step 1 - Open a connection: authenticate to the database server and obtain a live connection; opening one is expensive, so real applications keep a connection pool of already-open connections to reuse.\nStep 2 - Build and execute a query: construct a SQL statement, ideally a parameterized query with placeholders rather than pasting input directly into the SQL text, and send it over the connection.\nStep 3 - Receive and map the results: the database returns a result set; the application maps each row into a usable data structure (plain object, array, or an ORM's domain object).\nStep 4 - Release the connection: close it, or more commonly return it to the pool for reuse.\nSkipping step 4 is a classic real-world bug: the pool eventually runs out of free connections and every subsequent request hangs, even though the SQL itself was correct."
+  },
+  {
+    "id": "610209-q-024",
+    "text": "Explain what an ORM does and the object-relational impedance mismatch it solves, contrasting a raw SQL call with the equivalent ORM call for fetching a user's orders. State one trade-off of using an ORM.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Object-Relational Mapping",
+    "answerOutline": "Object-relational impedance mismatch: object-oriented application code naturally thinks in objects (a User with a .getOrders() method), while a relational database only understands tables, rows, and keys.\nAn ORM automatically translates between objects in application code and rows in the database, letting a developer write user.orders instead of managing SQL text directly.\nRaw SQL: SELECT Orders.id, Orders.product, Orders.amount FROM Orders WHERE Orders.user_id = 1; - developer must know column names, write JOIN/WHERE logic, and manually map each row.\nORM (pseudocode): const user = await db.user.findUnique({ where: { id: 1 }, include: { orders: true } }); - describes what is wanted, and the library generates SQL, executes it, and maps rows to objects automatically.\nTrade-off: generated SQL can be less efficient than a hand-tuned query for complex reporting, and a developer who never learns the underlying SQL cannot diagnose a slow or incorrect query."
+  },
+  {
+    "id": "610209-q-025",
+    "text": "A developer writes `function calculateTotal(price, quantity) { return price * quantity; }` in plain JavaScript and calls it as `calculateTotal(10, \"3 units\")`. (a) What does JavaScript do with this call? (b) Rewrite it in TypeScript so the mistake is caught before the code runs.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JavaScript vs TypeScript (code)",
+    "answerOutline": "(a) JavaScript is dynamically typed and does not stop mismatched-type calls from running. `10 * \"3 units\"` cannot be coerced to a valid number, so the multiplication returns NaN with no error raised at all - the bug can silently reach production, unlike the same call with a clean numeric string like \"3\" which would coerce successfully and mask the mistake differently.\n(b) TypeScript version:\nfunction calculateTotal(price: number, quantity: number): number {\n  return price * quantity;\n}\nconst total = calculateTotal(10, \"3 units\");\n// Compile error: Argument of type 'string' is not assignable to parameter of type 'number'.\nThe type annotations make the compiler reject the mismatched call before the code ever runs, catching the bug at write-time instead of at runtime."
+  },
+  {
+    "id": "610209-q-026",
+    "text": "Write a minimal React functional component using useState that implements a click counter, and explain how it differs from the equivalent plain-JavaScript DOM manipulation approach.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "React Components (code-writing)",
+    "answerOutline": "Code:\nimport { useState } from 'react';\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <div>\n      <p>Clicks: {count}</p>\n      <button onClick={() => setCount(count + 1)}>Click me</button>\n    </div>\n  );\n}\nexport default Counter;\nExplanation: useState(0) declares a piece of state starting at 0, returning the current value and a setter.\nCalling setCount(count + 1) does not directly touch the DOM; it tells React the state changed, and React re-runs the Counter function and updates only the parts of the real DOM that need it.\nThis differs from plain-JavaScript DOM manipulation (document.getElementById + addEventListener + manually setting textContent), where the developer must select elements and write update instructions by hand; in React, the developer only describes what the UI should look like given the current state, and React keeps that promise automatically."
+  },
+  {
+    "id": "610209-q-027",
+    "text": "Explain Node.js's event loop and non-blocking I/O model, and why it lets a single thread handle many concurrent connections efficiently.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Node.js Event Loop",
+    "answerOutline": "A traditional server model often assigns one thread per request, so a thread waiting on a slow disk read or database call sits idle, consuming memory while doing nothing.\nNode.js runs JavaScript on a single main thread; whenever it hits an operation that would normally block (file read, database query, network wait), it hands that operation off and immediately moves on to process other pending requests.\nWhen the slow operation finishes, its callback is queued and the event loop picks it up in turn.\nThis is why Node.js handles large numbers of simultaneous, I/O-heavy connections well without a thread per connection - it is not doing more work in parallel, it is simply never sitting idle waiting.\nMisconception to avoid: Node.js is not multi-threaded because it 'handles many requests at once' - concurrency comes from never blocking, not from parallel threads."
+  },
+  {
+    "id": "610209-q-028",
+    "text": "Design a minimal REST API endpoint `GET /api/users` using Node's built-in http module that returns a JSON array with the correct status code, and a 404 JSON error for any other path.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "REST API with Node http module (code)",
+    "answerOutline": "Code:\nconst http = require('http');\nconst users = [{ id: 1, name: 'Rahim Uddin' }, { id: 2, name: 'Karima Begum' }];\nconst server = http.createServer((req, res) => {\n  if (req.url === '/api/users' && req.method === 'GET') {\n    res.writeHead(200, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify(users));\n    return;\n  }\n  res.writeHead(404, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify({ error: 'Not Found' }));\n});\nserver.listen(3000);\nExplanation: a GET /api/users request returns 200 OK with a JSON array body; any other path/method returns 404 Not Found with a JSON error body - the URL identifies the resource, the HTTP method identifies the action, and the status code plus JSON body describe the outcome, the core REST pattern."
+  },
+  {
+    "id": "610209-q-029",
+    "text": "State the mobile-first design principle and the flexible-layout principle behind responsive UI design, and explain why designing for desktop first and retrofitting mobile support is considered poor practice.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Responsive Design Principles",
+    "answerOutline": "Mobile-first design: write the base CSS for the smallest screen first, then use media queries to progressively add layout complexity for larger screens, rather than designing for desktop and cramming it onto mobile afterward.\nFlexible layouts: use relative units (%, rem, fr in CSS Grid, flex-grow in Flexbox) instead of fixed pixel widths, so components resize smoothly across screen sizes instead of breaking at specific widths.\nDesktop-first-then-retrofit is poor practice because the added complexity (extra columns, wide navigation, hover-only interactions) has to be stripped back down for mobile, which is more error-prone than starting simple and layering complexity on for larger screens where there is more room to add it."
+  },
+  {
+    "id": "610209-q-030",
+    "text": "Draw and explain the classic 3-tier web architecture (Presentation, Business, Data), and explain the significance of the rule that a layer never talks to anything beyond its immediate neighbor.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Three-Tier Architecture",
+    "answerOutline": "Presentation Layer: renders UI, handles input, translates between the HTTP world and the Business Layer.\nBusiness Layer: holds validation, business rules, calculations, and workflow orchestration - the rules that would exist even without a web interface.\nData Layer: database, files, external services - actual persistence.\nFlow: browser -> Presentation -> Business -> Data -> back up through Business -> Presentation -> browser.\nThe 'no skipping layers' rule (Presentation never talks to Data directly; Data never knows Business exists) is what keeps the architecture actually layered instead of merely labeled that way - it guarantees each layer can be changed or replaced (e.g. migrating the database, or redesigning the UI) without forcing changes in layers it does not directly touch."
+  },
+  {
+    "id": "610209-q-031",
+    "text": "Using a 'does this order qualify for free shipping' example, explain precisely what belongs in the Presentation Layer versus the Business Layer, and describe one bug that results from getting this boundary wrong.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Presentation vs Business Layer",
+    "answerOutline": "Presentation Layer's job: ask the Business Layer 'does this order qualify?' and render the answer (a badge, a highlighted button) - it must never itself contain the rule.\nBusiness Layer's job: own a method like qualifiesForFreeShipping(order) that inspects the order total and any active promotions and returns a plain yes/no, with no knowledge of HTML or HTTP.\nWhat does NOT belong in Presentation: deciding whether a discount is allowed, running SQL directly, or recalculating a total independently of the Business Layer's calculation.\nBug from crossing the boundary: if the presentation layer independently recalculates a total (duplicating the business rule) instead of asking the business layer, the page can show one total while the business layer charges another - a classic real-world inconsistency bug caused by the same rule being implemented (and drifting) in two places."
+  },
+  {
+    "id": "610209-q-032",
+    "text": "Explain the MVC design pattern, trace a request through Controller, Model, and View, and explain why the Controller is described as containing 'as little logic as possible.'",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "MVC Pattern",
+    "answerOutline": "Model: holds application data and business logic - in a J2EE/PHP-style app, a combination of business-layer service objects and data-layer DAOs; has no idea a web request is even happening.\nView: the template that renders the Model's data for the client (HTML, JSON, XML); should contain only display logic, never business rules.\nController: receives the incoming request, extracts/lightly validates parameters, calls the appropriate Model operation(s), and selects which View to render the result with.\nRequest trace: incoming HTTP request -> Controller -> invokes Model (business logic + data) -> Model returns result data -> Controller selects and populates a View -> View produces rendered output -> HTTP response.\nThe Controller is deliberately thin because it is a coordinator, not a worker - it directs traffic between Model and View rather than doing the business work or the rendering work itself, which is exactly why it is called a 'controller' rather than a 'processor.'"
+  },
+  {
+    "id": "610209-q-033",
+    "text": "Explain the Command design pattern and rewrite the following pseudocode Controller, which uses a growing if/else chain, using the Command pattern instead: `if (action == \"add\") { ... } else if (action == \"remove\") { ... }`.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Command Pattern",
+    "answerOutline": "Command pattern: encapsulates a request (an action plus the data it needs) as a standalone object implementing a common interface, typically with a single execute() method, letting a Controller trigger many operations through one uniform interface instead of a long conditional chain.\nRewrite:\ninterface Command { execute(request: HttpRequest): HttpResponse; }\nclass AddToCartCommand implements Command { execute(request) { /* add logic */ return Response.redirectTo(\"/cart\"); } }\nclass RemoveFromCartCommand implements Command { execute(request) { /* remove logic */ return Response.redirectTo(\"/cart\"); } }\nclass CartController {\n  commands = new Map([[\"add\", new AddToCartCommand()], [\"remove\", new RemoveFromCartCommand()]]);\n  handleRequest(request) {\n    const command = this.commands.get(request.getParameter(\"action\"));\n    return command ? command.execute(request) : Response.notFound();\n  }\n}\nBenefit: each command is independently testable and reusable, and adding a new action means adding a new class rather than editing an ever-growing conditional."
+  },
+  {
+    "id": "610209-q-034",
+    "text": "Explain the Service Locator pattern and its historical role in J2EE, and describe why most modern frameworks favor Dependency Injection instead.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Service Locator vs Dependency Injection",
+    "answerOutline": "Service Locator pattern: centralizes the lookup of services/resources (a database connection factory, a mail service, a remote business object) behind a single registry object, so client code asks the locator for a service by name instead of constructing or looking it up itself; typically caches the result since lookups (e.g. JNDI) can be expensive.\nIt was genuinely useful in the J2EE era when resource lookups were slow and verbose, and remains worth knowing for reading legacy codebases.\nDownside: code calling ServiceLocator.getService(...) hides its dependencies inside method bodies instead of declaring them openly, making it harder to test (cannot easily substitute a fake service without going through the locator) and harder to reason about at a glance.\nDependency Injection: a class declares the services it needs (typically as constructor parameters) and a framework injects them automatically, making dependencies visible and swappable - this is what Spring, ASP.NET Core, and most modern frameworks favor by default today."
+  },
+  {
+    "id": "610209-q-035",
+    "text": "Explain the DAO (Data Access Object) pattern, showing a UserDAO interface and one JDBC-backed implementation, and describe what happens to the rest of the application if the database technology later changes.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "DAO Pattern",
+    "answerOutline": "DAO pattern: isolates all persistence logic - SQL statements, connection handling, result-set mapping - behind an interface, so the business layer depends only on that interface's methods (findById, save) and never on the underlying database technology.\nExample:\ninterface UserDAO { findById(id: number): User | null; save(user: User): void; }\nclass JdbcUserDAO implements UserDAO {\n  findById(id) {\n    const conn = ConnectionPool.getConnection();\n    const stmt = conn.prepareStatement(\"SELECT * FROM users WHERE id = ?\");\n    stmt.setInt(1, id);\n    const rs = stmt.executeQuery();\n    return rs.next() ? User.fromResultSet(rs) : null;\n  }\n}\nIf the database later changes (e.g. relational to NoSQL), only a new class implementing UserDAO needs to be written; every business-layer class that calls userDAO.findById(...) continues to compile and run unchanged, because it only ever depended on the interface, not the concrete implementation."
+  },
+  {
+    "id": "610209-q-036",
+    "text": "Explain what a Servlet is, describe its lifecycle, and write a minimal Servlet's doGet() method that reads a 'name' request parameter and writes an HTML greeting.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Servlets (code)",
+    "answerOutline": "A Servlet is a Java class running inside a servlet container (e.g. Tomcat) that handles HTTP requests directly by implementing lifecycle methods like doGet()/doPost(). The container loads the class, calls init() once, routes matching requests to doGet()/doPost() for the application's lifetime, then calls destroy() on shutdown.\nCode:\n@WebServlet(\"/hello\")\npublic class HelloServlet extends HttpServlet {\n  protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {\n    String name = request.getParameter(\"name\");\n    if (name == null || name.isEmpty()) { name = \"Guest\"; }\n    response.setContentType(\"text/html\");\n    PrintWriter out = response.getWriter();\n    out.println(\"<html><body><h1>Hello, \" + name + \"!</h1></body></html>\");\n  }\n}\n@WebServlet(\"/hello\") maps the URL /hello to this class; every line of HTML output must be built and escaped by hand as Java strings, which becomes unwieldy for a full page - exactly the problem JSP solves."
+  },
+  {
+    "id": "610209-q-037",
+    "text": "Explain the relationship between JSP and Servlets, and why JSP was introduced despite Servlets already being able to produce HTML output.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JSP and Servlets",
+    "answerOutline": "JavaServer Pages (JSP) lets a page be written mostly as ordinary HTML with small embedded Java blocks and special tags for dynamic content.\nA JSP file is never executed directly - the servlet container compiles it into an ordinary Servlet class the first time it is requested, and that generated Servlet runs on every subsequent request. This means JSP is not a different runtime technology from Servlets, only a friendlier way to author one.\nJSP was introduced because writing an entire HTML page as a sequence of out.println(...) calls inside a Servlet is tedious, error-prone, and painful for anyone whose job is page design rather than Java programming.\nJSP flips the balance: the HTML structure is written as HTML, and only genuinely dynamic parts break out into Java (<% %> scriptlet, <%= %> expression), letting page authors write HTML-like templates instead of Java string concatenation."
+  },
+  {
+    "id": "610209-q-038",
+    "text": "Compare PHP with JSP/Servlet as parallel approaches to server-side scripting across language, runtime, typing, and typical hosting/ecosystem.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "PHP vs JSP/Servlet",
+    "answerOutline": "Language: JSP/Servlet uses Java; PHP is its own scripting language.\nRuntime: JSP/Servlet runs on the JVM inside a servlet container (e.g. Tomcat); PHP runs on its own interpreter, typically inside Apache/Nginx via a module or FastCGI.\nTyping: JSP/Servlet is statically typed (compiled); PHP is dynamically typed (interpreted).\nTypical hosting: JSP/Servlet needs enterprise/J2EE application servers, common in large enterprise and banking systems; PHP runs on cheap, widespread shared hosting, extremely common on small-to-medium sites.\nEcosystem: JSP/Servlet has J2EE (Servlets, JDBC, EJB, Spring) with strong enterprise tooling; PHP has Composer, Laravel, WordPress, and a huge CMS ecosystem.\nDatabase access: JDBC for JSP/Servlet; PDO or database-specific extensions for PHP.\nNeither is objectively superior - the choice comes down to team skill, hosting environment, and existing infrastructure."
+  },
+  {
+    "id": "610209-q-039",
+    "text": "A login check is written as `String sql = \"SELECT id FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\";` followed by `Statement.executeQuery()`. Rewrite this using JDBC's PreparedStatement so it is safe from SQL injection, and explain precisely why the rewrite works.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JDBC PreparedStatement (code-writing)",
+    "answerOutline": "Safe rewrite:\npublic boolean isValidLogin(String username, String password) throws SQLException {\n  String sql = \"SELECT id FROM users WHERE username = ? AND password = ?\";\n  try (Connection conn = ConnectionPool.getConnection();\n       PreparedStatement stmt = conn.prepareStatement(sql)) {\n    stmt.setString(1, username);\n    stmt.setString(2, password);\n    try (ResultSet rs = stmt.executeQuery()) {\n      return rs.next();\n    }\n  }\n}\nWhy it works: the SQL text (with ? placeholders) is sent to and compiled by the database BEFORE any parameter values are attached; the values are then bound as pure data, never as SQL syntax.\nWith the original string-concatenated version, an attacker entering username `admin'--` changes the query's actual structure (everything after -- is commented out), logging them in as admin with no password check.\nWith PreparedStatement, the same input is treated strictly as a literal string to compare against the username column, so no attacker-supplied text can ever change the query's meaning, regardless of what characters it contains."
+  },
+  {
+    "id": "610209-q-040",
+    "text": "Explain how Servlet, JSP (or a PHP template), and a JDBC-backed DAO map onto the MVC and DAO patterns from layered architecture, tracing one request end to end.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Mapping Servlets/JSP/JDBC to MVC and DAO",
+    "answerOutline": "Servlet as Controller: doGet()/doPost() read request parameters, call into the business layer (Model), and decide which page/View to show next.\nJSP as View: written mostly as HTML with display-oriented tags, looping over data the Controller already fetched, with no business logic of its own; a PHP template plays the identical role in a PHP stack.\nJDBC-backed DAO as (part of) the Model: a DAO implementation (e.g. JdbcUserDAO) uses Connection/PreparedStatement/ResultSet to isolate persistence behind an interface; business-layer services call the DAO's methods without knowing JDBC or SQL is involved underneath.\nEnd-to-end trace: request reaches a Servlet acting as Controller -> Controller calls business-layer services -> services use JDBC-backed DAOs to reach the database -> result is handed to a JSP acting as View for rendering -> HTTP response goes back to the client."
+  },
+  {
+    "id": "610209-q-041",
+    "text": "Explain why failing to close or return JDBC Connection, PreparedStatement, and ResultSet objects is a serious bug even when the SQL itself is correct, and describe the modern Java idiom that prevents it.",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JDBC Resource Management",
+    "answerOutline": "Every open Connection, PreparedStatement, and ResultSet holds real resources (a database-side connection slot, memory for buffered results).\nForgetting to close/release them means the connection pool gradually exhausts its available connections under real traffic, even though each individual query was correct - eventually every subsequent request hangs waiting for a free connection.\nThe modern idiom is try-with-resources: `try (Connection conn = ...; PreparedStatement stmt = ...) { ... }`, which automatically closes each resource when the block exits, whether normally or via an exception, removing the need to remember a manual finally block."
+  },
+  {
+    "id": "610209-q-042",
+    "text": "Describe the TLS handshake step by step, and explain what a digital certificate actually proves (and does not prove) about a website.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SSL/TLS Handshake",
+    "answerOutline": "ClientHello: the browser announces supported TLS versions and cipher suites, plus a random number used later in key generation.\nServerHello + Certificate: the server picks a cipher suite and sends its digital certificate, containing its public key and signed by a trusted Certificate Authority (CA).\nKey exchange: the browser and server use asymmetric cryptography (the server's public/private key pair) to agree on a symmetric session key without ever transmitting that key over the network.\nEncrypted communication: from here on, every HTTP request/response is encrypted with the fast symmetric session key; asymmetric cryptography is used only briefly during the handshake because it is computationally expensive.\nWhat the certificate proves: identity - 'this is really example.com, vouched for by a trusted CA.' What it does NOT prove: that the site's content or intentions are trustworthy - a phishing site can hold a perfectly valid certificate for its own deceptive domain."
+  },
+  {
+    "id": "610209-q-043",
+    "text": "Distinguish network-level security from application-level security with an example of each, and explain why a fully HTTPS-secured site can still be trivially compromised.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Network-Level vs Application-Level Security",
+    "answerOutline": "Network-level security (SSL/TLS/HTTPS) protects data while it travels between browser and server - confidentiality, integrity, and server authentication in transit.\nApplication-level security protects the application itself from the data it receives - SQL injection, XSS, form tampering are all failures at this level.\nA site can run entirely over HTTPS (network-level security fully in place) and still be broken by a single unescaped form field or string-concatenated SQL query, because TLS only protects the pipe, not what flows through it.\nEvery vulnerability at the application level shares the same root cause: the application trusted data (from a form field, URL parameter, cookie, or header) that it should have treated as hostile until validated, escaped, or parameterized."
+  },
+  {
+    "id": "610209-q-044",
+    "text": "A login query is built as `\"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"`. (a) Show what the query becomes if an attacker enters `admin'--` as the username. (b) Explain why this logs the attacker in. (c) Rewrite the query safely.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SQL Injection Identification and Fix (code)",
+    "answerOutline": "(a) The concatenated query becomes: SELECT * FROM users WHERE username = 'admin'--' AND password = ''\n(b) In most SQL dialects, -- starts a line comment, so everything from -- onward is discarded. The database actually executes: SELECT * FROM users WHERE username = 'admin' - this returns the admin row regardless of what password was supplied, logging the attacker in as admin without ever knowing the real password.\n(c) Safe rewrite:\nString query = \"SELECT * FROM users WHERE username = ? AND password = ?\";\nPreparedStatement stmt = connection.prepareStatement(query);\nstmt.setString(1, username);\nstmt.setString(2, password);\nResultSet rs = stmt.executeQuery();\nWith this version, the same payload `admin'--` is treated as a literal string compared against the username column, finds no match, and the login fails."
+  },
+  {
+    "id": "610209-q-045",
+    "text": "Explain why client-side form validation provides zero real security, using a curl example to illustrate, and state the rule that determines what must always be re-checked on the server.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Form Tampering and Server-Side Validation",
+    "answerOutline": "Client-side validation (HTML required attributes, JavaScript checks, maxlength, restricted dropdowns) improves user experience with instant feedback, but runs entirely inside the browser, which the user fully controls - it can be bypassed by editing the DOM or skipping the browser entirely.\nExample: curl -X POST https://shop.example.com/checkout -d \"productId=42&quantity=1&price=0.01\" - no browser or form was involved at all; if the server trusts the submitted price instead of looking it up itself, the attacker buys a full-price item for one cent.\nRule: client-side validation is for user experience; server-side validation is for security. Every field affecting money, permissions, or ownership must be re-checked on the server, deriving authoritative values (like price) from the server's own data rather than trusting what the client submitted."
+  },
+  {
+    "id": "610209-q-046",
+    "text": "Differentiate stored XSS from reflected XSS, giving a code example of each and stating who is affected in each case.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Stored vs Reflected XSS",
+    "answerOutline": "Stored XSS: the payload is saved permanently in the application's own data (e.g. a comment field) and attacks every future viewer of that page.\nExample: $comment = $_POST['comment']; saveCommentToDatabase($productId, $comment); then later echo \"<div>\" . $c . \"</div>\"; - a comment containing <script>...</script> executes for every visitor who later loads the page.\nReflected XSS: the payload lives only in the request itself (e.g. a URL query parameter) and is echoed straight back in the same response; nothing is stored.\nExample: $term = $_GET['q']; echo \"<p>Search results for: \" . $term . \"</p>\"; - the attacker must trick a specific victim into clicking a crafted link like search.php?q=<script>...</script>.\nWho is affected: stored XSS hits every visitor who views the affected page indefinitely; reflected XSS only affects whoever clicks the specific crafted link."
+  },
+  {
+    "id": "610209-q-047",
+    "text": "Explain output encoding as the fix for XSS, and why it must be applied at the point data is written into HTML rather than only when the data is first received.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XSS Output Encoding",
+    "answerOutline": "Output encoding (escaping) converts HTML-special characters (<, >, &, \", ') into harmless entity equivalents immediately before a value is written into the page.\nExample fix: echo \"<div class='comment'>\" . htmlspecialchars($c, ENT_QUOTES, 'UTF-8') . \"</div>\"; - the stored payload <script>...</script> renders as the literal, inert text &lt;script&gt;...&lt;/script&gt;, visible as text, never executed as code.\nWhy encode at output rather than input: a value may legitimately need its raw form for other purposes first (e.g. a database lookup, or comparison logic), and different output contexts (HTML body, HTML attribute, URL, JavaScript string) each need different encoding rules - sanitizing once on receipt and assuming it is safe everywhere misses this, so encoding must happen as close as possible to where the value is actually written out."
+  },
+  {
+    "id": "610209-q-048",
+    "text": "Explain why privacy is a distinct concern from security, using an example of a system that is fully secure but still privacy-invasive.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Privacy vs Security",
+    "answerOutline": "Security protects data from unauthorized access - can anyone get in who should not?\nPrivacy governs what happens to data even in the hands of those who WERE authorized to have it - how much is collected, how long it is kept, who it is shared with, and whether the person it describes ever agreed.\nExample: a social media platform can use TLS on every connection, hash every password with a strong algorithm, and be immune to SQL injection and XSS - and still track every click, sell location data to advertisers, or retain messages indefinitely after a deletion request. None of that is a security failure in the technical sense, since every action was performed by an authorized party (the platform itself) using its own legitimate access - which is exactly the gap privacy closes."
+  },
+  {
+    "id": "610209-q-049",
+    "text": "Explain what problem P3P aimed to solve and how it was supposed to work, and explain why it is now considered a legacy, syllabus-only topic.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "P3P (Platform for Privacy Preferences)",
+    "answerOutline": "Problem: privacy policies are long, written in dense legal language, and almost nobody reads them before clicking 'accept.'\nHow P3P worked: a W3C standard letting sites publish their privacy practices in a machine-readable XML format, so a compliant browser could automatically compare a site's stated practices against a user's own privacy preferences and warn or block accordingly, without the user reading a legal document.\nWhy it is legacy: adoption was always low - few sites published a P3P policy, and only one major browser (early Internet Explorer) implemented meaningful enforcement. By the time the W3C's P3P working group closed, the industry had moved to explicit, regulation-driven consent banners (mandated by laws like GDPR) rather than a machine-to-machine negotiation the user never sees.\nIt remains on the syllabus because it illustrates a real, recurring idea - automating privacy-preference matching - even though the specific standard did not survive."
+  },
+  {
+    "id": "610209-q-050",
+    "text": "List and explain the four conceptual principles a team should follow when handling user data: data minimization, purpose limitation, retention limits, and breach notification.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Data Handling Principles",
+    "answerOutline": "Data minimization: collect only what is actually needed for the stated purpose - a newsletter signup demanding a phone number and home address is collecting more than it minimally needs, and every extra field is an extra liability if breached.\nPurpose limitation: data collected for one stated reason (processing an order) should not silently be repurposed for something else (selling to an advertiser) without fresh consent.\nRetention limits: data should not be kept forever 'just in case' - a policy should state how long each category of data is kept and when/how it is deleted.\nBreach notification: a procedure for what happens when data is exposed anyway - how quickly affected users (and often regulators) must be informed, and what the notification must contain."
+  },
+  {
+    "id": "610209-q-051",
+    "text": "Differentiate authentication from authorization, and explain with an example how a system can pass authentication but still fail authorization.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Authentication vs Authorization",
+    "answerOutline": "Authentication answers 'who are you?' - verifying an identity, typically via username/password, a token, or a biometric factor, before any access is granted.\nAuthorization answers 'what are you allowed to do?' - performed AFTER authentication has succeeded, checking whether the now-known identity has permission for a specific action or data.\nExample of authentication passing but authorization failing: an ordinary logged-in customer changes a URL's orderId parameter and views another customer's order, because the server checked that the user was logged in (authentication) but never checked that this particular user actually owned that particular order (authorization).\nBoth checks are necessary and neither substitutes for the other - a broken authentication system lets an attacker log in as someone else; a broken authorization system lets an already-legitimate user do something they should not be able to."
+  },
+  {
+    "id": "610209-q-052",
+    "text": "Explain Role-Based Access Control (RBAC) and design a permission table for Admin, Editor, and Viewer roles in a document-management system, then explain why RBAC scales better than per-user permission assignment.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Role-Based Access Control",
+    "answerOutline": "RBAC: an authorization model where permissions are attached to roles rather than individual users; users are assigned one or more roles, and checking whether a user can act becomes a lookup of what their role permits.\nExample permission table:\nView document: Admin Yes, Editor Yes, Viewer Yes.\nEdit document content: Admin Yes, Editor Yes, Viewer No.\nDelete document: Admin Yes, Editor No, Viewer No.\nManage user roles: Admin Yes, Editor No, Viewer No.\nWhy it scales: adding a new user who should edit but never delete is a one-line assignment ('give this user the Editor role') rather than hand-picking permission flags individually; permissions are defined once per role, and auditing 'what can this user do' reduces to 'what role(s) do they have,' far easier than a sprawling table of thousands of individual user-permission pairs."
+  },
+  {
+    "id": "610209-q-053",
+    "text": "Compare session-based and token-based (JWT) authorization at a conceptual level, including the trade-off around revoking access.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Session-Based vs Token-Based Auth",
+    "answerOutline": "Session-based: after login, the server creates a session record (in memory, or a database/cache) and gives the browser a small opaque session ID via a cookie; every subsequent request carries that cookie, and the server looks up the session record to know who is making the request. The session data itself lives on the server.\nToken-based (JWT): after login, the server issues a signed token the client stores and sends with every request (commonly Authorization: Bearer <token>). The token carries its own claims (identity, roles, issued-at, expiry) directly, and because it is cryptographically signed, any server trusting the same signing key can verify it without a shared session store - useful for APIs consumed by multiple services.\nTrade-off: session-based auth makes it trivial to instantly revoke access (delete the session record); a signed token remains valid until it expires even if the server 'wishes' it weren't, unless extra infrastructure (a revocation list) is added. Neither is 'more secure' in the abstract - the choice depends on the system's shape, and both still depend on HTTPS transport protection, since a stolen session cookie and a stolen bearer token are equally dangerous."
+  },
+  {
+    "id": "610209-q-054",
+    "text": "Name the six actors involved in an online card payment and trace a transaction through them, explaining each actor's role.",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Online Payment Actors",
+    "answerOutline": "Customer: the person paying, using a card or other payment instrument.\nMerchant: the business selling the product, running the website/checkout page.\nPayment gateway: a technical intermediary capturing payment details from the checkout page and securely forwarding them for authorization.\nAcquiring bank: the merchant's bank, receiving funds on the merchant's behalf and initiating the authorization request into the card network.\nCard network: the scheme (Visa, Mastercard, etc.) that routes the transaction between banks, providing the rails.\nIssuing bank: the customer's own bank, which actually approves or declines the transaction against the customer's account/limit.\nTrace: customer submits card details to the merchant checkout -> merchant forwards to the payment gateway (never storing the raw card number) -> gateway sends an authorization request to the acquiring bank -> acquiring bank routes it through the card network -> card network requests authorization from the issuing bank -> issuing bank approves/declines -> the result flows back through the same chain to the merchant and finally the customer, typically completing in a second or two."
+  },
+  {
+    "id": "610209-q-055",
+    "text": "Explain why merchants use a payment gateway rather than handling card numbers directly, with reference to PCI-DSS.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Payment Gateways and PCI-DSS",
+    "answerOutline": "A payment gateway captures payment details from a merchant's checkout page and securely transmits them to the acquiring bank for authorization, so the merchant's own servers never need to receive, process, or store raw card numbers.\nPCI-DSS (Payment Card Industry Data Security Standard): a set of security requirements any organization storing, processing, or transmitting card data must follow - network security, encryption, access control, regular auditing. Any system touching raw card numbers falls under its scope.\nReason 1 - compliance burden: meeting PCI-DSS is expensive and ongoing (regular audits, strict network segmentation, continuous monitoring). A gateway is built by a specialist whose entire business is meeting this standard, so routing card entry through its hosted form dramatically shrinks the merchant's own compliance scope.\nReason 2 - security: a merchant's own e-commerce codebase can have the same SQL-injection/XSS-class bugs covered elsewhere in this subject; the same flaw in a system that also stores raw card numbers is catastrophic, so concentrating high-risk data with a hardened specialist reduces overall risk."
+  },
+  {
+    "id": "610209-q-056",
+    "text": "Explain the significance of Mobile Financial Services (MFS) such as bKash, Nagad, and Rocket in the Bangladeshi e-commerce market, and describe how an MFS payment fits structurally into a checkout flow compared to a card payment.",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Mobile Financial Services",
+    "answerOutline": "Mobile Financial Services let a customer send and receive money and pay for goods directly from a mobile-money account tied to their phone number, without necessarily holding a traditional bank card.\nSignificance in Bangladesh: mobile-money penetration is far higher than card ownership for large parts of the population, making MFS integration a practical necessity, not an optional extra, for many local online stores.\nTypical flow: the customer confirms payment via a PIN in their mobile app or a USSD/SMS flow, after which the MFS provider notifies the merchant's system of success or failure.\nStructural fit: from the merchant's application-architecture point of view, MFS plays the same structural role as a card gateway - the checkout page hands off to an external payment step, and the application waits for and records a pass/fail result; only the specific provider and integration details change, not the overall shape of the flow."
+  },
+  {
+    "id": "610209-q-057",
+    "text": "Trace a complete 'buy this book' shopping-cart-to-checkout flow through the full web application stack, naming which concept from this subject each step relies on.",
+    "provenance": "practice",
+    "marks": 16,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Capstone Case Study Trace",
+    "answerOutline": "Step 1: the browser sends an HTTP GET request for the product page - HTTP request/response cycle.\nStep 2: the server responds with an HTML document styled with CSS - HTML/CSS and web standards.\nStep 3: the book's title, price, and stock count live as rows in a relational database - normalized schema with products/orders/order_items tables linked by foreign keys.\nStep 4: application code never writes raw SQL inline; a DAO (e.g. ProductDao.findById) hides SQL/JDBC behind a clean interface - the DAO pattern.\nStep 5: an 'Add to Cart'/'Checkout' request is handled by a Controller (Servlet or PHP script) following MVC - Controller calls the Model (DAO layer) to check stock and compute the total, then selects a View to render confirmation.\nStep 6: the entire exchange runs over HTTPS, with the TLS handshake completed first - network-level security.\nStep 7: the checkout form's quantity/promo-code fields are re-validated server-side regardless of client checks, and the order-insertion query uses a PreparedStatement with placeholders - server-side validation and SQL-injection prevention.\nStep 8: payment is handed off to a gateway or MFS provider rather than handled directly; the Controller waits for and records a pass/fail result, keeping the card number out of the merchant's own PCI-DSS scope.\nStep 9: the stored order record holds only what's needed (payment reference/status, shipping address, order contents, no raw card number), and access to it is governed by authorization/RBAC - privacy and access control.\nNine steps, nine syllabus topics, one request-response cycle at checkout."
+  },
+  {
+    "id": "610209-q-058",
+    "text": "Compare PHP and J2EE (Servlet/JSP) as infrastructure choices for hosting an e-commerce system, across deployment model, hosting cost, iteration speed, and typical best fit.",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "PHP vs J2EE Infrastructure",
+    "answerOutline": "Deployment model: PHP files are served by a script-friendly web server (Apache/Nginx with PHP-FPM), and shared hosting is common; J2EE is a compiled/packaged application deployed to an application server (Tomcat, WildFly, GlassFish), typically needing a dedicated server or VM.\nHosting cost/complexity: PHP is low-cost and widely supported by cheap shared/VPS hosting with minimal configuration; J2EE is higher-cost, needing an application-server runtime, more memory, and more deployment tooling.\nIteration speed: PHP is very fast to iterate on - edit a .php file, refresh, see the change; J2EE is slower, usually needing a build/compile/deploy step before a change is visible.\nEcosystem: PHP has an enormous CMS/library ecosystem (WordPress, Laravel); J2EE has rich standards (Servlet, JSP, JDBC) and strict typing catching some bugs earlier, strong for large enterprise systems.\nBest fit: PHP suits small-to-medium stores, fast iteration, and lower budgets; J2EE suits larger systems where strict architecture, type safety, and integration with existing enterprise Java systems matter more than deployment simplicity. Neither is objectively superior - both can implement the identical checkout architecture."
+  }
+]

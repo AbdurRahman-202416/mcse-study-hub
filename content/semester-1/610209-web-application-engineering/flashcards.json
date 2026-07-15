@@ -1,0 +1,422 @@
+[
+  {
+    "id": "610209-fc-001",
+    "front": "Distinguish 'the internet' from 'the web.'",
+    "back": "The internet is the underlying global network (routers, cables, addressing); the web is one HTTP-based application built on top of it, using clients, servers, and a shared protocol.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-002",
+    "front": "What does DNS do, and when does it run relative to HTTP?",
+    "back": "DNS resolves a human-readable hostname into an IP address; it runs before any HTTP request/response exchange begins, not as part of HTTP itself.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-003",
+    "front": "What are the four parts of an HTTP request?",
+    "back": "Request line (method, path, version), headers, a blank line, and an optional body.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-004",
+    "front": "Define 'safe' and 'idempotent' for HTTP methods.",
+    "back": "Safe = does not change server state. Idempotent = repeating the identical request any number of times leaves the server in the same final state as doing it once.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-005",
+    "front": "Differentiate 401 Unauthorized from 403 Forbidden.",
+    "back": "401 = the server doesn't know who you are (fixable by logging in). 403 = the server knows who you are, and you're still not allowed.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-006",
+    "front": "Define HTTP statelessness.",
+    "back": "The server treats every request as completely independent, retaining no memory of any previous request from the same client; each request must carry all needed information.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-007",
+    "front": "How do cookies and sessions work together?",
+    "back": "The server stores real state itself keyed by a random session ID, and hands the client only that ID via a cookie; the client resends the cookie every request, letting the server look up whose state it is.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-008",
+    "front": "Define CGI and its main limitation.",
+    "back": "CGI lets a server run an external program per request for dynamic content, passing data via environment variables/stdin; its limitation is forking a fresh OS process per request, which is expensive at scale.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-009",
+    "front": "What is the difference between an access log and an error log?",
+    "back": "Access log records every request (client IP, method, path, status, bytes) for debugging and security analysis. Error log records server/application-level failures and stack traces.",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-010",
+    "front": "Trace the evolution HTML 4.01 to XHTML to HTML5.",
+    "back": "HTML 4.01: loose, SGML-based, forgiving. XHTML 1.0: strict XML rules, one error breaks the page. HTML5: forgiving authoring but precisely specified, identical error-recovery in every browser.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-011",
+    "front": "Name two concrete benefits of semantic HTML5 elements over generic divs.",
+    "back": "Accessibility (screen readers expose them as navigable landmarks) and SEO (crawlers weight meaningfully-tagged content more highly).",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-012",
+    "front": "List the CSS box model layers, outside to in.",
+    "back": "Margin, border, padding, content.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-013",
+    "front": "What does box-sizing: border-box change?",
+    "back": "It redefines width/height to include padding and border, so the declared size becomes the final rendered size, instead of default content-box adding padding/border on top.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-014",
+    "front": "How is CSS specificity calculated and compared?",
+    "back": "As a tuple (IDs, classes/attributes/pseudo-classes, elements), compared left to right; higher in an earlier category always outranks any number in a later one.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-015",
+    "front": "When specificity ties between two CSS rules, what decides the winner?",
+    "back": "The cascade falls back to source order - the rule appearing later in the stylesheet wins.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-016",
+    "front": "In Flexbox, what do the three numbers in `flex: 1 1 200px` mean?",
+    "back": "Grow factor, shrink factor, and basis (starting size before growing/shrinking).",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-017",
+    "front": "What does a W3C 'Recommendation' actually guarantee?",
+    "back": "Not a law - but a precise definition of interoperable behavior that conforming browsers implement consistently, so pages render the same way everywhere.",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-018",
+    "front": "List XML's well-formedness rules.",
+    "back": "Exactly one root element; every tag properly closed/nested; quoted attribute values; case-sensitive tag matching; special characters (<, >, &) escaped as entities.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-019",
+    "front": "Compare DTD and XSD.",
+    "back": "DTD: own non-XML syntax, no real data types, weak namespace support. XSD: written in XML, rich built-in types, full namespace support, reusable complex types.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-020",
+    "front": "Differentiate 'well-formed' from 'valid' for an XML document.",
+    "back": "Well-formed = obeys basic syntax rules alone. Valid = additionally conforms to a specific DTD/XSD's structural rules; a document can be well-formed but still invalid.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-021",
+    "front": "Compare SAX and DOM processing models.",
+    "back": "SAX: event-driven, streaming, low/constant memory, forward-only, read-only. DOM: full in-memory tree, memory proportional to size, random access, mutable.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-022",
+    "front": "When would you choose SAX over DOM?",
+    "back": "When extracting a small amount of data from a very large file processed once - DOM would try to load the whole file into memory and could exhaust it.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-023",
+    "front": "What does XQuery's FLWOR structure stand for?",
+    "back": "for-let-where-order by-return - the clause structure XQuery uses to query XML data, similar in spirit to SQL.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-024",
+    "front": "What is XSLT used for, and how does it differ from XQuery's purpose?",
+    "back": "XSLT transforms an XML document into another format (often HTML) via template matching. XQuery instead queries/filters/extracts data from XML - transformation vs querying.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-025",
+    "front": "What does `<xsl:for-each select=\"product\">` do in an XSLT stylesheet?",
+    "back": "Loops over every product child element in the source document, applying the enclosed template content once per match.",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-026",
+    "front": "Distinguish static file serving from server-side programming.",
+    "back": "Static serving returns bytes already on disk unchanged to every visitor. Server-side programming executes code per request to generate a response that can vary by user, input, or stored data.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-027",
+    "front": "Define primary key and foreign key.",
+    "back": "Primary key: uniquely identifies each row in its own table, never NULL, never duplicated. Foreign key: a column referencing another table's primary key, enforcing the referenced row exists.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-028",
+    "front": "Why is `UPDATE Users SET email = 'x'` without a WHERE clause dangerous?",
+    "back": "It changes every row in the table, not just one intended user - one of the most common and damaging real-world SQL mistakes.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-029",
+    "front": "What condition does a SQL JOIN need, and what happens without it?",
+    "back": "JOIN needs an ON condition (e.g. Orders.user_id = Users.id); without it, the database pairs every row in one table with every row in the other (a Cartesian product).",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-030",
+    "front": "Define normalization in one sentence.",
+    "back": "Organizing tables/columns to minimize redundant data by splitting information into related tables connected through keys, instead of repeating it in one flat table.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-031",
+    "front": "List the four steps of the Data Access Model.",
+    "back": "Open a connection, execute a query, map the results, release the connection.",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-032",
+    "front": "What is the object-relational impedance mismatch an ORM solves?",
+    "back": "The mismatch between how object-oriented code naturally thinks (objects, methods) and how a relational database only understands (tables, rows, keys).",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-033",
+    "front": "What does TypeScript add on top of JavaScript, and when are its checks applied?",
+    "back": "Optional static type annotations, checked by a compiler at compile time (before the code runs), then transpiled down to plain JavaScript to actually execute.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-034",
+    "front": "What does `calculateTotal(10, \"3 units\")` return in plain JavaScript, given `price * quantity`?",
+    "back": "NaN, silently, with no error raised - exactly the bug class TypeScript's compile-time type checks are designed to catch.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-035",
+    "front": "Define a React component.",
+    "back": "A JavaScript function that takes props/state and returns a description of the UI; React re-runs the function and updates the screen automatically when state or props change.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-036",
+    "front": "What triggers a React re-render when using useState?",
+    "back": "Calling the setter function returned by useState (e.g. setCount(count + 1)) - directly mutating the variable does not notify React of any change.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-037",
+    "front": "Explain Node.js's event loop in one sentence.",
+    "back": "It hands off slow operations (like a database query) instead of blocking, moves on to other pending work, and runs a queued callback once the operation completes.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-038",
+    "front": "Is Node.js multi-threaded? Why does it still handle high concurrency?",
+    "back": "No - it uses a single main thread; concurrency comes from never blocking on slow I/O, not from running requests in parallel across threads.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-039",
+    "front": "Define a REST API in one sentence.",
+    "back": "A web API exposing resources at predictable URLs, using standard HTTP methods to act on them, and standard HTTP status codes plus a data format like JSON to describe outcomes.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-040",
+    "front": "State the mobile-first design principle.",
+    "back": "Write base CSS for the smallest screen first, then use media queries to progressively add layout complexity for larger screens.",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-041",
+    "front": "Name the three layers of the classic 3-tier web architecture.",
+    "back": "Presentation (UI + input), Business (rules, validation, orchestration), and Data (database/persistence).",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-042",
+    "front": "What is the 'no skipping layers' rule in layered architecture?",
+    "back": "A layer only ever talks to its immediate neighbor - Presentation never talks to Data directly - which is what keeps the architecture actually layered rather than merely labeled that way.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-043",
+    "front": "In MVC, what does the Controller do?",
+    "back": "Receives the request, extracts/validates input lightly, invokes the Model (business logic), and selects which View to render the result with - deliberately containing minimal logic itself.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-044",
+    "front": "What problem does the Command pattern solve inside a Controller?",
+    "back": "It replaces a growing if/else action-dispatch chain with one class per action implementing a common execute() interface, so the Controller just looks up and calls the right command object.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-045",
+    "front": "Why do modern frameworks favor Dependency Injection over Service Locator?",
+    "back": "Service Locator hides a class's dependencies inside method bodies, making testing harder; DI declares dependencies explicitly (usually as constructor parameters), making them visible and swappable.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-046",
+    "front": "What is the core payoff of the DAO pattern?",
+    "back": "The business layer depends only on a persistence interface (findById, save), never on the underlying database technology - so the database can change with only the DAO implementation needing a rewrite.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-047",
+    "front": "Define the 'web tier' in J2EE terminology.",
+    "back": "The set of HTTP-facing components (Servlets, JSPs, Controllers) sitting immediately behind the browser - effectively the presentation layer implemented in Java.",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-048",
+    "front": "Define a Servlet.",
+    "back": "A Java class running inside a servlet container that handles HTTP requests directly via lifecycle methods like doGet()/doPost(); the foundation every other Java web technology, including JSP, builds on.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-049",
+    "front": "What is the relationship between a JSP file and a Servlet?",
+    "back": "A JSP is never executed directly - the servlet container compiles it into an ordinary Servlet class the first time it is requested, and that generated Servlet runs on every later request.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-050",
+    "front": "Compare PHP and JSP/Servlet at a glance.",
+    "back": "Same goal (dynamic pages), different paths: PHP is its own dynamically-typed language on its own interpreter with cheap hosting; JSP/Servlet is statically-typed Java on the JVM inside an application server.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-051",
+    "front": "Name the three core JDBC interfaces.",
+    "back": "Connection (open link to the database), PreparedStatement (parameterized SQL ready to run), ResultSet (rows returned by a query).",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-052",
+    "front": "Why does PreparedStatement prevent SQL injection?",
+    "back": "The SQL text with ? placeholders is compiled by the database before parameter values are attached; values are then bound purely as data, never as SQL syntax.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-053",
+    "front": "In the Java stack, what plays the role of Controller, View, and Model's persistence part?",
+    "back": "Servlet = Controller. JSP (or PHP template) = View. A JDBC-backed DAO = the persistence part of the Model.",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-054",
+    "front": "Distinguish network-level security from application-level security.",
+    "back": "Network-level (SSL/TLS/HTTPS) protects data in transit. Application-level protects the application from the input/output it handles (SQL injection, XSS, form tampering).",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-055",
+    "front": "List the four steps of the TLS handshake.",
+    "back": "ClientHello -> ServerHello + certificate -> key exchange (agree on a symmetric session key) -> encrypted communication.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-056",
+    "front": "What does a TLS certificate prove, and what does it NOT prove?",
+    "back": "Proves identity - a trusted CA vouches this domain is who it claims to be. Does NOT prove the site's content or intentions are trustworthy.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-057",
+    "front": "What does the SQL injection payload `admin'--` do?",
+    "back": "The -- comments out the rest of the query, so `WHERE username='admin'--' AND password=''` executes as just `WHERE username='admin'`, logging the attacker in with no password check.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-058",
+    "front": "Differentiate stored XSS from reflected XSS.",
+    "back": "Stored: payload saved in the application's database, attacks every future viewer. Reflected: payload lives only in a crafted URL, attacks only whoever clicks that specific link.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-059",
+    "front": "What is the standard fix for XSS?",
+    "back": "Output encoding - converting HTML-special characters (<, >, &, \", ') into entity equivalents at the point data is written into HTML, not only when first received.",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-060",
+    "front": "Distinguish privacy from security in a web application context.",
+    "back": "Security stops unauthorized access. Privacy governs what happens to data even for those who ARE authorized - how much is collected, retained, shared, and with what consent.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-061",
+    "front": "What problem did P3P aim to solve, and why is it now legacy?",
+    "back": "Let sites publish machine-readable privacy policies so browsers could auto-compare practices to user preferences; low adoption meant it was replaced by regulation-driven consent banners.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-062",
+    "front": "Distinguish authentication from authorization.",
+    "back": "Authentication = who are you (identity verification). Authorization = what can you do (permission check), performed after authentication succeeds.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-063",
+    "front": "Define Role-Based Access Control (RBAC).",
+    "back": "Permissions are attached to roles (Admin, Editor, Viewer) rather than individual users; checking access becomes a lookup of what the user's role(s) permit.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-064",
+    "front": "Compare session-based and token-based (JWT) authorization.",
+    "back": "Session-based: server holds state, client holds an opaque ID; instantly revocable. Token-based: client holds signed claims directly; valid until expiry unless revocation infrastructure is added.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-065",
+    "front": "Name the four data-handling principles from this chapter.",
+    "back": "Data minimization, purpose limitation, retention limits, breach notification.",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-066",
+    "front": "Name the six actors in an online card payment, in authorization order.",
+    "back": "Customer -> merchant -> payment gateway -> acquiring bank -> card network -> issuing bank.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-067",
+    "front": "Why do merchants use a payment gateway instead of handling card numbers directly?",
+    "back": "It shrinks the merchant's PCI-DSS compliance scope and concentrates high-risk card data with a security specialist, rather than the merchant's own possibly-buggy codebase.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-068",
+    "front": "Define Mobile Financial Services (MFS) and name two Bangladeshi examples.",
+    "back": "Payment systems letting customers pay directly from a phone-linked mobile-money account rather than a bank card; examples: bKash, Nagad, Rocket.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-069",
+    "front": "What does the merchant's own database store about a card payment?",
+    "back": "Only a payment reference/status returned by the gateway - never the raw card number, keeping the merchant outside the heaviest PCI-DSS scope.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-070",
+    "front": "Compare PHP and J2EE as e-commerce hosting choices.",
+    "back": "PHP: cheap shared hosting, fast edit-refresh iteration, huge CMS ecosystem. J2EE: application-server deployment, more structure/type-safety, stronger fit for large enterprise systems.",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  }
+]

@@ -90,6 +90,8 @@ Beyond traditional card payments processed through a gateway as above, a modern 
 
 <Definition term="Mobile Financial Services (MFS)">Mobile Financial Services are payment systems, prominent in Bangladesh (bKash, Nagad, Rocket, and similar), that let a customer send and receive money and pay for goods directly from a mobile-money account linked to their phone number, without necessarily holding a traditional bank card. An MFS transaction typically involves the customer confirming payment via a PIN in their mobile app or a USSD/SMS flow, after which the MFS provider notifies the merchant's system of success or failure — architecturally playing a very similar role to a payment gateway, but settling against a mobile-money account instead of a card.</Definition>
 
+<Bn>বাংলাদেশে অনেক গ্রাহকের কার্ড নেই, কিন্তু মোবাইল ফোন আছে — তাই bKash-এর মতো Mobile Financial Services (MFS) স্থানীয় ই-কমার্সে কার্ড পেমেন্টের চেয়ে বেশি ব্যবহৃত হয়। স্থাপত্যগতভাবে এটি পেমেন্ট গেটওয়ের মতোই কাজ করে, শুধু ব্যাংক কার্ডের বদলে মোবাইল অ্যাকাউন্টের বিপরীতে টাকা সেটেল করে।</Bn>
+
 From the merchant's application-architecture point of view, all three models play the same structural role in the case study below: the checkout page hands off to an external payment step, and the application waits for and records a pass/fail result — the specific provider (a card gateway, a wallet, or bKash) changes the integration details, not the overall shape of the flow.
 
 ## Case study — shopping cart to checkout
@@ -164,7 +166,7 @@ For the small bookstore case study above, either stack implements the exact same
 
 ## Real-life example
 
-Daraz-style marketplaces operating in Bangladesh are a large-scale real version of this exact case study: a product catalog backed by a relational (or hybrid) database, MVC-style controllers handling cart and checkout logic, HTTPS enforced across the entire site, and — critically for the local market — checkout pages that offer card payment through a gateway *and* bKash/Nagad as first-class options, because a large share of customers pay via mobile financial services rather than a card at all. The architectural shape is identical to the nine-step flow above; the only real difference at scale is that each step (the database, the DAO layer, the payment integrations) is built to handle far higher concurrent traffic, but the underlying HTTP-to-database-to-payment-gateway pipeline is exactly what this chapter walked through.
+Daraz-style marketplaces operating in Bangladesh are a large-scale version of this exact case study: a product catalog backed by a relational database, MVC-style controllers handling cart and checkout logic, HTTPS across the entire site, and — critically for the local market — checkout pages offering card payment through a gateway *and* bKash/Nagad as first-class options, since a large share of customers pay via mobile financial services rather than a card. The architectural shape is identical to the nine-step flow above; the only real difference at scale is that each layer is built to handle far higher concurrent traffic.
 
 ## Key points
 
