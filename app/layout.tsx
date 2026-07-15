@@ -8,6 +8,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 
+import { CommandPaletteProvider } from "@/components/layout/command-palette";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SwRegister } from "@/components/layout/sw-register";
@@ -74,18 +75,20 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <TooltipProvider delayDuration={200}>
-            <a
-              href="#main"
-              className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
-            >
-              Skip to content
-            </a>
-            <Header />
-            <main id="main" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-            <SwRegister />
+            <CommandPaletteProvider>
+              <a
+                href="#main"
+                className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+              >
+                Skip to content
+              </a>
+              <Header />
+              <main id="main" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+              <SwRegister />
+            </CommandPaletteProvider>
           </TooltipProvider>
         </ThemeProvider>
       </body>

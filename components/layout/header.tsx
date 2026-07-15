@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { CommandPalette } from "@/components/layout/command-palette";
+import { CommandPaletteTrigger } from "@/components/layout/command-palette";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 
@@ -36,13 +36,13 @@ export function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden sm:block">
-            <CommandPalette />
+            <CommandPaletteTrigger />
           </div>
           <ThemeSwitcher />
         </div>
       </div>
       <div className="border-t px-4 py-2 sm:hidden">
-        <CommandPalette />
+        <CommandPaletteTrigger className="text-muted-foreground w-full justify-start gap-2" />
       </div>
     </header>
   );
