@@ -1,0 +1,297 @@
+---
+title: XML and XML Processing
+slug: xml-and-processing
+order: 3
+description: What XML is and why it exists, the well-formedness rules and namespaces that keep it interoperable, DTD versus XML Schema validation, SAX versus DOM processing, and querying and transforming XML with XQuery and XSLT.
+objectives:
+  - Explain why XML exists and what "self-describing, platform-independent data" means
+  - Apply the well-formedness rules to judge whether an XML document is valid syntax
+  - Explain why XML Namespaces exist and write a namespace-qualified example
+  - Compare DTD and XML Schema (XSD) as validation mechanisms
+  - Compare SAX and DOM processing models by memory use, access pattern, and use case
+  - Write a simple XQuery expression and a simple XSLT stylesheet that transforms XML into HTML
+prerequisites:
+  - HTML, CSS, and W3C Web Standards
+tags: [xml, namespace, xsd, dtd, sax, dom, xquery, xslt, well-formedness, w3c]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-engineering references (W3C XML/XSLT specifications) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+XML is the syllabus's single densest topic: one markup language spawns an entire family of related standards — namespaces, schemas, two competing processing models, a query language, and a transformation language — and this subject expects familiarity with all of them. This chapter works through the family in the order a real engineer meets it: what XML is and why it looks the way it does, the strict syntax rules that make it reliable, how namespaces and schemas keep large documents unambiguous and valid, and finally the two ways programs actually read XML (SAX and DOM) plus two ways to query and reshape it (XQuery and XSLT). Expect this chapter to generate the largest share of definition and worked-example questions in the subject.
+
+## In simple terms
+
+XML is a way of writing data as text so that both the *structure* and the *meaning* travel together — a tag like `<price currency="BDT">850</price>` tells you not just a number but what it is and in what unit, without needing a separate manual to explain the format. Because that structure is just labeled, nested text, it does not care what programming language, database, or operating system reads it — any XML parser on any platform can make sense of any well-formed XML document. Everything else in this chapter — namespaces, schemas, SAX, DOM, XQuery, XSLT — exists to solve one practical problem that arises once XML gets used at scale: how do you validate it, process it efficiently, search it, or reshape it into something else. <Bn>XML হলো টেক্সট আকারে ডেটা লেখার একটি পদ্ধতি, যেখানে ট্যাগগুলো নিজেই বলে দেয় প্রতিটি অংশ কী বোঝায়। এটি self-describing — অর্থাৎ কোনো আলাদা ব্যাখ্যা ছাড়াই বোঝা যায়।</Bn>
+
+## What XML is and why it exists
+
+<Definition term="XML">XML (eXtensible Markup Language) is a W3C-standardized markup language for encoding structured, self-describing data as text, using nested, labeled elements and attributes. It is platform- and application-independent: any conforming parser on any system can read any well-formed XML document without prior knowledge of what produced it.</Definition>
+
+Before XML, exchanging structured data between different systems (say, a supplier's inventory system and a retailer's ordering system) usually meant agreeing on a proprietary, often binary, format that only the two systems involved understood — brittle, undocumented, and hard to debug by eye. XML solved this by being **text-based** (readable and editable without special tools), **self-describing** (tag names carry meaning — `<price>` says what the value is), **hierarchical** (naturally represents nested real-world data, like a product with a name, a price, and a stock flag), and **extensible** (unlike HTML's fixed tag set, XML lets you define your own tag vocabulary for whatever domain you are modeling).
+
+Here is a small product catalog, the running example for this whole chapter:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <product id="P001">
+    <name>Wireless Mouse</name>
+    <price currency="BDT">850</price>
+    <inStock>true</inStock>
+  </product>
+  <product id="P002">
+    <name>Mechanical Keyboard</name>
+    <price currency="BDT">3200</price>
+    <inStock>false</inStock>
+  </product>
+</catalog>
+```
+
+The **XML declaration** on the first line states the XML version and character encoding. `<catalog>` is the single **root element**, containing two `<product>` elements, each with an `id` **attribute** and three **child elements**. Notice nothing here says "this is a product catalog for an online store" in any machine-readable metadata beyond the tag names themselves — the self-describing nature of XML is really just a convention that authors name tags meaningfully, not a technical guarantee.
+
+## Well-formedness: the syntax rules every XML document must follow
+
+An XML document is **well-formed** only if it obeys every one of these rules; a parser must reject a document that breaks any of them, with no error-recovery guessing the way HTML5 allows:
+
+- **Exactly one root element** — every other element nests inside it; a document with two top-level elements is not well-formed.
+- **Every element is properly closed** — either with a matching end tag (`<name>...</name>`) or, for empty elements, a self-closing tag (`<br/>`).
+- **Proper nesting, no overlap** — `<a><b></b></a>` is legal; `<a><b></a></b>` is not, because tags must close in the reverse order they opened.
+- **Attribute values are always quoted** — `<price currency="BDT">`, never `<price currency=BDT>`.
+- **Case sensitivity** — `<Product>` and `<product>` are different, unrelated tag names; opening and closing tags must match exactly, including case.
+- **Special characters are escaped** — a literal `<`, `>`, or `&` inside text content must be written as `&lt;`, `&gt;`, `&amp;`.
+
+This strictness is deliberate and is the same design philosophy XHTML borrowed from XML (covered in the previous chapter): rather than letting every parser guess differently at malformed input, XML simply refuses to process anything that breaks these rules, guaranteeing that "this document parses" means the same thing everywhere.
+
+## XML Namespaces: avoiding tag-name collisions
+
+<Definition term="XML Namespace">An XML Namespace is a mechanism for qualifying element and attribute names with a URI-based identifier, so that tag names from different XML vocabularies can be combined in one document without colliding, even if they happen to share the same local name.</Definition>
+
+The problem namespaces solve is concrete: suppose the product catalog above needs to embed supplier information, and the supplier vocabulary also happens to use a `<name>` element (for the supplier's own name) — a document combining both would now have two structurally different `<name>` elements with no way to tell them apart by tag name alone. Namespaces fix this by prefixing element names with a short label bound, via an `xmlns` attribute, to a unique URI:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<cat:catalog xmlns:cat="http://example.com/catalog"
+             xmlns:sup="http://example.com/supplier">
+  <cat:product id="P001">
+    <cat:name>Wireless Mouse</cat:name>
+    <sup:supplier>
+      <sup:name>Dhaka Tech Distributors</sup:name>
+    </sup:supplier>
+  </cat:product>
+</cat:catalog>
+```
+
+`xmlns:cat="http://example.com/catalog"` declares that any element written as `cat:something` belongs to the catalog vocabulary; `xmlns:sup="..."` does the same for the supplier vocabulary. The URI itself does not need to point to a real, fetchable resource — it only needs to be globally unique, acting purely as an identifier. `cat:name` and `sup:name` are now unambiguous, fully qualified names even though their local part (`name`) is identical; a namespace-aware parser or XPath query treats them as completely distinct.
+
+## Validating structure: DTD vs XML Schema (XSD)
+
+Being well-formed only guarantees an XML document is syntactically legal — it says nothing about whether a `<catalog>` is actually required to contain `<product>` elements, or whether `price` must be a number. That structural and type validation is the job of a **schema**.
+
+<Definition term="XML Schema (XSD)">XML Schema (XSD) is a W3C standard for defining the allowed structure, element/attribute names, nesting rules, and data types of a class of XML documents, written in XML itself, against which an XML document can be validated.</Definition>
+
+The older mechanism, the **Document Type Definition (DTD)**, predates XSD and is inherited directly from XML's SGML ancestry: it declares which elements and attributes are allowed and how they nest, but has no real data-type system (everything is just text) and uses its own non-XML syntax rather than being XML itself.
+
+| Feature | DTD | XSD |
+|---|---|---|
+| Syntax | Its own non-XML syntax | Written in XML |
+| Data types | None — all content is untyped text | Rich built-in types (string, decimal, boolean, date, and custom restrictions) |
+| Namespace support | Limited, awkward | Full, native support |
+| Reusability | Minimal | Supports complex types, extension, and reuse via includes |
+
+A short XSD validating the product catalog's structure and types:
+
+```xml
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="catalog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="product" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="name" type="xs:string"/>
+              <xs:element name="price">
+                <xs:complexType>
+                  <xs:simpleContent>
+                    <xs:extension base="xs:decimal">
+                      <xs:attribute name="currency" type="xs:string"/>
+                    </xs:extension>
+                  </xs:simpleContent>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="inStock" type="xs:boolean"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
+```
+
+This schema states, precisely: a `catalog` contains one or more `product` elements (`maxOccurs="unbounded"`), each `product` must have a `name` (text), a `price` (a decimal number with a required `currency` attribute), an `inStock` flag (must be `true`/`false`, not arbitrary text), and each `product` must carry a required `id` attribute. An XML document can now be checked mechanically against this contract — catching, for example, a typo'd `<inStok>` element or a `price` value of `"cheap"` — well before that data ever reaches application code.
+
+## Processing XML: SAX vs DOM
+
+Once an XML document needs to be read by a program, there are two fundamentally different processing models, each with real trade-offs.
+
+<Definition term="SAX">SAX (Simple API for XML) is an event-driven XML parsing model: the parser reads the document sequentially, firing callback events (such as "start element," "character data," "end element") as it encounters each piece, without ever holding the whole document in memory.</Definition>
+
+<Definition term="DOM">DOM (Document Object Model) is a tree-based XML/HTML processing model: the parser reads the entire document and builds an in-memory tree of node objects representing every element, attribute, and text node, which the application can then traverse, search, and modify freely.</Definition>
+
+<Mermaid caption="SAX streams the document as a sequence of callback events with no memory of earlier elements; DOM instead builds and holds the entire document as a navigable tree in memory." chart={`flowchart TB
+  subgraph SAX["SAX: streaming callbacks (forward-only)"]
+    direction TB
+    S0["Parser reads sequentially"] --> S1["event: startElement catalog"]
+    S1 --> S2["event: startElement product id=P001"]
+    S2 --> S3["event: characters Wireless Mouse"]
+    S3 --> S4["event: endElement product"]
+    S4 --> S5["... next product ..."]
+  end
+  subgraph DOM["DOM: full tree held in memory"]
+    direction TB
+    R["catalog"] --> P1["product id=P001"]
+    R --> P2["product id=P002"]
+    P1 --> N1["name: Wireless Mouse"]
+    P1 --> PR1["price: 850"]
+    P2 --> N2["name: Mechanical Keyboard"]
+  end
+`} />
+
+| Aspect | SAX | DOM |
+|---|---|---|
+| Processing model | Event-driven, streaming | Tree-based, fully in memory |
+| Memory usage | Low, roughly constant regardless of file size | High, proportional to document size |
+| Access pattern | Forward-only, sequential | Random access, in any direction |
+| Modification | Not possible — read-only pass | Fully mutable — add, remove, edit nodes |
+| Speed on very large files | Fast, scales to huge documents | Slower, can exhaust memory on huge documents |
+| Best suited for | Streaming extraction from large files (e.g. log files, large feeds) | Smaller documents needing navigation, search, or in-place editing |
+
+The choice is a genuine engineering trade-off, not a "one is simply better" situation: a program that needs to pull a handful of totals out of a multi-gigabyte XML export should use SAX, since DOM would try to load the entire file into memory at once; a program that needs to let a user interactively browse, search, and edit a modest configuration file is far better served by DOM's ability to jump anywhere in the tree and change it. Many real libraries even build DOM-like conveniences on top of an underlying SAX-style stream for exactly this reason.
+
+## Querying XML: XQuery
+
+<Definition term="XSLT">XSLT (eXtensible Stylesheet Language Transformations) is a W3C language, itself written in XML, for transforming an XML document into another document — commonly another XML dialect, HTML, or plain text — by matching patterns in the source and specifying what output each match should produce.</Definition>
+
+Before transformation, it is worth knowing XML also has a dedicated **query language**: **XQuery** lets you ask questions of an XML document (or a whole collection of them) much the way SQL queries a relational database, using a `for`-`let`-`where`-`order by`-`return` (FLWOR) structure. A short example against the product catalog:
+
+```xquery
+for $p in doc("catalog.xml")//product
+where $p/price/@currency = "BDT" and $p/price > 1000
+order by $p/price descending
+return $p/name/text()
+```
+
+This selects every `product` anywhere in `catalog.xml` (`//product`), keeps only those priced in BDT above 1000, orders the results by price descending, and returns just the product name text — against the running example, this returns `Mechanical Keyboard` (3200 BDT), since the Wireless Mouse at 850 BDT does not meet the `> 1000` filter. XQuery is most useful when the goal is to *extract or filter* data from XML, as opposed to XSLT's focus on *reshaping* XML into a different document entirely.
+
+## Transforming XML: XSLT
+
+XSLT works by pattern matching: a **stylesheet** contains one or more **templates**, each matching some part of the source document and specifying literal output plus instructions for what to do with the matched content's children. Applying the stylesheet below to the original (non-namespaced) product catalog produces an HTML table:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:template match="/catalog">
+    <html>
+      <body>
+        <h2>Product Catalog</h2>
+        <table border="1">
+          <tr><th>ID</th><th>Name</th><th>Price</th><th>In Stock</th></tr>
+          <xsl:for-each select="product">
+            <tr>
+              <td><xsl:value-of select="@id"/></td>
+              <td><xsl:value-of select="name"/></td>
+              <td><xsl:value-of select="price"/> <xsl:value-of select="price/@currency"/></td>
+              <td><xsl:value-of select="inStock"/></td>
+            </tr>
+          </xsl:for-each>
+        </table>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>
+```
+
+The `<xsl:template match="/catalog">` rule fires once, for the document's root; `<xsl:for-each select="product">` then loops over every `product` child, and `<xsl:value-of select="...">` pulls out a specific element's text or attribute value into the output. Running this transformation against the catalog XML produces:
+
+```html
+<html>
+  <body>
+    <h2>Product Catalog</h2>
+    <table border="1">
+      <tr><th>ID</th><th>Name</th><th>Price</th><th>In Stock</th></tr>
+      <tr>
+        <td>P001</td>
+        <td>Wireless Mouse</td>
+        <td>850 BDT</td>
+        <td>true</td>
+      </tr>
+      <tr>
+        <td>P002</td>
+        <td>Mechanical Keyboard</td>
+        <td>3200 BDT</td>
+        <td>false</td>
+      </tr>
+    </table>
+  </body>
+</html>
+```
+
+This is the exact pattern XSLT is built for: the same underlying XML data (a product feed, say, shared between a mobile app and a web page) can be transformed into completely different presentations — an HTML table for a browser, a different XML dialect for a partner system, or plain text for a report — without ever touching or duplicating the source data itself.
+
+## Real-life example
+
+A Bangladeshi wholesale distributor maintains its master product list as a single XML file, shared between three completely different consumers: an internal Java-based warehouse system, a partner's PHP-based storefront, and a nightly reporting job. The warehouse system needs to walk the entire catalog interactively — searching, filtering, occasionally editing stock flags before writing the file back — so it uses **DOM**, loading the whole (modestly sized) file into memory. The nightly reporting job, by contrast, runs against a much larger historical export (years of transaction records in the same XML family) and only needs to sum a few fields once per run, so it uses **SAX**, streaming through the huge file without ever holding it all in memory. Before either system trusts the file, an **XSD** validates that every `product` has a well-formed `price` with a currency attribute and a boolean `inStock` flag, catching malformed entries from a manual edit before they reach production code. Finally, the partner storefront doesn't want to parse XML directly at all — an **XSLT** stylesheet transforms the same catalog XML into a ready-to-embed HTML product table on every publish, exactly as shown above, so the partner's site always reflects the latest catalog without any custom parsing code of its own.
+
+## Key points
+
+<KeyPoints>
+- XML encodes structured, self-describing, platform-independent data as nested, labeled text; tag names carry meaning by convention, not by technical enforcement.
+- Well-formedness rules: one root element, every tag properly closed and nested, quoted attribute values, case-sensitive tag matching, escaped special characters (`&lt;`, `&gt;`, `&amp;`).
+- XML Namespaces (`xmlns:prefix="URI"`) prevent tag-name collisions when combining vocabularies — the URI only needs to be unique, not resolvable.
+- DTD (own syntax, untyped, weak namespace support) predates XSD (written in XML, rich data types, full namespace support, reusable complex types).
+- SAX is event-driven, streaming, low-memory, forward-only, and read-only — best for very large files processed once. DOM builds a full in-memory tree — mutable, randomly navigable, but memory-heavy — best for smaller documents needing interaction.
+- XQuery queries XML data (FLWOR: for-let-where-order by-return), similar in spirit to SQL against a database.
+- XSLT transforms an XML document into another format (often HTML) via templates that match source patterns and emit output, keeping source data and each presentation separate.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Calling XML "self-describing" as if this is enforced by the parser — it is only a naming convention authors follow; the parser only enforces well-formedness, not meaningful tag names.
+- Forgetting the "exactly one root element" rule — a document with two sibling top-level elements is not well-formed, even if every tag is individually closed correctly.
+- Leaving attribute values unquoted, or mismatching tag case (`<Product>` opened, `</product>` closed) — both make a document not well-formed, and a strict XML parser must reject it outright.
+- Assuming a namespace URI must point to a real, fetchable web resource — it only needs to be a unique string identifier.
+- Confusing DTD and XSD — DTD is not written in XML and has no real data types; XSD is XML itself and supports rich typing, which is why XSD is preferred for anything needing type validation.
+- Saying "well-formed" and "valid" mean the same thing — well-formed is about syntax rules alone; valid additionally means conforming to a specific DTD/XSD's structural rules.
+- Claiming DOM is always the "better" choice because it is more powerful — for very large documents, DOM's full in-memory tree can exhaust available memory where SAX would not even notice the file size.
+- Mixing up XQuery and XSLT's purposes — XQuery is for querying/filtering/extracting data from XML; XSLT is for transforming XML into a different output format entirely.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- XML = self-describing, platform-independent, text-based structured data; extensible (custom tags), unlike HTML's fixed vocabulary.
+- Well-formed checklist: one root, every tag closed/nested properly, quoted attributes, case-sensitive matching, escaped special characters.
+- Namespaces (`xmlns:prefix="URI"`) avoid tag-name collisions when combining vocabularies; the URI is just a unique identifier.
+- DTD: own syntax, untyped, weak namespaces. XSD: written in XML, rich types, full namespace support — prefer XSD for real validation.
+- SAX: event-driven, streaming, low memory, forward-only, read-only — large files, one-pass extraction.
+- DOM: full in-memory tree, random access, mutable — smaller documents needing navigation/editing.
+- XQuery: FLWOR-style querying of XML, like SQL for XML data.
+- XSLT: template-matching transformation of XML into another format (often HTML), keeping source data and presentation separate.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter alone answers the single largest clause of the syllabus outline — "XML, XML Schema, XML Tag, XML Structure, XML Namespace, XML Processing, SAX, Document Object Model, XML Query, XSLT, Document Transformation Using XSLT" — so expect it to carry disproportionate marks, likely split across a definitions/short-answer question and a longer worked question (write or interpret a schema, compare SAX/DOM, or trace an XSLT transformation). Be able to reproduce the well-formedness checklist exactly, explain the SAX-vs-DOM trade-off in your own words, and walk through a small XSLT stylesheet's output by hand. No official past paper for subject 610209 is available locally yet, so the question below is practice guidance on the expected pattern, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={12} source="Practice question in the style of NU web-engineering papers">
+What makes an XML document well-formed? Explain why XML Namespaces are needed, and compare SAX and DOM as XML processing models, stating one situation where each would be the better choice.
+
+**Answer sketch:** List the well-formedness rules (one root, proper closing/nesting, quoted attributes, case sensitivity, escaped special characters). Explain namespaces solve tag-name collisions when combining vocabularies, using `xmlns:prefix="URI"` with a worked example showing two same-named elements disambiguated by prefix. Compare SAX (event-driven, streaming, low memory, read-only, forward-only — best for large files processed once) against DOM (full in-memory tree, random access, mutable — best for smaller documents needing navigation or editing), naming a concrete scenario for each.
+</QuestionCard>

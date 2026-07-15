@@ -1,0 +1,305 @@
+---
+title: Design Patterns and Layered Web Architecture
+slug: design-patterns-and-layered-architecture
+order: 6
+description: How real web applications are split into presentation, business, and data layers, how the MVC pattern organizes that split, and the Command, Service Locator, and DAO design patterns that make each layer maintainable.
+objectives:
+  - Explain why layered architecture separates a web application into presentation, business, and data layers
+  - Describe what belongs — and what does not belong — in the presentation layer versus the business layer
+  - Explain the MVC pattern and trace a request through Controller, Model, and View
+  - Describe the Command, Service Locator, and DAO design patterns and the problem each one solves
+  - Explain the web tier concept and how persistent communication relates to the DAO pattern
+prerequisites:
+  - Server-side programming fundamentals
+  - Relational databases and SQL
+tags: [design-patterns, layered-architecture, mvc, command-pattern, service-locator, dao, web-tier, presentation-layer, business-layer, persistent-communication]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard design-patterns and web-architecture references (Gang of Four patterns; J2EE architecture conventions) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+Every web application beyond a toy example ends up solving the same underlying problem: how to keep code that renders a page, code that enforces business rules, and code that talks to a database from turning into one tangled mess. Layered architecture and a handful of recurring design patterns — MVC, Command, Service Locator, DAO — are the standard answers, and they show up in this syllabus by name because almost every serious framework you will touch afterwards (Spring MVC, Laravel, Django, Express with a service layer) is a variation on exactly these ideas. This chapter builds the vocabulary and the diagrams needed to answer both the conceptual "why layers" questions and the pattern-by-pattern definition questions the exam favors.
+
+## In simple terms
+
+Think of a restaurant. The waiter takes your order and brings your food, but does not cook — that is the presentation layer. The kitchen decides how a dish is actually made, checks whether an ingredient is in stock, and enforces the restaurant's own rules ("no substitutions after 9pm") — that is the business layer. The storeroom holds the raw ingredients and nobody except kitchen staff is allowed to walk in and grab something directly — that is the data layer. If the restaurant redesigns its dining room, the kitchen does not need to change. If the kitchen changes its recipes, the storeroom's shelving does not need to change. Each part can be replaced or upgraded on its own as long as the interfaces between them — the order slip, the food pass window — stay the same. That is the entire point of layered architecture, and every pattern in this chapter is really just a disciplined way of keeping those interfaces clean. <Bn>লেয়ার্ড আর্কিটেকচার মানে হলো ওয়েব অ্যাপ্লিকেশনকে কয়েকটি আলাদা স্তরে ভাগ করা — প্রেজেন্টেশন (UI), বিজনেস (নিয়মকানুন), আর ডেটা (ডেটাবেজ) — যাতে একটি স্তর পরিবর্তন করলে বাকি স্তরগুলো অক্ষুণ্ণ থাকে।</Bn>
+
+## Why layered architecture matters
+
+<Definition term="Layered Architecture">Layered architecture is a way of organizing an application's code into horizontal layers — typically presentation, business, and data — where each layer has one clearly bounded responsibility, depends only on the layer(s) below it, and can be changed or replaced without forcing changes in the layers above or below it.</Definition>
+
+A web application that mixes everything together — a page template that runs SQL queries directly inside HTML, or a servlet that both validates a discount rule and formats the receipt — is easy to write for a five-page demo and painful for anything real. Three concrete problems appear as soon as an application grows past that demo stage, and layering is the direct answer to each:
+
+- **Separation of concerns.** Rendering a page, enforcing a business rule, and reading a row from a database are three different kinds of work with three different reasons to change. Mixing them means a change to one — say, redesigning the checkout page — risks accidentally breaking another, like the discount calculation.
+- **Maintainability.** When a bug report says "the total price is wrong," a layered codebase tells you immediately where to look: the business layer, not the HTML template and not the SQL. A flat, unlayered codebase gives no such hint.
+- **Independent evolution.** The database can be migrated from MySQL to PostgreSQL, or the UI can be redesigned from server-rendered HTML to a JavaScript front end, without touching the layer that was not the target of the change — provided the layers only talk to each other through stable interfaces, not through shared internal details.
+
+The classic arrangement taught in almost every web-engineering course is the **three-tier web architecture**: Presentation, Business (sometimes called "application" or "domain"), and Data.
+
+<Mermaid caption="The classic 3-tier web architecture. A browser request enters the Presentation Layer, which delegates all business logic to the Business Layer, which in turn delegates all persistence to the Data Layer. Each layer only ever talks to its immediate neighbor." chart={`flowchart TD
+  U["Browser / Client"] -->|"HTTP request"| P["Presentation Layer\n(UI rendering, input handling)"]
+  P -->|"delegates business logic"| B["Business Layer\n(business rules, validation, orchestration)"]
+  B -->|"delegates persistence"| D["Data Layer\n(database, files, external services)"]
+  D -->|"data back"| B
+  B -->|"result back"| P
+  P -->|"HTTP response"| U`} />
+
+The arrows going back up the diagram matter as much as the ones going down: a layer never reaches past its immediate neighbor. The Presentation Layer never talks to the Data Layer directly, and the Data Layer never knows the Business Layer exists — it just answers queries. This "no skipping layers" rule is what keeps the architecture actually layered instead of merely labeled that way.
+
+## Presentation Layer Design
+
+The Presentation Layer is responsible for rendering the user interface, capturing user input (form submissions, URL parameters, uploaded files), and translating between the HTTP world and whatever the Business Layer expects. Nothing about *why* a decision is made belongs here — only *how it is shown*.
+
+What belongs in the presentation layer:
+
+- Generating HTML/JSP/PHP markup, formatting a price as currency, choosing which template to render for a given result.
+- Reading raw request parameters (`request.getParameter("qty")`) and doing basic input shaping — trimming whitespace, converting a string to an integer — before handing the value onward.
+- Deciding which page or view to show next (a success page vs. an error page) based on a result the business layer already computed.
+
+What does **not** belong in the presentation layer:
+
+- Deciding whether a discount is allowed, whether stock is sufficient, or whether a user is permitted to place an order — those are business rules, not display rules.
+- Running SQL or opening a database connection directly from a JSP or PHP template.
+- Recalculating a total price independently of the business layer's calculation (a classic bug source: the page shows one total, the business layer charges another).
+
+A quick illustration makes the boundary concrete. Suppose a checkout page needs to show whether an order qualifies for free shipping. The presentation layer's job stops at asking the business layer "does this order qualify?" and rendering the answer — a badge, a highlighted button. It must never itself contain the rule "orders over 2000 taka get free shipping"; that rule belongs one layer down, or every place needing it (an order email, a mobile app, an admin report) would have to duplicate it, and the copies would eventually drift apart.
+
+## Business Layer Design
+
+The Business Layer holds the application's actual rules: validation, calculations, workflow orchestration, and decisions about *what is allowed to happen*. It is the layer that would exist even if the application had no web interface at all — the same rules apply whether the order comes from a browser, a mobile app, or a batch import script.
+
+Typical Business Layer responsibilities:
+
+- **Validation** beyond simple type-checking — e.g., "an order must contain at least one item," "a discount code cannot be applied twice," "a username must be unique."
+- **Business rules and calculations** — computing a total with tax and discounts, deciding loyalty-point accrual, applying a shipping-cost policy.
+- **Orchestration** — coordinating multiple steps that must happen together, such as "reserve stock, charge the payment, then create the order record," including what to do if one of those steps fails partway through.
+
+Continuing the free-shipping example: the business layer owns a method conceptually like `qualifiesForFreeShipping(order)` that inspects the order total and any active promotions, and returns a plain yes/no answer with no knowledge of HTML, HTTP, or how the answer will eventually be displayed. That same method can be called from the web checkout page, from a scheduled job that emails abandoned-cart reminders, or from an internal admin tool — because it depends on nothing about *how* it was invoked.
+
+## The MVC pattern
+
+<Definition term="MVC">Model-View-Controller (MVC) is a design pattern that separates an application into three interacting parts: the Model, which holds application data and business logic; the View, which renders that data for the user; and the Controller, which receives input, invokes the appropriate Model operations, and selects the View to render the result. It is the most common way layered architecture is actually implemented in a single request-handling framework.</Definition>
+
+MVC is not a separate idea from the three-tier layering above — it is the concrete pattern most web frameworks use to *implement* that layering within one request cycle:
+
+- **Model** — represents application data and the business logic that operates on it. In a J2EE- or PHP-style application the Model is usually a combination of business-layer objects (services, business rules) and data-layer objects (DAOs, database rows mapped to objects). The Model has no idea a web request is even happening.
+- **View** — the template that renders the Model's data as HTML (or JSON, or XML) for the client. In JSP-based applications the View is typically a `.jsp` file; in PHP it might be a template file included by the controller script. The View should contain only display logic — loops over data and simple formatting — never business rules.
+- **Controller** — receives the incoming request, extracts and validates request parameters at a basic level, calls the appropriate Model operation(s), and decides which View to render with the result. The Controller is the coordinator; it deliberately contains as little logic as possible itself.
+
+<Mermaid caption="Request flow through MVC: an incoming request is routed to a Controller, which invokes the Model to perform business logic and fetch/update data, then hands the result to a View for rendering before the response goes back to the client." chart={`flowchart LR
+  Req["Incoming HTTP request"] --> C["Controller"]
+  C -->|"invoke business logic"| M["Model\n(business + data layer)"]
+  M -->|"result data"| C
+  C -->|"select + populate"| V["View\n(template)"]
+  V -->|"rendered HTML"| Resp["HTTP response"]`} />
+
+Notice the Controller sits in the middle of the flow twice — once going into the Model, once going into the View — which is exactly why it is called a *controller* rather than a processor: it does not do the business work or the rendering work itself, it directs traffic between the two.
+
+A short pseudocode sketch of a Controller handling a "view product" request shows the pattern in miniature:
+
+```typescript filename="ProductController.pseudocode.ts"
+class ProductController {
+  handleRequest(request: HttpRequest): HttpResponse {
+    // 1. Extract and lightly validate input — presentation-layer concern
+    const productId = request.getParameter("id");
+    if (!productId) {
+      return this.render("error-view", { message: "Missing product id" });
+    }
+
+    // 2. Delegate to the Model (business layer) — no business logic here
+    const product = ProductService.getProductById(productId);
+    if (product === null) {
+      return this.render("not-found-view", {});
+    }
+
+    // 3. Choose and populate the View, then hand off rendering
+    return this.render("product-detail-view", { product });
+  }
+}
+```
+
+Every line in that controller is either extracting input, calling out to the Model, or choosing a View — nothing computes a price, checks stock, or touches a database. That discipline is the entire value of MVC: any developer opening `ProductController` can trust that the *actual* business rule for "is this product available" lives in `ProductService`, not scattered across controllers.
+
+## The web tier
+
+<Definition term="Web Tier">In a Java/J2EE-style layered architecture, the web tier (or web container) is the set of components — Servlets, JSPs, and the Controller logic that wires them together — responsible for everything that touches HTTP directly: parsing requests, managing sessions, and producing HTTP responses. It sits at the top of the layer stack, immediately behind the browser, and delegates all business and data work to the layers beneath it.</Definition>
+
+"Web tier" is really just another name for the presentation layer when the presentation layer is implemented specifically as HTTP-facing Java components running inside a servlet container (like Apache Tomcat). It groups together everything whose job is fundamentally about the web protocol itself — reading query parameters, managing an HTTP session, setting response headers and status codes — as distinct from the *business tier* (business layer) and *EIS tier* (Enterprise Information System — the data layer, in classic J2EE terminology) below it. The next chapter looks at exactly which technologies — Servlets and JSPs — populate the web tier in practice.
+
+## The Command Design Pattern
+
+<Definition term="Command Pattern">The Command pattern encapsulates a request — an action plus the data it needs — as a standalone object that implements a common interface, typically with a single execute() method. This lets requests be passed around, queued, logged, or undone as objects, and lets a Controller trigger many different operations through one uniform interface instead of a long if/else chain of special cases.</Definition>
+
+In a web application built without the Command pattern, a Controller often ends up with a large conditional block: "if the action parameter is `add`, do this; if it is `remove`, do that." The Command pattern replaces that conditional sprawl with a lookup: each possible action becomes its own class implementing a shared `Command` interface, and the Controller simply looks up the right command object and calls `execute()` on it.
+
+```typescript filename="commands.pseudocode.ts"
+interface Command {
+  execute(request: HttpRequest): HttpResponse;
+}
+
+class AddToCartCommand implements Command {
+  execute(request: HttpRequest): HttpResponse {
+    const productId = request.getParameter("productId");
+    const qty = parseInt(request.getParameter("qty"));
+    CartService.addItem(request.getSession(), productId, qty);
+    return Response.redirectTo("/cart");
+  }
+}
+
+class RemoveFromCartCommand implements Command {
+  execute(request: HttpRequest): HttpResponse {
+    const productId = request.getParameter("productId");
+    CartService.removeItem(request.getSession(), productId);
+    return Response.redirectTo("/cart");
+  }
+}
+
+// The Controller becomes a simple, uniform dispatcher:
+class CartController {
+  private commands: Map<string, Command> = new Map([
+    ["add", new AddToCartCommand()],
+    ["remove", new RemoveFromCartCommand()],
+  ]);
+
+  handleRequest(request: HttpRequest): HttpResponse {
+    const action = request.getParameter("action");
+    const command = this.commands.get(action);
+    return command ? command.execute(request) : Response.notFound();
+  }
+}
+```
+
+Each command is independently testable, independently reusable (the same `AddToCartCommand` could be triggered from a REST endpoint as well as a form submission), and adding a new action means adding a new class rather than editing an ever-growing conditional. This is precisely why the Command pattern pairs so naturally with MVC's Controller: many real-world frameworks implement their Controller layer *as* a Command dispatcher exactly like the sketch above. <Bn>Command প্যাটার্নে প্রতিটি অ্যাকশন (যেমন "add", "remove") একটি আলাদা ক্লাস হিসেবে execute() মেথডসহ লেখা হয়, আর Controller শুধু সঠিক কমান্ড অবজেক্টটি খুঁজে বের করে চালায় — ফলে বড় if/else চেইনের বদলে একটি পরিষ্কার লুকআপ টেবিল তৈরি হয়।</Bn>
+
+## The Service Locator Pattern
+
+<Definition term="Service Locator Pattern">The Service Locator pattern centralizes the lookup of services and resources (such as a database connection factory, a mail service, or a remote business object) behind a single registry object, so that client code asks the locator for a service by name instead of constructing or looking up that service itself.</Definition>
+
+In classic J2EE applications, looking up a resource like an EJB or a JNDI-registered `DataSource` involved verbose, repetitive lookup code scattered across every class that needed it. The Service Locator pattern centralizes that lookup logic in one place and, since lookups can be relatively expensive, typically caches the result:
+
+```typescript filename="ServiceLocator.pseudocode.ts"
+class ServiceLocator {
+  private static cache: Map<string, any> = new Map();
+
+  static getService(serviceName: string): any {
+    if (this.cache.has(serviceName)) {
+      return this.cache.get(serviceName);   // cached lookup — fast path
+    }
+    const service = JndiContext.lookup(serviceName); // expensive lookup — slow path
+    this.cache.set(serviceName, service);
+    return service;
+  }
+}
+
+// Usage anywhere in the application:
+const mailService = ServiceLocator.getService("MailService");
+mailService.send(order.customerEmail, "Order confirmed");
+```
+
+**A note on its modern reputation, honestly stated:** the Service Locator pattern was genuinely useful in the J2EE era when resource lookups were slow and verbose, and it remains worth knowing for the exam and for reading legacy codebases. But it has a real, widely-discussed downside — code that calls `ServiceLocator.getService(...)` hides its dependencies inside its method bodies instead of declaring them openly, which makes the code harder to test (you cannot easily substitute a fake `MailService` without going through the locator) and harder to reason about at a glance. For this reason, most modern frameworks (Spring, ASP.NET Core, and others) favor **Dependency Injection** instead — where a class declares the services it needs (typically as constructor parameters) and a framework "injects" them automatically, making dependencies visible and swappable. Service Locator is not wrong, and you will still meet it in older codebases and in some corners of newer ones, but treat Dependency Injection as the pattern a new project would reach for first today. <Bn>Service Locator পুরনো J2EE যুগে খুবই দরকারি ছিল, কিন্তু এটি ডিপেন্ডেন্সি লুকিয়ে রাখে বলে টেস্ট করা কঠিন হয়ে যায় — তাই আধুনিক ফ্রেমওয়ার্কগুলো (যেমন Spring) সাধারণত Dependency Injection ব্যবহার করে, যেখানে একটি ক্লাস তার প্রয়োজনীয় সার্ভিসগুলো সরাসরি ঘোষণা করে।</Bn>
+
+## The Data Access Object (DAO) Pattern
+
+<Definition term="DAO Pattern">The Data Access Object (DAO) pattern isolates all persistence logic — SQL statements, connection handling, result-set mapping — behind an interface, so that the business layer depends only on that interface's methods (e.g., findById, save) and never on the underlying database technology, query syntax, or connection details.</Definition>
+
+The DAO pattern is what makes the Data Layer in the three-tier diagram earlier in this chapter into an actual interface rather than just a label. The business layer calls a DAO's methods; it has no idea whether the DAO is backed by MySQL, PostgreSQL, or even a plain file — and that ignorance is the whole point, since it means the database can change without the business layer changing at all.
+
+```typescript filename="UserDAO.pseudocode.ts"
+// The interface the Business Layer depends on:
+interface UserDAO {
+  findById(id: number): User | null;
+  findByEmail(email: string): User | null;
+  save(user: User): void;
+  delete(id: number): void;
+}
+
+// One concrete implementation, backed by JDBC-style access:
+class JdbcUserDAO implements UserDAO {
+  findById(id: number): User | null {
+    const conn = ConnectionPool.getConnection();
+    const stmt = conn.prepareStatement("SELECT * FROM users WHERE id = ?");
+    stmt.setInt(1, id);
+    const rs = stmt.executeQuery();
+    return rs.next() ? User.fromResultSet(rs) : null;
+  }
+
+  save(user: User): void {
+    const conn = ConnectionPool.getConnection();
+    const stmt = conn.prepareStatement(
+      "INSERT INTO users (name, email) VALUES (?, ?)"
+    );
+    stmt.setString(1, user.name);
+    stmt.setString(2, user.email);
+    stmt.executeUpdate();
+  }
+  // findByEmail, delete follow the same shape …
+}
+```
+
+If the application later needed to switch from a relational database to, say, a NoSQL store, only a new class implementing `UserDAO` would need to be written — every business-layer class that calls `userDAO.findById(...)` continues to compile and run unchanged, because it only ever depended on the interface. This is the DAO pattern's core payoff and the reason the syllabus places it directly alongside MVC and layered architecture rather than as a database-specific footnote.
+
+## Persistent communication
+
+A plain HTTP request-response cycle is, by design, **stateless**: the server does not automatically remember anything about a client between one request and the next — each request is handled as if it were the first. Two different ideas are commonly grouped under "persistent communication" in a web-architecture context, and it is worth keeping them distinct:
+
+- **Session persistence at the web tier** — the server keeps a small amount of state (a shopping cart, a logged-in user's identity) attached to a session ID, usually stored in a cookie, so the *application* feels continuous to the user even though the underlying HTTP protocol is not.
+- **Connection persistence at the data tier** — opening a fresh database connection for every single request is slow, since establishing a connection involves a network handshake and authentication. Real applications instead keep a pool of already-open database connections ready to reuse, handing one out to whichever DAO call needs it and returning it to the pool afterward, rather than opening and closing a connection every time (this is exactly what `ConnectionPool.getConnection()` represents in the DAO example above).
+
+The DAO pattern is the natural place to manage this connection persistence: because all database access is already funneled through DAO implementations, connection pooling can be added or tuned in one place — inside the DAO layer — without the business layer or presentation layer needing to know pooling exists at all. This is a small but exam-relevant example of why layering pays off: a purely performance-related change (pooling connections instead of opening one per request) required editing exactly one layer.
+
+## Real-life example
+
+A university result-publishing portal used by a Bangladeshi college shows all these pieces together. A student's browser requests `/results?studentId=1042`. A **Controller** in the web tier (built on Servlets, as the next chapter covers) reads the `studentId` parameter and calls `ResultService.getResultsFor(studentId)` on the **Model** — a business-layer service applying rules such as "hide results for a semester still under review." That service calls `ResultDAO.findByStudentId(studentId)`, whose JDBC implementation queries the results table over a pooled connection. The Controller forwards the already-rule-checked data to a **View** (a JSP page) that only loops over the results and renders a table — it never decides which results are visible, only how to display the ones it was given. If the college later migrates from MySQL to PostgreSQL, only `ResultDAO`'s implementation changes; the Controller, the business rules, and the JSP template are untouched.
+
+## Key points
+
+<KeyPoints>
+- Layered architecture splits an application into presentation, business, and data layers, each with one responsibility and depending only on its neighbor — this enables independent maintenance and evolution.
+- The Presentation Layer renders UI and handles input; it must never contain business rules or direct database access.
+- The Business Layer owns validation, calculations, and orchestration; it works the same regardless of what triggered it (web, mobile, batch job).
+- MVC implements layering within one request cycle: Controller receives input and coordinates, Model holds data/business logic, View renders output.
+- The web tier is the J2EE-style name for the presentation layer's HTTP-facing components — Servlets, JSPs, and Controllers.
+- The Command pattern turns each action into an object with an execute() method, replacing long conditional dispatch in a Controller.
+- The Service Locator pattern centralizes service/resource lookup; it is historically important but is largely superseded by Dependency Injection in modern frameworks.
+- The DAO pattern hides persistence details behind an interface so the business layer never depends on database specifics.
+- Connection pooling ("persistent communication" at the data tier) is naturally managed inside the DAO layer, separate from HTTP session persistence at the web tier.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Writing business rules (discount logic, validation) directly inside a JSP/PHP template or a Controller instead of the business layer.
+- Letting a Controller run SQL directly, skipping the DAO layer entirely "just this once."
+- Confusing MVC's Model with a database table — the Model is business logic plus data, not merely a row.
+- Treating the Command pattern as only useful for GUI "undo" features — in web applications its main value is replacing large action-dispatch conditionals in Controllers.
+- Assuming Service Locator and Dependency Injection are the same thing — they solve a similar problem but Service Locator hides dependencies while DI makes them explicit.
+- Believing the DAO pattern is "just JDBC" — the point of DAO is the interface that decouples business logic from any specific persistence technology, JDBC or otherwise.
+- Forgetting that HTTP itself is stateless — session persistence (cookies/session IDs) and connection persistence (pooling) are two separate mechanisms solving two separate problems.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Three-tier architecture: Presentation → Business → Data, each layer only talks to its immediate neighbor.
+- Presentation Layer: UI + input handling, no business logic. Business Layer: rules, validation, orchestration.
+- MVC: Controller (coordinates) → Model (business + data logic) → View (renders); Controller picks the View.
+- Web tier = J2EE name for the HTTP-facing presentation layer (Servlets + JSPs + Controllers).
+- Command pattern: `interface Command { execute() }`, one class per action, Controller dispatches by lookup instead of if/else.
+- Service Locator: centralizes and caches service lookup; largely replaced by Dependency Injection today, but still appears in legacy J2EE code.
+- DAO pattern: interface (e.g., `UserDAO`) + implementation (e.g., `JdbcUserDAO`) isolates persistence so the business layer never touches SQL/connection details.
+- Persistent communication: HTTP is stateless by default; sessions persist state at the web tier, connection pooling (managed inside DAOs) persists database connections.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This is one of the densest topic clusters in the whole syllabus outline — Design Pattern, Presentation Layer Design, Business Layer Design, MVC, Web tier, Command Pattern, Service Locator Pattern, and DAO Pattern are all named individually, which strongly suggests short-answer "define and give an example" questions covering several of them in one sitting, alongside a broader question asking you to trace a request through MVC or draw the three-tier diagram. No official past paper or local suggestion sheet for this subject is available yet, so this chapter and the practice question below are compiled from standard design-patterns literature and J2EE architecture conventions to match the syllabus wording — treat them as a reliable guide to the *pattern* of questions to expect, not a transcription of a real paper.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU MCSE design-pattern papers">
+Explain the MVC design pattern with the help of a diagram, and describe how the Command pattern can be used inside the Controller of an MVC-based web application.
+
+**Answer sketch:** MVC separates an application into Model (business logic and data), View (rendering/output), and Controller (receives the request, invokes the Model, and selects a View) — draw the request → Controller → Model → Controller → View → response flow. Inside the Controller, the Command pattern replaces a large if/else action-dispatch block with one class per action, each implementing a common `Command` interface with an `execute()` method; the Controller looks up the right command object by an action name (e.g., "add", "remove") and calls `execute()` on it, making it easy to add new actions without editing existing Controller code.
+</QuestionCard>

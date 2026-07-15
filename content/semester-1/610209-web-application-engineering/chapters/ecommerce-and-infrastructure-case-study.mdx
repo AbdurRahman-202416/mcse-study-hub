@@ -1,0 +1,211 @@
+---
+title: E-Commerce Payment Systems and Web Application Infrastructure
+slug: ecommerce-and-infrastructure-case-study
+order: 10
+description: The capstone chapter — how online card payments actually flow, why merchants use a payment gateway, mobile financial services like bKash, and a full shopping-cart-to-checkout case study that ties HTTP, HTML/CSS, databases, DAOs, MVC, and security together into one running system.
+objectives:
+  - Name the actors involved in an online card payment and trace a transaction through them
+  - Explain why merchants use a payment gateway rather than handling card numbers directly
+  - Describe common web payment models, including card payments, digital wallets, and mobile financial services relevant to Bangladesh
+  - Trace a complete shopping-cart-to-checkout flow, identifying which earlier chapter's concept each step relies on
+  - Compare PHP and J2EE as infrastructure choices for hosting an e-commerce system
+prerequisites:
+  - Web Fundamentals and HTTP
+  - HTML/CSS and Web Standards
+  - Server-Side Programming and Databases
+  - Design Patterns and Layered Architecture
+  - JSP, Servlet, PHP, and JDBC
+  - Web Application Security
+  - Privacy, Access Control, and Web Law
+tags: [ecommerce, payment-gateway, pci-dss, mobile-financial-services, bkash, case-study, php, j2ee, capstone, infrastructure]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard e-commerce and web-infrastructure references following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+This is the **capstone chapter** of 610209. Everything from [Web Fundamentals and HTTP](/subject/610209/web-fundamentals-and-http/) onward — the request/response cycle, HTML/CSS rendering, relational databases, the DAO and MVC patterns, JDBC, TLS, SQL-injection prevention, and privacy-aware data handling — was building toward a single kind of system: an online store that takes a real customer's money safely. This chapter does not introduce a large amount of new theory; instead it names the actors in an online payment, explains why payment processing is deliberately handed off to a specialist, and then walks one small order through every layer this subject has covered, step by numbered step, so the whole syllabus reads as one coherent system rather than nine separate topics.
+
+## In simple terms
+
+An e-commerce checkout is the one place in this subject where every previous chapter's idea has to work correctly *at the same time*, on the same request. If the HTML renders but the database schema is wrong, the product page is blank. If the database is right but the SQL is built with string concatenation, the site is one crafted username away from a breach. If everything else is right but the connection isn't over HTTPS, a card number can be read in transit. A payment gateway exists for exactly this reason at an industry level too — it lets a merchant build a great store without also having to become a bank-grade security specialist for the one piece (card numbers) where a mistake is catastrophic. <Bn>ই-কমার্স চেকআউট হলো এমন একটা জায়গা যেখানে এই বিষয়ের প্রতিটি আগের অধ্যায়ের ধারণা একসাথে সঠিকভাবে কাজ করতে হয় — HTTP, HTML/CSS, ডাটাবেজ, DAO/MVC প্যাটার্ন, এবং নিরাপত্তা, সব একসাথে।</Bn>
+
+## The actors in an online payment
+
+<Definition term="E-Commerce">E-commerce is the buying and selling of goods or services over the internet, along with the systems — product catalogs, shopping carts, checkout flows, and payment processing — that make that exchange possible.</Definition>
+
+A single card payment on a website is not a two-party conversation between the customer and the merchant; it routes through several distinct organizations, each with a specific role:
+
+- **Customer** — the person paying, using a card or another payment instrument.
+- **Merchant** — the business selling the product, running the website/checkout page.
+- **Payment gateway** — a technical intermediary that captures payment details from the merchant's checkout page and securely forwards them for authorization (defined in detail below).
+- **Acquiring bank** — the merchant's bank, which receives the funds on the merchant's behalf and initiates the authorization request into the card network.
+- **Card network** — the scheme that routes the transaction between banks (Visa, Mastercard, and similar), providing the rails the request travels on.
+- **Issuing bank** — the customer's own bank, which actually approves or declines the transaction against the customer's account and card limit.
+
+<Mermaid caption="A simplified card-payment authorization flow — the merchant never touches the raw card number directly once the gateway is in place; every hop after the gateway is bank-to-bank communication." chart={`sequenceDiagram
+    participant Cu as Customer
+    participant Me as Merchant Checkout
+    participant PG as Payment Gateway
+    participant AB as Acquiring Bank
+    participant CN as Card Network
+    participant IB as Issuing Bank
+    Cu->>Me: Submits card details / confirms payment
+    Me->>PG: Forwards payment request (merchant does not store the card number)
+    PG->>AB: Sends authorization request
+    AB->>CN: Routes transaction to the card network
+    CN->>IB: Requests authorization from the customer's bank
+    IB-->>CN: Approve or decline
+    CN-->>AB: Approve or decline
+    AB-->>PG: Approve or decline
+    PG-->>Me: Payment result
+    Me-->>Cu: Order confirmation or decline message`} />
+
+Every arrow after the customer submits their card is a machine-to-machine exchange, typically completing in a second or two — the customer only ever sees the final confirmation or decline.
+
+## Why merchants use a payment gateway
+
+<Definition term="Payment Gateway">A payment gateway is a service that captures payment details from a merchant's checkout page and securely transmits them to the acquiring bank for authorization, so that the merchant's own servers never need to receive, process, or store raw card numbers.</Definition>
+
+A merchant could, in principle, build its own checkout form that sends card numbers straight to its own server and then talk to the acquiring bank directly. Almost nobody does this, for two closely related reasons:
+
+1. **PCI-DSS compliance burden.**
+
+<Definition term="PCI-DSS">PCI-DSS (Payment Card Industry Data Security Standard) is a set of security requirements that any organization storing, processing, or transmitting card data must follow — covering network security, encryption, access control, and regular auditing. Any system that touches raw card numbers falls under its scope.</Definition>
+
+   Meeting PCI-DSS is expensive and ongoing — regular security audits, strict network segmentation, and continuous monitoring — because the standard treats any system that even briefly holds a raw card number as high-risk. A gateway is built by a specialist whose entire business is meeting this standard; by routing card entry through the gateway's own hosted form or embedded widget, the merchant's servers can often avoid ever seeing the raw card number at all, dramatically shrinking their own compliance scope.
+
+2. **Security.** Even with the best intentions, a merchant's own e-commerce codebase is exactly the kind of application this subject just spent two chapters showing can have bugs — an SQL-injection or XSS flaw in an ordinary product page is bad; the same class of flaw in a system that also stores raw card numbers is catastrophic. A specialist gateway concentrates the highest-risk data in one hardened place instead of scattering it across every merchant's home-grown checkout code.
+
+This is precisely why the case study later in this chapter never has the merchant's own database storing a card number — only an order reference and a payment status supplied back by the gateway.
+
+## Common payment models
+
+Beyond traditional card payments processed through a gateway as above, a modern e-commerce system typically supports several payment models side by side:
+
+- **Card payments** — debit or credit cards, authorized through the flow described above.
+- **Digital wallets** — a stored-value or linked-card wallet (e.g. a phone-based wallet app) that handles authentication with the bank on the wallet provider's own app, then hands the merchant a confirmation token rather than raw card details.
+- **Mobile financial services (MFS)** — in Bangladesh specifically, services such as bKash, Nagad, and Rocket let a customer pay directly from a mobile-money account tied to their phone number rather than a bank card at all. These are enormously significant in the local e-commerce market, since mobile-money penetration in Bangladesh is far higher than card ownership for large parts of the population, making MFS integration a practical necessity — not an optional extra — for many local online stores.
+
+<Definition term="Mobile Financial Services (MFS)">Mobile Financial Services are payment systems, prominent in Bangladesh (bKash, Nagad, Rocket, and similar), that let a customer send and receive money and pay for goods directly from a mobile-money account linked to their phone number, without necessarily holding a traditional bank card. An MFS transaction typically involves the customer confirming payment via a PIN in their mobile app or a USSD/SMS flow, after which the MFS provider notifies the merchant's system of success or failure — architecturally playing a very similar role to a payment gateway, but settling against a mobile-money account instead of a card.</Definition>
+
+From the merchant's application-architecture point of view, all three models play the same structural role in the case study below: the checkout page hands off to an external payment step, and the application waits for and records a pass/fail result — the specific provider (a card gateway, a wallet, or bKash) changes the integration details, not the overall shape of the flow.
+
+## Case study — shopping cart to checkout
+
+This is where the whole subject comes together. A small online bookstore's "buy this book" flow touches every layer covered so far, end to end.
+
+<Mermaid caption="The full checkout stack for the case study — each numbered layer is exactly the topic covered in the chapter noted alongside it." chart={`flowchart TD
+  A["1. Browser sends HTTP GET for the product page"] --> B["2. Server renders HTML/CSS product page"]
+  B --> C["3. Product and order data modeled in a relational database"]
+  C --> D["4. A DAO (Data Access Object) queries the database"]
+  D --> E["5. A Servlet/PHP Controller applies business logic, following MVC"]
+  E --> F["6. Entire exchange runs over HTTPS (TLS handshake completed first)"]
+  F --> G["7. Checkout form input is validated server-side; SQL uses parameterized queries"]
+  G --> H["8. Payment handed off to a gateway/MFS provider; result recorded"]
+  H --> I["9. Stored customer/payment data respects the site's privacy policy"]`} />
+
+<Steps>
+
+### Step 1 — the browser requests the product page (HTTP)
+
+The customer clicks a book's link, and the browser sends an HTTP `GET` request for that product's URL, exactly as covered in [Web Fundamentals and HTTP](/subject/610209/web-fundamentals-and-http/). The server's response is an HTTP response carrying an HTML document plus a status code — `200 OK` if the book exists, `404 Not Found` if it does not.
+
+### Step 2 — the page is rendered from HTML/CSS
+
+The response body is an HTML document styled with CSS, following the standards covered in [HTML/CSS and Web Standards](/subject/610209/html-css-and-web-standards/) — the book's title, price, cover image, and an "Add to Cart" button/form are all markup and styling, not yet anything database-specific from the browser's point of view.
+
+### Step 3 — product and order data live in a relational database
+
+Behind that page, the book's title, price, and stock count are rows in a relational database, designed with the normalization and schema principles from [Server-Side Programming and Databases](/subject/610209/server-side-programming-and-databases/) — a `products` table, an `orders` table, and an `order_items` table linking them, related by foreign keys rather than duplicated data.
+
+### Step 4 — a DAO accesses that data
+
+The application code never writes raw SQL inline wherever it needs a product; it goes through a Data Access Object, the pattern covered in [Design Patterns and Layered Architecture](/subject/610209/design-patterns-and-layered-architecture/) — a `ProductDao` with a method like `findById(productId)` that hides the actual SQL and JDBC calls behind a clean method signature, so the rest of the application never depends on database details directly.
+
+### Step 5 — a Servlet/PHP Controller applies business logic, following MVC
+
+When the customer clicks "Add to Cart" or "Checkout," that request is handled by a Controller — a Servlet in a J2EE stack or a PHP script acting as a controller, as covered in [JSP, Servlet, PHP, and JDBC](/subject/610209/jsp-servlet-php-and-jdbc/) — which follows the MVC pattern: the Controller calls the Model (the DAO layer) to check stock and compute the order total, then selects a View (a JSP or PHP template) to render the checkout confirmation, keeping business logic separate from both the data-access code and the presentation markup.
+
+### Step 6 — the whole exchange runs over HTTPS
+
+Every request in this flow — loading the product page, submitting the cart, submitting payment details — travels over a TLS-secured connection, the handshake described in [Web Application Security](/subject/610209/web-application-security/). This is non-negotiable specifically at checkout, since it is the point where the customer's personal and payment information is actually transmitted.
+
+### Step 7 — server-side validation and parameterized queries
+
+The checkout form's quantity field and any promo-code field are re-validated on the server regardless of what the browser already checked — a tampered quantity or a manually crafted `curl` request gets the same scrutiny as a normal browser submission. The order-insertion query uses a `PreparedStatement` with `?` placeholders rather than string-concatenated SQL, so a promo code or shipping-address field cannot be turned into a SQL-injection payload — both defenses covered in [Web Application Security](/subject/610209/web-application-security/).
+
+### Step 8 — payment is handed off, not handled directly
+
+The Controller never asks its own database to store a card number. Instead, it hands the customer off to a payment gateway (or an MFS flow such as bKash) as described earlier in this chapter, and waits for that provider to report back success or failure via a callback or redirect — keeping the highest-risk data (the card number itself) entirely outside the merchant's own PCI-DSS scope.
+
+### Step 9 — stored data respects the privacy policy
+
+Once payment succeeds, the order record stored in the merchant's own database holds only what is actually needed — a payment reference/status from the gateway, the shipping address, and the order contents — not a raw card number, consistent with the data-minimization and retention principles from [Privacy, Access Control, and Web Law](/subject/610209/privacy-access-control-and-law/). Access to that order record is itself governed by authorization (a customer can view only their own orders; a support agent's role may allow viewing more, per the RBAC model from the same chapter).
+
+</Steps>
+
+Nine steps, nine syllabus topics, one HTTP request-response cycle at checkout — this is the single clearest illustration in the whole subject of why each earlier chapter existed.
+
+## PHP vs J2EE for hosting this system
+
+The syllabus explicitly asks for a "Case Study PHP or J2EE," because these are the two infrastructure paths a real deployment of the system above would realistically take. Neither is universally "better" — they trade off differently along a few practical dimensions:
+
+| Aspect | PHP | J2EE (Servlet/JSP) |
+|---|---|---|
+| Deployment model | Files served by a script-friendly web server (Apache/Nginx with PHP-FPM); shared hosting is common and cheap | Compiled/packaged application deployed to an application server (Tomcat, WildFly, GlassFish); typically needs a dedicated server or VM |
+| Typical hosting cost/complexity | Low — widely supported by cheap shared and VPS hosting, minimal server configuration | Higher — needs an application server runtime, more memory, and more deployment tooling |
+| Startup/iteration speed | Very fast — edit a `.php` file, refresh the page, see the change immediately | Slower — a build/compile/deploy step is usually needed before a change is visible |
+| Ecosystem | Enormous library and CMS ecosystem (WordPress, Laravel, and similar), huge community for common e-commerce needs | Strong for large, structured enterprise systems; rich standards (Servlet, JSP, JDBC — exactly this subject) and strict typing catch some classes of bugs earlier |
+| Best fit | Small-to-medium stores, fast iteration, lower budget, or when built on an existing PHP CMS | Larger systems where strict architecture, type safety, and integration with existing enterprise Java systems matter more than raw deployment simplicity |
+
+For the small bookstore case study above, either stack implements the exact same nine-step flow — the Controller step (Step 5) is a Servlet in J2EE or a plain PHP script in the PHP path, but the DAO, the database schema, the TLS requirement, the validation rules, and the payment hand-off are architecturally identical regardless of which language renders the pages. The choice between them, in practice, comes down to team skill, budget, and how large and long-lived the system is expected to become — not to any difference in what security or design principles apply.
+
+## Real-life example
+
+Daraz-style marketplaces operating in Bangladesh are a large-scale real version of this exact case study: a product catalog backed by a relational (or hybrid) database, MVC-style controllers handling cart and checkout logic, HTTPS enforced across the entire site, and — critically for the local market — checkout pages that offer card payment through a gateway *and* bKash/Nagad as first-class options, because a large share of customers pay via mobile financial services rather than a card at all. The architectural shape is identical to the nine-step flow above; the only real difference at scale is that each step (the database, the DAO layer, the payment integrations) is built to handle far higher concurrent traffic, but the underlying HTTP-to-database-to-payment-gateway pipeline is exactly what this chapter walked through.
+
+## Key points
+
+<KeyPoints>
+- A card payment involves six actors: customer, merchant, payment gateway, acquiring bank, card network, and issuing bank — the merchant's server sits between the customer and the gateway, not between the customer and the bank directly.
+- Merchants use a payment gateway to avoid handling raw card numbers directly, drastically shrinking PCI-DSS compliance scope and concentrating high-risk data with a security specialist.
+- Common payment models: card payments via a gateway, digital wallets, and — especially relevant in Bangladesh — Mobile Financial Services (MFS) like bKash, Nagad, and Rocket, which settle against a phone-linked account rather than a card.
+- The shopping-cart-to-checkout case study is this subject's capstone: HTTP (Ch.1) → HTML/CSS (Ch.2) → relational database (Ch.4) → DAO (Ch.6) → Servlet/PHP Controller under MVC (Ch.6/7) → HTTPS (Ch.8) → server-side validation and parameterized queries (Ch.8) → payment gateway/MFS hand-off → privacy-respecting data storage (Ch.9).
+- The merchant's own database should never store a raw card number — only a payment reference/status from the gateway, keeping the merchant outside the heaviest PCI-DSS scope.
+- PHP favors fast iteration, low hosting cost, and a huge CMS ecosystem; J2EE favors strict structure, type safety, and fit with larger enterprise systems — both can implement the identical checkout architecture.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Describing the payment flow as a direct customer-to-bank exchange, omitting the gateway, acquiring bank, card network, and issuing bank actors.
+- Claiming a merchant "needs" to store raw card numbers to process payments — the entire point of a gateway is that the merchant does not.
+- Treating MFS (bKash-style) payments as a minor edge case rather than a mainstream, often primary, payment method in the Bangladeshi e-commerce market.
+- Discussing the case study's steps without naming which earlier chapter/concept each one relies on — the point of this chapter is the synthesis, not a new isolated topic.
+- Presenting PHP or J2EE as objectively superior rather than as a trade-off between iteration speed/cost and structural rigor.
+- Forgetting that server-side validation and parameterized queries (Ch.8) still apply at checkout even though the payment itself is handled by an external gateway — the merchant's own form fields (address, quantity, promo code) are still attacker-reachable input.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Payment actors: customer → merchant → payment gateway → acquiring bank → card network → issuing bank.
+- Gateway exists to keep raw card numbers out of the merchant's own systems, shrinking PCI-DSS scope and concentrating risk with a specialist.
+- Payment models: card (via gateway), digital wallet, MFS (bKash/Nagad/Rocket — phone-linked account, no card needed).
+- Case-study flow: HTTP request → HTML/CSS render → relational DB → DAO → Servlet/PHP Controller (MVC) → HTTPS → server-side validation + parameterized SQL → gateway/MFS hand-off → privacy-respecting storage.
+- PHP: cheap hosting, fast iteration, huge CMS ecosystem. J2EE: application-server deployment, more structure/type-safety, stronger fit for large enterprise systems. Same security/design principles apply to both.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+As the syllabus's own capstone clause ("Case Study PHP or J2EE"), expect a broad-marks question asking you to trace an e-commerce transaction end to end, or to compare PHP and J2EE as a hosting choice — both are best answered by walking through the numbered case-study flow above and naming the chapter/concept behind each step, which is exactly what demonstrates command of the whole subject rather than one isolated topic. No official past paper for this subject is available locally yet, so the question below models the expected pattern rather than a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={12} source="Practice question in the style of NU web-engineering papers">
+Describe, with a diagram, the actors involved in an online card payment and explain why a merchant uses a payment gateway rather than handling card numbers directly. Then trace a "buy this book" checkout request through the full web application stack, naming which concept from this subject each step uses.
+
+**Answer sketch:** Actors: customer, merchant, payment gateway, acquiring bank, card network, issuing bank, in that authorization order (see the sequence diagram in this chapter). A gateway is used because handling raw card numbers directly would place the merchant's own systems under full PCI-DSS scope — a heavy, ongoing security-compliance burden best left to a specialist. Case-study trace: HTTP GET for the product page (Ch.1) → HTML/CSS rendering (Ch.2) → data modeled in a relational database (Ch.4) → a DAO retrieves it (Ch.6) → a Servlet/PHP Controller applies MVC business logic (Ch.6/7) → the whole exchange runs over HTTPS (Ch.8) → checkout input is validated server-side with parameterized SQL (Ch.8) → payment is handed to a gateway/MFS provider rather than stored locally → the resulting order record respects data-minimization and access-control principles (Ch.9).
+</QuestionCard>

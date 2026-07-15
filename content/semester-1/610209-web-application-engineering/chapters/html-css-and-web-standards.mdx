@@ -1,0 +1,241 @@
+---
+title: HTML, CSS, and W3C Web Standards
+slug: html-css-and-web-standards
+order: 2
+description: How HTML structures a page and CSS styles it, why HTML evolved through XHTML's strictness into HTML5, and how the CSS box model, specificity, and W3C standards shape real-world page building.
+objectives:
+  - Explain the separation of concerns between HTML (structure) and CSS (presentation)
+  - Trace the evolution from HTML to XHTML to HTML5 and explain why each change happened
+  - Write a semantic HTML5 document and explain why semantic markup matters
+  - Diagram and explain the CSS box model
+  - Calculate CSS selector specificity for a given selector
+  - Explain the W3C's role as a standards body and why standards compliance matters in practice
+prerequisites:
+  - Web Fundamentals and HTTP
+tags: [html, xhtml, html5, css, box-model, specificity, cascade, flexbox, w3c, web-standards]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-engineering references (MDN Web Docs conventions; W3C specifications) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+A web page is really two separate documents cooperating: HTML says what the page *contains* and how it is organized, and CSS says how that content *looks*. This chapter builds both halves — the markup language's history and structure, and the styling language's box model, selectors, and cascade — and closes with why the W3C standards both are built on matter for engineering pages that work the same way in every browser. This is dense, vocabulary-heavy material and a reliable source of "define and give an example" questions.
+
+## In simple terms
+
+Think of HTML as the skeleton and labeled furniture of a house — this room is the kitchen, this is a door, this is a window — while CSS is the interior decorator, deciding colors, spacing, and layout without changing what each room actually *is*. Keeping these two jobs separate means the same HTML skeleton can be restyled completely (a new CSS file) without touching its structure, and the same structure remains meaningful even if styling fails to load. <Bn>HTML হলো একটি পাতার কাঠামো — কোনটা শিরোনাম, কোনটা অনুচ্ছেদ। CSS হলো সেই কাঠামোর সাজসজ্জা — রং, আকার, বিন্যাস। দুটো আলাদা থাকলে পাতা বদলানো সহজ হয়।</Bn>
+
+## Structure vs presentation: why they are kept separate
+
+<Definition term="HTML">HTML (HyperText Markup Language) is the markup language that structures web content into meaningful, nested elements — headings, paragraphs, lists, links, sections — using tags, without dictating how that content should visually appear.</Definition>
+
+<Definition term="CSS">CSS (Cascading Style Sheets) is the style-sheet language that describes how HTML elements should be presented — colors, fonts, spacing, and layout — kept in files separate from the markup itself so structure and presentation can each change independently.</Definition>
+
+Early web pages mixed the two freely — a `<font color="red">` tag right inside the content, table-based layouts built purely for visual positioning. This works for a single page but breaks down at any real scale: restyling a hundred-page site means editing a hundred pages, screen readers struggle to find "the actual content" among presentational clutter, and search engines cannot tell a heading from decorative text. Separating structure (HTML) from presentation (CSS) fixes all three: one shared CSS file can restyle an entire site at once, assistive technology can navigate by real structural meaning, and markup stays meaningful on its own even before any styling loads.
+
+## From HTML to XHTML to HTML5
+
+HTML itself went through a meaningful shift in philosophy that the syllabus specifically calls out. **HTML 4.01** (late 1990s) was written against SGML, a flexible markup meta-language that tolerated a lot of sloppiness — unclosed tags, unquoted attributes, inconsistent casing — because browsers were expected to guess and recover.
+
+**XHTML 1.0** (2000) reformulated HTML as an application of **XML** instead, importing XML's much stricter well-formedness rules directly into web markup: every tag must be lowercase, every element must be explicitly closed (including empty elements like `<br />`), every attribute value must be quoted, and elements must nest properly with no overlap. This strictness mattered a great deal in the era this syllabus draws from: XML tooling (parsers, validators, the same technologies covered in the XML chapter of this subject) could then process web pages directly and reliably, because a well-formed XHTML document is, by construction, well-formed XML. The trade-off was unforgiving: under strict XML parsing rules, a single unclosed tag or stray unescaped `&` could make an entire page fail to render at all, rather than degrading gracefully.
+
+**HTML5** (a W3C Recommendation from 2014, developed through the 2000s) walked that strictness back for authoring, while keeping *browsers'* behavior fully standardized. Authors are no longer required to write XML-strict markup — HTML5 defines a precise, deterministic parsing and error-recovery algorithm that every conforming browser must implement identically, so even slightly malformed markup renders the same way everywhere, without the page dying on one small mistake. HTML5 also added native semantic and multimedia elements (`<header>`, `<nav>`, `<article>`, `<video>`, `<canvas>`) that XHTML lacked, directly addressing gaps developers had been papering over with generic `<div>` soup.
+
+| Version | Syntax strictness | Key idea |
+|---|---|---|
+| HTML 4.01 | Loose (SGML-based) | Browsers guess/recover from malformed markup |
+| XHTML 1.0 | Strict (XML-based) | Markup is valid XML; one error can break the whole page |
+| HTML5 | Forgiving but precisely specified | Errors are recovered from identically in every browser; adds native semantic elements |
+
+## A real HTML5 document
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web Application Engineering — Sample Page</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Web Application Engineering</h1>
+    <nav>
+      <ul>
+        <li><a href="#syllabus">Syllabus</a></li>
+        <li><a href="#chapters">Chapters</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h2>HTML, CSS, and Web Standards</h2>
+      <p>This chapter covers document structure, styling, and the standards that keep both consistent across browsers.</p>
+    </article>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 MCSE Study Hub</p>
+  </footer>
+</body>
+</html>
+```
+
+Notice the `<!DOCTYPE html>` — HTML5's deliberately minimal doctype, just enough to tell the browser to render in standards mode rather than a legacy quirks mode. The body is built from **semantic elements** — `<header>`, `<nav>`, `<main>`, `<article>`, `<footer>` — instead of generic `<div>`s with class names implying the same meaning. Semantic markup matters for two concrete, practical reasons:
+
+- **Accessibility** — screen readers expose these elements as navigable landmarks, letting a visually impaired user jump directly to "main content" or "navigation" instead of reading the whole page linearly.
+- **SEO (search engine optimization)** — search engine crawlers weight content inside `<article>`/`<h1>`/`<h2>` more meaningfully than identical text inside an unlabeled `<div>`, because the tag itself asserts what the content *is*.
+
+## The CSS box model
+
+<Definition term="Box Model">The CSS box model is the rectangular layout model every HTML element is rendered with: a content area, surrounded by padding (space inside the border), a border, and margin (space outside the border, between this box and its neighbors). An element's total on-screen size is the sum of all four layers.</Definition>
+
+<Figure caption="The CSS box model: content sits innermost, surrounded outward by padding, border, and margin. Total rendered width/height is the sum of every layer.">
+<svg viewBox="0 0 600 400" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the CSS box model showing nested rectangles for margin, border, padding, and content, labeled from outside in">
+  <rect x="20" y="20" width="560" height="360" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6,4" />
+  <text x="30" y="45" fontSize="13" fontWeight="700" fill="currentColor">margin</text>
+
+  <rect x="70" y="70" width="460" height="260" fill="#94a3b8" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="80" y="95" fontSize="13" fontWeight="700" fill="#ffffff">border</text>
+
+  <rect x="100" y="100" width="400" height="200" fill="#facc15" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="110" y="122" fontSize="13" fontWeight="700" fill="#1f2937">padding</text>
+
+  <rect x="150" y="140" width="300" height="120" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="300" y="195" textAnchor="middle" fontSize="14" fontWeight="700" fill="#ffffff">content</text>
+  <text x="300" y="215" textAnchor="middle" fontSize="12" fill="#ffffff">width x height</text>
+</svg>
+</Figure>
+
+By default (`box-sizing: content-box`), the `width`/`height` you set in CSS apply only to the **content** box — padding and border are added on top, so a `width: 300px` element with `20px` padding and a `2px` border actually occupies `300 + 20 + 20 + 2 + 2 = 344px` of horizontal space. This surprises most learners at least once, which is why real-world stylesheets frequently set `box-sizing: border-box` globally, redefining `width`/`height` to include padding and border, so the declared size *is* the final rendered size.
+
+## CSS selectors, specificity, and the cascade
+
+CSS rules target elements using **selectors**, and when multiple rules target the same element with conflicting declarations, the browser must decide which one wins. That decision follows a precise, calculable ranking called **specificity**.
+
+<Definition term="Specificity">Specificity is the algorithm browsers use to decide which CSS rule wins when multiple rules target the same element with conflicting property values. It is calculated as a tuple counting ID selectors, then class/attribute/pseudo-class selectors, then element/pseudo-element selectors — higher in an earlier category always outranks any number in a later one.</Definition>
+
+Basic selector types, from lowest to highest specificity weight:
+
+| Selector type | Example | Specificity weight |
+|---|---|---|
+| Element (type) | `p`, `nav`, `li` | 0, 0, 1 |
+| Class, attribute, pseudo-class | `.intro`, `[type="text"]`, `:hover` | 0, 1, 0 |
+| ID | `#sidebar` | 1, 0, 0 |
+| Inline style | `style="..."` on the element itself | outranks all of the above |
+| `!important` | any declaration marked `!important` | overrides everything, including inline styles |
+
+**Worked example.** Compare two competing rules for the same link:
+
+```css
+.widget a {
+  color: blue;
+}
+
+#sidebar .widget ul li.active a {
+  color: red;
+}
+```
+
+Count each selector's (IDs, classes, elements):
+
+- `.widget a` → 0 IDs, 1 class (`.widget`), 1 element (`a`) → specificity `(0, 1, 1)`
+- `#sidebar .widget ul li.active a` → 1 ID (`#sidebar`), 2 classes (`.widget`, `.active`), 3 elements (`ul`, `li`, `a`) → specificity `(1, 2, 3)`
+
+Comparing tuple by tuple from the left, `(1, 2, 3)` beats `(0, 1, 1)` because it has more IDs (1 vs 0) — the comparison stops there; the class and element counts never even need to be checked once the ID count differs. The link renders **red**, regardless of which rule appears later in the stylesheet — specificity is checked before source order.
+
+When two rules have genuinely equal specificity, the **cascade** falls back to **source order**: the rule appearing later in the stylesheet (or the later `<link>`/`<style>` block) wins. Beyond conflict resolution, the cascade also considers *origin* — browser default styles, author styles, and user styles are layered, with author styles normally winning over browser defaults.
+
+**Inheritance** is a separate, simpler mechanism: some CSS properties (`color`, `font-family`, `font-size`, `line-height`) automatically pass from a parent element down to its children unless a more specific rule overrides them, while most layout-related properties (`margin`, `padding`, `border`, `width`) do **not** inherit by default — a `<div>` does not automatically take its parent's border just because it takes its parent's text color.
+
+## A responsive layout with Flexbox
+
+```css
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sidebar {
+  flex: 1 1 200px;   /* grow 1, shrink 1, base width 200px */
+}
+
+.content {
+  flex: 3 1 600px;   /* grow 3, shrink 1, base width 600px */
+}
+
+@media (max-width: 600px) {
+  .sidebar,
+  .content {
+    flex-basis: 100%; /* stack full-width on narrow screens */
+  }
+}
+```
+
+`display: flex` turns `.page` into a flex container, laying its direct children out in a row by default. Each child's `flex` shorthand sets three things at once: how eagerly it **grows** to fill extra space, how eagerly it **shrinks** under pressure, and its starting (**basis**) size before growing/shrinking. Here `.content` grows three times as fast as `.sidebar` once there is spare horizontal room, so a wide viewport gives the sidebar a narrow column and the content most of the width. The `@media (max-width: 600px)` query then overrides `flex-basis` to `100%` on narrow screens, so `flex-wrap: wrap` drops each box onto its own full-width row — a working, minimal responsive two-column-to-stacked layout without a single fixed pixel width anywhere in the final rendered size.
+
+## The W3C and what "standard" means in practice
+
+<Definition term="W3C">The World Wide Web Consortium (W3C) is the international standards body, founded by Tim Berners-Lee in 1994, that develops and publishes the open specifications — HTML, CSS, XML, and many others — that define how the web works, through a public process involving browser vendors, industry members, and independent experts.</Definition>
+
+A W3C "standard" (formally a **Recommendation**, the final stage after Working Draft and Candidate Recommendation review) is not a law anyone is forced to obey — no one can be arrested for writing invalid HTML. What makes it matter is **interoperability**: a specification precisely describes exactly how conforming software must behave, so that a page written against the spec renders consistently whether opened in Chrome, Firefox, Safari, or Edge. Before this era of standardization matured, "browser wars" of the 1990s saw vendors ship incompeting proprietary extensions, and developers routinely had to write "best viewed in Netscape" or maintain separate code paths per browser — an expensive, fragile way to build anything.
+
+Following W3C standards in real engineering work buys three concrete things: **cross-browser consistency** (write once, render correctly everywhere, rather than testing and patching per browser), **longevity** (standards-compliant code keeps working as browsers update, since vendors commit to backward-compatible standards support), and **accessibility and tooling compatibility** (screen readers, validators, and search engines are themselves built against the same specifications, so compliant markup is understood correctly by the whole surrounding ecosystem, not just by browsers).
+
+## Real-life example
+
+A small Bangladeshi retail business rebuilds its product-catalog site after customers complain it is unusable on mobile phones, where most of their actual traffic comes from. The original page used table-based layout with inline `<font>` styling from years earlier — every screen size needed the tables restructured by hand, and a screen-reader test for an accessibility audit showed the page was unnavigable for blind users, since a data table doesn't tell assistive software "this is the site navigation" versus "this is the actual product list." The rebuild replaces the tables with semantic HTML5 (`<header>`, `<nav>`, `<main>`, `<article>` per product), moves all presentation into a single external stylesheet, and lays the page out with Flexbox exactly as shown above — a sidebar of filters next to a product grid on desktop, stacking to one column under the `max-width: 600px` media query on phones. A specificity bug surfaces during the rebuild too: a `.product-card` class rule setting a green "in stock" label was silently losing to an old `#catalog .label` ID-based rule from the previous stylesheet; recalculating specificity by the same tuple method used above explains exactly why, and the fix is raising the new rule's specificity rather than reaching for `!important`.
+
+## Key points
+
+<KeyPoints>
+- HTML defines structure and meaning; CSS defines presentation — kept separate so either can change independently and content stays meaningful without styling.
+- HTML evolved HTML 4.01 (loose, SGML) → XHTML 1.0 (strict, XML-based, one error breaks the page) → HTML5 (forgiving but precisely specified parsing, plus native semantic elements).
+- Semantic elements (`header`, `nav`, `main`, `article`, `footer`) improve accessibility (screen-reader landmarks) and SEO (crawlers weight meaningful tags).
+- Box model, outside-in: content → padding → border → margin; default `content-box` sizing adds padding/border on top of the declared width.
+- Specificity is calculated as (IDs, classes/attributes/pseudo-classes, elements), compared left to right; inline styles and `!important` outrank all selectors.
+- When specificity ties, the cascade falls back to source order (later rule wins); inheritance passes some properties (color, font) to children automatically, but not layout properties.
+- Flexbox's `flex: grow shrink basis` plus `flex-wrap` and media queries build responsive layouts without fixed pixel widths.
+- The W3C publishes open Recommendations that define interoperable behavior; "standard" in practice means "renders the same way in every conforming browser," which is what makes standards-compliant code maintainable long-term.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Saying XHTML is "just HTML with a different doctype" — the real difference is enforced XML well-formedness, where a single unclosed tag can break the entire page.
+- Claiming HTML5 abandoned standards/strictness entirely — it precisely specifies error recovery so browsers behave identically even on imperfect markup; it did not become "anything goes."
+- Reaching for a `<div>` with a class named `"nav"` instead of the actual `<nav>` element — visually identical, but loses the accessibility/SEO benefit of real semantic markup.
+- Forgetting that default box-sizing adds padding and border on top of a declared width — leading to "my 300px box is somehow wider than 300px" bugs.
+- Computing specificity by counting *total* selectors instead of comparing the ID/class/element tuple left to right — one extra ID always beats any number of extra classes or elements.
+- Reaching for `!important` to win a specificity fight instead of understanding why the losing rule lost — `!important` is a last resort that makes future overrides harder, not a first fix.
+- Assuming inheritance applies to every CSS property — layout properties like margin, padding, and border do not inherit by default, only certain text-related properties do.
+- Treating W3C "standard" as legally binding rather than as a definition of interoperable behavior that browser vendors choose to implement consistently.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- HTML = structure, CSS = presentation, kept separate deliberately.
+- HTML 4.01 (loose) → XHTML 1.0 (strict, XML-based) → HTML5 (forgiving parsing, precisely specified, native semantic elements).
+- Semantic elements aid accessibility (screen-reader landmarks) and SEO.
+- Box model outside-in: margin, border, padding, content; default sizing adds padding+border on top of declared width.
+- Specificity tuple: (IDs, classes/attrs/pseudo-classes, elements), compared left to right; inline > any selector; `!important` overrides all.
+- Cascade tie-break: source order. Inheritance: some text properties inherit; layout properties generally do not.
+- Flexbox: `display: flex` + `flex: grow shrink basis` + `flex-wrap` + media queries = responsive layout.
+- W3C = standards body; "standard" means interoperable behavior across all conforming browsers.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter answers the "HTML/XHTML, CSS, W3C Standard" clause of the syllabus outline in full. Expect a definition-and-example question covering at least two of: HTML vs XHTML vs HTML5 differences, the box model diagram, a specificity calculation, or the purpose of the W3C. Practice writing a short semantic HTML5 skeleton from memory and calculating specificity for an unfamiliar selector by hand — both are common exact question shapes. No official past paper for subject 610209 is available locally yet, so the question below is practice guidance on the expected pattern, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU web-engineering papers">
+Explain the difference between HTML, XHTML, and HTML5. Describe the CSS box model with a diagram, and calculate the specificity of the selector `#nav ul li.active a:hover`.
+
+**Answer sketch:** HTML 4.01 was loosely SGML-based and forgiving of malformed markup; XHTML 1.0 reformulated HTML as strict XML, where one unclosed tag or unquoted attribute could break the whole page; HTML5 relaxed authoring strictness while precisely specifying browser parsing/error-recovery behavior and adding native semantic elements. Box model: content, padding, border, margin, outside-in, with default sizing adding padding and border on top of the declared width. Specificity of `#nav ul li.active a:hover`: 1 ID (`#nav`), 2 classes/pseudo-classes (`.active`, `:hover`), 3 elements (`ul`, `li`, `a`) → `(1, 2, 3)`.
+</QuestionCard>

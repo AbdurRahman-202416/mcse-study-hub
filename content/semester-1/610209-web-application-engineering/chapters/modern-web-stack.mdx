@@ -1,0 +1,253 @@
+---
+title: "Modern Web Development: JavaScript, TypeScript, React, and Node.js"
+slug: modern-web-stack
+order: 5
+description: The coding standards a working web engineer needs today — JavaScript and TypeScript, component-based UI with React, and server-side JavaScript with Node.js — modernizing the syllabus's Server Side Programming clause.
+objectives:
+  - Explain JavaScript's role as the language of the web, client-side and now full-stack
+  - Compare a plain JavaScript function with its TypeScript equivalent and explain what static typing catches
+  - Explain the core idea of component-based UI and build a minimal React component using useState
+  - Explain Node.js's event loop and non-blocking I/O, and build a minimal HTTP server with the built-in http module
+  - Design a small REST API endpoint that returns JSON with the correct HTTP status code
+  - State the mobile-first and flexible-layout principles behind responsive UI design
+prerequisites:
+  - Server-Side Programming and Databases
+  - Web Fundamentals and HTTP
+  - HTML/CSS and Web Standards
+tags: [javascript, typescript, react, nodejs, event-loop, rest-api, useState, http-module, responsive-design]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard modern web-development references following the NU syllabus outline (Server Side Programming clause)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+The official syllabus's "Server Side Programming" clause was written with PHP, JSP/Servlets, and JDBC in mind, and a later chapter covers exactly that classic stack. This chapter modernizes that same clause: the coding standards a working web engineer is actually expected to know today are JavaScript and TypeScript, component-based UI frameworks like React, and JavaScript running server-side on Node.js. Every idea here is backed by a real, runnable code example — more than any other chapter in this subject — because these are hands-on skills the exam may test conceptually, but the industry tests by asking you to write working code.
+
+## In simple terms
+
+JavaScript started life as the only language a browser could run, used to make static pages react to clicks and typing. Over time it grew a server-side runtime (Node.js), which meant the *same* language could now write both the front end a user sees and the back end that serves it data — no more switching languages mid-stack. TypeScript is JavaScript with a safety net added: you tell it what *kind* of value each variable and function parameter is supposed to be, and it catches you the moment you break that promise, before the code ever runs. React changes how a user interface is built: instead of manually finding an HTML element and editing it every time something changes, you describe the UI as a function of the current state — "when the count is 5, show the number 5" — and React keeps the screen in sync with that state automatically. Node.js takes JavaScript's habit of never blocking on slow operations (a habit it picked up from handling browser events) and applies it to a server, letting one process juggle thousands of pending network requests without needing a separate thread for each one.
+
+<Bn>জাভাস্ক্রিপ্ট প্রথমে শুধু ব্রাউজারে চলত, এখন Node.js দিয়ে সার্ভারেও চলে — একই ভাষায় সামনের আর পেছনের দুই অংশই লেখা যায়। TypeScript হলো জাভাস্ক্রিপ্টের উপর একটি টাইপ-চেকিং স্তর, যা কোড চলার আগেই ভুল ধরিয়ে দেয়। React-এ UI কে "state-এর ফাংশন" হিসেবে বর্ণনা করা হয় — state বদলালে UI নিজে থেকেই আপডেট হয়ে যায়।</Bn>
+
+## JavaScript — the language of the web
+
+<Definition term="JavaScript">JavaScript is a dynamically typed scripting language, originally created to run inside web browsers and manipulate the page a user is viewing, that today also runs outside the browser — most notably on servers via Node.js — making it usable across an entire web application's stack.</Definition>
+
+JavaScript's original and still most visible job is **DOM manipulation**: reading and changing the HTML elements the browser has rendered, in response to events like clicks or typing. The following runs directly in any browser and needs no build step or framework.
+
+```html filename="counter.html"
+<!DOCTYPE html>
+<html>
+<head><title>Click Counter</title></head>
+<body>
+  <p id="output">Clicks: 0</p>
+  <button id="clickButton">Click me</button>
+
+  <script>
+    let clickCount = 0;
+    const output = document.getElementById('output');
+    const button = document.getElementById('clickButton');
+
+    button.addEventListener('click', function () {
+      clickCount = clickCount + 1;
+      output.textContent = 'Clicks: ' + clickCount;
+    });
+  </script>
+</body>
+</html>
+```
+
+`document.getElementById('output')` fetches a reference to the `<p>` element; `addEventListener('click', ...)` registers a function to run every time the button is clicked; and `output.textContent = ...` is the actual DOM mutation — it rewrites the visible text without reloading the page. This exact pattern — select an element, listen for an event, mutate the DOM — is the foundation every JavaScript UI technique, including React, ultimately builds on or replaces.
+
+## TypeScript — JavaScript with static types
+
+<Definition term="TypeScript">TypeScript is a superset of JavaScript that adds optional static type annotations, checked by a compiler before the code runs, then compiled (transpiled) down to plain JavaScript for execution.</Definition>
+
+JavaScript is **dynamically typed** — a variable can hold a number today and a string tomorrow, and the language will not stop you. This flexibility is also a common source of bugs that only appear when the broken code path actually runs, sometimes in production. TypeScript adds a compiler that checks types **before** the code ever runs, catching an entire class of mistakes at write-time instead of run-time — which is also what powers accurate autocomplete and inline documentation in code editors.
+
+```js filename="total-plain.js"
+// Plain JavaScript
+function calculateTotal(price, quantity) {
+  return price * quantity;
+}
+
+// This compiles and runs without any warning...
+const total = calculateTotal(10, "3");
+console.log(total); // "3033" (?!) — string concatenation happened, not multiplication
+```
+
+```ts filename="total-typed.ts"
+// TypeScript
+function calculateTotal(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+const total = calculateTotal(10, "3");
+// Compile error:
+// Argument of type 'string' is not assignable to parameter of type 'number'.
+```
+
+In the plain JavaScript version, calling `calculateTotal(10, "3")` silently multiplies `10 * "3"`, and because `*` on a numeric string still coerces to a number, the specific example above actually returns `30` — but pass a non-numeric string like `"3 units"` and JavaScript happily returns `NaN` with no error at all, and worse, string arguments passed to `+`-based functions silently concatenate instead of adding. Either way, nothing stops the wrong-typed call from compiling and shipping. The TypeScript version annotates `price: number, quantity: number): number`, so the exact same mistaken call is rejected **at compile time**, before the code ever reaches a user — this is the concrete bug class TypeScript exists to catch, and the reason most professional JavaScript teams now write TypeScript by default.
+
+<Bn>TypeScript-এ ফাংশনের প্যারামিটারে টাইপ লিখে দিলে, ভুল টাইপের ভ্যালু দিয়ে কল করলে কোড রান হওয়ার আগেই কম্পাইলার এরর দেখায় — জাভাস্ক্রিপ্টে এই ভুল রান-টাইমে চুপচাপ ভুল ফলাফল দিয়ে দেয়।</Bn>
+
+| | Plain JavaScript | TypeScript |
+|---|---|---|
+| Type checking | None — types are only known at runtime | Enforced at compile time, before running |
+| Wrong-type argument | Runs anyway, may fail silently or produce `NaN` | Fails to compile, with a clear error message |
+| Editor autocomplete | Limited, inferred loosely | Precise, based on declared types |
+| Runtime behaviour | Runs directly | Compiles (transpiles) down to plain JavaScript first |
+
+## Component-based UI with React
+
+<Definition term="React Component">A React component is a JavaScript function that takes input data (props) and internal state, and returns a description of the UI to render; React re-runs the function and updates the screen automatically whenever the state or props it depends on change.</Definition>
+
+Before component-based frameworks, building an interactive page meant writing manual DOM manipulation code like the click-counter example above — selecting elements, registering listeners, and mutating text by hand every time something changed. React's central idea is different: **describe the UI as a function of state**, and let the framework figure out how to update the actual DOM when that state changes. Components compose into a tree — a page is built from small, reusable components nested inside larger ones, mirroring the way HTML elements nest inside each other.
+
+```jsx filename="Counter.jsx"
+import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>Clicks: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Click me</button>
+    </div>
+  );
+}
+
+export default Counter;
+```
+
+`useState(0)` declares one piece of state — `count`, starting at `0` — and returns the current value plus a setter function, `setCount`. Calling `setCount(count + 1)` inside the button's `onClick` handler does not directly touch the DOM the way `output.textContent = ...` did earlier; instead, it tells React the state changed, and React re-runs the `Counter` function and updates only the parts of the real DOM that actually need to change. This is the same click-counter behaviour as the plain-JavaScript example above, but the developer never manually selects an element or writes an update instruction — they only describe what the UI should look like *given* the current `count`, and React keeps that promise as `count` changes.
+
+A page is typically composed of many such components nested together — a `Counter` might sit inside a `Sidebar`, which sits inside an `App`, exactly the way `<div>` elements nest inside each other in plain HTML — which is what "components composing into a tree" means in practice.
+
+## Node.js — JavaScript on the server
+
+<Definition term="Node.js">Node.js is a JavaScript runtime built on Google Chrome's V8 engine that executes JavaScript outside the browser, most commonly to build servers, using a single-threaded event loop and non-blocking I/O to handle many concurrent connections efficiently.</Definition>
+
+<Definition term="Event Loop">The event loop is the mechanism Node.js (and browsers) use to handle asynchronous work on a single thread: instead of blocking and waiting for a slow operation (like a database query or file read) to finish, the runtime registers a callback for it, moves on to other pending work, and runs the callback later when that operation completes and its result is ready.</Definition>
+
+A traditional server model often assigns one thread per request, so a thread that is waiting on a slow disk read or database call sits idle, doing nothing, while still consuming memory. Node.js instead runs JavaScript on a single main thread, and whenever it hits an operation that would normally block (reading a file, querying a database, waiting on the network), it hands that operation off and immediately moves on to process other pending requests. When the slow operation finishes, its callback is queued and the event loop picks it up in turn. This is why Node.js handles large numbers of simultaneous, I/O-heavy connections well without needing a thread per connection — it is not doing more work in parallel, it is simply never sitting idle waiting.
+
+<Bn>Node.js একটিমাত্র থ্রেড দিয়ে চলে, কিন্তু ধীর কাজ (যেমন ডাটাবেজ কোয়েরি) শেষ হওয়ার জন্য বসে না থেকে অন্য অনুরোধ প্রক্রিয়া করতে চলে যায় — কাজ শেষ হলে event loop সেই কলব্যাক পরে চালায়। এভাবেই একটি থ্রেড হাজার হাজার সংযোগ সামলাতে পারে।</Bn>
+
+Here is a complete, working HTTP server using only Node's built-in `http` module — no framework, no external dependencies:
+
+```js filename="server.js"
+const http = require('http');
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Welcome to the server!');
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Not Found');
+  }
+});
+
+server.listen(3000, () => {
+  console.log('Server running at http://localhost:3000/');
+});
+```
+
+`http.createServer` takes a callback that runs once per incoming request, receiving a request object (`req`) and a response object (`res`) — directly mirroring the request/response cycle from [Web Fundamentals and HTTP](/subject/610209/web-fundamentals-and-http/). `req.url` and `req.method` let the code branch on which path and verb was requested; `res.writeHead(200, ...)` sets the status code and headers; `res.end(...)` sends the body and closes the response. Running this file with `node server.js` starts a real, working web server on port 3000.
+
+Writing every route's URL matching, method checking, and body parsing by hand, as the example above does with a single `if`, becomes unmanageable once an application has dozens of routes. Frameworks built on top of Node's `http` module — most notably Express — add: declarative routing (`app.get('/users/:id', handler)` instead of manually parsing `req.url`), middleware chains (reusable functions for logging, authentication, or parsing a JSON request body before the route handler runs), and structured error handling. The framework does not replace the event loop or the underlying `http` module — it is a layer of convenience on top of exactly the same request/response mechanics shown above.
+
+## A minimal REST API endpoint
+
+<Definition term="REST API">A REST API is a web API that exposes resources (such as users or orders) at predictable URLs, uses standard HTTP methods (GET, POST, PUT, DELETE) to act on them, and communicates using standard HTTP status codes and a data format such as JSON.</Definition>
+
+Extending the raw `http` server to return JSON instead of plain text — and reusing the status codes covered in the HTTP chapter — looks like this:
+
+```js filename="api-server.js"
+const http = require('http');
+
+const users = [
+  { id: 1, name: 'Rahim Uddin' },
+  { id: 2, name: 'Karima Begum' },
+];
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/api/users' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(users));
+    return;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ error: 'Not Found' }));
+});
+
+server.listen(3000);
+```
+
+A `GET /api/users` request returns HTTP status `200 OK` with a JSON array body; any other path returns `404 Not Found` with a JSON error body — the same status codes covered in the HTTP chapter, now chosen deliberately by server-side code to describe the outcome of each request rather than just describing a file lookup. A real REST API would add more resources and methods (`POST /api/users` to create one, returning `201 Created`; `GET /api/users/5` to fetch one specific user, returning `404` if that id does not exist), but the pattern — URL identifies the resource, HTTP method identifies the action, status code and JSON body describe the outcome — does not change.
+
+## Responsive UI principles
+
+Modern layouts must work on a small phone screen and a large desktop monitor from the same HTML and CSS, which is the bridge back to the layout techniques covered in the CSS chapter. Two principles dominate current practice:
+
+- **Mobile-first design** — write the base CSS for the smallest screen first, then use media queries to progressively add layout complexity for larger screens, rather than designing for desktop and cramming it onto mobile as an afterthought.
+- **Flexible layouts** — use relative units (`%`, `rem`, `fr` in CSS Grid, flex-grow in Flexbox) instead of fixed pixel widths, so components resize smoothly across screen sizes instead of breaking at specific widths.
+
+A React component's markup is no different from any other HTML in this respect — the same mobile-first, flexible-layout CSS rules covered in the CSS chapter apply directly to JSX output, since React ultimately renders ordinary HTML elements to the DOM.
+
+## Real-life example
+
+A ride-sharing startup's booking page is built as a set of React components (`MapView`, `FareEstimate`, `ConfirmButton`) composed inside a top-level `BookingPage` component; clicking "Confirm" updates state with `setState`-style calls, which React uses to instantly re-render the fare summary without a full page reload. Behind it, a Node.js server exposes `POST /api/bookings`, which validates the incoming JSON body, writes a new row to a `Bookings` table (using the same Data Access Model covered in the previous chapter), and responds with `201 Created` and the new booking's JSON representation. The whole stack — client UI and server API — is written in one language family, JavaScript/TypeScript, which is exactly the modern, full-stack picture this chapter is meant to convey.
+
+## Key points
+
+<KeyPoints>
+- JavaScript originally ran only in the browser for DOM manipulation; Node.js lets the same language run server-side, enabling a full-stack JavaScript/TypeScript codebase.
+- TypeScript adds static type checking on top of JavaScript, catching type-mismatch bugs at compile time instead of at runtime, at the cost of a compile/transpile step.
+- A React component is a function of state and props that returns UI; calling a state setter (`useState`) triggers React to re-render automatically, replacing manual DOM manipulation.
+- Node.js uses a single-threaded event loop with non-blocking I/O, handling many concurrent connections by never blocking on slow operations rather than by running more threads in parallel.
+- Node's built-in `http` module can serve real requests with no framework; Express-style frameworks add declarative routing, middleware, and structured error handling on top of the same mechanics.
+- A REST API exposes resources at predictable URLs, uses HTTP methods to act on them, and returns the correct HTTP status code plus a JSON body — directly reusing the status codes from the HTTP chapter.
+- Responsive UI follows mobile-first design (smallest screen first, then media queries) and flexible, relative-unit layouts rather than fixed pixel widths.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Assuming JavaScript and TypeScript are unrelated languages — TypeScript is a superset of JavaScript; every valid JavaScript file is close to being valid TypeScript, and TypeScript always compiles down to plain JavaScript to actually run.
+- Believing TypeScript's type checks happen at runtime — they happen at compile time; once compiled to JavaScript, the type annotations are gone and provide no runtime protection.
+- Mutating state directly in React (e.g. `count = count + 1`) instead of calling the setter (`setCount(count + 1)`) — React only knows to re-render when the setter function is called.
+- Thinking Node.js is multi-threaded because it "handles many requests at once" — it uses one main thread and an event loop; concurrency comes from never blocking, not from parallel threads.
+- Confusing Express (or another framework) with Node.js itself — Express is a library built on top of Node's `http` module, not a replacement for it.
+- Forgetting to set the correct `Content-Type` header (e.g. `application/json`) when returning JSON from a raw Node server — clients may fail to parse the response correctly without it.
+- Returning `200 OK` for every response regardless of outcome — a REST API should return the status code that actually matches what happened (`201` for creation, `404` for not found, `400`/`422` for invalid input, etc.), reusing the codes covered in the HTTP chapter.
+- Designing CSS for desktop first and only adding mobile support afterward — mobile-first means writing the small-screen layout as the default and layering on complexity for larger screens.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- JavaScript: originally browser-only, now full-stack via Node.js. DOM manipulation = select element, listen for event, mutate it.
+- TypeScript: JavaScript + static types, checked at compile time, transpiled to JavaScript to run. Catches type-mismatch bugs before runtime.
+- React: UI as a function of state; components are functions returning UI, composed into a tree; `useState` triggers automatic re-render on change.
+- Node.js: single-threaded event loop, non-blocking I/O — handles concurrency by not blocking on slow operations, not by using more threads.
+- Node's `http` module can serve real requests unassisted; frameworks like Express add routing, middleware, and error handling on top.
+- REST API: resources at predictable URLs, HTTP methods for actions, correct HTTP status code + JSON body for the outcome.
+- Responsive UI: mobile-first (smallest screen as the default), flexible/relative units instead of fixed pixel widths.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+No local past papers or suggestion sheets exist for this subject yet, so this chapter is compiled from standard modern web-development references against the official syllabus's "Server Side Programming" clause, not transcribed exam questions. Because this material updates an older syllabus clause with current industry practice, expect exam questions to be conceptual ("explain the event loop," "what problem does TypeScript solve," "what is a React component") rather than asking you to reproduce a specific framework's exact API — focus revision on being able to explain *why* each technology exists, and be ready to trace through a short code snippet (like the ones in this chapter) line by line.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU modern-web-development papers">
+A developer writes the following plain JavaScript function: `function addTax(price, rate) { return price + rate; }`, intending `rate` to always be a decimal like `0.05`. Someone calls `addTax(100, "0.05")` by mistake, passing a string. (a) What does plain JavaScript do with this call, and why is it dangerous? (b) Rewrite the function in TypeScript so this mistake is caught before the code runs, and explain what error TypeScript would report.
+
+**Answer sketch:** (a) JavaScript coerces `100 + "0.05"` into string concatenation, silently returning `"1000.05"` instead of the intended numeric result `100.05` — no error is raised, so the bug can reach production undetected. (b) `function addTax(price: number, rate: number): number { return price + rate; }` — calling `addTax(100, "0.05")` now fails to compile with an error such as "Argument of type 'string' is not assignable to parameter of type 'number'," catching the mistake before the code ever runs.
+</QuestionCard>

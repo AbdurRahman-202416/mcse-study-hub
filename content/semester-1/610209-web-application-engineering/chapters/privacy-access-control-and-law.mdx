@@ -1,0 +1,148 @@
+---
+title: Privacy, Access Control, and Web Law
+slug: privacy-access-control-and-law
+order: 9
+description: Why privacy is a separate concern from security, the legacy P3P standard, access control models (authentication vs authorization, RBAC, session vs token-based auth), and a conceptual, non-legal overview of data-protection law.
+objectives:
+  - Explain why privacy and security are distinct concerns even though both deal with protecting data
+  - Describe what problem P3P aimed to solve and why it is now a largely historical, syllabus-only topic
+  - Outline conceptual policies and procedures for handling user data (minimization, retention, breach notification)
+  - Differentiate authentication from authorization and explain role-based access control (RBAC) with an example
+  - Compare session-based and token-based (JWT) authorization at a conceptual level
+  - Describe, in general terms, why jurisdictions regulate personal data online
+prerequisites:
+  - Web Application Security (network-level and application-level security)
+tags: [privacy, p3p, access-control, authentication, authorization, rbac, role-based-access-control, jwt, session, data-protection, web-law]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-privacy and access-control references following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+Security, covered in the previous chapter, stops the wrong people from getting in. This chapter is about a quieter, easier-to-forget question: even for the *right* people — a logged-in, fully authorized user, or the site owner itself — what should be collected, who should see it, and what does the law expect an engineer to know about that? Privacy, access control, and web law are grouped together on the syllabus because they share a theme: none of them are solved by encryption or clever code alone, they are solved by deliberate design decisions about who gets to know what.
+
+## In simple terms
+
+Security asks "can this person get in at all?" Privacy asks a completely different question: "even for someone who *is* allowed in, what are we collecting about them, and who else gets to see it?" A hospital's door lock is security — it stops strangers from walking in. Privacy is the rule that says a nurse who is fully authorized to be inside the building still should not read a patient's file unless she is actually treating that patient. Access control sits in between the two: it is the mechanism (usernames, roles, permissions) that makes both security and privacy enforceable in software rather than just written down as a policy. <Bn>সিকিউরিটি ঠেকায় অননুমোদিত প্রবেশ; প্রাইভেসি নিয়ন্ত্রণ করে অনুমোদিত ব্যক্তিও কতটুকু তথ্য দেখতে বা ব্যবহার করতে পারবে। অ্যাক্সেস কন্ট্রোল হলো সেই নিয়মগুলো বাস্তবায়নের কৌশল — কে লগইন করতে পারবে (authentication) আর লগইন করার পর কী করতে পারবে (authorization)।</Bn>
+
+## Why privacy is a distinct concern from security
+
+It is possible to build a system that is fully secure and still deeply invasive of privacy. A social media platform can use TLS on every connection, hash every password with a strong algorithm, and be immune to SQL injection and XSS (everything covered in the previous chapter) — and still track every click, sell location data to advertisers, or retain messages indefinitely after a user asks for their account to be deleted. None of that is a security failure in the technical sense; every one of those actions was performed by an "authorized" party (the platform itself) using its own legitimate access. That is exactly the gap privacy closes: security protects data from unauthorized access, while privacy governs what happens to data even in the hands of those who *were* authorized to have it — how much is collected, how long it is kept, who it is shared with, and whether the person it describes ever agreed to any of that.
+
+<Definition term="Privacy">Privacy, in a web application context, is the set of principles and controls governing what personal data is collected, how long it is retained, who it is shared with, and what the person the data describes is told or asked about all of this — distinct from security, which governs whether unauthorized parties can access the data at all.</Definition>
+
+## P3P — Platform for Privacy Preferences
+
+<Definition term="P3P">P3P (Platform for Privacy Preferences Project) was a W3C standard that let websites publish their privacy practices in a machine-readable XML format, so that a compliant browser could automatically compare a site's stated practices against a user's own privacy preferences and warn or block accordingly, without the user having to read a legal document.</Definition>
+
+The problem P3P tried to solve was real and still exists today: privacy policies are long, written in dense legal language, and almost nobody reads them before clicking "accept." P3P's idea was to move that comparison out of the human's hands and into the browser's: a site would publish a compact P3P policy describing what data it collects and why (e.g. "we collect email addresses for account identification, and do not share them with third parties"), and a P3P-aware browser could compare that against preferences the user had set once (e.g. "warn me about any site that shares data with third parties") and act automatically — allow, warn, or silently reject cookies from that site.
+
+It is worth being honest about where this topic sits today: P3P is now a **legacy, syllabus-only topic**, not something a working web engineer is likely to configure in practice. Adoption was always low — few sites bothered to publish a P3P policy, and only one major browser (early Internet Explorer) implemented meaningful enforcement — and by the time the W3C's P3P working group was formally closed, the industry had moved to a very different model: explicit, regulation-driven consent banners ("This site uses cookies — Accept / Manage preferences") mandated by laws like the EU's ePrivacy rules and GDPR, rather than a machine-to-machine negotiation the user never sees. Modern privacy compliance is driven by law and by consent-management platforms bolted onto individual sites, not by a shared machine-readable standard the way P3P envisioned. It remains on the NU syllabus because it illustrates a real and recurring idea — *automating* privacy-preference matching instead of relying on humans to read policies — even though the specific standard did not survive.
+
+<Bn>P3P একটি পুরনো (legacy) প্রযুক্তি — এখন আর ব্যবহার হয় না, কিন্তু সিলেবাসে আছে কারণ এর মূল ধারণাটি (ব্রাউজার স্বয়ংক্রিয়ভাবে প্রাইভেসি পলিসি তুলনা করবে) গুরুত্বপূর্ণ। বর্তমানে GDPR-এর মতো আইনের কারণে কুকি consent banner ব্যবহার হয়, P3P-এর মতো স্বয়ংক্রিয় ব্রাউজার-ভিত্তিক তুলনা নয়।</Bn>
+
+## Policies and procedures for handling user data
+
+Beyond any specific technology, an engineering team is expected to follow a handful of conceptual principles when a system collects personal data:
+
+- **Data minimization** — collect only what is actually needed for the stated purpose. A newsletter signup form that also demands a phone number and home address is collecting more than it minimally needs, and every extra field collected is an extra liability if the database is ever breached.
+- **Purpose limitation** — data collected for one stated reason (e.g. "to process your order") should not silently be repurposed for something else (e.g. sold to a third-party advertiser) without fresh consent.
+- **Retention limits** — data should not be kept forever "just in case." A policy should state how long each category of data is kept and when/how it is deleted once it is no longer needed for its original purpose.
+- **Breach notification** — a procedure for what happens when data is exposed anyway: how quickly affected users (and often regulators) must be informed, and what information that notification must contain.
+
+These four ideas map directly onto the "Policy" clause from the previous chapter's security-policy discussion — a security policy defines *who can access* data, while these privacy procedures define *what happens to* the data even for those who legitimately can.
+
+## Access control: authentication vs authorization
+
+Access control is the practical machinery that makes both security and privacy enforceable in code, and it rests on two questions that are frequently confused with each other:
+
+<Definition term="Authentication">Authentication answers "who are you?" — it is the process of verifying an identity, typically via a username/password pair, a token, or a biometric factor, before any access is granted at all.</Definition>
+
+<Definition term="Authorization">Authorization answers "what are you allowed to do?" — it is the process, performed *after* authentication has already succeeded, of checking whether the now-known identity has permission to perform a specific action or view a specific piece of data.</Definition>
+
+The distinction matters because the two failures look completely different: a broken authentication system lets an attacker log in as someone else; a broken authorization system lets an already-legitimately-logged-in user do something they should not be able to do — for example, an ordinary logged-in customer discovering that changing a URL's `orderId` parameter lets them view *another* customer's order, because the server checked that the user was logged in (authentication) but never checked that this particular user actually owned that particular order (authorization). Both checks are necessary and neither substitutes for the other.
+
+### Role-based access control (RBAC)
+
+<Definition term="Role-Based Access Control (RBAC)">Role-based access control is an authorization model where permissions are attached to roles rather than to individual users, and users are assigned one or more roles. Checking whether a user can perform an action becomes a lookup of what their role permits, rather than maintaining a separate permission list per individual user.</Definition>
+
+A small document-management example makes this concrete. Three roles — Admin, Editor, Viewer — are defined once, and every user is assigned exactly one of them:
+
+| Permission | Admin | Editor | Viewer |
+|---|---|---|---|
+| View document | Yes | Yes | Yes |
+| Edit document content | Yes | Yes | No |
+| Delete document | Yes | No | No |
+| Manage user roles | Yes | No | No |
+
+Adding a new user who should be able to edit but never delete is a one-line assignment ("give this user the Editor role") rather than hand-picking four separate permission flags for them individually. This is the main advantage of RBAC at scale: permissions are defined once per role, and reasoning about "what can this user do" reduces to "what role(s) do they have," which is far easier to audit than a sprawling table of thousands of individual user-permission pairs.
+
+## Authorization implementation patterns
+
+Once a system decides *what* a user can do, it still has to decide *how* to remember, on every subsequent request, who that user is and what they proved during authentication — because HTTP itself, as covered in the very first chapter of this subject, is stateless. Two patterns dominate:
+
+- **Session-based** — after login, the server creates a session record (in memory, or a database/cache) and gives the browser a small opaque session ID, usually via a cookie. Every subsequent request carries that cookie, and the server looks up the session record to know who is making the request. The session data itself lives on the server; the client only ever holds a reference to it.
+- **Token-based (e.g. JWT)** — after login, the server issues a signed token that the client stores and sends with every request (commonly in an `Authorization: Bearer <token>` header). A **JWT (JSON Web Token)** carries its own data — called **claims** — directly inside the token itself: typically the user's identity, their role(s), an issued-at time, and an expiry time. Because the token is cryptographically signed by the server, any server that trusts the same signing key can verify it without needing to look anything up in a shared session store, which is one reason token-based auth is popular for APIs consumed by multiple independent services.
+
+The practical trade-off: session-based auth makes it trivial to instantly revoke access (delete the session record on the server), while a signed token remains valid until it expires even if the server "wishes" it weren't, unless additional infrastructure (a revocation list) is added specifically to handle that case. Neither pattern is "more secure" in the abstract — the choice depends on the system's shape, and both still depend entirely on the HTTPS transport-layer protection from the previous chapter, since a stolen session cookie or a stolen bearer token are both equally dangerous if intercepted.
+
+## Web and data-protection law — a conceptual overview
+
+This section is deliberately general — it is engineering awareness, not legal advice, and any real compliance question belongs with a qualified lawyer, not a syllabus chapter. What is useful for an engineer to understand conceptually is *why* so many jurisdictions have passed data-protection laws in the last two decades, because the reasons shape design decisions that show up directly in code:
+
+- **Consent** — many laws require that personal data only be collected and used with the user's informed agreement, and that agreement must typically be specific (not a single "I agree to everything" checkbox bundled with unrelated terms).
+- **Right to access and delete** — a recurring requirement across many frameworks is that an individual can ask what data a system holds about them, and can ask for it to be deleted (sometimes called the "right to be forgotten"). This has a direct engineering consequence: a system's data model needs to be able to actually locate and remove one person's data on request, which is much harder to retrofit than to design in from the start.
+- **Cross-border transfer concerns** — data about a user in one country, stored on a server physically located in another, can trigger additional legal obligations, because different jurisdictions set different minimum protections for personal data.
+
+The engineering takeaway is not to memorize any specific law, but to recognize the pattern: laws in this space consistently push toward the same handful of concrete practices — data minimization, clear consent, deletability, and knowing where data physically lives — which is exactly why those ideas appeared earlier in this chapter as general good practice even before any specific law is considered.
+
+## Real-life example
+
+A Bangladeshi ride-sharing app collects a rider's name, phone number, and live GPS location for every trip. Applying this chapter end to end: authentication confirms the rider logging in is really who they claim to be (password or OTP check); authorization ensures a driver account can see only the trips assigned to them, not every rider's location history in the system — implemented cleanly with RBAC (Rider, Driver, Support-Agent, Admin roles, each with different visible fields); and privacy principles mean the app should retain precise GPS trails only as long as needed for trip disputes and receipts, not forever, and should tell riders clearly what location data is collected and why, rather than burying it in a rarely-read terms-of-service document — the same spirit P3P once tried to automate, now typically satisfied with a clear in-app consent screen instead.
+
+## Key points
+
+<KeyPoints>
+- Security protects against unauthorized access; privacy governs what happens to data even for those who *are* authorized — two distinct, both-necessary concerns.
+- P3P let sites publish machine-readable privacy policies for automatic browser comparison; it saw low adoption and is now a legacy, syllabus-only topic, superseded by regulation-driven consent banners.
+- Data-handling principles: minimization (collect only what's needed), purpose limitation, retention limits, and a breach-notification procedure.
+- Authentication = who are you (identity verification); authorization = what can you do (permission check) — a system can fail at either independently.
+- RBAC attaches permissions to roles (Admin/Editor/Viewer, etc.) rather than to individual users, making permission management and auditing scale.
+- Session-based auth stores state server-side and hands the client an opaque ID; token-based auth (JWT) packs claims directly into a signed token the client holds.
+- Data-protection law generally clusters around consent, the right to access/delete data, and cross-border transfer concerns — general engineering awareness, not a substitute for legal advice.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Treating "the site uses HTTPS" as equivalent to "the site respects privacy" — encryption in transit says nothing about what the site does with data once it has it.
+- Describing P3P as a current best practice rather than the historical, low-adoption standard it actually is.
+- Confusing authentication with authorization — e.g. assuming that because a user is logged in, they are automatically allowed to view or edit any record they can guess the ID of.
+- Assigning permissions per individual user instead of per role, making a system unmanageable as the user base grows.
+- Assuming a JWT can be silently revoked the way a server-side session can — a signed token remains valid until expiry unless extra revocation infrastructure exists.
+- Presenting a specific claim about "what the law requires" as settled fact rather than general awareness — real compliance decisions need a qualified legal opinion.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Security = stop unauthorized access. Privacy = govern what happens to data even for authorized parties.
+- P3P = machine-readable privacy policy standard, legacy/syllabus topic, replaced in practice by consent banners driven by law (e.g. GDPR-style regimes).
+- Data handling: minimization, purpose limitation, retention limits, breach notification.
+- Authentication = who you are. Authorization = what you can do. RBAC = permissions attached to roles (Admin/Editor/Viewer), not individuals.
+- Session-based auth = server holds state, client holds an ID. Token-based (JWT) = client holds signed claims (identity, role, expiry) directly.
+- Law themes to know conceptually: consent, right to access/delete, cross-border transfer — general awareness, not legal advice.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+Expect a definitional question distinguishing privacy from security, and a separate question on P3P that specifically tests whether you know it is a historical/legacy standard rather than a live technology — naming what problem it solved is usually worth more marks than describing its XML syntax. RBAC with a role/permission table (as above) is a reliable way to answer any access-control question concretely. No official past paper for this subject is available locally yet, so the question below models the expected pattern rather than a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU web-engineering papers">
+(a) Distinguish privacy from security with an example. (b) What problem did P3P aim to solve, and why is it not widely used today? (c) Differentiate authentication from authorization, and explain how RBAC implements authorization.
+
+**Answer sketch:** (a) Security stops unauthorized access (e.g. a login wall); privacy governs what an authorized party does with data it legitimately has (e.g. how long a logged-in service retains your location history). (b) P3P let sites publish machine-readable privacy policies so browsers could auto-compare site practices to user preferences; low adoption and the rise of regulation-driven consent banners made it obsolete in practice. (c) Authentication verifies identity (who you are); authorization checks permission (what you can do) once identity is known. RBAC attaches permissions to roles (e.g. Admin/Editor/Viewer) and assigns users to roles, so authorization checks become a role lookup rather than per-user permission management.
+</QuestionCard>

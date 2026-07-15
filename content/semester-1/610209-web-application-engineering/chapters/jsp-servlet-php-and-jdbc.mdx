@@ -1,0 +1,232 @@
+---
+title: JSP, Servlets, PHP, and JDBC
+slug: jsp-servlet-php-and-jdbc
+order: 7
+description: The server-side technologies that implement the web tier and the Model in practice — Servlets and JSP in Java, PHP as a parallel scripting approach, and JDBC for database access with parameterized queries.
+objectives:
+  - Explain what a Servlet is and trace how it handles an HTTP GET request
+  - Explain what JSP is, why it was introduced, and how a JSP relates to a Servlet
+  - Compare PHP with JSP/Servlet as parallel approaches to server-side scripting
+  - Explain JDBC's role and why PreparedStatement prevents SQL injection
+  - Map Servlets, JSP, PHP, and JDBC onto the MVC and DAO patterns from the previous chapter
+prerequisites:
+  - Design Patterns and Layered Web Architecture
+tags: [servlet, jsp, php, jdbc, prepared-statement, mvc, dao, server-side-programming, sql-injection]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard Java web-technology and PHP references following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+The previous chapter described the presentation layer, the business layer, MVC, and the DAO pattern in the abstract — this chapter names the actual technologies the syllabus expects you to connect those ideas to: Servlets and JSP on the Java side, PHP as the syllabus's explicitly named alternative ("JSP and Servlet or PHP"), and JDBC as the API that lets Java code reach a database at all. Every one of these appears in "define X" and "write a short program" style questions, and understanding how they slot into MVC and DAO turns memorized definitions into a coherent picture worth marks on the broader questions too.
+
+## In simple terms
+
+If a web application is a restaurant (as in the previous chapter), Servlets are the waiter's training manual written directly in the restaurant's own operating language — precise, powerful, but verbose for writing something as simple as a menu card. JSP is a shortcut invented so the person designing the menu card can write mostly plain text with a few special instructions sprinkled in, instead of writing the whole card in the verbose training-manual language — and behind the scenes, that menu card still gets translated into the same training-manual language before it is ever used. PHP is a different restaurant chain's entirely separate manual that solves the same problem in its own way, written in its own simpler language from the start. JDBC, finally, is the standard order-slip format every waiter uses to ask the storeroom (the database) for ingredients, no matter which manual they were trained from. <Bn>Servlet হলো জাভা ক্লাস যা সরাসরি HTTP রিকোয়েস্ট হ্যান্ডেল করে; JSP হলো তার উপরে তৈরি একটি সহজ HTML-এর মতো ভাষা যা কম্পাইল হয়ে আসলে একটি Servlet-এই পরিণত হয়; আর PHP হলো একই কাজ করার একটি সম্পূর্ণ ভিন্ন, স্বাধীন পথ।</Bn>
+
+## Servlets
+
+<Definition term="Servlet">A Servlet is a Java class that runs inside a servlet container (such as Apache Tomcat) and handles HTTP requests directly — reading request parameters and headers, and writing an HTTP response — by implementing lifecycle methods like doGet() and doPost(). Servlets are the foundation that every other Java web technology, including JSP, is ultimately built on top of.</Definition>
+
+A servlet container manages a Servlet's whole lifecycle: it loads the class, calls an `init()` method once, then routes every matching incoming request to `doGet()` or `doPost()` (depending on the HTTP method used) for as long as the application runs, and finally calls `destroy()` on shutdown. Because a Servlet is plain Java, it has full access to the Java ecosystem — including JDBC, discussed later in this chapter — but producing HTML output means writing it out as strings, which gets unwieldy fast.
+
+```java filename="HelloServlet.java"
+@WebServlet("/hello")   // maps this Servlet to the URL /hello
+public class HelloServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // 1. Read a request parameter, e.g. /hello?name=Rahim
+        String name = request.getParameter("name");
+        if (name == null || name.isEmpty()) {
+            name = "Guest";
+        }
+
+        // 2. Write the HTTP response directly, as raw HTML strings
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+        out.println("<html><body>");
+        out.println("<h1>Hello, " + name + "!</h1>");
+        out.println("</body></html>");
+    }
+}
+```
+
+Every line of markup above has to be built and escaped by hand inside Java string concatenation. For a one-line greeting that is tolerable; for a full product-listing page with loops, conditionals, and dozens of fields, it becomes exactly the kind of unreadable, error-prone code that JSP was invented to avoid.
+
+The `@WebServlet("/hello")` annotation above is the modern way to map a URL pattern to a Servlet class; older applications instead declare the same mapping in an XML deployment descriptor (`web.xml`), listing a `<servlet>` element and a `<servlet-mapping>` element for every Servlet. Either way, the servlet container reads this mapping once at startup and uses it to route every matching incoming request to the correct class — the mapping is what makes `/hello?name=Rahim` reach `HelloServlet` in the first place, rather than any of the other Servlets an application might contain.
+
+## JSP (JavaServer Pages)
+
+<Definition term="JSP">JavaServer Pages (JSP) is a Java web technology that lets a page be written mostly as ordinary HTML with small embedded blocks of Java code and special tags for dynamic content. A JSP file is never executed directly — the servlet container compiles it into an ordinary Servlet class the first time it is requested, and that generated Servlet is what actually runs on every subsequent request.</Definition>
+
+JSP exists because writing an entire HTML page as a sequence of `out.println("...")` calls inside a Servlet — as the `HelloServlet` example above shows even for a single heading — is tedious, error-prone, and painful for anyone whose job is page design rather than Java programming. JSP flips the balance: a JSP file looks like an HTML page, and only the genuinely dynamic parts are marked out with special tags, letting page authors write HTML-like templates instead of Java string concatenation for output.
+
+```jsp filename="hello.jsp"
+<html>
+<body>
+  <%-- JSP scriptlet: a small block of embedded Java --%>
+  <%
+    String name = request.getParameter("name");
+    if (name == null || name.isEmpty()) {
+      name = "Guest";
+    }
+  %>
+
+  <h1>Hello, <%= name %>!</h1>  <%-- expression: prints a value inline --%>
+
+  <ul>
+    <c:forEach var="item" items="${products}">
+      <li>${item.name} — ${item.price}</li>
+    </c:forEach>
+  </ul>
+</body>
+</html>
+```
+
+Compare this directly against `HelloServlet.java` above: the HTML structure is written as HTML, not as Java strings, and only the parts that genuinely need to compute something (`<% ... %>`) or print a value (`<%= ... %>`) break out into Java. Behind the scenes, the servlet container translates this `.jsp` file into a generated Servlet class — meaning a JSP page is not a different technology from a Servlet at runtime, only a friendlier way to author one. This is precisely why the syllabus and this chapter treat JSP and Servlet as one connected pair rather than two unrelated topics.
+
+## PHP as a parallel approach
+
+<Definition term="PHP">PHP (originally "Personal Home Page Tools," now "PHP: Hypertext Preprocessor") is a server-side scripting language designed from the outset to be embedded directly inside HTML, similar in spirit to JSP but running on its own runtime rather than the Java Virtual Machine, and typically deployed with a much lighter, more permissive hosting setup.</Definition>
+
+The syllabus's own wording — "JSP and Servlet or PHP" — signals that these are meant to be understood as parallel, competing paths to the same goal: generating a dynamic HTML page on the server in response to a request. PHP was built around embedding scripting directly in HTML from day one (rather than JSP's route of compiling down to a Servlet), and it remains one of the most widely deployed server-side languages on the web, powering a large share of the internet's content-management systems.
+
+Here is the same kind of task as the JSP example — displaying a list of products from a database — written in PHP:
+
+```php filename="products.php"
+<html>
+<body>
+  <?php
+    // Connect and fetch — PHP's database extension (PDO shown here)
+    $pdo = new PDO("mysql:host=localhost;dbname=shop", "user", "pass");
+    $stmt = $pdo->query("SELECT name, price FROM products");
+  ?>
+
+  <ul>
+    <?php foreach ($stmt as $row): ?>
+      <li><?= htmlspecialchars($row['name']) ?> — <?= $row['price'] ?></li>
+    <?php endforeach; ?>
+  </ul>
+</body>
+</html>
+```
+
+The shape of the solution is unmistakably similar to the JSP example: HTML as the base, with `<?php ... ?>` playing the same role as JSP's `<% ... %>`, and `<?= ... ?>` playing the same role as JSP's `<%= ... %>`. This resemblance is not a coincidence — both technologies were solving the identical problem of embedding dynamic logic inside a mostly-static page, at roughly the same point in the web's history.
+
+| | JSP / Servlet | PHP |
+|---|---|---|
+| Language | Java | PHP (its own scripting language) |
+| Runtime | Java Virtual Machine (JVM), inside a servlet container (e.g., Tomcat) | PHP interpreter, typically inside Apache/Nginx via a module or FastCGI |
+| Typing | Statically typed (compiled) | Dynamically typed (interpreted) |
+| Typical hosting | Enterprise/J2EE application servers; heavier setup, common in large enterprise and banking systems | Shared hosting through dedicated hosting providers common; lightweight, extremely widespread on small-to-medium sites |
+| Ecosystem | J2EE (Servlets, JDBC, EJB, Spring); strong enterprise tooling | Composer, Laravel, WordPress; huge content-management-system ecosystem |
+| Database access | JDBC (covered next) | PDO or database-specific extensions (mysqli, pgsql, …) |
+
+Neither column is "correct" — they are two mature, widely used routes to the same destination, and the choice in practice usually comes down to team skill, hosting environment, and existing infrastructure rather than one language being objectively superior for dynamic web pages.
+
+## JDBC (Java Database Connectivity)
+
+<Definition term="JDBC">JDBC (Java Database Connectivity) is the standard Java API for connecting to, querying, and updating relational databases. It provides a uniform set of interfaces — Connection, Statement/PreparedStatement, and ResultSet — that work the same way regardless of which specific database (MySQL, PostgreSQL, Oracle, …) is being used underneath, as long as that database has a JDBC driver.</Definition>
+
+JDBC is the API that a Servlet, or a DAO implementation called from one (as covered in the previous chapter), uses to actually reach a relational database. Three interfaces do almost all of the work: `Connection` represents an open link to the database, `PreparedStatement` represents a parameterized SQL statement ready to run, and `ResultSet` represents the rows returned by a query, read one at a time with `.next()`. Before any of these can be used, a JDBC driver for the target database (a small library implementing JDBC's interfaces for MySQL, PostgreSQL, Oracle, and so on) must be on the classpath, and a `Connection` is obtained either through `DriverManager.getConnection(url, user, password)` for a single connection or, far more commonly in a real application, through a pooled `DataSource` — the same connection pool the DAO pattern relies on for persistent communication, discussed in the previous chapter.
+
+```java filename="LoginCheck.java"
+public boolean isValidLogin(String username, String password) throws SQLException {
+    String sql = "SELECT id FROM users WHERE username = ? AND password = ?";
+
+    try (Connection conn = ConnectionPool.getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        // Parameters are bound separately from the SQL text itself —
+        // the database driver, not string concatenation, inserts them safely.
+        stmt.setString(1, username);
+        stmt.setString(2, password);
+
+        try (ResultSet rs = stmt.executeQuery()) {
+            return rs.next();   // true if at least one matching row was returned
+        }
+    }
+}
+```
+
+The comment on the parameter-binding lines is the single most exam-relevant fact in this chapter. If this query had instead been built with plain string concatenation —
+
+```java
+// DANGEROUS — never do this:
+String sql = "SELECT id FROM users WHERE username = '" + username
+           + "' AND password = '" + password + "'";
+Statement stmt = conn.createStatement();
+ResultSet rs = stmt.executeQuery(sql);
+```
+
+— then an attacker could submit a username like `' OR '1'='1` and change the meaning of the SQL statement entirely, since the malicious text becomes part of the query itself. `PreparedStatement` prevents this because the SQL text (with `?` placeholders) is sent to and compiled by the database *before* any parameter values are attached; the values are then bound as pure data, never as SQL syntax, so no attacker-supplied string can ever change the structure of the query, no matter what characters it contains. This exact mechanism is why the next chapter on web application security treats **PreparedStatement as the primary defense against SQL injection**. <Bn>Statement দিয়ে সরাসরি স্ট্রিং জোড়া লাগিয়ে SQL বানালে ব্যবহারকারীর ইনপুটের ভেতরের বিশেষ ক্যারেক্টার (যেমন ' OR '1'='1) পুরো কোয়েরির অর্থই বদলে দিতে পারে — কিন্তু PreparedStatement-এ প্যারামিটারগুলো আলাদাভাবে "শুধু ডেটা" হিসেবে বসে, কখনো SQL কোড হিসেবে নয়, তাই SQL injection ঠেকানো যায়।</Bn>
+
+<Definition term="PreparedStatement">A PreparedStatement is a precompiled SQL statement containing placeholder parameters (`?`), whose actual values are bound separately after compilation rather than being concatenated into the SQL text. Because the database treats bound parameters strictly as data rather than as executable SQL syntax, PreparedStatement is the standard defense against SQL injection.</Definition>
+
+## Tying it together: MVC, DAO, and these technologies in practice
+
+The previous chapter described MVC and DAO in the abstract; the technologies in this chapter are what actually fill those roles in a real Java or PHP web application:
+
+- **Servlet as Controller.** A Servlet's `doGet()`/`doPost()` methods are a natural home for Controller logic: read request parameters, call into the business layer (the Model), and decide which page to show next — exactly the Controller responsibilities from the MVC section of the previous chapter.
+- **JSP as View.** Because a JSP is written mostly as HTML with only display-oriented tags, it is the natural home for the View: looping over data the Controller already fetched and rendering it, with no business logic of its own. In a PHP application, an equivalent "template" `.php` file (mostly HTML with a handful of `<?php ?>` blocks, much like `products.php` above) plays the same View role.
+- **JDBC-backed DAO as (part of) the Model.** A DAO implementation such as `JdbcUserDAO` from the previous chapter uses exactly the JDBC pattern shown above — `Connection`, `PreparedStatement`, `ResultSet` — to isolate persistence behind an interface. The business-layer services that make up the rest of the Model call that DAO's methods without knowing or caring that JDBC (or `PreparedStatement`, or SQL at all) is involved underneath.
+- **PHP as a self-contained alternative stack.** A PHP application can implement the same MVC shape — a front controller script routing to handler functions (Controller), template `.php` files (View), and PDO-based data-access classes (Model/DAO) — without any Java or JDBC involved at all, which is exactly why the syllabus frames PHP as an "or" alongside JSP and Servlet rather than as a supplement to them. <Bn>ভাষা যেটাই হোক — Java বা PHP — MVC আর DAO-এর মূল ধারণাটা একই থাকে: Controller অনুরোধ সামলায়, View শুধু দেখায়, আর একটি আলাদা persistence স্তর ডেটাবেজের কাজ করে।</Bn>
+
+Put together, a single incoming request in a Java-based version of this stack flows exactly as the previous chapter's MVC diagram showed: the request reaches a Servlet acting as Controller, the Controller calls business-layer services that use JDBC-backed DAOs to reach the database, and the result is handed to a JSP acting as View for rendering — with PHP offering a parallel, self-contained way to build the identical shape.
+
+## Real-life example
+
+A small Bangladeshi online bookshop's product-listing page is implemented with a Servlet mapped to `/books`, which calls `BookService.getAllBooks()` (business layer) in its `doGet()` method. `BookService` in turn calls `BookDAO.findAll()`, whose JDBC implementation runs `SELECT * FROM books` through a `PreparedStatement` (harmless here since there are no user-supplied parameters, but kept as a habit) and maps each `ResultSet` row into a `Book` object. The Servlet places the resulting list of `Book` objects into the request and forwards to `books.jsp`, which does nothing but `<c:forEach>` over the list and print each title and price inside a `<table>`. A second, smaller internal tool at the same shop was built years earlier in plain PHP by a different developer — a single `books.php` file that connects via PDO, runs the equivalent query, and loops over the result with `foreach` — proving both technologies solve the same "show dynamic data from a database" problem the syllabus asks you to recognize as parallel paths.
+
+## Key points
+
+<KeyPoints>
+- A Servlet is a Java class handling HTTP requests directly via doGet()/doPost(); it is the foundation every other Java web technology, including JSP, builds on.
+- JSP was introduced so page authors could write HTML-like templates instead of Java string concatenation; a JSP always compiles into a Servlet before it runs.
+- PHP is a parallel, independent server-side scripting approach embedded directly in HTML, running on its own interpreter rather than the JVM.
+- JSP/Servlet and PHP differ in language, runtime, typing, and typical hosting/ecosystem, but solve the same problem of generating dynamic pages server-side.
+- JDBC is Java's standard API for relational database access, built around Connection, PreparedStatement, and ResultSet.
+- PreparedStatement binds parameters as pure data after the SQL is compiled, which is why it prevents SQL injection — unlike string-concatenated SQL.
+- In practice: Servlet = Controller, JSP (or a PHP template) = View, a JDBC-backed DAO = the persistence part of the Model — directly implementing the MVC and DAO patterns from the previous chapter.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Thinking JSP and Servlet are unrelated technologies rather than two views of the same thing — a JSP is compiled into a Servlet.
+- Writing business logic (calculations, validation) inside a JSP or PHP template instead of the business layer, defeating the View's purpose.
+- Building SQL by string concatenation with user input instead of using PreparedStatement — the single most common source of SQL injection.
+- Believing PreparedStatement is only about performance (query plan reuse); its security role — preventing SQL injection — is the exam-relevant point.
+- Assuming PHP cannot follow MVC or use a DAO-like pattern just because it is not Java — the same architectural patterns apply regardless of language.
+- Forgetting to close/return JDBC Connection, PreparedStatement, and ResultSet objects (or not using try-with-resources), leaking database connections over time.
+- Treating "JSP and Servlet or PHP" as meaning only one of the two paths needs to be studied — the syllabus wording invites comparison, which is exactly what exam questions test.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Servlet: Java class, handles HTTP via doGet()/doPost(), full Java access but verbose for HTML output.
+- JSP: HTML-like template with embedded Java (`<% %>`, `<%= %>`); compiles into a Servlet; introduced to avoid Java string-concatenated HTML.
+- PHP: parallel server-side scripting language, embedded in HTML from the start (`<?php ?>`, `<?= ?>`), own runtime, huge shared-hosting/CMS ecosystem.
+- JSP/Servlet vs PHP: Java/statically typed/JVM/enterprise hosting vs PHP/dynamically typed/its own interpreter/lightweight hosting — same goal, different paths.
+- JDBC: Connection, PreparedStatement, ResultSet — the standard Java relational-database API.
+- PreparedStatement = precompiled SQL + bound parameters as data, not text → prevents SQL injection.
+- Mapping to previous chapter: Servlet = Controller, JSP/PHP template = View, JDBC-backed DAO = Model's persistence.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+The syllabus phrase "JSP and Servlet or PHP" is a strong hint that a compare/contrast question is likely, alongside straightforward "define Servlet / define JSP / define JDBC" short questions and a broad question asking you to write or explain a short program (a doGet() method, a PreparedStatement query, or a simple JSP loop). No official past paper or local suggestion sheet exists for this subject yet, so this chapter's coverage and the practice question below are compiled from standard Java web-technology and PHP references to match the syllabus wording — use them to learn the pattern of likely questions, not as a transcribed real exam.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU MCSE server-side programming papers">
+Explain why using PreparedStatement instead of Statement (with string-concatenated SQL) prevents SQL injection. Illustrate with a short JDBC code example.
+
+**Answer sketch:** With string concatenation, user input becomes part of the SQL text itself, so an attacker can inject characters (e.g., `' OR '1'='1`) that change the query's structure. PreparedStatement sends the SQL with `?` placeholders to the database to be compiled first; parameter values are then bound afterward purely as data, never as SQL syntax, so no input string can alter the query's meaning. Example: `PreparedStatement stmt = conn.prepareStatement("SELECT id FROM users WHERE username = ? AND password = ?"); stmt.setString(1, username); stmt.setString(2, password); ResultSet rs = stmt.executeQuery();` — here the bound `username`/`password` values can never be interpreted as additional SQL.
+</QuestionCard>

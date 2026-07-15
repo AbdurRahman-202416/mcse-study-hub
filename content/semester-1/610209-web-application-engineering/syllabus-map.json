@@ -1,0 +1,16 @@
+[
+  { "topic": "Introduction to Web and Web Application, Web Essential: Client, Server and Protocols", "chapters": ["web-fundamentals-and-http"] },
+  { "topic": "HTTP Request and Response Message, Web Application, CGI, Web Server Mode, Logging", "chapters": ["web-fundamentals-and-http"] },
+  { "topic": "HTML/XHTML, CSS, W3C Standard", "chapters": ["html-css-and-web-standards"] },
+  { "topic": "XML, XML Schema, XML Tag, XML Structure, XML Namespace, XML Processing, SAX, Document Object Model, XML Query, XSLT, Document Transformation Using XSLT", "chapters": ["xml-and-processing"] },
+  { "topic": "Server Side Programming", "chapters": ["server-side-programming-and-databases", "modern-web-stack"] },
+  { "topic": "Relation Database Overview, SQL, Database Design, Data Access Model, Object Relational Mapping", "chapters": ["server-side-programming-and-databases"] },
+  { "topic": "Design Pattern, Presentation Layer Design, Business Layer Design", "chapters": ["design-patterns-and-layered-architecture"] },
+  { "topic": "JSP and Servlet or PHP, JDBC, MVC Model, Web Tier", "chapters": ["jsp-servlet-php-and-jdbc"] },
+  { "topic": "Command Design Pattern, Service Locator Pattern, Data Access Object Pattern, Persistent Communication", "chapters": ["design-patterns-and-layered-architecture"] },
+  { "topic": "Web Application Security: Policy, Network-level Security: SSL, Application-level Security", "chapters": ["web-application-security"] },
+  { "topic": "SQL-injection, Form Modification, Cross Site Scripting", "chapters": ["web-application-security"] },
+  { "topic": "Privacy: P3P, Policies, Procedures, Access Control, Authorization and Laws", "chapters": ["privacy-access-control-and-law"] },
+  { "topic": "E-Commerce Payment Systems", "chapters": ["ecommerce-and-infrastructure-case-study"] },
+  { "topic": "Web Application Infrastructure: Case Study PHP or J2EE", "chapters": ["ecommerce-and-infrastructure-case-study"] }
+]

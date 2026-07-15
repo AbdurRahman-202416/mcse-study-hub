@@ -1,0 +1,240 @@
+---
+title: Web Fundamentals and HTTP
+slug: web-fundamentals-and-http
+order: 1
+description: How the client-server model, DNS resolution, and HTTP's request-response cycle combine to deliver a web page, and how CGI, web server operating modes, and logging fit into serving it.
+objectives:
+  - Explain the client-server-protocol relationship that defines "the web" as distinct from "the internet"
+  - Describe the structure of an HTTP request and response message field by field
+  - Compare HTTP methods by purpose, safety, and idempotency
+  - Classify HTTP status codes by family and recall the meaning of the most common codes
+  - Explain HTTP's statelessness and how cookies and sessions work around it
+  - Explain what problem CGI solved historically and why modern web servers favor other execution models
+prerequisites: []
+tags: [http, client-server, dns, cgi, status-codes, statelessness, web-server, logging, web-application-engineering]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-engineering references (MDN Web Docs conventions; Casteleyn et al., Engineering Web Applications) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+Every web application sits on the same three ideas: a client asking, a server answering, and a protocol — HTTP — both sides agree to speak. This chapter covers what happens between typing a URL and seeing a page, how an HTTP message is built, why the web "forgets" you between requests, and how servers evolved from spawning a fresh process per request (CGI) to today's persistent, event-driven engines. Nearly every later topic in this subject — server-side programming, MVC, security — assumes fluency in this vocabulary, and it is a reliable source of short-answer and definition questions on its own.
+
+## In simple terms
+
+"The internet" is the global wiring — routers, cables, satellite links — that moves data from one machine to another; it existed for email and file transfer long before the web did. "The web" is one application built on top of that wiring: a huge, linked collection of documents and applications that browsers (clients) fetch from web servers using the HTTP protocol. Every time you load a page, your browser is having a very short, scripted conversation with a server: "give me this resource," and the server replies "here it is" (or "I can't"). That conversation has a strict grammar — HTTP — so that any browser can talk to any server regardless of who built either one. <Bn>ইন্টারনেট হলো বিশ্বব্যাপী তারের নেটওয়ার্ক, আর ওয়েব হলো সেই নেটওয়ার্কের উপর তৈরি একটি অ্যাপ্লিকেশন যা HTTP প্রোটোকল ব্যবহার করে ব্রাউজার ও সার্ভারের মধ্যে তথ্য আদান-প্রদান করে।</Bn>
+
+## The web vs the internet, and the path a request takes
+
+The internet is infrastructure: physical and logical links, routers, and the addressing (IP) that lets any two machines find each other. The web is a service that runs *on* that infrastructure, built from three ingredients working together — a **client** that requests, a **server** that responds, and a **protocol** that both obey. Other internet applications (email via SMTP, file transfer via FTP) share the same underlying internet but use a different protocol and different clients/servers; "the web" specifically means HTTP-speaking clients and servers exchanging linked, addressable resources.
+
+Before a browser can send that first request, it must translate the human-readable hostname in the URL (`www.example.com`) into a numeric IP address, using the **Domain Name System (DNS)** — the internet's distributed address book.
+
+<Mermaid caption="A browser loading a page: DNS resolves the hostname to an IP address, then the browser opens a connection and exchanges an HTTP request/response with the web server." chart={`sequenceDiagram
+  participant U as Browser (Client)
+  participant R as DNS Resolver
+  participant S as Web Server
+  U->>R: 1. Resolve www.example.com
+  R-->>U: 2. Return IP address (e.g. 93.184.216.34)
+  U->>S: 3. Open TCP connection to that IP
+  U->>S: 4. Send HTTP GET request
+  S-->>U: 5. Send HTTP response (status + headers + HTML)
+  Note over U,S: Browser parses HTML, then repeats steps 3-5 for CSS, JS, images
+`} />
+
+The browser then parses the returned HTML and typically fires off several more requests — one per embedded stylesheet, script, image, or font — each following the same connect-then-exchange pattern. A single "page load" a student sees as one event is, underneath, dozens of individual client-server-protocol conversations.
+
+## The client-server-protocol triangle
+
+<Definition term="Client-Server Architecture">Client-server architecture is a model in which one program (the client) initiates requests for a service or resource, and a separate program (the server) listens for and fulfills those requests, with the two communicating over a network using an agreed protocol. On the web, the browser is the client and the web server software (Apache, Nginx, IIS) is the server.</Definition>
+
+Three roles must all be present, and each is replaceable independently as long as the contract between them holds:
+
+- **Client** — typically a browser, but also mobile apps, command-line tools (`curl`), or one server calling another as a client (common in modern APIs).
+- **Server** — software listening on a port (80 for HTTP, 443 for HTTPS) that accepts connections, interprets requests, and returns responses; it may serve static files directly or hand work off to an application.
+- **Protocol** — HTTP, the shared grammar defining exactly how a request and response must be formatted so any conforming client and server can understand each other without ever having been designed together.
+
+This separation is what let the web scale globally: a browser from one company can talk to a server from a completely different one, on a different OS, in a different language, because both only need to agree on HTTP.
+
+## Anatomy of an HTTP request and response
+
+<Definition term="HTTP">HTTP (HyperText Transfer Protocol) is the application-layer protocol that defines how web clients and servers exchange messages — a request asking for an action on a resource, and a response reporting the result — and is the core protocol that makes "the web" possible on top of the internet.</Definition>
+
+An HTTP request has four parts: a **request line** (method, path, HTTP version), a set of **headers** (metadata, one per line), a blank line marking the end of headers, and an optional **body**. Here is a real, complete request a browser might send:
+
+```http
+GET /articles/web-basics HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Accept: text/html,application/xhtml+xml
+Accept-Language: en-US,en;q=0.9
+Connection: keep-alive
+Cookie: session_id=a1b2c3d4e5
+```
+
+- `GET /articles/web-basics HTTP/1.1` — the **request line**: method, path, HTTP version.
+- `Host` — which website on this server (one server can host many); mandatory since HTTP/1.1.
+- `User-Agent`, `Accept`, `Accept-Language` — client software identity and content/language preferences.
+- `Cookie` — data the server previously asked this client to store and resend (see statelessness, below).
+- No body here — a `GET` conventionally carries none.
+
+The response mirrors that shape — a **status line**, headers, a blank line, then a body:
+
+```http
+HTTP/1.1 200 OK
+Date: Tue, 14 Jul 2026 10:15:32 GMT
+Server: nginx/1.24.0
+Content-Type: text/html; charset=UTF-8
+Content-Length: 4271
+Set-Cookie: session_id=a1b2c3d4e5; Path=/; HttpOnly
+Connection: keep-alive
+
+<!DOCTYPE html>
+<html>
+<head><title>Web Basics</title></head>
+<body><h1>Introduction to the Web</h1>...</body>
+</html>
+```
+
+- `HTTP/1.1 200 OK` — the **status line**: version, numeric status code, human-readable reason phrase.
+- `Content-Type` / `Content-Length` — how to interpret the body, and its size in bytes.
+- `Set-Cookie` — asks the browser to store this value and resend it as `Cookie` on future requests to this site.
+- The blank line, then the **body** — the HTML document the browser will render.
+
+## HTTP methods
+
+Every HTTP request declares a **method**, stating the kind of action intended on the resource named by the path. Two properties matter for reasoning about methods correctly: **safety** (does it change anything on the server?) and **idempotency** (does repeating the identical request any number of times leave the server in the same state as doing it once?).
+
+| Method | Purpose | Typically has a body? | Safe (no server change)? | Idempotent? |
+|---|---|---|---|---|
+| GET | Retrieve a resource | No | Yes | Yes |
+| POST | Submit data, usually creating a new resource | Yes | No | No |
+| PUT | Replace a resource entirely at a known URL | Yes | No | Yes |
+| PATCH | Partially update a resource | Yes | No | No (in general) |
+| DELETE | Remove a resource | Usually not | No | Yes |
+
+`PUT` is idempotent because sending the same replacement data twice leaves the resource in the same final state either way; `POST` is not, because submitting the same "create a new order" request twice typically creates two orders. `DELETE` is idempotent because deleting an already-deleted resource still leaves it deleted, even if the second call returns a different status code. This matters in practice: browsers and proxies may silently retry safe/idempotent requests on network failure, but must never auto-retry a `POST`.
+
+## HTTP status codes
+
+<Definition term="HTTP Status Code">An HTTP status code is a three-digit number in the first line of every HTTP response, grouped into five families by its leading digit, that tells the client the outcome of its request — success, redirection, a client-side mistake, or a server-side failure.</Definition>
+
+| Family | Meaning |
+|---|---|
+| 1xx | Informational — request received, provisional response (rarely seen directly by application code) |
+| 2xx | Success — the request was received, understood, and accepted |
+| 3xx | Redirection — further action is needed to complete the request, usually fetching a different URL |
+| 4xx | Client Error — the request was malformed or not permitted |
+| 5xx | Server Error — the server failed to fulfil a valid request |
+
+Some individual codes come up constantly enough that every web engineer should recognize them on sight:
+
+| Code | Family | When it appears |
+|---|---|---|
+| 200 OK | 2xx | The request succeeded and the response body carries the result — the default "everything worked" code |
+| 301 Moved Permanently | 3xx | The resource now lives at a new URL permanently; browsers and search engines should update bookmarks/indexes |
+| 302 Found | 3xx | The resource is temporarily at a different URL (e.g. redirect after login); the original URL should still be used next time |
+| 400 Bad Request | 4xx | The request itself is malformed — invalid syntax, missing required field, unparseable JSON |
+| 401 Unauthorized | 4xx | The client must authenticate (or its credentials were rejected) before this request can proceed |
+| 403 Forbidden | 4xx | The client is identified but not permitted to access this resource, regardless of credentials |
+| 404 Not Found | 4xx | No resource exists at this path — mistyped URL, deleted page, wrong route |
+| 500 Internal Server Error | 5xx | The server encountered a fault of its own — an unhandled exception, a crashed database connection — while processing an otherwise valid request |
+
+A common exam confusion is 401 vs 403: 401 means "I don't know who you are, or you're not who you claim" (fixable by logging in); 403 means "I know exactly who you are, and you're still not allowed" (no amount of re-authenticating helps).
+
+## Statelessness, cookies, and sessions
+
+<Definition term="Statelessness">Statelessness is the defining property of HTTP whereby the server treats every request as completely independent — it retains no memory of any previous request from the same client. Each request must carry all the information the server needs to process it; nothing is implicitly remembered from one request to the next.</Definition>
+
+Statelessness keeps servers simple and scalable — any server in a pool can handle any request without shared memory of "what this client did last time" — but real applications need to remember things: that you logged in, what is in your cart. Two cooperating mechanisms bridge that gap:
+
+- **Cookies** — small key-value pairs the server asks the browser to store (`Set-Cookie`) and the browser automatically resends on every later request (`Cookie` header) — just data traveling inside otherwise-stateless requests.
+- **Sessions** — rather than trusting the client with meaningful data directly, the server generates a random **session ID**, stores the actual state itself keyed by that ID, and gives the client only the ID via a cookie. Every later request arrives with that ID, letting the server look up "whose state is this" — simulating continuity on a stateless protocol.
+
+<Bn>HTTP নিজে থেকে কিছু মনে রাখে না — প্রতিটি রিকোয়েস্ট আলাদা। কুকি এবং সেশন ব্যবহার করে সার্ভার একজন নির্দিষ্ট ব্যবহারকারীকে চিনতে পারে, কারণ ব্রাউজার প্রতিবার একই session ID পাঠায়।</Bn>
+
+## CGI: how servers first generated dynamic content
+
+<Definition term="CGI">The Common Gateway Interface (CGI) is a specification that lets a web server run an external program in response to a request, passing request data to it via environment variables and standard input, and returning that program's standard output as the HTTP response — the earliest standard mechanism for generating dynamic web content.</Definition>
+
+Early web servers only served static files off disk. CGI solved the obvious next problem: how does a server run *code* — to process a submitted form, query a database, generate a page that differs per request — without every vendor inventing an incompatible mechanism? The specification standardized the contract: the server passes the request method, query string, and headers as environment variables, feeds any request body to the program's standard input, launches the program (Perl, C, a shell script), and streams whatever it writes to standard output back to the client as the response body.
+
+CGI is mostly superseded because of *how* it runs: a plain CGI server spawns a brand-new OS process for every request and tears it down when that request finishes. Process creation (fork/exec) is expensive — loading an interpreter, connecting to a database — repeated from scratch under load from thousands of users. Modern approaches instead keep the application running persistently and handle each request as a cheaper unit of work — a thread, coroutine, or callback — inside that already-running process (`mod_php`, application servers, Node.js, servlet containers). CGI's core idea — an external program producing dynamic output — survives conceptually; only the "one fresh process per request" cost was eliminated.
+
+## Web server operating modes
+
+How a web server internally handles many simultaneous connections is a design choice with real performance consequences, and the syllabus expects awareness of the main strategies at a conceptual level:
+
+| Model | How it handles concurrency | Example | Trade-off |
+|---|---|---|---|
+| Process-per-request | A new OS process is created (or taken from a pool) per request/connection | Apache "prefork" MPM | Strong isolation (a crash affects one process only) but heavy — most memory-hungry, most context-switch overhead |
+| Thread pool | A pool of processes, each running multiple threads, one thread per connection | Apache "worker"/"event" MPM | Lower memory than prefork since threads share a process's memory, but a bug in one thread can affect the whole process |
+| Event-driven | A small number of worker processes each run a non-blocking event loop, juggling many connections without dedicating a thread to each | Nginx | Very high concurrency with modest memory, since idle keep-alive connections cost almost nothing, but requires all handler code to avoid blocking the loop |
+
+Apache's prefork model reflects an era when many requests ran non-thread-safe modules and process isolation was valued over raw concurrency; Nginx was built later to answer the "C10K problem" — serving ten thousand-plus simultaneous connections efficiently — by avoiding a dedicated thread/process per connection. Many production stacks combine both: Nginx as an event-driven front door for connections and static files, proxying dynamic requests back to an application server's own thread/process pool.
+
+## Server logging
+
+Every request a web server handles is normally recorded to two separate logs:
+
+- **Access log** — one line per request: client IP address, timestamp, request method and path, status code returned, bytes sent, and often the referring page and user-agent string (the "Common Log Format" and its superset the "Combined Log Format" are near-universal conventions).
+- **Error log** — server-level problems: startup/configuration errors, module crashes, and application-level exceptions or stack traces that the request-handling code itself reported.
+
+Logging matters for two reasons. **Debugging**: when a user reports "the page broke," the access log confirms exactly what request they made and what status came back, while the error log usually holds the stack trace — without logs, reproducing an intermittent bug is guesswork. **Security**: access logs are the raw material for detecting abuse — a flood of requests from one IP, repeated failed logins, or URL patterns consistent with automated scanning — all visible as patterns long before another system notices them.
+
+## Real-life example
+
+A university admissions portal in Dhaka goes live for a new intake and slows to a crawl during peak evening hours, with many applicants seeing 500 Internal Server Error pages on submission. The operations team pulls the access log and finds thousands of `POST /apply` requests each taking several seconds, clustered with 500s exactly when traffic peaks; the error log shows the same script re-initializing from scratch on every hit. Root cause: the form handler is a legacy CGI script, so every submission forks a brand-new interpreter process and reconnects to the database from zero, and the server (Apache prefork MPM) runs out of spare worker processes under load. The fix mirrors this chapter directly: migrate the handler to a persistently running application process, and place an event-driven reverse proxy (Nginx) in front to absorb the connection burst cheaply — after which latency drops and 500s disappear, while `Set-Cookie`-based sessions keep each applicant's in-progress form correctly associated across the multiple requests a multi-page form requires.
+
+## Key points
+
+<KeyPoints>
+- The internet is the underlying network; the web is one application built on it, defined by the client-server-protocol triangle with HTTP as the protocol.
+- DNS resolves a hostname to an IP address before any HTTP exchange can begin; a single page load triggers many separate request/response cycles.
+- An HTTP request = request line (method, path, version) + headers + blank line + optional body; a response = status line (version, code, reason) + headers + blank line + body.
+- Methods differ in safety (no server change) and idempotency (repeat-safe): GET/PUT/DELETE are idempotent, POST is not; only GET/HEAD are "safe."
+- Status code families: 1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error; know 200, 301, 302, 400, 401, 403, 404, 500 individually.
+- HTTP is stateless — no memory between requests; cookies carry small data client-side, sessions let the server keep real state keyed by a session ID sent via cookie.
+- CGI let servers run external programs per request to generate dynamic content, but spawning a fresh OS process every request doesn't scale; modern servers keep the application running persistently instead.
+- Web servers handle concurrency via process-per-request (Apache prefork), thread pools (Apache worker), or event-driven loops (Nginx) — each trading isolation against memory/concurrency efficiency.
+- Access logs record every request (for debugging and security analysis); error logs record server/application-level failures.
+</KeyPoints>
+
+## Common mistakes
+
+<CommonMistakes>
+- Using "the internet" and "the web" interchangeably — the internet is the network; the web is one HTTP-based application running on it.
+- Forgetting DNS resolution is a separate step that happens before the HTTP request, not part of HTTP itself.
+- Claiming GET requests never have any effect on server state at all — GET is expected to be safe by convention, but a badly designed API can still violate that; the safety property is a design contract, not a technical guarantee enforced by HTTP.
+- Confusing "safe" and "idempotent" — GET is both; PUT and DELETE are idempotent but not safe (they do change server state).
+- Mixing up 401 and 403 — 401 means authentication is missing/invalid (fixable by logging in); 403 means the identified client is still not permitted (re-authenticating won't help).
+- Describing HTTP as "stateful because of cookies" — HTTP itself remains stateless; cookies and server-side sessions are an application-level workaround layered on top, not a protocol feature.
+- Saying CGI is "outdated so it's wrong/broken" — CGI is a working, standard specification; it is disfavored mainly for the performance cost of one OS process per request, not for producing incorrect output.
+- Assuming Nginx's event-driven model is always superior — it trades ease of writing blocking code for concurrency; not every workload benefits, and many production stacks combine event-driven and thread/process models together.
+</CommonMistakes>
+
+## Quick revision
+
+<RevisionBox>
+- Web = client + server + protocol (HTTP), running on top of the internet; DNS resolves hostnames to IPs first.
+- HTTP request: request line + headers + blank line + optional body. HTTP response: status line + headers + blank line + body.
+- Methods: GET (safe, idempotent), POST (neither), PUT (idempotent, not safe), PATCH (neither, generally), DELETE (idempotent, not safe).
+- Status families: 1xx info, 2xx success, 3xx redirect, 4xx client error, 5xx server error. Know 200/301/302/400/401/403/404/500.
+- Statelessness: no memory between requests. Cookies carry data client-side; sessions keep real state server-side, keyed by a cookie-borne session ID.
+- CGI: server runs an external program per request for dynamic content; superseded mainly because forking a fresh process every request is expensive at scale.
+- Server modes: process-per-request (Apache prefork), thread pool (Apache worker), event-driven (Nginx) — isolation vs. memory/concurrency trade-off.
+- Logging: access log = every request (debugging + security); error log = server/application failures.
+</RevisionBox>
+
+## Exam focus
+
+<ExamTip>
+This chapter covers two full clauses of the syllabus outline — "Introduction to Web and Web Application, Web Essential: Client, Server and Protocols" and "HTTP Request and Response Message, Web Application, CGI, Web Server Mode, Logging" — so expect both a definitional question (what is the web, client-server-protocol model) and a structural one (draw/label an HTTP request or response, or explain status code families). Be ready to explain CGI's purpose and limitation in your own words, and to compare web server operating modes conceptually. No official past paper for subject 610209 is available locally yet, so the question below is practice guidance on the expected pattern, not a transcribed exam question.
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU web-engineering papers">
+Explain the client-server-protocol model of the web. With a labeled example, describe the structure of an HTTP request and response message. What does it mean to say HTTP is stateless, and how do cookies and sessions address this?
+
+**Answer sketch:** Define the client-server-protocol triangle (browser as client, web server software as server, HTTP as the shared protocol), noting the web runs on top of the internet rather than being identical to it. Show a request (method/path/version, headers, blank line, optional body) and response (status line, headers, blank line, body) with at least the mandatory `Host` header and a status line example. Define statelessness (server retains no memory between requests) and explain cookies (client-stored data resent every request) versus sessions (server-side state keyed by a session ID delivered via cookie) as the standard workaround.
+</QuestionCard>
