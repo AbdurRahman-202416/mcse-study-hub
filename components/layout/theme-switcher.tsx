@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import {
   Contrast,
+  Heart,
   Moon,
   MoonStar,
   Palette,
@@ -29,6 +30,7 @@ const THEME_OPTIONS = [
   { value: "sepia", label: "Sepia", icon: BookOpen },
   { value: "oled", label: "OLED black", icon: MoonStar },
   { value: "contrast", label: "High contrast", icon: Contrast },
+  { value: "pink", label: "Pink", icon: Heart },
   { value: "system", label: "System", icon: Monitor },
 ] as const;
 
