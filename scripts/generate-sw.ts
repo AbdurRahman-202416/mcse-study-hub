@@ -115,7 +115,9 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(async () => {
-          const hit = await caches.match(request);
+          // ignoreSearch: query strings (e.g. /search/?q=...) are UI state,
+          // not distinct cached documents — match the page regardless.
+          const hit = await caches.match(request, { ignoreSearch: true });
           return hit || caches.match("/");
         }),
     );
