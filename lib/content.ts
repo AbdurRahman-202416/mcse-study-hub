@@ -28,18 +28,26 @@ import type {
   VivaItem,
 } from "@/types/content";
 
-const CONTENT_DIR = path.join(process.cwd(), "content");
+export type Locale = "en" | "bn";
+
+const CONTENT_ROOT = path.join(process.cwd(), "content");
 const WORDS_PER_MINUTE = 200;
 
-function semesterDirs(): string[] {
-  return fs
-    .readdirSync(CONTENT_DIR)
-    .filter((d) => d.startsWith("semester-"))
-    .map((d) => path.join(CONTENT_DIR, d));
+function localeDir(locale: Locale): string {
+  return path.join(CONTENT_ROOT, locale);
 }
 
-function subjectDirs(): string[] {
-  return semesterDirs().flatMap((sem) =>
+function semesterDirs(locale: Locale): string[] {
+  const root = localeDir(locale);
+  if (!fs.existsSync(root)) return [];
+  return fs
+    .readdirSync(root)
+    .filter((d) => d.startsWith("semester-"))
+    .map((d) => path.join(root, d));
+}
+
+function subjectDirs(locale: Locale): string[] {
+  return semesterDirs(locale).flatMap((sem) =>
     fs
       .readdirSync(sem)
       .filter((d) => fs.statSync(path.join(sem, d)).isDirectory())
@@ -52,24 +60,34 @@ function readJson<T>(file: string, parse: (data: unknown) => T): T {
   return parse(raw);
 }
 
-export function getSubjects(): SubjectMeta[] {
-  return subjectDirs()
+export function getSubjects(locale: Locale = "en"): SubjectMeta[] {
+  return subjectDirs(locale)
     .map((dir) =>
       readJson(path.join(dir, "meta.json"), (d) => subjectMetaSchema.parse(d)),
     )
     .sort((a, b) => a.code.localeCompare(b.code));
 }
 
-export function getSubject(code: string): SubjectMeta {
-  const subject = getSubjects().find((s) => s.code === code);
-  if (!subject) throw new Error(`Unknown subject code: ${code}`);
+export function getSubject(code: string, locale: Locale = "en"): SubjectMeta {
+  const subject = getSubjects(locale).find((s) => s.code === code);
+  if (!subject) throw new Error(`Unknown subject code: ${code} (locale=${locale})`);
   return subject;
 }
 
-function subjectDir(code: string): string {
-  const dir = subjectDirs().find((d) => path.basename(d).startsWith(code));
-  if (!dir) throw new Error(`No content directory for subject ${code}`);
+function subjectDir(code: string, locale: Locale = "en"): string {
+  const dir = subjectDirs(locale).find((d) => path.basename(d) === code);
+  if (!dir) throw new Error(`No content directory for subject ${code} (locale=${locale})`);
   return dir;
+}
+
+/** Bilingual subject codes, derived from what exists on disk under content/bn/semester-1. */
+export function getBilingualSubjectCodes(): string[] {
+  const bnSem1 = path.join(CONTENT_ROOT, "bn", "semester-1");
+  if (!fs.existsSync(bnSem1)) return [];
+  return fs
+    .readdirSync(bnSem1)
+    .filter((d) => fs.statSync(path.join(bnSem1, d)).isDirectory())
+    .sort();
 }
 
 import { headingId } from "@/lib/slug";
@@ -116,8 +134,8 @@ function loadChapter(subjectCode: string, file: string): Chapter {
   };
 }
 
-export function getChapters(code: string): Chapter[] {
-  const dir = path.join(subjectDir(code), "chapters");
+export function getChapters(code: string, locale: Locale = "en"): Chapter[] {
+  const dir = path.join(subjectDir(code, locale), "chapters");
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
@@ -126,8 +144,11 @@ export function getChapters(code: string): Chapter[] {
     .sort((a, b) => a.order - b.order);
 }
 
-export function getChapterSummaries(code: string): ChapterSummary[] {
-  return getChapters(code).map((c) => {
+export function getChapterSummaries(
+  code: string,
+  locale: Locale = "en",
+): ChapterSummary[] {
+  return getChapters(code, locale).map((c) => {
     const { body, headings, ...rest } = c;
     void body;
     void headings;
@@ -135,55 +156,83 @@ export function getChapterSummaries(code: string): ChapterSummary[] {
   });
 }
 
-export function getChapter(code: string, slug: string): Chapter {
-  const chapter = getChapters(code).find((c) => c.slug === slug);
-  if (!chapter) throw new Error(`Unknown chapter ${slug} in subject ${code}`);
+export function getChapter(
+  code: string,
+  slug: string,
+  locale: Locale = "en",
+): Chapter {
+  const chapter = getChapters(code, locale).find((c) => c.slug === slug);
+  if (!chapter) {
+    throw new Error(`Unknown chapter ${slug} in subject ${code} (locale=${locale})`);
+  }
   return chapter;
 }
 
-function loadOptionalArray<T>(code: string, file: string, parse: (d: unknown) => T[]): T[] {
-  const p = path.join(subjectDir(code), file);
+function loadOptionalArray<T>(
+  code: string,
+  file: string,
+  parse: (d: unknown) => T[],
+  locale: Locale = "en",
+): T[] {
+  const p = path.join(subjectDir(code, locale), file);
   if (!fs.existsSync(p)) return [];
   return readJson(p, parse);
 }
 
-export function getQuestions(code: string): Question[] {
-  return loadOptionalArray(code, "questions.json", (d) =>
-    questionsFileSchema.parse(d),
+export function getQuestions(code: string, locale: Locale = "en"): Question[] {
+  return loadOptionalArray(
+    code,
+    "questions.json",
+    (d) => questionsFileSchema.parse(d),
+    locale,
   );
 }
 
-export function getQuiz(code: string): QuizItem[] {
-  return loadOptionalArray(code, "quiz.json", (d) => quizFileSchema.parse(d));
+export function getQuiz(code: string, locale: Locale = "en"): QuizItem[] {
+  return loadOptionalArray(code, "quiz.json", (d) => quizFileSchema.parse(d), locale);
 }
 
-export function getFlashcards(code: string): Flashcard[] {
-  return loadOptionalArray(code, "flashcards.json", (d) =>
-    flashcardsFileSchema.parse(d),
+export function getFlashcards(code: string, locale: Locale = "en"): Flashcard[] {
+  return loadOptionalArray(
+    code,
+    "flashcards.json",
+    (d) => flashcardsFileSchema.parse(d),
+    locale,
   );
 }
 
-export function getGlossary(code: string): GlossaryEntry[] {
-  return loadOptionalArray(code, "glossary.json", (d) =>
-    glossaryFileSchema.parse(d),
+export function getGlossary(code: string, locale: Locale = "en"): GlossaryEntry[] {
+  return loadOptionalArray(
+    code,
+    "glossary.json",
+    (d) => glossaryFileSchema.parse(d),
+    locale,
   );
 }
 
-export function getViva(code: string): VivaItem[] {
-  return loadOptionalArray(code, "viva.json", (d) => vivaFileSchema.parse(d));
+export function getViva(code: string, locale: Locale = "en"): VivaItem[] {
+  return loadOptionalArray(code, "viva.json", (d) => vivaFileSchema.parse(d), locale);
 }
 
-export function getSyllabusMap(code: string): SyllabusTopic[] {
-  return loadOptionalArray(code, "syllabus-map.json", (d) =>
-    syllabusMapFileSchema.parse(d),
+export function getSyllabusMap(
+  code: string,
+  locale: Locale = "en",
+): SyllabusTopic[] {
+  return loadOptionalArray(
+    code,
+    "syllabus-map.json",
+    (d) => syllabusMapFileSchema.parse(d),
+    locale,
   );
 }
 
-export function getAllGlossary(): (GlossaryEntry & { subjectCode: string })[] {
-  return getSubjects()
+export function getAllGlossary(
+  locale: Locale = "en",
+): (GlossaryEntry & { subjectCode: string })[] {
+  return getSubjects(locale)
     .filter((s) => s.hasContent)
     .flatMap((s) =>
-      getGlossary(s.code).map((g) => ({ ...g, subjectCode: s.code })),
+      getGlossary(s.code, locale).map((g) => ({ ...g, subjectCode: s.code })),
     )
     .sort((a, b) => a.term.localeCompare(b.term));
 }

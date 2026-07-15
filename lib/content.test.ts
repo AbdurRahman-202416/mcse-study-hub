@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   extractHeadings,
+  getBilingualSubjectCodes,
   getChapter,
   getChapters,
   getSubject,
@@ -70,5 +71,17 @@ describe("content loader (against real content tree)", () => {
   it("throws on unknown subject or chapter", () => {
     expect(() => getSubject("999999")).toThrow(/Unknown subject/);
     expect(() => getChapter("610211", "nope")).toThrow(/Unknown chapter/);
+  });
+});
+
+describe("locale defaults", () => {
+  it("defaults to English when locale is omitted", () => {
+    const enDefault = getSubjects();
+    const enExplicit = getSubjects("en");
+    expect(enDefault).toEqual(enExplicit);
+  });
+
+  it("getBilingualSubjectCodes returns an array (empty until bn content exists)", () => {
+    expect(Array.isArray(getBilingualSubjectCodes())).toBe(true);
   });
 });
