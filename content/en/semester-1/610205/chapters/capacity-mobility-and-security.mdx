@@ -36,7 +36,7 @@ A cell's capacity — the number of simultaneous calls or data sessions it can c
 The original macrocell is replaced by a cluster of smaller cells, typically at roughly half the radius of the original, each with its own base station. A smaller cell needs less transmit power to cover its shorter radius, so more of them can be packed into the same area while still respecting the reuse distance that keeps co-channel interference under control. Splitting is usually done gradually — only the congested cell is split first, leaving neighbours at their original size until they too become congested — which is why real networks end up with visibly different cell sizes in dense versus sparse areas.
 
 <Figure caption="Cell splitting: a single congested macrocell is subdivided into four smaller cells, each with its own lower-power base station, roughly quadrupling capacity in the same geographic footprint.">
-<svg viewBox="0 0 520 260" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing a large circle representing one macrocell on the left, and on the right the same area covered by four smaller circles each with their own base station">
+<svg viewBox="0 0 520 260" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing a large circle representing one macrocell on the left, and on the right the same area covered by four smaller circles each with their own base station">
   <text x="120" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">Before splitting</text>
   <circle cx="120" cy="140" r="95" fill="none" stroke="#2563eb" strokeWidth="2.5" />
   <circle cx="120" cy="140" r="4" fill="#2563eb" />
@@ -61,7 +61,7 @@ The original macrocell is replaced by a cluster of smaller cells, typically at r
 Unlike splitting, sectoring does not add base stations or reduce cell radius — it reuses the same site and points three (occasionally six) directional antennas outward instead of one omnidirectional antenna. A directional antenna radiates strongly only into its own sector, so a mobile there receives much less co-channel interference than under omnidirectional coverage, letting the same channel set be reused at a shorter distance and increasing effective capacity. The tradeoff is added hardware at the base station (multiple antennas and transceivers) and the need to hand a call off between sectors of the same site, not just between different sites.
 
 <Figure caption="Cell sectoring: the same cell footprint is served by three 120° directional antennas from one central site instead of one omnidirectional antenna, reducing interference between the sectors of neighbouring cells.">
-<svg viewBox="0 0 300 300" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a circular cell divided into three 120-degree sectors radiating from a central tower">
+<svg viewBox="0 0 300 300" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a circular cell divided into three 120-degree sectors radiating from a central tower">
   <circle cx="150" cy="150" r="120" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
   <path d="M150,150 L150,30 A120,120 0 0,1 253.9,210 Z" fill="#2563eb" fillOpacity="0.25" stroke="#2563eb" strokeWidth="2" />
   <path d="M150,150 L253.9,210 A120,120 0 0,1 46.1,210 Z" fill="#059669" fillOpacity="0.25" stroke="#059669" strokeWidth="2" />

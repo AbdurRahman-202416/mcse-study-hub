@@ -143,7 +143,7 @@ IPv4-এর মতোই, একজন অ্যাডমিনিস্ট্�
 Header checksum বাদ দেওয়াটা একটা অর্থপূর্ণ efficiency জয়: প্রতিটা IPv4 রাউটারকে প্রতি hop-এ এটা পুনরায় গণনা করতে হতো (কারণ প্রতি hop-এ TTL বদলায়), আর IPv6-এর ডিজাইনাররা সিদ্ধান্ত নিয়েছিলেন যে upper-layer প্রোটোকল ইতিমধ্যেই ডেটার সঠিকতা যাচাই করে ফেলার পর এই খরচ আর দেওয়ার যোগ্য নয়।
 
 <Figure caption="The fixed 40-byte IPv6 header: eight fields, no header checksum, and no options — anything extra rides in optional extension headers chained off Next Header.">
-<svg viewBox="0 0 1000 300" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the IPv6 header showing Version, Traffic Class and Flow Label in the first row, Payload Length, Next Header and Hop Limit in the second row, and the 128-bit Source and Destination Address fields below">
+<svg viewBox="0 0 1000 300" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the IPv6 header showing Version, Traffic Class and Flow Label in the first row, Payload Length, Next Header and Hop Limit in the second row, and the 128-bit Source and Destination Address fields below">
   <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">IPv6 header (40 bytes fixed)</text>
 
   <rect x="20" y="35" width="120" height="50" fill="#2563eb" stroke="#ffffff" strokeWidth="1.5" />

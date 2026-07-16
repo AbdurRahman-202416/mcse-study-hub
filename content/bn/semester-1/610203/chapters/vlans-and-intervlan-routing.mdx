@@ -72,7 +72,7 @@ Trunking ছাড়া, একাধিক VLAN চালানো দুই�
 <Definition term="802.1Q Tagging">IEEE 802.1Q হলো সেই স্ট্যান্ডার্ড ট্রাঙ্কিং পদ্ধতি, যা একটা Ethernet ফ্রেমে, source MAC address-এর ঠিক পরেই, ৪-বাইটের একটা ট্যাগ ঢুকিয়ে দেয়, যাতে একটা ১২-বিটের VLAN ID ফিল্ড থাকে যা বলে দেয় ফ্রেমটা কোন VLAN-এর। ট্যাগটা শুধু trunk link পার হওয়ার সময়ই যোগ হয়, আর একটা access port দিয়ে বের হওয়ার আগে সেটা আবার বাদ দিয়ে দেওয়া হয়।</Definition>
 
 <Figure caption="একটা 802.1Q-ট্যাগ করা Ethernet ফ্রেম: ৪-বাইটের ট্যাগটা Source MAC address আর Type/Length ফিল্ডের মাঝখানে ঢুকিয়ে দেওয়া হয়, যাতে একটা ১২-বিটের VLAN ID যোগ হয়, যেটা trunk link পার হওয়ার সময় ফ্রেমটা কোন VLAN-এর তা চিহ্নিত করে।">
-<svg viewBox="0 0 1000 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an 802.1Q tagged Ethernet frame showing Destination MAC, Source MAC, an inserted 4-byte 802.1Q tag containing a 12-bit VLAN ID, Type/Length, Data, and Frame Check Sequence fields">
+<svg viewBox="0 0 1000 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an 802.1Q tagged Ethernet frame showing Destination MAC, Source MAC, an inserted 4-byte 802.1Q tag containing a 12-bit VLAN ID, Type/Length, Data, and Frame Check Sequence fields">
   <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">802.1Q-tagged Ethernet frame</text>
 
   <text x="90" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Destination MAC</text>

@@ -46,7 +46,7 @@ Four elements matter most: the **Mobile Station (MS)**, the actual handset plus 
 GSM's channel access is TDMA layered on top of FDMA: the allocated spectrum is first divided into carrier frequencies (FDMA), and each carrier is then divided in time into a repeating **frame** of eight **time slots**, each roughly 577 microseconds long, so the full frame repeats about every 4.615 milliseconds. Each active call is assigned one of the eight slots on a given carrier and transmits only in short bursts during its own slot, staying silent the rest of the frame — this is what lets one physical carrier frequency serve up to eight simultaneous calls, and it is also why a GSM handset's transmitter clicks on and off rapidly enough that early phones would audibly buzz nearby speakers picking up the burst pattern.
 
 <Figure caption="A GSM TDMA frame: one carrier frequency is time-divided into 8 repeating slots (~577 µs each), and a call assigned to slot 3 transmits only during its own slot within every frame.">
-<svg viewBox="0 0 560 140" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a GSM TDMA frame divided into 8 equal time slots, with slot 3 highlighted as assigned to one call">
+<svg viewBox="0 0 560 140" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a GSM TDMA frame divided into 8 equal time slots, with slot 3 highlighted as assigned to one call">
   <text x="280" y="18" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">One TDMA frame (~4.615 ms)</text>
   <g transform="translate(20,35)">
     <rect x="0" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />

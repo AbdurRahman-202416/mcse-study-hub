@@ -70,7 +70,7 @@ A trunk port needs some way to tell every frame apart by VLAN as it crosses the 
 <Definition term="802.1Q Tagging">IEEE 802.1Q is the standard trunking method that inserts a 4-byte tag into an Ethernet frame, immediately after the source MAC address, carrying a 12-bit VLAN ID field that identifies which VLAN the frame belongs to. The tag is added only while the frame travels across a trunk link and is stripped off again before the frame is delivered out an access port.</Definition>
 
 <Figure caption="An 802.1Q-tagged Ethernet frame: the 4-byte tag is inserted between the Source MAC address and the Type/Length field, adding a 12-bit VLAN ID that identifies which VLAN the frame belongs to as it crosses a trunk link.">
-<svg viewBox="0 0 1000 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an 802.1Q tagged Ethernet frame showing Destination MAC, Source MAC, an inserted 4-byte 802.1Q tag containing a 12-bit VLAN ID, Type/Length, Data, and Frame Check Sequence fields">
+<svg viewBox="0 0 1000 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an 802.1Q tagged Ethernet frame showing Destination MAC, Source MAC, an inserted 4-byte 802.1Q tag containing a 12-bit VLAN ID, Type/Length, Data, and Frame Check Sequence fields">
   <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">802.1Q-tagged Ethernet frame</text>
 
   <text x="90" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Destination MAC</text>
