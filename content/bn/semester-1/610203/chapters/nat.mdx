@@ -1,0 +1,230 @@
+---
+title: নেটওয়ার্ক অ্যাড্রেস ট্রান্সলেশন (NAT)
+slug: nat
+order: 12
+description: NAT কেন আছে, প্রতিটা NAT প্রশ্নে ব্যবহৃত চারটা address টার্ম, আর এটা কনফিগার করার তিনটা উপায় — static, dynamic, আর PAT/overload — যা প্রায় প্রতিটা বাসা আর ছোট-অফিস রাউটারে আসলে চলছে।
+objectives:
+  - NAT কেন আছে তা ব্যাখ্যা করতে পারা — IPv4 exhaustion, RFC 1918 private addressing, আর internal structure লুকানো
+  - inside/outside local/global address সংজ্ঞায়িত করতে পারা এবং একটা প্যাকেট একটা NAT রাউটার পার হওয়ার সময় সেগুলো কীভাবে বদলায় তা ট্রেস করতে পারা
+  - static NAT, dynamic NAT, আর PAT (NAT overload)-এর মধ্যে পার্থক্য করতে পারা এবং একটা scenario-র জন্য সঠিকটা বেছে নিতে পারা
+  - port নাম্বার কীভাবে PAT-কে একটা পাবলিক address অনেক internal host-এর মধ্যে শেয়ার করতে দেয় তা ব্যাখ্যা করতে পারা
+  - static NAT, একটা pool-সহ dynamic NAT, আর PAT কনফিগার করতে পারা এবং show কমান্ড দিয়ে প্রতিটা যাচাই করতে পারা
+prerequisites:
+  - Security and Access Control Lists
+  - Introduction to TCP/IP
+tags: [nat, pat, nat-overload, inside-local, inside-global, outside-local, outside-global, rfc-1918, static-nat, dynamic-nat]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 13 (Network Address Translation)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+প্রতিটা বাসার রাউটার, অফিসের গেটওয়ে, আর ক্যাম্পাসের ফায়ারওয়াল কেউ খেয়াল না করলেও প্রতি সেকেন্ডে বহুবার Network Address Translation করে যাচ্ছে — এটাই সেই নিঃশব্দ কারণ, যার জন্য ইন্টারনেট বছরের পর বছর আগেই address ফুরিয়ে যায়নি, আর এটা পরীক্ষায় সবচেয়ে নির্ভরযোগ্যভাবে আসা কনফিগারেশন টপিকগুলোর একটা। এই অধ্যায় সরাসরি আগের অধ্যায়ের উপর ভিত্তি করে দাঁড়িয়ে আছে: NAT কনফিগারেশন ঠিক সেই একই access-list সিনট্যাক্স ব্যবহার করে, যা মাত্র কভার করা হলো, কোন ট্রাফিক translate হবে সেটা ঠিক করতে — তাই এই দুইটা টপিক একসাথে, পরপর বোঝাই সবচেয়ে ভালো।
+
+## সহজ ভাষায়
+
+কল্পনা করো একটা অফিস, যেখানে প্রতিটা কর্মচারীর নিজের একটা internal extension নাম্বার আছে, কিন্তু বিল্ডিংটার নিজের হাতে গোনা কয়েকটাই আসল বাইরের ফোন লাইন আছে। কেউ বাইরে কল করতে চাইলে, রিসেপশনিস্ট তাকে একটা ফাঁকা বাইরের লাইন দিয়ে দেন আর একটা লগবুকে মনে রাখেন কোন extension কোন লাইন ব্যবহার করছে, যাতে ফিরতি কল ঠিক ডেস্কেই পৌঁছায়। সেই লগবুকটাই হলো NAT table, বাইরের ফোন লাইনগুলো হলো পাবলিক IP address, আর অফিসের ভেতরের প্রাইভেট extension-গুলো হলো RFC 1918 address যা অফিসের ভেতরে ব্যবহৃত হয়। PAT এটাকে আরেক ধাপ এগিয়ে নেয়: একইসাথে চলা প্রতিটা কলের জন্য একটা করে বাইরের লাইন দরকার হওয়ার বদলে, রিসেপশনিস্ট একটা মাত্র বাইরের লাইনই বারবার অনেকগুলো কলের জন্য ব্যবহার করেন, একটা callback code (port নাম্বার) দিয়ে বুঝে নেন কোনটা কার। <Bn>NAT হলো একজন রিসেপশনিস্ট যে ভেতরের এক্সটেনশন নম্বরগুলোকে বাইরের সীমিত ফোন লাইনের সাথে মিলিয়ে দেয়, আর PAT একটাই বাইরের লাইন ব্যবহার করে অনেকগুলো কলকে পোর্ট নম্বর দিয়ে আলাদা করে।</Bn>
+
+## NAT কেন আছে
+
+<Definition term="NAT">Network Address Translation (NAT) হলো একটা রাউটার বা ফায়ারওয়াল দ্বারা সম্পাদিত প্রক্রিয়া, যা একটা প্যাকেট দুইটা নেটওয়ার্কের মধ্যে পার হওয়ার সময় তার source এবং/অথবা destination IP address নতুন করে লেখে — সাধারণত একটা প্রাইভেট internal নেটওয়ার্ক আর পাবলিক ইন্টারনেটের মধ্যে।</Definition>
+
+NAT মূলত তৈরি হয়েছিল IPv4 address space ফুরিয়ে যাওয়ার গতি কমাতে — এই কোর্সের বাকি জায়গায় CIDR আর subnetting-কেও যেটা প্রেরণা দিয়েছে। প্রতিটা ডিভাইসের জন্য একটা globally unique পাবলিক address দরকার হওয়ার বদলে, একটা প্রতিষ্ঠান internal host-গুলোকে RFC 1918 দ্বারা সংরক্ষিত প্রাইভেট রেঞ্জ থেকে (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 — [Introduction to TCP/IP](/bn/subject/610203/introduction-to-tcpip/) থেকে রিক্যাপ করা) address দেয় আর শুধু সীমানায় translate করে। NAT আরও কাজে লাগে যখন:
+
+- একটা নেটওয়ার্কের ইন্টারনেট অ্যাক্সেস দরকার, কিন্তু তার host-গুলোর globally unique address নেই।
+- একটা প্রতিষ্ঠান ISP বদলায় এবং নাহলে প্রতিটা internal host আবার নাম্বার দিতে হতো।
+- দুইটা নেটওয়ার্ক মার্জ হয়ে যায় আর কাকতালীয়ভাবে ওভারল্যাপিং প্রাইভেট address রেঞ্জ ব্যবহার করে।
+- Internal নেটওয়ার্ক structure বাইরের observer-দের কাছ থেকে লুকানো থাকা উচিত — NAT আপনাআপনিই ঠিক কতগুলো host আছে আর তারা কীভাবে internally addressed তা অস্পষ্ট করে দেয়।
+
+| সুবিধা | অসুবিধা |
+|---|---|
+| দুষ্প্রাপ্য পাবলিক IPv4 address সংরক্ষণ করে | translation-এর জন্য একটা ছোট switching-path delay যোগ করে |
+| মার্জারের সময় address-overlap সমস্যা সমাধান করে | সত্যিকারের end-to-end IP traceability ভেঙে দেয় |
+| ISP বদলানোর সময় renumber করা এড়িয়ে যায় | কিছু application, যারা তাদের payload-এ IP address এমবেড করে, NAT-এর মধ্য দিয়ে ঠিকমতো কাজ করে না |
+
+NAT সাধারণত একটা **border router**-এ কনফিগার করা হয় — trusted প্রাইভেট নেটওয়ার্ক আর untrusted ইন্টারনেটের মাঝখানে বসা ডিভাইস — কারণ এটাই সেই একমাত্র জায়গা, যেখান দিয়ে প্রতিটা outbound আর inbound প্যাকেট নিশ্চিতভাবে যাবেই।
+
+## NAT পরিভাষা
+
+translation-এর কোন পাশ থেকে দেখা হচ্ছে, আর translation ইতিমধ্যে হয়ে গেছে কিনা তার উপর নির্ভর করে একটা address-কে চারটা টার্ম দিয়ে বর্ণনা করা হয়:
+
+| টার্ম | অর্থ |
+|---|---|
+| Inside local | একটা internal host-এর প্রাইভেট (সাধারণত RFC 1918) address, translation হওয়ার আগে |
+| Inside global | যে পাবলিক address-এ সেই internal host translate হয়, বাইরে থেকে দেখলে |
+| Outside local | বাইরের destination host-এর address, যেভাবে সেটা internal নেটওয়ার্কে চেনা যায় (সাধারণত outside global-এর সাথে অভিন্ন) |
+| Outside global | বাইরের destination host-এর আসল, পাবলিক address |
+
+<Definition term="Inside Local Address">Inside local address হলো একটা host-এর নিজের internal নেটওয়ার্কের প্রাইভেট address — যে address দিয়ে সেটা আসলেই কনফিগার করা — যেকোনো NAT translation হওয়ার আগে।</Definition>
+
+<Definition term="Inside Global Address">Inside global address হলো সেই পাবলিক address, যেখানে একটা internal host translate হয় যাতে তার ট্রাফিক ইন্টারনেট পার হতে পারে। এটাই সেই address, যা বাইরের দুনিয়া সেই host-এর প্যাকেটগুলোর source হিসেবে দেখে।</Definition>
+
+<Mermaid caption="Host 10.1.1.1 ইন্টারনেট host 63.40.7.3-এ একটা প্যাকেট পাঠায়। NAT রাউটার পার হওয়ার সময়, source address inside local address থেকে inside global address-এ বদলে যায়; ফিরতি পথে বিপরীত translation ঘটে।" chart={`flowchart LR
+  H["Inside host<br/>10.1.1.1 (inside local)"] -->|"src=10.1.1.1<br/>dst=63.40.7.3"| R["NAT router<br/>rewrites source address,<br/>records mapping in NAT table"]
+  R -->|"src=170.168.2.2 (inside global)<br/>dst=63.40.7.3 (outside global)"| B["Internet host<br/>63.40.7.3"]
+  B -.->|"reply: src=63.40.7.3<br/>dst=170.168.2.2"| R
+  R -.->|"NAT table lookup restores<br/>dst=10.1.1.1"| H`} />
+
+এই ডায়াগ্রামটা পড়াই মূল পরীক্ষার দক্ষতা: যাওয়ার সময় শুধু **source** address বদলায় (inside local হয়ে যায় inside global); destination host-এর নিজের address, একে outside local বলা হোক বা outside global, পুরোটা সময় আসল পাবলিক address-ই থেকে যায়, কারণ বেশিরভাগ সেটআপেই এই দুইটা অভিন্ন। রাউটারের NAT table-ই ফিরতি যাত্রাটা সম্ভব করে তোলে — একটা রেকর্ড করা mapping ছাড়া, রাউটারের কোনো উপায়ই থাকবে না বুঝতে যে ফিরতি reply-টা কোন internal host-এর জন্য।
+
+## Static NAT বনাম dynamic NAT বনাম PAT
+
+<Definition term="PAT (NAT Overload)">Port Address Translation (PAT), যাকে NAT overload-ও বলা হয়, হলো dynamic NAT-এর একটা রূপ, যা অনেকগুলো inside local address-কে একটা মাত্র inside global address-এ ম্যাপ করে, প্রতিটা translate হওয়া session-কে আলাদা করতে একটা অনন্য source port নাম্বার ব্যবহার করে। এটাই প্রায় প্রতিটা বাসা আর ছোট-অফিস রাউটার যে NAT মোড চালায়।</Definition>
+
+| টাইপ | Mapping | Address-এর প্রয়োজন | সাধারণ ব্যবহার |
+|---|---|---|---|
+| Static NAT | এক inside local ↔ এক নির্দিষ্ট inside global, সবসময় একই জোড়া | translate হওয়া প্রতিটা host-এর জন্য একটা পাবলিক address | একটা internal server (web, mail)-কে একটা নির্দিষ্ট পাবলিক address-এ প্রকাশ করা |
+| Dynamic NAT | এক inside local ↔ এক inside global, একটা pool থেকে বেছে নেওয়া, যে আগে আসে সে আগে পায় | একই সময়ে সক্রিয় প্রতিটা ব্যবহারকারীর জন্য যথেষ্ট পাবলিক address — কোনো port শেয়ারিং নেই | একটা নেটওয়ার্ক মাইগ্রেট করা, অথবা যখন address লুকানোটা address সংরক্ষণের চেয়ে বেশি গুরুত্বপূর্ণ |
+| PAT (overload) | অনেক inside local ↔ এক inside global, source port দিয়ে আলাদা করা | হাজার হাজার host-এর জন্য মাত্র একটা পাবলিক address যথেষ্ট | বাসা/ছোট-অফিস ইন্টারনেট অ্যাক্সেস, আজকাল প্রায় সবখানেই ডিফল্ট পছন্দ |
+
+Static NAT-এর জন্য প্রতিটা host-এর পিছনে একটা করে আসল ইন্টারনেট address লাগে, যা সাধারণ ব্যবহারকারী ট্রাফিকের জন্য NAT-এর address-সংরক্ষণের উদ্দেশ্যকেই ব্যর্থ করে দেয় — এটা তখনই কাজে লাগে যখন একটা নির্দিষ্ট, অনুমানযোগ্য পাবলিক address-ই আসল লক্ষ্য, যেমন একটা server যেটা বাইরের ব্যবহারকারীদের সবসময় একই address-এ খুঁজে পেতে হবে। Dynamic NAT প্রতি host-এ একটা address হার্ড-ওয়্যার করার বদলে একটা pool শেয়ার করে, কিন্তু তবুও একই মুহূর্তে সক্রিয় প্রতিটা host-এর জন্য একটা করে ফাঁকা পাবলিক address লাগে, তাই এটা একা address exhaustion সমাধান করে না। PAT-ই আসলে সেই সমস্যার সমাধান করেছিল: যেহেতু Transport-layer port NAT table-এ প্রতিটা host চিহ্নিত করে, একটা মাত্র inside global address তাত্ত্বিকভাবে প্রায় ৬৫,০০০ একইসাথে চলা session সাপোর্ট করতে পারে।
+
+## PAT ব্যাখ্যা করা — কেন একটা address-ই যথেষ্ট
+
+PAT-এর জন্য একটা রাউটারের NAT table শুধু একটা address জোড়াই না, port নাম্বারও সংরক্ষণ করে, কারণ port-টাই এখন সেই কাজ করছে যেটা আগে একটা গোটা address করত। একটা মাত্র পাবলিক address, 170.168.2.1 শেয়ার করা তিনটা internal host টেবিলে এমন দেখাতে পারে:
+
+| Inside local | Inside global | Outside global |
+|---|---|---|
+| 10.1.1.1:1026 | 170.168.2.1:1026 | 63.40.7.3:80 |
+| 10.1.1.2:1025 | 170.168.2.1:1025 | 63.40.7.3:80 |
+| 10.1.1.3:1024 | 170.168.2.1:1024 | 63.40.7.3:80 |
+
+বাইরের web server-এর কাছে তিনটা host-ই একই source address, 170.168.2.1, বলে মনে হয়, কিন্তু তিনটা আলাদা source port নিয়ে। যখন 170.168.2.1:1026-এ একটা reply আসে, রাউটার NAT table চেক করে, দেখে সেই port ফিরে যায় 10.1.1.1:1026-এ, সেই অনুযায়ী destination নতুন করে লেখে, আর ফরওয়ার্ড করে দেয় — শুধু port নাম্বারটাই সঠিক internal host-এ reply পাঠানোর জন্য যথেষ্ট, যদিও তিনটা host-এর reply-তেই destination IP address একই।
+
+<Bn>PAT-এ একটাই পাবলিক আইপি ব্যবহার হয়, কিন্তু প্রতিটি হোস্টের জন্য আলাদা পোর্ট নম্বর ব্যবহার করে রাউটার বুঝে নেয় কোন রিপ্লাই কোন হোস্টের জন্য।</Bn>
+
+## Static NAT কনফিগার করা
+
+Static NAT একটা নির্দিষ্ট inside local address-কে স্থায়ীভাবে একটা নির্দিষ্ট inside global address-এর সাথে বেঁধে দেয়:
+
+```text
+Router(config)#ip nat inside source static 10.1.1.1 170.46.2.2
+Router(config)#interface Ethernet0
+Router(config-if)#ip address 10.1.1.10 255.255.255.0
+Router(config-if)#ip nat inside
+Router(config-if)#interface Serial0
+Router(config-if)#ip address 170.46.2.1 255.255.255.0
+Router(config-if)#ip nat outside
+```
+
+`ip nat inside source static`-ই আসল translation নিয়ম — inside local 10.1.1.1 সবসময় inside global 170.46.2.2 হয়ে যায়, দুই দিকেই, স্থায়ীভাবে। দুই ইন্টারফেসে `ip nat inside` আর `ip nat outside` কমান্ডও সমান বাধ্যতামূলক: এগুলো রাউটারকে বলে দেয় প্রতিটা translation-এর কোন পাশ কোনটা, আর দুই পাশ সঠিকভাবে সেট না করা পর্যন্ত NAT একদমই চলবে না।
+
+## Pool দিয়ে dynamic NAT কনফিগার করা
+
+Dynamic NAT একটা মেলা network-কে একটা নির্দিষ্ট address-এর বদলে একটা pool থেকে টানা একটা address-এ translate করে:
+
+```text
+Router(config)#ip nat pool todd 170.168.2.3 170.168.2.254 netmask 255.255.255.0
+Router(config)#access-list 1 permit 10.1.1.0 0.0.0.255
+Router(config)#ip nat inside source list 1 pool todd
+Router(config)#interface Ethernet0
+Router(config-if)#ip address 10.1.1.10 255.255.255.0
+Router(config-if)#ip nat inside
+Router(config-if)#interface Serial0
+Router(config-if)#ip address 170.168.2.1 255.255.255.0
+Router(config-if)#ip nat outside
+```
+
+এখানে standard ACL-টা — [Security and Access Control Lists](/bn/subject/610203/security-and-acl/) থেকে ঠিক একই সিনট্যাক্স দিয়ে তৈরি — নিরাপত্তার জন্য ট্রাফিক ব্লক বা permit করতে ব্যবহৃত হচ্ছে না; এটা পুনরায় ব্যবহার করা হচ্ছে **interesting traffic** সংজ্ঞায়িত করতে, অর্থাৎ কোন source address-গুলো একদমই NAT প্রক্রিয়ায় টেনে আনা উচিত তা ঠিক করতে। `ip nat inside source list 1 pool todd` সেই interesting-traffic সংজ্ঞাটাকে `todd` নামের address pool-এর সাথে বেঁধে দেয়। যদি pool-টা ফাঁকা address ফুরিয়ে ফেলে, কারণ pool-এর ধারণক্ষমতার চেয়ে বেশি internal host সক্রিয়, তাহলে একটা address মুক্ত না হওয়া পর্যন্ত অতিরিক্ত translation চেষ্টাগুলো ব্যর্থই হতে থাকে — এটা মনে রাখার মতো একটা খুবই সাধারণ বাস্তব ট্রাবলশুটিং scenario।
+
+## PAT (NAT overload) কনফিগার করা
+
+PAT আসলে dynamic NAT-ই, শুধু একটা বদল সহ — `overload` কিওয়ার্ড — আর সাধারণত একটা pool যেটা এক address পর্যন্ত সংকুচিত, প্রায়ই রাউটারের নিজের outside ইন্টারফেসের address-ই:
+
+```text
+Router(config)#ip nat pool globalnet 170.168.2.1 170.168.2.1 netmask 255.255.255.0
+Router(config)#access-list 1 permit 10.1.1.0 0.0.0.255
+Router(config)#ip nat inside source list 1 pool globalnet overload
+Router(config-if)#interface Ethernet0/0
+Router(config-if)#ip address 10.1.1.10 255.255.255.0
+Router(config-if)#ip nat inside
+Router(config-if)#interface Serial0/0
+Router(config-if)#ip address 170.168.2.1 255.255.255.0
+Router(config-if)#ip nat outside
+```
+
+একটা মাত্র ISP-দেওয়া address থাকা বাসা বা ছোট-অফিস রাউটারের জন্য, IOS আরও ছোট এক-লাইনের একটা রূপ দেয়, যেটা pool-টাকে পুরোপুরি বাদ দিয়ে সরাসরি outside ইন্টারফেসের নিজের address-এই overload করে:
+
+```text
+Router(config)#ip nat inside source list 1 interface Serial0/0 overload
+```
+
+উভয় রূপেই dynamic NAT-এর মতোই একই `access-list 1` (interesting traffic সংজ্ঞায়িত করে) আর একই `ip nat inside`/`ip nat outside` ইন্টারফেস কমান্ড দরকার — `overload`-ই আসলে dynamic NAT আর PAT-এর মধ্যে একমাত্র ধারণাগত পার্থক্য।
+
+## NAT যাচাই করা
+
+```text
+Router#show ip nat translations
+Pro  Inside global          Inside local              Outside local        Outside global
+tcp  170.168.2.1:11003      10.1.1.1:11003            172.40.2.2:23        172.40.2.2:23
+tcp  170.168.2.1:1067       10.1.1.1:1067             172.40.2.3:23        172.40.2.3:23
+```
+
+`show ip nat translations`-ই প্রথম কমান্ড, যেটা দেখতে হবে। Pro/Inside global কলামে port নাম্বার দেখা যাওয়াটাই PAT-এর নিশ্চিত লক্ষণ — একটা static বা dynamic (non-overloaded) NAT এন্ট্রি কোনো port ছাড়াই একটা পরিষ্কার এক-থেকে-এক address জোড়া দেখায়, কারণ সেখানে আলাদা করার মতো কিছুই নেই।
+
+```text
+Router#show ip nat statistics
+```
+
+`show ip nat statistics` বড় ছবিটা দেয়: কনফিগারেশনের একটা সারসংক্ষেপ, টাইপ অনুযায়ী সক্রিয় translation-এর সংখ্যা, বিদ্যমান mapping-এর বিপরীতে hit বনাম miss, আর — `pool` কিওয়ার্ড দিয়ে — একটা dynamic pool-এ কতগুলো address বরাদ্দ হয়েছে বনাম কতগুলো এখনও ফাঁকা, যেটা একটা pool ফুরিয়ে গেছে কিনা তা নিশ্চিত করার সবচেয়ে দ্রুত উপায়।
+
+দৈনন্দিন NAT কাজে আরও দুইটা কমান্ড আছে: `debug ip nat` প্রতিটা translation ঘটার সাথে সাথে দেখায় (একটা asterisk মানে প্যাকেটটা fast-switched হয়েছে), আর `clear ip nat translation *` টেবিল থেকে dynamic এন্ট্রি মুছে দেয় — একটা pool পুনর্গঠন করার আগে দরকারি, কারণ একটা pool-এর কোনো address এখনও ম্যাপ থাকা অবস্থায় IOS সেই pool বদলাতে বা সরাতে রাজি হয় না। Static এন্ট্রি এই কমান্ড দিয়ে কখনো সরানো হয় না। অনেক "NAT কাজ করছে না" সমস্যা আসলে NAT-এর সমস্যাই না — এগুলো সাধারণ routing ভুল, কারণ একটা address নতুন করে লেখা হয়ে যাওয়ার পরও একটা প্যাকেট ফরওয়ার্ড করতে রাউটারের একটা বৈধ route দরকার হয়।
+
+## বাস্তব উদাহরণ
+
+ঢাকার একটা ছোট রিটেইল ব্যবসা তার অফিস রাউটারের জন্য ISP থেকে একটা মাত্র পাবলিক IP address পায়, সাথে ২০টা স্টাফ ল্যাপটপ ও ডেস্কটপ, যাদের address 192.168.1.0/24 থেকে, তার পেছনে বসে আছে। এখানে Static NAT উপযুক্ত না — ব্যবসাটার ২০টা স্পেয়ার পাবলিক address নেই আর সেটার দরকারও নেই, কারণ বাইরের কোনো পক্ষকে এই ল্যাপটপগুলোর কোনোটাতেই সরাসরি পৌঁছাতে হয় না। Dynamic NAT-এর জন্য একইসাথে অ্যাক্সেস নিশ্চিত করতে ২০টা পাবলিক address-এর একটা pool দরকার হতো, যেটা ব্যবসাটার নেই। একমাত্র মানানসই মোড হলো PAT: `ip nat inside source list 1 interface Serial0/0/0 overload`, সাথে একটা ACL যা 192.168.1.0/24-কে interesting traffic হিসেবে permit করে। ২০টা ডিভাইসই একসাথে একটা মাত্র পাবলিক address দিয়ে ইন্টারনেট ব্রাউজ করে, শুধু source port দিয়ে আলাদা — ঠিক সেই সেটআপ, যা Lammle নিজের হোম অফিসে চালানোর কথা বলেন।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- NAT একটা রাউটার পার হওয়া IP address নতুন করে লেখে, মূলত পাবলিক IPv4 address সংরক্ষণ করতে আর internal ব্যবহারের জন্য RFC 1918 প্রাইভেট রেঞ্জ ব্যবহারের সুযোগ দিতে।
+- Inside local = translation-এর আগে প্রাইভেট address; inside global = translation-এর পরে পাবলিক address; outside local/global = destination host-এর address, প্রায় সবসময়ই একে অপরের অভিন্ন।
+- Static NAT: স্থির এক-থেকে-এক mapping, প্রতি host-এ একটা পাবলিক address লাগে — একটা server-কে স্থিতিশীল address-এ প্রকাশ করার জন্য সেরা।
+- Dynamic NAT: একটা pool থেকে টানা এক-থেকে-এক mapping, তবুও একই সময়ে সক্রিয় প্রতিটা ব্যবহারকারীর জন্য একটা পাবলিক address দরকার।
+- PAT (NAT overload): source port দিয়ে আলাদা করা অনেক-থেকে-এক mapping — যে মোডটা আসলে IPv4 exhaustion সমাধান করেছিল, আর বাসা/অফিস রাউটার যেটা চালায়।
+- Dynamic NAT/PAT কনফিগে ব্যবহৃত ACL "interesting traffic" সংজ্ঞায়িত করে translation-এর জন্য, কোনো নিরাপত্তা permit/deny সিদ্ধান্ত না।
+- সঠিক ইন্টারফেসে `ip nat inside` আর `ip nat outside` প্রতিটা NAT মোডের জন্য বাধ্যতামূলক।
+- `show ip nat translations` বর্তমান mapping দেখায় (port থাকা মানে PAT); `show ip nat statistics` pool ব্যবহার আর hit/miss কাউন্ট দেখায়।
+- বেশিরভাগ "NAT ভাঙা" উপসর্গ আসলে একটা সাধারণ routing misconfiguration-এ ফিরে যায়, NAT কমান্ডে না।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Inside global আর inside local উলটে ফেলা — inside local সবসময়ই একটা *inside* host-এর প্রাইভেট, translation-পূর্ব address; inside global সবসময়ই সেটার পাবলিক, translation-পরবর্তী address।
+- ভাবা যে outside local আর outside global আলাদা address — প্রায় প্রতিটা বাস্তব কনফিগারেশনেই এগুলো একই, destination host-এর আসল পাবলিক address।
+- PAT চাওয়া হলে `overload` কিওয়ার্ড ভুলে যাওয়া, ফলে নিঃশব্দে রাউটার প্লেইন dynamic NAT চালাতে থাকে আর প্রত্যাশার চেয়ে অনেক কম একইসাথে সক্রিয় ব্যবহারকারীতেই pool ফুরিয়ে যায়।
+- একটা ইন্টারফেসে `ip nat inside` বা `ip nat outside` ভুলে যাওয়া — সীমানার দুই পাশই সঠিকভাবে চিহ্নিত না হওয়া পর্যন্ত NAT কিছুই translate করে না।
+- একটা dynamic NAT/PAT কনফিগারেশনের ACL-কে নিরাপত্তা ফিল্টার হিসেবে গণ্য করা — এটা শুধু translation-এর জন্য কোন ট্রাফিক interesting তা বাছাই করে, আগের অধ্যায়ের ACL-এর একদমই ভিন্ন কাজ।
+- একটা dynamic NAT pool-কে একইসাথে সক্রিয় থাকতে পারা host-এর সংখ্যার চেয়ে কম address দিয়ে সাইজ করা, তারপর নতুন translation ব্যর্থ হলে বিভ্রান্ত হওয়া।
+- একটা connectivity ব্যর্থতাকে NAT-এর দোষ দেওয়া, যখন আসলে translate হওয়া (post-NAT) address-এর একটা missing route-ই সমস্যা।
+- বিশ্বাস করা যে `show ip nat translations`-এ কোনো port না দেখা মানে PAT চলছে না প্রমাণ করে — এটা শুধু প্রমাণ করে যে সেটা *দেখানো* হচ্ছে না; port না থাকা মানে static বা non-overloaded dynamic NAT, NAT ভাঙা না।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- NAT আছে পাবলিক IPv4 address সংরক্ষণ করতে, ISP renumbering সহজ করতে, আর মার্জারের সময় address overlap সমাধান করতে।
+- Inside local (প্রাইভেট, translation-পূর্ব) → inside global (পাবলিক, translation-পরবর্তী); outside local/global = destination-এর পাবলিক address, সাধারণত অভিন্ন।
+- Static NAT: 1:1 স্থির mapping। Dynamic NAT: একটা pool থেকে 1:1। PAT/overload: অনেক:1, port দিয়ে আলাদা করা — বেশিরভাগ রাউটার আসলে যেটা চালায়।
+- Static: `ip nat inside source static [local] [global]`।
+- Dynamic: `ip nat pool [name] [start] [end] netmask [mask]` + ACL (interesting traffic) + `ip nat inside source list [acl] pool [name]`।
+- PAT: dynamic-এর মতোই + `overload` কিওয়ার্ড, প্রায়ই মাত্র একটা address-এর pool সহ (অথবা একটা মাত্র ISP-দেওয়া address-এর জন্য `interface [id] overload`)।
+- সঠিক ইন্টারফেসে সবসময় `ip nat inside` / `ip nat outside` সেট করো।
+- যাচাই: `show ip nat translations` (port থাকলে PAT), `show ip nat statistics` (pool ব্যবহার, hit/miss), `debug ip nat` (রিয়েল-টাইম), `clear ip nat translation *` (dynamic এন্ট্রি রিসেট)।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+Cisco-ধাঁচের পরীক্ষায় NAT প্রশ্ন প্রায় সবসময় একটা scenario দেয় — কয়েকটা internal host, অল্প কয়েকটা পাবলিক address — আর আশা করে তুমি সঠিক NAT মোড বেছে নেবে এবং subnetting ও ACL-এর একই block-size অঙ্ক দিয়ে সঠিক pool/wildcard mask বের করবে। একটা `show ip nat translations` টেবিল পড়ে, শুধু port নাম্বারের উপস্থিতি বা অনুপস্থিতি দেখেই বলতে প্রস্তুত থেকো এটা PAT নাকি এক-থেকে-এক মোড। যেহেতু এই বিষয়ের কোনো অফিসিয়াল প্রশ্নপত্র এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে কোন ধরনের প্রশ্ন আশা করা উচিত তার একটা অনুশীলন-নির্দেশনা হিসেবে দেখো, কোনো ট্রান্সক্রাইব করা পরীক্ষার প্রশ্ন হিসেবে নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU CCNA-based papers">
+একটা ছোট অফিসে 192.168.5.0/24-এ ৪০টা internal host আছে আর ISP-র দেওয়া মাত্র একটা পাবলিক IP address, 203.0.113.10। কোন ধরনের NAT কনফিগার করা উচিত, আর কেন বাকি দুইটা ধরন এখানে অনুপযুক্ত হবে? এই সেটআপ কাজ করানোর দুইটা কনফিগারেশন লাইন দাও, ধরে নাও ISP-মুখী ইন্টারফেসে ইতিমধ্যে 203.0.113.10 address আছে।
+
+**উত্তরের রূপরেখা:** PAT (NAT overload)-ই একমাত্র কার্যকরী পছন্দ — static NAT-এর জন্য ৪০টা পাবলিক address লাগত (প্রতি host-এ একটা) আর overload ছাড়া dynamic NAT-এর জন্য একইসাথে সক্রিয় প্রতিটা host-এর জন্য pool-এ যথেষ্ট address লাগত, কিন্তু এখানে মাত্র একটাই address আছে। কনফিগারেশন: `access-list 1 permit 192.168.5.0 0.0.0.255` আর `ip nat inside source list 1 interface Serial0/0 overload` (অথবা `overload`-সহ একটা সমতুল্য এক-address pool), সাথে সংশ্লিষ্ট ইন্টারফেসগুলোতে `ip nat inside`/`ip nat outside`।
+</QuestionCard>

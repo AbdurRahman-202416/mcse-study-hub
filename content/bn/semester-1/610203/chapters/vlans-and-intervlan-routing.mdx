@@ -1,0 +1,305 @@
+---
+title: VLAN ও ইন্টার-VLAN রাউটিং (Inter-VLAN Routing)
+slug: vlans-and-intervlan-routing
+order: 10
+description: কীভাবে একটা সিঙ্গেল সুইচকে VLAN দিয়ে একাধিক লজিক্যাল ব্রডকাস্ট ডোমেইনে ভাগ করা হয়, 802.1Q ট্রাঙ্কিং কীভাবে একটা লিংকের উপর দিয়ে একাধিক VLAN বহন করে, আর VLAN-এর মধ্যে রাউটিং করার দুইটা পদ্ধতি — router-on-a-stick এবং SVI দিয়ে Layer 3 সুইচিং।
+objectives:
+  - সুইচড নেটওয়ার্কে VLAN কেন দরকার তা ব্যাখ্যা করতে পারা — ব্রডকাস্ট ডোমেইন নিয়ন্ত্রণ, নিরাপত্তা ও নমনীয়তা
+  - access port আর trunk port-এর মধ্যে পার্থক্য করতে পারা এবং প্রতিটা কী বহন করে তা বলতে পারা
+  - 802.1Q ফ্রেম ট্যাগিং বর্ণনা করতে পারা এবং এটা একটা Ethernet ফ্রেমে কোন ফিল্ড যোগ করে তা চিহ্নিত করতে পারা
+  - একটা Cisco সুইচে VLAN কনফিগার করা, access port অ্যাসাইন করা, এবং trunk port কনফিগার করতে পারা
+  - VLAN-এর মধ্যে রাউট করার জন্য subinterface ব্যবহার করে router-on-a-stick কনফিগার করতে পারা
+  - router-on-a-stick-কে SVI ব্যবহার করে Layer 3 সুইচিং-এর সাথে তুলনা করতে পারা, এবং VTP কী করে তা বলতে পারা
+prerequisites:
+  - Layer 2 Switching
+tags: [vlan, trunk, 802.1q, frame-tagging, router-on-a-stick, svi, inter-vlan-routing, vtp, dtp]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 11 (VLANs and InterVLAN Routing)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+আগের অধ্যায়ে আমরা দেখেছি একটা সুইচ কীভাবে MAC address শেখে আর STP দিয়ে লুপ আটকায়, কিন্তু সেখানে পুরো সুইচটাকে একটাই নেটওয়ার্ক হিসেবে ধরা হয়েছিল। বাস্তব নেটওয়ার্কে এটা প্রায় কখনোই সত্যি হয় না — একটা অফিস ফ্লোরের সুইচ সাধারণত একই সাথে Sales, Accounts আর IT-কে সার্ভিস দেয়, আর এই গ্রুপগুলোর একে অপরের ব্রডকাস্ট ট্রাফিক দেখা বা একে অপরের হোস্টে অবাধে পৌঁছানোর কথা না। VLAN ঠিক এই সমস্যাটাই সমাধান করে, আর যেহেতু একটা নেটওয়ার্ককে VLAN-এ ভাগ করলে সেটা আলাদা আলাদা সাবনেটেও ভাগ হয়ে যায়, তাই inter-VLAN routing এই অধ্যায়ের পরের প্রশ্নটাই হয়ে দাঁড়ায় — এটার উত্তর দিতেই হবে। দুইটা অংশই মূল, ভারী কনফিগারেশন-নির্ভর পরীক্ষার টপিক।
+
+## সহজ ভাষায়
+
+কল্পনা করো একটা বড় খোলামেলা অফিস (একটা সুইচ, একটা ব্রডকাস্ট ডোমেইন), যেখানে কেউ একটা ঘোষণা চিৎকার করে বললে সেটা সবাই শুনতে পায়, সে যে department-এই কাজ করুক না কেন। VLAN হলো ঠিক এমন, যেন কোনো ডেস্ক না সরিয়েই ভেতরে পার্টিশন দেয়াল বানানো হলো — Sales শুধু Sales-এর ঘোষণা শোনে, Accounts শুধু Accounts-এর, যদিও সবাই এখনও একই ফিজিক্যাল সুইচেই প্লাগ-ইন করা। Trunk link হলো দুইটা বিল্ডিংয়ের মাঝের সেই শেয়ার্ড করিডোর, যেটা একসাথে *প্রতিটা* department-এর কথাবার্তা বহন করে, প্রতিটাতে লেবেল লাগানো থাকে যাতে গ্রহণকারী বিল্ডিংয়ের রিসেপশনিস্ট বুঝতে পারেন কোন কথোপকথন কোন department-এর — সেই লেবেলটাই হলো 802.1Q ট্যাগিং। আর যেহেতু পার্টিশন দেয়ালগুলো সত্যিকারের (VLAN আসলে আলাদা সাবনেট), তাই Sales-এর কারো Accounts-এর কারো সাথে যোগাযোগ করতে হলে তাকে একটা দরজা দিয়ে বেরিয়ে একটা রাউটার দিয়ে যেতেই হয় — সেটাই হলো inter-VLAN routing। <Bn>VLAN হলো একই সুইচকে ভার্চুয়ালি একাধিক আলাদা নেটওয়ার্কে ভাগ করে ফেলা — প্রতিটি VLAN নিজের মতো একটি আলাদা ব্রডকাস্ট ডোমেইন ও সাবনেট, আর দুই VLAN-এর মধ্যে কথা বলতে হলে একটি রাউটার বা Layer 3 সুইচ প্রয়োজন।</Bn>
+
+## একটা সুইচকে কেন VLAN-এ ভাগ করা হয়
+
+<Definition term="VLAN">একটা VLAN (virtual local area network) হলো সুইচ পোর্টের একটা লজিক্যাল গ্রুপ, যা নিজেই একটা আলাদা ব্রডকাস্ট ডোমেইন আর নিজের একটা সাবনেট হিসেবে আচরণ করে, যুক্ত সুইচ বা সুইচগুলোর ফিজিক্যাল লেআউট যেমনই হোক না কেন। ভিন্ন VLAN-এর হোস্টরা একে অপরের সাথে ট্রাফিক আদান-প্রদান করতে পারে না, যদি না একটা Layer 3 ডিভাইস তাদের মধ্যে রাউট করে দেয়।</Definition>
+
+VLAN ছাড়া, একটা সুইচের প্রতিটা পোর্ট — আর তার সাথে ক্যাবল দিয়ে যুক্ত প্রতিটা সুইচের প্রতিটা পোর্ট — একটাই ফ্ল্যাট ব্রডকাস্ট ডোমেইনে বসে থাকে: একটা মাত্র ARP request, একটা DHCP discover, বা অন্য যেকোনো ব্রডকাস্ট ফ্রেম যেখান থেকে এসেছে সেই পোর্ট বাদে বাকি সব পোর্ট দিয়ে flood হয়ে যায়, প্রাপক হোস্টগুলো সেই ব্রডকাস্টের সাথে যতই অসম্পর্কিত হোক না কেন। নেটওয়ার্ক যখন কয়েকটা হোস্টের বেশি বড় হতে থাকে, এই ফ্ল্যাট ডিজাইন তিনটা বাস্তব সমস্যা তৈরি করে, যেগুলো সমাধানের জন্যই VLAN বানানো হয়েছিল:
+
+- **ব্রডকাস্ট ডোমেইনের আকার।** একই ব্রডকাস্ট ডোমেইনে যত বেশি হোস্ট শেয়ার করবে, প্রতিটা ডিভাইসকে তত বেশি ব্রডকাস্ট ট্রাফিক প্রসেস করতে হবে, তথ্যটা তার দরকার হোক বা না হোক। VLAN প্রতিটা ব্রডকাস্ট ডোমেইনকে ছোট করে ফেলে শুধু সেই হোস্টগুলোতে, যারা আসলেই একসাথে থাকার কথা।
+- **নিরাপত্তা।** একটা ফ্ল্যাট নেটওয়ার্কে, যেকোনো পোর্টে প্লাগ-ইন করা যেকোনো ডিভাইস সুইচের বাকি সব ডিভাইসের ব্রডকাস্ট ট্রাফিক দেখতে পারে, আর অনেক ক্ষেত্রে সেগুলোতে পৌঁছানোর চেষ্টাও করতে পারে। VLAN একজন অ্যাডমিনিস্ট্রেটরকে একটা সংবেদনশীল গ্রুপকে (ধরো, একটা ফিন্যান্স টিমকে) নিজের আলাদা ব্রডকাস্ট ডোমেইনে বিচ্ছিন্ন করে রাখার সুযোগ দেয়, যাতে একটা অসম্পর্কিত পোর্টে একটা ল্যাপটপ প্লাগ করলেও সেখানে এমনি এমনি পৌঁছানো না যায়।
+- **নমনীয়তা।** VLAN membership একটা পোর্টের লজিক্যাল বৈশিষ্ট্য, ফিজিক্যাল নয়। ব্যবহারকারীদের কাজ বা department অনুযায়ী গ্রুপ করা যায়, কার ডেস্ক পর্যন্ত কোন ক্যাবল পৌঁছেছে তা দিয়ে নয়, আর একজন ব্যবহারকারীকে অন্য লজিক্যাল গ্রুপে নেওয়া মানে এক লাইনের কনফিগারেশন বদল, নতুন করে ক্যাবল টানার কাজ নয়।
+
+<Mermaid caption="VLAN তৈরির আগে, একটা সুইচ মানেই একটা ব্রডকাস্ট ডোমেইন — Host A-এর ব্রডকাস্ট department নির্বিশেষে সবার কাছে পৌঁছায়। একই ফিজিক্যাল সুইচে তিনটা VLAN তৈরি করার পর, সেই একই ব্রডকাস্ট শুধু Sales-এর ভেতরেই আটকে থাকে; Admin আর IT সেটা কখনোই দেখে না।" chart={`flowchart LR
+  subgraph Before["Before: one flat broadcast domain"]
+    direction TB
+    A1["Host A (Sales)"] -.broadcast reaches all.-> S1["Switch"]
+    S1 -.-> B1["Host B (Admin)"]
+    S1 -.-> C1["Host C (IT)"]
+  end
+  subgraph After["After: three VLANs, same physical switch"]
+    direction TB
+    A2["Host A — VLAN 10 (Sales)"] -->|"broadcast stays inside VLAN 10"| S2["Switch\n(VLAN 10, 20, 30 configured)"]
+    S2 -.blocked.-x B2["Host B — VLAN 20 (Admin)"]
+    S2 -.blocked.-x C2["Host C — VLAN 30 (IT)"]
+  end`} />
+
+এই অধ্যায়ের সবচেয়ে গুরুত্বপূর্ণ আইডিয়াটা এটাই: VLAN তৈরি করলে কোনো নতুন হার্ডওয়্যার যোগ হয় না, একটা ক্যাবলও সরাতে হয় না — এটা পুরোপুরি সুইচের একটা কনফিগারেশন বদল মাত্র, তবুও এটা এমন বিচ্ছিন্নতা তৈরি করে, যেন প্রতিটা department নিজের আলাদা সুইচই কিনে ফেলেছে।
+
+## Access port বনাম trunk port
+
+একটা সুইচ পোর্টকে ঠিক দুইটা টাইপের একটা হিসেবে কনফিগার করা যায় — একসাথে দুইটাই কখনো নয়:
+
+- **Access port** — ঠিক একটা VLAN-এর অন্তর্গত, আর সেই VLAN-এরই ট্রাফিক বহন করে। একটা access port-এ পাঠানো বা গ্রহণ করা ফ্রেমে কোনো VLAN ট্যাগই থাকে না; সুইচ শুধু ধরে নেয় যে সেই পোর্টে আসা যেকোনো ফ্রেম, সেই পোর্টে যে VLAN অ্যাসাইন করা আছে, তারই — আর যুক্ত ডিভাইসের কাছে ফ্রেমটা পৌঁছানোর আগেই যেকোনো VLAN তথ্য বাদ দিয়ে দেয়। প্রায় প্রতিটা end-host (PC, প্রিন্টার, ফোন) একটা access port দিয়েই সংযুক্ত থাকে।
+- **Trunk port** — একটা মাত্র ফিজিক্যাল লিংকের উপর দিয়ে একাধিক VLAN-এর ট্রাফিক বহন করে, ফ্রেমে যোগ করা একটা ট্যাগ দিয়ে বুঝিয়ে দেয় কোন ফ্রেম কোন VLAN-এর। Trunk port সুইচকে অন্য সুইচের সাথে, inter-VLAN routing করা একটা রাউটারের সাথে, অথবা মাঝে মাঝে এমন একটা সার্ভারের সাথে যুক্ত করে যাকে একইসাথে একাধিক VLAN-এর সদস্য হতে হয়।
+
+<Definition term="Trunk Port">একটা trunk port হলো সুইচের এমন একটা ইন্টারফেস, যা একটা মাত্র ফিজিক্যাল লিংকের উপর দিয়ে একাধিক VLAN-এর — ১ থেকে ৪,০৯৪ পর্যন্ত — ট্যাগ করা ট্রাফিক বহন করার জন্য কনফিগার করা হয়, সবচেয়ে বেশি দেখা যায় দুইটা সুইচের মধ্যে অথবা inter-VLAN routing করা একটা সুইচ ও রাউটারের মধ্যে।</Definition>
+
+Trunking ছাড়া, একাধিক VLAN চালানো দুইটা সুইচকে সংযুক্ত করতে VLAN প্রতি একটা করে আলাদা ক্যাবল — আর একটা আলাদা access port — লাগত। একটা trunk link সেই পুরো ক্যাবলের বান্ডিলের জায়গায় একটা মাত্র লিংক দেয়, যা দুই সুইচই বোঝে যে একই সাথে প্রতিটা VLAN-এর ট্রাফিক বহন করছে, প্রতিটা ফ্রেম ঠিকমতো লেবেল করা।
+
+## 802.1Q ট্রাঙ্কিং — ফ্রেম ট্যাগিং
+
+একটা trunk port-এর দরকার এমন কোনো উপায়, যাতে লিংক পার হওয়ার সময় প্রতিটা ফ্রেমকে VLAN অনুযায়ী আলাদা করা যায়, কারণ একটা সাধারণ Ethernet ফ্রেমে এমন কোনো তথ্যই থাকে না। একে বলা হয় frame tagging, আর এটা করে যে IEEE স্ট্যান্ডার্ড, সেটা হলো **802.1Q**।
+
+<Definition term="802.1Q Tagging">IEEE 802.1Q হলো সেই স্ট্যান্ডার্ড ট্রাঙ্কিং পদ্ধতি, যা একটা Ethernet ফ্রেমে, source MAC address-এর ঠিক পরেই, ৪-বাইটের একটা ট্যাগ ঢুকিয়ে দেয়, যাতে একটা ১২-বিটের VLAN ID ফিল্ড থাকে যা বলে দেয় ফ্রেমটা কোন VLAN-এর। ট্যাগটা শুধু trunk link পার হওয়ার সময়ই যোগ হয়, আর একটা access port দিয়ে বের হওয়ার আগে সেটা আবার বাদ দিয়ে দেওয়া হয়।</Definition>
+
+<Figure caption="একটা 802.1Q-ট্যাগ করা Ethernet ফ্রেম: ৪-বাইটের ট্যাগটা Source MAC address আর Type/Length ফিল্ডের মাঝখানে ঢুকিয়ে দেওয়া হয়, যাতে একটা ১২-বিটের VLAN ID যোগ হয়, যেটা trunk link পার হওয়ার সময় ফ্রেমটা কোন VLAN-এর তা চিহ্নিত করে।">
+<svg viewBox="0 0 1000 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an 802.1Q tagged Ethernet frame showing Destination MAC, Source MAC, an inserted 4-byte 802.1Q tag containing a 12-bit VLAN ID, Type/Length, Data, and Frame Check Sequence fields">
+  <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">802.1Q-tagged Ethernet frame</text>
+
+  <text x="90" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Destination MAC</text>
+  <text x="255" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Source MAC</text>
+  <text x="430" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">802.1Q Tag</text>
+  <text x="590" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Type/Length</text>
+  <text x="770" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Data</text>
+  <text x="925" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">FCS</text>
+
+  <rect x="20" y="70" width="140" height="80" fill="#2563eb" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="160" y="70" width="140" height="80" fill="#7c3aed" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="300" y="70" width="180" height="80" fill="#dc2626" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="480" y="70" width="140" height="80" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="620" y="70" width="300" height="80" fill="#d97706" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="920" y="70" width="60" height="80" fill="#64748b" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="90" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">dest.</text>
+  <text x="230" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">src.</text>
+  <text x="390" y="108" textAnchor="middle" fontSize="10" fill="#ffffff">TPID + TCI</text>
+  <text x="390" y="122" textAnchor="middle" fontSize="10" fill="#ffffff">(12-bit VLAN ID)</text>
+  <text x="550" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">type</text>
+  <text x="770" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">IP packet</text>
+
+  <text x="90" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="230" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="390" y="168" textAnchor="middle" fontSize="11" fill="currentColor">4 bytes (new)</text>
+  <text x="550" y="168" textAnchor="middle" fontSize="11" fill="currentColor">2 bytes</text>
+  <text x="770" y="168" textAnchor="middle" fontSize="11" fill="currentColor">46–1500 bytes</text>
+  <text x="950" y="168" textAnchor="middle" fontSize="11" fill="currentColor">4B</text>
+
+  <text x="390" y="200" textAnchor="middle" fontSize="11" fill="currentColor">CRC/FCS must be recalculated once the tag is inserted</text>
+</svg>
+</Figure>
+
+এই ডায়াগ্রাম থেকে দুইটা ব্যাপার পরীক্ষায় প্রিয় ফাঁদ হয়ে দাঁড়ায়: প্রথমত, ১২-বিটের VLAN ID ফিল্ড তাত্ত্বিকভাবে ২¹² = ৪,০৯৬টা VLAN নাম্বার করতে পারে, কিন্তু 0 আর 4,095 সংরক্ষিত, তাই ব্যবহারযোগ্য VLAN ID থাকে ৪,০৯৪টা। দ্বিতীয়ত, ট্যাগিং শুধু trunk link-এর সুবিধার জন্যই থাকে — একটা সুইচ একটা access port দিয়ে ফ্রেম পাঠানোর আগে ট্যাগটা পুরোপুরি বাদ দিয়ে দেয়, তাই প্রাপক PC-র নেটওয়ার্ক কার্ড কখনোই 802.1Q দেখতে পায় না বা বুঝতেও হয় না।
+
+প্রতিটা trunk-এর একটা VLAN-কে বিশেষভাবে গণ্য করা হয়: **native VLAN** (ডিফল্টে VLAN 1) হলো সেই একমাত্র VLAN, যার ট্রাফিক trunk link পার হয় *ট্যাগ ছাড়া*। কোনো ট্যাগ ছাড়া trunk-এ আসা যেকোনো ফ্রেমকে ধরে নেওয়া হয় সেটা native VLAN-এর। Trunk-এর দুই প্রান্তকেই একমত হতে হবে কোন VLAN native, নাহলে সাধারণত সংযোগ পুরোপুরি ভেঙে যায় না, কিন্তু একটা `NATIVE_VLAN_MISMATCH` সতর্কবার্তা দেখা দেয়, আর নিরাপত্তার কারণে native VLAN-কে VLAN 1 থেকে অন্য কিছুতে বদলানো প্রোডাকশন নেটওয়ার্কে একটা সাধারণ চর্চা।
+
+Cisco সুইচ একটা পুরনো, Cisco-প্রোপ্রাইটারি ট্যাগিং পদ্ধতিও সাপোর্ট করে, যার নাম **ISL (Inter-Switch Link)**, যা ফ্রেমে একটা ফিল্ড ঢোকানোর বদলে নিজের হেডার দিয়ে পুরো ফ্রেমটাকেই encapsulate করে ফেলে। ISL শুধু Cisco ডিভাইসগুলোর মধ্যেই কাজ করে আর ধীরে ধীরে বাদ দেওয়া হচ্ছে; 802.1Q এখন ডিফল্ট, আর বেশিরভাগ আধুনিক সুইচ মডেলে একমাত্র ট্রাঙ্কিং পদ্ধতি, আর পরীক্ষার জন্য ভালোভাবে জানার মতো একমাত্র পদ্ধতিও এটাই।
+
+## VLAN কনফিগার করা
+
+একটা VLAN তৈরি করা আর তাকে নাম দেওয়া হয় global configuration mode-এ, একবারে একটা VLAN করে:
+
+```text
+S1(config)#vlan 10
+S1(config-vlan)#name Sales
+S1(config-vlan)#vlan 20
+S1(config-vlan)#name Accounts
+S1(config-vlan)#vlan 30
+S1(config-vlan)#name IT
+S1(config-vlan)#exit
+```
+
+VLAN 1 প্রতিটা Cisco সুইচে ডিফল্টেই সবসময় থাকে, এটা রিনেম বা ডিলিট করা যায় না, আর যতক্ষণ না স্পষ্টভাবে অন্য কোথাও সরানো হয়, প্রতিটা পোর্ট এই VLAN-এই থাকে — Cisco একে ডিফল্ট native আর management VLAN হিসেবেও গণ্য করে। দৈনন্দিন ব্যবহারে VLAN নাম্বার 2 থেকে 1001 পর্যন্ত ব্যবহারযোগ্য (1002–1005 পুরনো প্রযুক্তির জন্য সংরক্ষিত); এর উপরের নাম্বারগুলো "extended-range" VLAN, যাদের নিজস্ব কিছু সীমাবদ্ধতা আছে, তাই সাধারণ কোর্সওয়ার্ক আর ছোট অফিসের ডিজাইনে এগুলোর দরকার প্রায় হয়ই না।
+
+`show vlan` দেখায় কোন কোন VLAN আছে আর প্রতিটার সাথে কোন access port যুক্ত — তবে এটা শুধু access port-ই দেখায়, কারণ একটা trunk port প্রতিটা VLAN বহন করে, তাই সেটা কোনো একটার "অন্তর্গত" নয়:
+
+```text
+S1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+10   Sales                            active    Fa0/1, Fa0/2
+20   Accounts                         active    Fa0/3
+30   IT                               active    Fa0/4
+```
+
+একটা পোর্টকে একটা VLAN-এ অ্যাসাইন করা হয় সেই নির্দিষ্ট ইন্টারফেসের নিচে, প্রথমে `switchport mode access` দিয়ে পোর্টটাকে trunking নেগোসিয়েশনের বাইরে লক করে দিয়ে:
+
+```text
+S1(config)#interface fa0/1
+S1(config-if)#switchport mode access
+S1(config-if)#switchport access vlan 10
+S1(config-if)#interface fa0/2
+S1(config-if)#switchport mode access
+S1(config-if)#switchport access vlan 10
+```
+
+একটা trunk port কনফিগার করতে একই `switchport mode` কমান্ড পরিবার ব্যবহার হয়, শুধু `access`-এর বদলে `trunk`। যেসব সুইচ এখনও দুটো ট্যাগিং পদ্ধতিই সাপোর্ট করে, সেখানে mode-কে trunk-এ সেট করার আগে encapsulation স্পষ্টভাবে বেছে নিতে হয়:
+
+```text
+S1(config)#interface fa0/24
+S1(config-if)#switchport trunk encapsulation dot1q
+S1(config-if)#switchport mode trunk
+```
+
+তারপর `show interfaces trunk` নিশ্চিত করে যে trunk আপ আছে কিনা, এটা কোন encapsulation চালাচ্ছে, এর native VLAN কী, আর এর মধ্য দিয়ে কোন কোন VLAN অনুমোদিত (ডিফল্টে সব VLAN):
+
+```text
+S1#show interfaces trunk
+Port        Mode             Encapsulation  Status        Native vlan
+Fa0/24      on               802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Fa0/24      1-4094
+```
+
+কোনো স্পষ্ট mode ছাড়া রাখা একটা পোর্ট Cisco-র নিজস্ব নেগোসিয়েশন প্রোটোকল, **DTP (Dynamic Trunk Protocol)** ব্যবহার করে, যা ক্যাবলের অন্য প্রান্তে যা আছে তার সাথে স্বয়ংক্রিয়ভাবে access বা trunk mode ঠিক করে নেয়। DTP ল্যাবের জন্য সুবিধাজনক, কিন্তু প্রোডাকশনে সাধারণত `switchport nonegotiate` দিয়ে বন্ধ রাখা হয়, কারণ একটা অচেনা ডিভাইসকে স্বয়ংক্রিয়ভাবে trunk-এ ঢুকে যাওয়ার সুযোগ দেওয়া — আর তার ফলে প্রতিটা VLAN দেখার ক্ষমতা পেয়ে যাওয়া — একটা সত্যিকারের নিরাপত্তা ঝুঁকি।
+
+## VLAN-এর কেন রাউটিং দরকার
+
+VLAN ব্রডকাস্ট-ডোমেইন আর নিরাপত্তার সমস্যা সমাধান করে ঠিক এভাবেই যে ভিন্ন VLAN-এর হোস্টরা একে অপরের সাথে সরাসরি যোগাযোগ *করতে পারে না* — যা সাথে সাথে একটা নতুন প্রয়োজন তৈরি করে: বৈধ ট্রাফিক, যেটার সত্যিই VLAN-এর মধ্যে যাওয়া দরকার (যেমন Sales-এর একটা PC-র IT-তে থাকা একটা শেয়ার্ড প্রিন্টারে প্রিন্ট করা), তার জন্য একটা Layer 3 ডিভাইসের রাউট করা লাগে, কারণ VLAN আসলে Layer 3-এ একটা আলাদা সাবনেট, শুধু Layer 2-তে একটা লেবেল না। একে বলা হয় **inter-VLAN routing**, আর Cisco নেটওয়ার্ক এটা দুইটা উপায়ের একটায় করে: সুইচের সাথে trunk সংযোগ থাকা একটা রাউটার (router-on-a-stick), অথবা SVI ব্যবহার করে নিজের backplane-এ রাউট করা একটা Layer 3 সুইচ।
+
+## Router-on-a-stick
+
+<Definition term="Router-on-a-Stick">Router-on-a-stick (ROAS) হলো এমন একটা inter-VLAN routing ডিজাইন, যেখানে একটা মাত্র ফিজিক্যাল রাউটার ইন্টারফেসকে একাধিক লজিক্যাল subinterface-এ ভাগ করা হয় — প্রতি VLAN-এ একটা করে — প্রতিটা 802.1Q encapsulation চালায় আর নিজের VLAN-এর সাবনেটের জন্য default-gateway IP address ধারণ করে, সবগুলোই সুইচের সাথে একটা trunk link দিয়ে যুক্ত।</Definition>
+
+প্রতিটা VLAN-এর জন্য একটা করে পুরো ফিজিক্যাল রাউটার ইন্টারফেস আলাদা করে রাখার বদলে (যা VLAN বাড়ার সাথে সাথে দ্রুত ইন্টারফেস শেষ করে ফেলে), router-on-a-stick একটা মাত্র ফিজিক্যাল ইন্টারফেসের উপর কয়েকটা লজিক্যাল subinterface তৈরি করে, প্রতিটা একটা VLAN-এর জন্য ট্যাগ করা। রাউটারের দিকে মুখ করা সুইচ পোর্টটাকে অবশ্যই একটা trunk port হতে হবে, কারণ এখন সেটাকে ওই একটা ক্যাবলের উপর দিয়ে রাউটারের সাথে প্রতিটা VLAN-এর ট্রাফিক আদান-প্রদান করতে হবে।
+
+<Mermaid caption="Router-on-a-stick: একটা মাত্র ফিজিক্যাল রাউটার ইন্টারফেসকে তিনটা dot1Q subinterface-এ ভাগ করা হয়েছে, প্রতি VLAN-এ একটা, সবগুলোই একটা trunk link দিয়ে যুক্ত। প্রতিটা subinterface-এর IP address সেই VLAN-এর হোস্টগুলোর default gateway।" chart={`flowchart TD
+  R["Router — Gi0/0 (physical, no IP)"]
+  R --- S1["Gi0/0.10 — encapsulation dot1q 10\n10.10.10.1/24 (gateway for VLAN 10)"]
+  R --- S2["Gi0/0.20 — encapsulation dot1q 20\n10.10.20.1/24 (gateway for VLAN 20)"]
+  R --- S3["Gi0/0.30 — encapsulation dot1q 30\n10.10.30.1/24 (gateway for VLAN 30)"]
+  R ---|"one trunk link,\nall 3 VLANs tagged"| SW["Switch — trunk port"]
+  SW --- H1["VLAN 10 hosts (Sales)"]
+  SW --- H2["VLAN 20 hosts (Accounts)"]
+  SW --- H3["VLAN 30 hosts (IT)"]`} />
+
+নিচের CLI transcript-টা এই ডায়াগ্রামের সাথে মেলে — প্রতিটা `encapsulation dot1q` লাইন সেই subinterface-কে একটা VLAN ID-এর সাথে বেঁধে দেয়, আর তার নিচে কনফিগার করা IP address সেই VLAN-এর প্রতিটা হোস্টের কনফিগার করা default gateway হয়ে যায়:
+
+```text
+Router(config)#interface gi0/0
+Router(config-if)#no shutdown
+Router(config-if)#interface gi0/0.10
+Router(config-subif)#encapsulation dot1q 10
+Router(config-subif)#ip address 10.10.10.1 255.255.255.0
+Router(config-subif)#interface gi0/0.20
+Router(config-subif)#encapsulation dot1q 20
+Router(config-subif)#ip address 10.10.20.1 255.255.255.0
+Router(config-subif)#interface gi0/0.30
+Router(config-subif)#encapsulation dot1q 30
+Router(config-subif)#ip address 10.10.30.1 255.255.255.0
+```
+
+সুইচের দিকে, রাউটারের সাথে যুক্ত পোর্টটাকে শুধু trunk হতে হবে, আর প্রতিটা হোস্ট-মুখী পোর্টকে সঠিক VLAN-এর একটা access port হতে হবে — রাউটার যুক্ত হয়েছে বলে VLAN কনফিগারেশনের কিছুই বদলায় না:
+
+```text
+S1(config)#interface fa0/24
+S1(config-if)#switchport trunk encapsulation dot1q
+S1(config-if)#switchport mode trunk
+```
+
+Subinterface নাম্বারটা নিজে (উপরের `.10`, `.20`, `.30`) শুধু রাউটারের জন্যই স্থানীয়ভাবে গুরুত্বপূর্ণ, VLAN ID-র সাথে মিলতেই হবে এমন না — কিন্তু এখানে দেখানোর মতো মিলিয়ে রাখলে কনফিগারেশন অনেক সহজে পড়া আর পরে ট্রাবলশুট করা যায়, আর এটাই স্ট্যান্ডার্ড চর্চা। এটাও খেয়াল রাখো যে native VLAN-এর সাধারণত কোনো subinterface-ই লাগে না: native VLAN-এর ট্যাগ-ছাড়া ফ্রেম নিজেই ফিজিক্যাল ইন্টারফেস সামলায় (নিজের একটা IP address দিয়ে, যদি native VLAN-কেও রাউট করাতে হয়), যেহেতু 802.1Q কখনোই native VLAN-এর ট্রাফিক ট্যাগ করে না।
+
+Router-on-a-stick-এর বাস্তব অসুবিধা হলো, VLAN-এর মধ্যে যাওয়া প্রতিটা প্যাকেটকে সুইচ থেকে বেরিয়ে, trunk link পার হয়ে, রাউট হয়ে, আবার ফিরে আসতে হয় — VLAN আর inter-VLAN ট্রাফিকের পরিমাণ বাড়ার সাথে সাথে এই একটা লিংক আর রাউটারের একটা মাত্র ইন্টারফেস একইসাথে একটা ব্যান্ডউইথ বটলনেক আর একটা single point of failure হয়ে ওঠে। <Bn>Router-on-a-stick-এ প্রতিটি VLAN-এর জন্য একটি করে সাবইন্টারফেস তৈরি হয়, কিন্তু সবগুলো একই ফিজিক্যাল ট্রাঙ্ক লিংক ব্যবহার করে — তাই VLAN বাড়লে এই একটি লিংকই ব্যান্ডউইথ সংকট তৈরি করতে পারে।</Bn>
+
+## SVI দিয়ে Layer 3 সুইচিং
+
+<Definition term="SVI">একটা switched virtual interface (SVI) হলো একটা Layer 3 (মাল্টিলেয়ার) সুইচে সরাসরি কনফিগার করা একটা লজিক্যাল Layer 3 ইন্টারফেস, প্রতি VLAN-এ একটা করে, যা সুইচকে বাইরের একটা রাউটারে ট্রাফিক পাঠানোর বদলে নিজের backplane-এই VLAN-এর মধ্যে রাউট করার সুযোগ দেয়।</Definition>
+
+একটা Layer 3 সুইচ নিজের ইন্টারনাল backplane-এই রাউট করে router-on-a-stick-এর বটলনেক পুরোপুরি এড়িয়ে যায়। কনফিগারেশনে শুধু দুইটা জিনিস দরকার: গ্লোবালি IP routing চালু করা, আর তারপর যে যে VLAN-এর একটা gateway দরকার সেগুলোর জন্য একটা করে ভার্চুয়াল ইন্টারফেস তৈরি করা:
+
+```text
+S1(config)#ip routing
+S1(config)#interface vlan 10
+S1(config-if)#ip address 10.10.10.1 255.255.255.0
+S1(config-if)#no shutdown
+S1(config)#interface vlan 20
+S1(config-if)#ip address 10.10.20.1 255.255.255.0
+S1(config-if)#no shutdown
+```
+
+এখানে inter-VLAN routing-এর জন্য কোনো বাইরের ক্যাবলিং, কোনো trunk link, বা কোনো একটা মাত্র ফিজিক্যাল ইন্টারফেস — কোনোটাই লাগে না — হোস্টদের দৃষ্টিকোণ থেকে একটা রাউটার এখনও আছে বলেই মনে হয় (তাদের default gateway এখনও ARP-এর উত্তর দেয় আর প্যাকেট ফরওয়ার্ড করে), কিন্তু এটা পুরোপুরি ভার্চুয়াল, সুইচের নিজের হার্ডওয়্যারের ভেতরেই চলে। এটা router-on-a-stick-এর চেয়ে দ্রুত এবং বেশি রেজিলিয়েন্ট, আর ঠিক এই কারণেই প্রোডাকশন নেটওয়ার্ক যেখানে বাজেট একটা প্লেইন Layer 2 সুইচ আর আলাদা একটা রাউটারের বদলে একটা মাল্টিলেয়ার সুইচ কিনতে অনুমতি দেয়, সেখানে Layer 3 সুইচিংকেই বেশি পছন্দ করা হয়।
+
+## VTP মোড, সংক্ষেপে
+
+একটা বড় ক্যাম্পাসের প্রতিটা সুইচে হাতে হাতে একই VLAN-এর সেট তৈরি করা পুনরাবৃত্তিমূলক আর ভুলপ্রবণ। **VLAN Trunk Protocol (VTP)** হলো Cisco-র উত্তর: একই VTP domain-এর সুইচগুলো নিজেদের trunk link-এর উপর দিয়ে স্বয়ংক্রিয়ভাবে একটা VLAN ডেটাবেস শেয়ার করে, তাই একবার তৈরি করা একটা VLAN সবখানে ছড়িয়ে যায়। তিনটা মোড নিয়ন্ত্রণ করে একটা সুইচ কীভাবে অংশ নেয়:
+
+- **Server** — ডিফল্ট মোড; VLAN তৈরি, রিনেম, বা ডিলিট করা যায়, আর প্রতিটা বদল VTP domain-এর বাকি সবাইকে জানিয়ে দেওয়া হয়।
+- **Client** — সার্ভার থেকে আসা VLAN বদল গ্রহণ করে ও প্রয়োগ করে, কিন্তু নিজে থেকে VLAN তৈরি বা পরিবর্তন করতে পারে না।
+- **Transparent** — শেয়ার্ড ডেটাবেসে একদমই অংশ নেয় না; স্থানীয়ভাবে কনফিগার করা VLAN স্থানীয়ই থাকে আর কাউকে জানানো হয় না, যদিও সুইচটা অন্য সুইচ থেকে পাওয়া VTP advertisement এখনও নিজের trunk link দিয়ে ফরওয়ার্ড করে দেয়।
+
+VTP-র সুবিধার সাথে একটা সুপরিচিত ঝুঁকিও জড়িয়ে আছে: একটা transparent বা ভুল কনফিগার করা সুইচ যদি একটা উচ্চতর VTP revision নাম্বার নিয়ে একটা domain-এ ঢুকে যায়, তাহলে সেটা নিঃশব্দে domain-এর প্রতিটা সার্ভার আর ক্লায়েন্ট সুইচের VLAN ডেটাবেস মুছে দিতে পারে, সেকেন্ডের মধ্যে পুরো নেটওয়ার্কজুড়ে VLAN ডিলিট করে দিতে পারে। এই কারণেই অনেক বাস্তব ডেপ্লয়মেন্টে ইচ্ছাকৃতভাবে প্রতিটা সুইচকে transparent মোডে রেখে হাতে হাতে VLAN কনফিগার করা হয়, VTP-র সুবিধা ছেড়ে দিয়ে এই নিশ্চয়তা নেওয়া হয় যে একটা খারাপ ক্যাবল সংযোগ পুরো ক্যাম্পাসের VLAN ডেটাবেস মুছে দিতে পারবে না। <Bn>VTP সার্ভার মোডে একটি VLAN তৈরি করলে তা পুরো ডোমেইনের সব সুইচে ছড়িয়ে যায় — কিন্তু ভুলবশত একটি উচ্চ revision number-এর সুইচ যোগ হলে পুরনো VLAN তথ্য মুছে যেতে পারে, তাই অনেক নেটওয়ার্কেই VTP transparent মোডে রেখে হাতে হাতে VLAN কনফিগার করা হয়।</Bn>
+
+## বাস্তব উদাহরণ
+
+ঢাকার একটা BPO অফিসে একটা access-layer সুইচ ৪০টা ডেস্ককে সার্ভিস দেয়, যা তিনটা টিমে ভাগ — Customer Support, Billing আর IT — সাথে একটা রাউটার ইন্টারনেট অ্যাক্সেসের জন্য। VLAN ছাড়া, যেকোনো একটা টিমের ডেস্কে একটা broadcast storm বা compromised ডিভাইস পুরো ফ্লোরকেই প্রভাবিত করবে। অ্যাডমিনিস্ট্রেটর VLAN 10 (Support), VLAN 20 (Billing), আর VLAN 30 (IT) তৈরি করেন, প্রতিটা ডেস্কের access port সেই অনুযায়ী অ্যাসাইন করেন, আর রাউটারের দিকে uplink-টা trunk করে দেন। যেহেতু রাউটারে মাত্র একটা স্পেয়ার ইন্টারফেস আছে, router-on-a-stick কনফিগার করা হয় তিনটা dot1Q subinterface দিয়ে, প্রতিটা তার VLAN-এর default gateway ধারণ করে। Support স্টাফরা এখন আর Billing-এর ব্রডকাস্ট ট্রাফিক একদমই দেখতে পান না, আর Billing-এর কারো IT VLAN-এ থাকা একটা শেয়ার্ড ফাইল সার্ভারে পৌঁছাতে হলে সেই ট্রাফিক স্পষ্টভাবে রাউট করা হয় — আর পরের অধ্যায়ে যেভাবে বলা হয়েছে ঠিক সেভাবেই একটা ACL দিয়ে ফিল্টারও করা যায় — একটা সিঙ্গেল ফ্ল্যাট সুইচে যেভাবে ডিফল্টেই সবকিছুতে পৌঁছানো যেত, তার বদলে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা VLAN হলো সুইচের একটা লজিক্যাল ব্রডকাস্ট ডোমেইন আর সাবনেট, ফিজিক্যাল পোর্ট লেআউট থেকে স্বাধীন; এটা পুরোপুরি কনফিগারেশনেই থাকে।
+- VLAN ব্রডকাস্ট ডোমেইন ছোট করে, গ্রুপগুলোর মধ্যে নিরাপত্তা বিচ্ছিন্নতা যোগ করে, আর membership-কে ক্যাবলিং-এর বদলে ফাংশন অনুসরণ করার সুযোগ দেয়।
+- একটা access port ঠিক একটা VLAN-এর অন্তর্গত আর ট্যাগ-ছাড়া ট্রাফিক বহন করে; একটা trunk port একটা লিংকের উপর দিয়ে একাধিক VLAN-এর ট্যাগ করা ট্রাফিক বহন করে।
+- 802.1Q source MAC আর Type ফিল্ডের মাঝে একটা ৪-বাইটের ট্যাগ ঢোকায় (১২-বিট VLAN ID, ৪,০৯৪টা ব্যবহারযোগ্য VLAN পর্যন্ত); native VLAN (ডিফল্টে VLAN 1) trunk-এ ট্যাগ ছাড়াই যায়।
+- যেহেতু VLAN আলাদা সাবনেট, তাদের মধ্যে যোগাযোগের জন্য একটা Layer 3 ডিভাইস দরকার — এটাই inter-VLAN routing।
+- Router-on-a-stick একটা ফিজিক্যাল রাউটার ইন্টারফেসে dot1Q subinterface ব্যবহার করে, প্রতি VLAN-এ একটা, সুইচের সাথে একটা trunk link দিয়ে — সহজ, কিন্তু সম্ভাব্য বটলনেক আর single point of failure।
+- Layer 3 সুইচিং SVI (`interface vlan X`) আর `ip routing` ব্যবহার করে সুইচের নিজের backplane-এই VLAN-এর মধ্যে রাউট করে — দ্রুত ও বেশি রেজিলিয়েন্ট, বাইরের রাউটার লাগে না।
+- VTP (server/client/transparent) স্বয়ংক্রিয়ভাবে সুইচগুলোর মধ্যে একটা VLAN ডেটাবেস সিঙ্ক্রোনাইজ করতে পারে, কিন্তু একটা ভুলে ঢোকা উচ্চতর-revision সুইচ পুরো নেটওয়ার্কজুড়ে সেটা মুছেও দিতে পারে — অনেক প্রোডাকশন নেটওয়ার্ক ইচ্ছাকৃতভাবে transparent মোড চালায়।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- ভুলে যাওয়া যে নতুন তৈরি করা একটা VLAN, স্পষ্টভাবে একটা পোর্ট অ্যাসাইন না করা পর্যন্ত, অব্যবহৃতই থেকে যায় — সব পোর্ট ডিফল্টে VLAN 1-এ থাকে।
+- একটা পোর্টকে একইসাথে access আর trunk হিসেবে কনফিগার করে ফেলা, অথবা `switchport mode access`/`switchport mode trunk` ভুলে গিয়ে DTP-র উপর ভরসা করা যে সেটা ঠিকমতো নিজেই বুঝে নেবে।
+- মনে করা যে 802.1Q ট্যাগিং end host-দের কাছে দৃশ্যমান — এই ট্যাগ শুধু trunk link-এই থাকে, আর একটা access port দিয়ে বের হওয়ার আগে সবসময় বাদ দিয়ে দেওয়া হয়।
+- একটা trunk-এর দুই প্রান্তে native VLAN আলাদা রেখে ফেলা, যা বাইরে থেকে trunk ঠিকমতো কাজ করছে বলে মনে হলেও নিঃশব্দে ট্যাগ-ছাড়া/ম্যানেজমেন্ট ট্রাফিক ভেঙে দেয়।
+- ধরে নেওয়া যে router-on-a-stick-এর subinterface নাম্বারকে VLAN ID-র সাথে মিলতেই হবে — এটা শুধু স্থানীয়ভাবেই গুরুত্বপূর্ণ, যদিও মিলিয়ে রাখা ভালো চর্চা।
+- subinterface কনফিগার থাকা অবস্থায় router-on-a-stick-এর ফিজিক্যাল ইন্টারফেসের নিচে সরাসরি IP address বসিয়ে ফেলা, অথবা ফিজিক্যাল ইন্টারফেসে `no shutdown` ভুলে যাওয়া (parent ইন্টারফেস administratively down থাকলে subinterface-গুলোও down-ই থাকে)।
+- একটা Layer 3 সুইচে `ip routing` ভুলে যাওয়া — এটা ছাড়া SVI-গুলো IP address পায় ঠিকই, কিন্তু সুইচ কখনো তাদের মধ্যে আসলে রাউট করে না।
+- একটা লাইভ VTP domain-এ একটা উচ্চতর VTP revision নাম্বারের সুইচ ঢুকিয়ে দেওয়া, আর অনিচ্ছাকৃতভাবে পুরো নেটওয়ার্কজুড়ে বিদ্যমান প্রতিটা VLAN মুছে ফেলা।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- VLAN = সুইচের লজিক্যাল ব্রডকাস্ট ডোমেইন/সাবনেট; নতুন ক্যাবলিং বা হার্ডওয়্যার ছাড়াই ট্রাফিক আলাদা করে।
+- Access port: একটা VLAN, ট্যাগ ছাড়া। Trunk port: অনেক VLAN, ট্যাগ করা (802.1Q — ৪-বাইট ট্যাগ, ১২-বিট VLAN ID, ৪,০৯৪টা ব্যবহারযোগ্য পর্যন্ত)।
+- Native VLAN (ডিফল্টে VLAN 1) trunk-এ ট্যাগ ছাড়াই যায়; trunk-এর দুই প্রান্তকেই এটাতে একমত হতে হবে।
+- তৈরি করতে `vlan [id]` / `name [name]`; access port-এ `switchport access vlan [id]`; trunk port-এ `switchport trunk encapsulation dot1q` + `switchport mode trunk`।
+- Inter-VLAN routing দরকার কারণ VLAN আলাদা সাবনেট: router-on-a-stick (একটা trunk-এর উপর dot1q subinterface) অথবা Layer 3 সুইচিং (`ip routing` + `interface vlan X` SVI)।
+- SVI = মাল্টিলেয়ার সুইচে ভার্চুয়াল Layer 3 ইন্টারফেস; router-on-a-stick-এর চেয়ে দ্রুত ও বেশি রেজিলিয়েন্ট, বাইরের রাউটার বা trunk বটলনেক লাগে না।
+- VTP: server (তৈরি করে/জানায়), client (গ্রহণ করে, তৈরি করতে পারে না), transparent (শুধু স্থানীয়, advertisement পাস করে দেয়) — একটা ভুল উচ্চতর-revision সার্ভার পুরো domain-জুড়ে VLAN মুছে দিতে পারে।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+CCNA-ধাঁচের প্রশ্নপত্রে VLAN প্রশ্ন সাধারণত তিনটা জিনিস একসাথে যাচাই করে: access-বনাম-trunk পার্থক্য, একটা `switchport` CLI transcript পড়া বা লেখা, আর একটা IP addressing scheme দেওয়া থাকলে router-on-a-stick subinterface কনফিগারেশন। সাদামাটা ভাষায় ব্যাখ্যা করতে প্রস্তুত থেকো, *কেন* সবকিছু একটা সুইচেই থাকা সত্ত্বেও VLAN-এর তখনও রাউটার লাগে — এই "VLAN = আলাদা সাবনেট" আইডিয়াটাই এই অধ্যায় আর আগে পড়া IP Routing অধ্যায়গুলোর মধ্যে সংযোগ। যেহেতু এই বিষয়ের কোনো অফিসিয়াল প্রশ্নপত্র এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে কোন ধরনের প্রশ্ন আশা করা উচিত তার একটা অনুশীলন-নির্দেশনা হিসেবে দেখো, কোনো ট্রান্সক্রাইব করা পরীক্ষার প্রশ্ন হিসেবে নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+একটা সুইচে তিনটা VLAN আছে — 10, 20, আর 30 — প্রতিটার নিজের একটা default gateway দরকার, কিন্তু রাউটারে মাত্র একটা স্পেয়ার FastEthernet ইন্টারফেস ফাঁকা আছে। কোন কৌশল এটা সমাধান করে তা ব্যাখ্যা করো, কেন সুইচের দিকে একটা trunk port দরকার তা বলো, আর VLAN 10-কে 192.168.10.1/24 গেটওয়ে দেয় এমন রাউটার কনফিগারেশন লেখো।
+
+**উত্তরের রূপরেখা:** Router-on-a-stick হলো এই কৌশল — একটা ফিজিক্যাল ইন্টারফেসকে dot1Q subinterface-এ ভাগ করা হয়, প্রতি VLAN-এ একটা, প্রতিটা সেই VLAN-এর default-gateway address ধারণ করে। সুইচের দিকে একটা trunk port দরকার, কারণ একটা মাত্র ফিজিক্যাল লিংককে এখন তিনটা VLAN-এরই ট্যাগ করা ট্রাফিক একসাথে বহন করতে হবে, যা শুধু trunk-ই (access port নয়) করতে পারে। কনফিগারেশন: `interface fa0/0` / `no shutdown`, তারপর `interface fa0/0.10` / `encapsulation dot1q 10` / `ip address 192.168.10.1 255.255.255.0`, একইভাবে VLAN 20 আর 30-এর জন্য সঠিক VLAN ID আর সাবনেট দিয়ে পুনরাবৃত্তি করো।
+</QuestionCard>

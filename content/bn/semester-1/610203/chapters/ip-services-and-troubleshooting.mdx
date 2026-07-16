@@ -1,0 +1,284 @@
+---
+title: IP সার্ভিস ও সিস্টেমেটিক ট্রাবলশুটিং
+slug: ip-services-and-troubleshooting
+order: 15
+description: DHCP-এর মাধ্যমে host কীভাবে স্বয়ংক্রিয়ভাবে অ্যাড্রেস পায়, একটা relay agent কীভাবে subnet boundary পার করে সেই request forward করে, syslog কীভাবে severity অনুযায়ী device message কেন্দ্রীভূত করে, আর IP, IPv6 ও VLAN fault খুঁজে বের করার একটা সিস্টেমেটিক পদ্ধতি।
+objectives:
+  - DHCP DORA প্রক্রিয়া ব্যাখ্যা করতে এবং কেন এর চারটা বার্তার প্রতিটাই দরকার তা বলতে পারা
+  - এমন একটা subnet-এর জন্য DHCP relay (IP helper-address) কনফিগার করতে পারা, যার DHCP সার্ভার দূরে আছে
+  - একটা বেসিক Cisco IOS DHCP pool কনফিগার করতে এবং এর verification output পড়তে পারা
+  - syslog-এর আটটা severity level তালিকাভুক্ত করতে এবং কেন কেন্দ্রীভূত logging গুরুত্বপূর্ণ তা ব্যাখ্যা করতে পারা
+  - IP, IPv6, আর VLAN সমস্যা troubleshoot করতে একটা সিস্টেমেটিক ছয়-ধাপের পদ্ধতি প্রয়োগ করতে পারা
+  - show কমান্ড ব্যবহার করে একটা router-on-a-stick subinterface misconfiguration নির্ণয় ও সমাধান করতে পারা
+prerequisites:
+  - VLANs and Inter-VLAN Routing
+  - Cisco's Internetworking Operating System (IOS)
+tags: [dhcp, dora, dhcp-relay, ip-helper-address, syslog, snmp, ntp, troubleshooting, router-on-a-stick, inter-vlan-routing]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 17 (IP Services) and 18 (Troubleshooting IP, IPv6, and VLANs)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 — this chapter covers both the "IP Services" and "Troubleshooting IP, IPv6, and VLANs" clauses of the syllabus
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+একটা আসল নেটওয়ার্কের প্রতিটা host-এর কিছু করার আগে একটা অ্যাড্রেস দরকার, আর প্রতিটা নেটওয়ার্ক ইঞ্জিনিয়ারই একসময় "কিছুই কাজ করছে না" ধরনের কল পান, কোনো বিস্তারিত তথ্য ছাড়াই। এই অধ্যায় এই বাস্তবতার দুটো দিকই কভার করে: DHCP কীভাবে স্বয়ংক্রিয়ভাবে অ্যাড্রেস বিতরণ করে (একটা কৌশলসহ, যা একটা DHCP সার্ভারকে এমন subnet সার্ভ করতে দেয় যার সাথে এটা সরাসরি সংযুক্ত নয়), syslog কীভাবে ছড়িয়ে থাকা device message-কে একটা সার্চযোগ্য ইতিহাসে রূপান্তরিত করে, আর — যেহেতু troubleshooting পড়ার পুরো উদ্দেশ্যই হলো পরীক্ষা বা চাকরির চাপের মধ্যে সত্যিই দ্রুত হওয়া — IP, IPv6, আর VLAN fault অনুমান না করে ধাওয়া করার একটা সিস্টেমেটিক পদ্ধতি। এই একটা অধ্যায়ই সিলেবাসের দুটো পূর্ণ clause একসাথে উত্তর দেয়: "IP Services" আর "Troubleshooting IP, IPv6, and VLANs," কারণ বাস্তবে এরা বিপরীত দিকে প্রয়োগ করা একই দক্ষতা — একটা সার্ভিস কনফিগার করে, অন্যটা এটা ভেঙে গেলে ঠিক করে।
+
+## সহজ ভাষায়
+
+DHCP হলো সেই office receptionist, যে প্রতিটা নতুন আগত ব্যক্তিকে স্বয়ংক্রিয়ভাবে একটা desk নম্বর, একটা phone extension, আর সামনের দরজার দিকনির্দেশনা দিয়ে দেয়, কাউকে হাতে করে লিখতে হয় না। Syslog হলো ভবনের logbook — প্রতিটা দরজার alarm, প্রতিটা জ্বলে থাকা বাতি, প্রতিটা ঘটনার একটা timestamp করা entry হয়, যা security পরে দেখতে পারে, কতটা গুরুতর ছিল তা অনুযায়ী সাজানো। আর সিস্টেমেটিক ট্রাবলশুটিং মানে হলো, কিছু ভুল হলে এলোমেলোভাবে সুইচে খোঁচাখুঁচি করতে অস্বীকার করা — বরং সমস্যাটা নির্দিষ্টভাবে বলা, প্রমাণ জোগাড় করা, একটা তত্ত্ব তৈরি করা, সেটা পরীক্ষা করা, ঠিক করা, আর কী ঘটেছিল লিখে রাখা, যাতে পরের মানুষটা (হয়তো ছয় মাস পরের তুমিই) শূন্য থেকে শুরু করতে না হয়। <Bn>DHCP হলো এমন একজন রিসেপশনিস্ট যে প্রতিটি নতুন কম্পিউটারকে স্বয়ংক্রিয়ভাবে একটি IP ঠিকানা, সাবনেট মাস্ক এবং গেটওয়ে দিয়ে দেয় — কাউকে হাতে করে সেট করতে হয় না। আর সিস্টেমেটিক ট্রাবলশুটিং মানে এলোমেলোভাবে অনুমান না করে ধাপে ধাপে সমস্যাটা খুঁজে বের করা।</Bn>
+
+## DHCP আর DORA প্রক্রিয়া
+
+<Definition term="DHCP">Dynamic Host Configuration Protocol (DHCP) হলো একটা Application layer প্রোটোকল (UDP port 67 সার্ভার, 68 client), যা একটা host-কে স্বয়ংক্রিয়ভাবে একটা IP অ্যাড্রেস, subnet mask, default gateway, DNS সার্ভার, আর lease time বরাদ্দ করে, প্রতিটা host-এর IP সেটিং হাতে কনফিগার করার দরকার সরিয়ে দিয়ে।</Definition>
+
+DHCP ছাড়া, একটা নেটওয়ার্কের প্রতিটা ল্যাপটপ, ফোন, আর প্রিন্টারে IP অ্যাড্রেস, mask, gateway, আর DNS সার্ভার হাতে টাইপ করতে হতো — fixed অ্যাড্রেসওয়ালা মুঠোভর্তি সার্ভারের জন্য কার্যকর, কিন্তু প্রতিদিন আসা-যাওয়া করা শত শত client ডিভাইসের জন্য অব্যবস্থাপনাযোগ্য। DHCP এটা সমাধান করে client আর সার্ভারের মধ্যে চার-বার্তার একটা exchange দিয়ে, সাধারণত **DORA** সংক্ষিপ্তরূপে মনে রাখা হয়।
+
+<Definition term="DORA Process">DORA হলো একটা IP অ্যাড্রেস lease করতে আদান-প্রদান করা চারটা DHCP বার্তার ধারা: DHCPDISCOVER (client broadcast করে, যেকোনো DHCP সার্ভার খুঁজছে), DHCPOFFER (একটা সার্ভার একটা প্রস্তাবিত অ্যাড্রেস আর সেটিং দিয়ে উত্তর দেয়), DHCPREQUEST (client আবার broadcast করে, সেই নির্দিষ্ট offer আনুষ্ঠানিকভাবে গ্রহণ করতে চেয়ে), আর DHCPACK (সার্ভার lease নিশ্চিত করে)। এই চারটা বার্তাই client-এর কাছে ব্যবহারযোগ্য কোনো IP অ্যাড্রেস থাকার আগেই ঘটে।</Definition>
+
+<Mermaid caption="The DORA process: a DHCP client leases an address in four broadcast/unicast exchanges before it has any usable IP configuration of its own." chart={`sequenceDiagram
+    participant C as Client (no IP yet)
+    participant S as DHCP Server
+    C->>S: 1. DHCPDISCOVER (broadcast, src 0.0.0.0)
+    S-->>C: 2. DHCPOFFER (proposed IP, mask, gateway, lease time)
+    C->>S: 3. DHCPREQUEST (broadcast, accepting one offer)
+    S-->>C: 4. DHCPACK (lease confirmed)
+`} />
+
+দুটো বিষয় ব্যাখ্যা করে *কেন* এতে দুইটার বদলে চারটা বার্তা লাগে। প্রথমত, client-এর এখনও কোনো IP অ্যাড্রেস নেই, তাই **DHCPDISCOVER** একটা broadcast (destination 255.255.255.255, source 0.0.0.0) — এমন একটা সার্ভারে unicast করার কোনো উপায় নেই যার অ্যাড্রেস তুমি জানো না, এমন একটা ডিভাইস থেকে যার নিজেরই কোনো অ্যাড্রেস নেই। দ্বিতীয়ত, একাধিক DHCP সার্ভারওয়ালা একটা সেগমেন্টে, একই DISCOVER-এর উত্তরে বেশ কয়েকটা সার্ভার আলাদা আলাদা offer দিতে পারে; client-এর **DHCPREQUEST**-ও broadcast, তাই প্রতিটা সার্ভার দেখতে পায় কোন offer গ্রহণ করা হয়েছে আর যারা হারলো তারা স্বয়ংক্রিয়ভাবে সরে যায়। মিলে যাওয়া **DHCPACK**-এর পরেই client leased অ্যাড্রেসটা ব্যবহার শুরু করে।
+
+<Bn>DORA-কে মনে রাখার সহজ উপায়: Discover (ক্লায়েন্ট খুঁজছে), Offer (সার্ভার প্রস্তাব দিচ্ছে), Request (ক্লায়েন্ট সেই প্রস্তাব গ্রহণ করছে), Acknowledge (সার্ভার নিশ্চিত করছে) — চারটি ধাপই ব্রডকাস্ট বা ইউনিকাস্টের মাধ্যমে ঘটে, তবে প্রথম দুটি ধাপে ক্লায়েন্টের কোনো IP ঠিকানাই থাকে না।</Bn>
+
+একটা Windows মেশিনে DORA সম্পূর্ণ করতে ব্যর্থ হওয়া একটা host সাধারণত নিজে থেকে একটা APIPA অ্যাড্রেস বরাদ্দ করে নেয় (169.254.0.1–169.254.255.254) — একটা শক্তিশালী, মনে রাখার মতো লক্ষণ যে DHCP exchange কখনো সম্পূর্ণ হয়নি, যা TCP/IP ভিত্তি অধ্যায়ে ইতিমধ্যে কভার করা হয়েছে।
+
+## DHCP relay: IP helper-address
+
+DORA-র প্রথম বার্তাটা একটা broadcast, আর রাউটার ডিফল্টভাবে subnet-এর মধ্যে broadcast forward করে না — ঠিক এটাই broadcast domain-কে সীমাবদ্ধ রাখে। এটা একটা স্পষ্ট সমস্যা তৈরি করে: একটা কোম্পানি খুব কমই প্রতিটা একক subnet-এ একটা DHCP সার্ভার চালায়, তাই কিছু না করলে একটা client-এর DHCPDISCOVER রাউটারেই মরে যাবে।
+
+<Definition term="IP Helper Address">IP helper-address (`ip helper-address`) হলো একটা Cisco IOS ইন্টারফেস কমান্ড, যা একটা রাউটারের LAN-facing ইন্টারফেসকে একটা DHCP relay agent-এ পরিণত করে: এটা একটা আগত DHCP broadcast-কে একটা নির্দিষ্ট দূরবর্তী DHCP সার্ভারের উদ্দেশ্যে একটা unicast প্যাকেটে রূপান্তরিত করে, তারপর সার্ভারের উত্তর আবার originating subnet-এ relay করে, যাতে একটা একক কেন্দ্রীয় DHCP সার্ভার এমন subnet-ও সার্ভ করতে পারে যার সাথে এটা সরাসরি সংযুক্ত নয়।</Definition>
+
+`ip helper-address` দিয়ে কনফিগার করা ইন্টারফেসটা নিজের subnet-এ DHCP broadcast শোনে, সেগুলোকে কনফিগার করা সার্ভারের উদ্দেশ্যে unicast প্যাকেট হিসেবে পুনরায় লেখে, আর অন্য যেকোনো routed প্যাকেটের মতোই forward করে। সার্ভার যখন উত্তর দেয়, মূল broadcast-এর `giaddr` নামের একটা ফিল্ড সার্ভারকে বলে দেয় কোন subnet-এর দিকে offer-টা ফিরিয়ে route করতে হবে, আর রাউটার সেই উত্তরটা client-এর subnet-এ relay করে। Client-এর দৃষ্টিকোণ থেকে কিছুই ভিন্ন দেখায় না — এটা এখনও একটা স্বাভাবিক DORA exchangeই দেখে — কিন্তু আসল DHCP সার্ভার এখন IP দিয়ে পৌঁছানো যায় এমন যেকোনো জায়গায় থাকতে পারে, শুধু local সেগমেন্টে নয়।
+
+```text
+R1(config)#interface gigabitEthernet 0/0
+R1(config-if)#ip address 192.168.20.1 255.255.255.0
+R1(config-if)#ip helper-address 10.10.10.5
+```
+
+এই একটা লাইনই যথেষ্ট: GigabitEthernet 0/0-এ আসা যেকোনো DHCPDISCOVER এখন subnet boundary-তে নীরবে drop হওয়ার বদলে 10.10.10.5-এ একটা unicast হিসেবে relay হয়। `ip helper-address` ডিফল্টভাবে অন্য কয়েকটা broadcast-ভিত্তিক UDP সার্ভিসও (যেমন TFTP আর DNS) relay করে, যদিও DHCP relay-ই এটা একটা config-এ দেখা যাওয়ার সবচেয়ে সাধারণ কারণ।
+
+## বেসিক Cisco IOS DHCP pool কনফিগারেশন
+
+একটা Cisco রাউটার ছোট সাইটের জন্য নিজেই DHCP সার্ভার হিসেবে কাজ করতে পারে, একটা external সার্ভারে relay করার বদলে। একটা pool কনফিগার করা একটা সংক্ষিপ্ত ধারা: pool-এর নাম দাও, এটা যে network আর mask থেকে অ্যাড্রেস বিতরণ করবে তা define করো, default router আর DNS সার্ভার অপশন সেট করো, যেগুলো static থাকতেই হবে (যেমন রাউটারের নিজের ইন্টারফেস আর যেকোনো সার্ভার) সেই অ্যাড্রেসগুলো বাদ দাও, আর ঐচ্ছিকভাবে একটা lease time সেট করো।
+
+```text
+R1(config)#ip dhcp excluded-address 192.168.20.1 192.168.20.10
+R1(config)#ip dhcp pool SALES_VLAN
+R1(dhcp-config)#network 192.168.20.0 255.255.255.0
+R1(dhcp-config)#default-router 192.168.20.1
+R1(dhcp-config)#dns-server 8.8.8.8
+R1(dhcp-config)#lease 7
+R1(dhcp-config)#exit
+```
+
+`ip dhcp excluded-address` গ্লোবালি কনফিগার করা হয়, pool-এর আগে, আর একটা রেঞ্জ (এখানে, .1 থেকে .10) সংরক্ষণ করে যা pool কখনো বিতরণ করবে না — এতে সবসময় default gateway অ্যাড্রেস আর সেই subnet-এর অন্য কোনো staticভাবে অ্যাড্রেস করা ডিভাইস থাকতে হবে, কারণ DHCP প্রক্রিয়া নিজে জানে না সেই অ্যাড্রেসগুলো ইতিমধ্যেই নেওয়া। Verification একটা মাত্র কমান্ড:
+
+```text
+R1#show ip dhcp binding
+IP address       Client-ID/Hardware address    Lease expiration       Type
+192.168.20.11     0100.1a2b.3c4d.5e             Jul 20 2026 09:14 AM   Automatic
+192.168.20.12     0100.5f6a.7b8c.9d             Jul 20 2026 09:41 AM   Automatic
+```
+
+`show ip dhcp binding` বর্তমানে lease করা প্রতিটা অ্যাড্রেস তালিকাভুক্ত করে, কোন client-কে, আর কখন lease শেষ হবে — pool আসলেই কাজ করছে কিনা তা নিশ্চিত করার আর users অভিযোগ করার আগেই address exhaustion ধরার সবচেয়ে দ্রুত উপায়।
+
+## Syslog: device message কেন্দ্রীভূত করা
+
+ডিফল্টভাবে একটা Cisco ডিভাইস তার log message শুধু নিজের console line আর একটা ছোট memory buffer-এ পাঠায় — যতক্ষণ তুমি সংযুক্ত ততক্ষণ কাজের, disconnect করার বা ডিভাইস reload হওয়ার মুহূর্তে অকেজো। Syslog এটা ঠিক করে প্রতিটা বার্তার একটা কপি একটা কেন্দ্রীয় সার্ভারে পাঠিয়ে, time-stamp করা আর sequenced, যাতে পুরো নেটওয়ার্কের ইতিহাস একটা জায়গা থেকেই সার্চযোগ্য হয়।
+
+<Definition term="Syslog">Syslog হলো নেটওয়ার্ক ডিভাইস থেকে একটা কেন্দ্রীভূত সার্ভারে সিস্টেম বার্তা লগ করার একটা স্ট্যান্ডার্ড। প্রতিটা বার্তা একটা facility, একটা severity level (0–7), আর একটা বিবরণ বহন করে, যা একজন administrator-কে প্রতিটা লাইন হাতে পড়ার বদলে কতটা গুরুতর তা অনুযায়ী বার্তা filter, search, আর alert পেতে দেয়।</Definition>
+
+প্রতিটা syslog বার্তা 0 (সবচেয়ে গুরুতর) থেকে 7 (সবচেয়ে কম গুরুতর) পর্যন্ত একটা single-digit severity কোড বহন করে:
+
+| Severity | নাম | অর্থ |
+|---|---|---|
+| 0 | Emergency | সিস্টেম ব্যবহারযোগ্য নয় |
+| 1 | Alert | তাৎক্ষণিক ব্যবস্থা দরকার |
+| 2 | Critical | সংকটজনক অবস্থা |
+| 3 | Error | Error অবস্থা |
+| 4 | Warning | সতর্কতামূলক অবস্থা |
+| 5 | Notification | স্বাভাবিক কিন্তু উল্লেখযোগ্য অবস্থা |
+| 6 | Information | স্বাভাবিক তথ্যমূলক বার্তা |
+| 7 | Debugging | Debugging বার্তা |
+
+একটা logging trap level কনফিগার করা নিচের দিকে inclusive: `logging trap warnings` (level 4) level 0 থেকে 4 পর্যন্ত সবকিছু পাঠায় — emergency, alert, critical, error, *আর* warning — শুধু level 4 একা নয়। এটা প্রথমবার প্রায় সবাইকে ধরা খাওয়ায়, কারণ CLI level-গুলো keyword অনুযায়ী alphabetically তালিকাভুক্ত করে (`alerts`, `critical`, `debugging`...), সংখ্যা অনুযায়ী নয়, যা পরীক্ষার চাপে আসল severity ক্রম মনে রাখা কঠিন করে তোলে।
+
+```text
+R1(config)#logging host 10.10.10.5
+R1(config)#service timestamps log datetime msec
+R1(config)#logging trap warnings
+```
+
+প্রথম লাইনটা রাউটারকে syslog সার্ভারের দিকে নির্দেশ করে; দ্বিতীয়টা প্রতিটা বার্তায় একটা আসল date আর time stamp করে (একটা synchronized ঘড়ি ছাড়া অকেজো — নিচে NTP দেখো); তৃতীয়টা কী পাঠানো হবে তা severity 0–4-এ সীমাবদ্ধ করে। কেন্দ্রীভূত logging তিনটা কারণে গুরুত্বপূর্ণ: একটা reload একটা ডিভাইসের local buffer মুছে দেয়, তাই যা কিছু off-box পাঠানো হয়নি তা চিরতরে হারিয়ে যায়; অনেক ডিভাইস জুড়ে একটা outage মেলানো তখনই বাস্তবসম্মত যখন প্রতিটা log মিলে যাওয়া timestampসহ একটা সার্চযোগ্য জায়গায় থাকে; আর একটা syslog সার্ভার একটা নির্বাচিত severity আসার মুহূর্তেই একজন administrator-কে alert করতে পারে, একটা passive log-কে একটা early-warning system-এ পরিণত করে।
+
+## SNMP আর NTP, সংক্ষেপে
+
+এই সিলেবাস clause-কে সম্পূর্ণ করা আরও দুটো device-management প্রোটোকল আছে, কিন্তু সেগুলো [Enhanced Switching and Device Management](/bn/subject/610203/enhanced-switching-and-device-management/) অধ্যায়ে গভীরভাবে কভার করা হয়েছে, তাই এখানে শুধু একটা সংক্ষিপ্ত recap থাকা উচিত। **SNMP** (Simple Network Management Protocol) একটা network management station (NMS)-কে GET বার্তা দিয়ে ডিভাইস poll করে পরিসংখ্যান পেতে আর কিছু ভুল হলে অনাকাঙ্ক্ষিত TRAP বার্তা পেতে দেয়, একটা hierarchical Management Information Base (MIB)-এর চারপাশে সাজানো; SNMPv3 হলো সেই ভার্সন যা v1/v2c-এর plaintext community string-এর উপর আসল authentication আর encryption যোগ করে। **NTP** (Network Time Protocol) প্রতিটা ডিভাইসের ঘড়িকে একটা সাধারণ, সঠিক উৎসের সাথে synchronize করে — আর এটা সরাসরি এই অধ্যায়ের জন্য গুরুত্বপূর্ণ, কারণ একটা syslog বার্তার timestamp তখনই একাধিক ডিভাইস জুড়ে ঘটনা মেলানোর জন্য অর্থপূর্ণ যখন প্রতিটা ডিভাইসের ঘড়ি আসলেই একমত।
+
+## একটা সিস্টেমেটিক ট্রাবলশুটিং পদ্ধতি
+
+অনুমান করা সময় নষ্ট করে আর প্রথমটার উপর একটা দ্বিতীয়, অসম্পর্কিত পরিবর্তন যোগ করে একটা fault-কে আরও খারাপ করে দিতে পারে। নিচের পদ্ধতিটা যেকোনো IP, IPv6, বা VLAN সমস্যার জন্য প্রযোজ্য আর আসল নেটওয়ার্ক অপারেশন টিমগুলো কীভাবে একটা ticket নিয়ে কাজ করে তার প্রতিফলন।
+
+<Steps>
+
+### ধাপ ১: সমস্যাটা নির্দিষ্টভাবে সংজ্ঞায়িত করো
+
+একটা অস্পষ্ট অভিযোগকে ("নেটওয়ার্ক ডাউন") একটা পরীক্ষাযোগ্য বিবৃতিতে পরিণত করো: কোন host, কোন destination, কোন লক্ষণ, কবে থেকে, সম্প্রতি কী বদলেছে। "VLAN 20-এর PC1 VLAN 10-এর PC2-তে পৌঁছাতে পারছে না, আজ সকাল থেকে, একটা রাউটার reload-এর পর" এটা পরীক্ষা করা যায়; "ইন্টারনেট নষ্ট" এটা যায় না।
+
+### ধাপ ২: show আর debug কমান্ড দিয়ে তথ্য জোগাড় করো
+
+একটা তত্ত্ব তৈরি করার আগে তথ্য জোগাড় করো — `show ip interface brief`, `show vlan brief`, `show interfaces trunk`, `show run interface <if>`, `show ip route`, `ping`, আর `traceroute` হলো প্রধান হাতিয়ার। `debug` কম ব্যবহার করো আর শুধু `show` কমান্ড খোঁজ সংকীর্ণ করার পরেই, কারণ debug output ভারী হতে পারে আর একটা ব্যস্ত production রাউটারে CPU load-এর জন্য ঝুঁকিপূর্ণ।
+
+### ধাপ ৩: সম্ভাব্য কারণের একটা তত্ত্ব তৈরি করো
+
+সবচেয়ে সম্ভাব্য একটা মাত্র ব্যাখ্যা বেছে নাও — একটা ভুল mask, একটা অনুপস্থিত trunk, একটা misconfigured subinterface, একটা block করা access list। একসাথে তিনটা জিনিস "ঠিক করা" প্রতিরোধ করো; তুমি যদি তিনটা জিনিস বদলাও আর সমস্যাটা চলে যায়, তুমি কখনোই জানবে না আসলে কোন পরিবর্তনটা গুরুত্বপূর্ণ ছিল।
+
+### ধাপ ৪: তত্ত্বটা পরীক্ষা করো
+
+Running configuration স্পর্শ করার আগে, তোমার তত্ত্ব যা ভুল বলে অনুমান করে সেই নির্দিষ্ট configuration বা state যাচাই করো, একদম নির্দিষ্ট show কমান্ড দিয়ে যা এটা নিশ্চিত বা খণ্ডন করে। যদি প্রমাণ না মেলে, আরও অনুমান করার বদলে একটা নতুন তত্ত্ব নিয়ে ধাপ ৩-এ ফিরে যাও।
+
+### ধাপ ৫: সমস্যাটা ঠিক করো আর পূর্ণ কার্যকারিতা যাচাই করো
+
+সর্বনিম্ন সংশোধনকারী পরিবর্তনটা প্রয়োগ করো, তারপর শুধু মূল লক্ষণ নয়, এর চারপাশের বিস্তৃত কার্যকারিতাও আবার পরীক্ষা করো — উঁচু স্তরের একটা প্রোটোকল ভাঙা রেখে ping পুনরুদ্ধার করা (যেমন একটা লক্ষ্য না করা ACL) আসলে শেষ নয়।
+
+### ধাপ ৬: সমাধানটা নথিভুক্ত করো
+
+লক্ষণ, মূল কারণ, আর সমাধান রেকর্ড করো। সময়ের চাপে এটাই সেই ধাপ যা বাদ পড়ে যায় — অথচ এটাই ঠিক সেই রেকর্ড, যা পরের ইঞ্জিনিয়ারকে, বা তোমার ভবিষ্যতের নিজেকে, পুরো তদন্তটা পুনরাবৃত্তি করা থেকে বাঁচায়।
+
+</Steps>
+
+<Bn>এই ছয়টি ধাপ মূলত বৈজ্ঞানিক পদ্ধতির মতো — সমস্যা নির্দিষ্ট করা, তথ্য সংগ্রহ করা, একটি অনুমান করা, সেই অনুমান পরীক্ষা করা, সমাধান করে যাচাই করা, এবং শেষে লিখে রাখা — যাতে ভবিষ্যতে একই সমস্যা দ্রুত সমাধান করা যায়।</Bn>
+
+## Worked troubleshooting scenario: inter-VLAN routing failure
+
+একটা ছোট অফিস router-on-a-stick inter-VLAN routing চালায়: সুইচ S1 থেকে রাউটার R1-এর Gi0/0-এ একটা একক trunk লিংক, VLAN 10 (Sales, 192.168.10.0/24) আর VLAN 20 (Accounting, 192.168.20.0/24) বহন করে, প্রতিটা R1-এ নিজের subinterface দিয়ে route করা। একটা help desk ticket রিপোর্ট করে যে Accounting ব্যবহারকারীরা একে অপরের কাছে পৌঁছাতে পারেন কিন্তু নিজেদের VLAN-এর বাইরে কিছুতেই পৌঁছাতে পারেন না, ইন্টারনেট আর Sales file share-সহ।
+
+**ধাপ ১ — সমস্যাটা সংজ্ঞায়িত করা।** VLAN 20-এর (Accounting) host-রা VLAN 20-এর বাইরে কোনো destination-এ পৌঁছাতে পারছে না; VLAN 10-এর (Sales) host-রা কোনো সমস্যা রিপোর্ট করছে না।
+
+**ধাপ ২ — তথ্য জোগাড় করা।** সুইচের দিক থেকে রাউটারের দিকে কাজ শুরু করো, যেহেতু Sales (একই trunk-এ) ঠিকঠাক কাজ করছে — এটাই একটা সম্পূর্ণ মৃত trunk বা একটা সুইচ-জোড়া fault বাদ দিয়ে দেয়।
+
+```text
+S1#show interfaces trunk
+Port      Mode     Encapsulation  Status        Native vlan
+Gi0/1     on       802.1q         trunking      1
+
+S1#show vlan brief
+VLAN Name    Status    Ports
+---- ------- --------- -------------------------------
+10   Sales   active    Gi0/2, Gi0/3
+20   Accounting active  Gi0/4, Gi0/5
+```
+
+Trunk up আছে, আর দুটো VLAN-ই সঠিক port assign করা অবস্থায় বিদ্যমান — সুইচের দিকটা পরিষ্কার দেখাচ্ছে। রাউটারে যাও:
+
+```text
+R1#show ip interface brief
+Interface              IP-Address     OK? Method Status  Protocol
+GigabitEthernet0/0      unassigned     YES unset  up      up
+GigabitEthernet0/0.10   192.168.10.1   YES manual up      up
+GigabitEthernet0/0.20   192.168.20.1   YES manual up      up
+```
+
+দুটো subinterface-ই up/up দেখায় বিশ্বাসযোগ্য অ্যাড্রেসসহ — এখনও স্পষ্টভাবে ভুল কিছু নেই, ঠিক এই কারণেই সিদ্ধান্তে ঝাঁপ দেওয়ার আগে ধাপ ২-এর physical আর Layer 2 চেক গুলো গুরুত্বপূর্ণ। পরের কমান্ডটাই আসলে fault-টা প্রকাশ করে দেয়:
+
+```text
+R1#show running-config interface gigabitEthernet 0/0.20
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 30
+ ip address 192.168.20.1 255.255.255.0
+```
+
+**ধাপ ৩ — তত্ত্ব।** Subinterface Gi0/0.20 VLAN 20-এর বদলে **VLAN 30**-এর জন্য tagged — `encapsulation dot1Q` statement-এ একটা typo। Subinterface-টা trunk থেকে VLAN 20 tagged কোনো frame আসলে কখনো পায়ই না, কারণ এই trunk-এ এমন কোনো VLAN tag-ই নেই; ইন্টারফেসটা শুধু up/up দেখায় কারণ parent physical ইন্টারফেস আর trunk নিজেই ঠিক আছে, ঠিক এই কারণেই এই fault-টা `show ip interface brief`-এ একটা আপাত দৃষ্টিতে লুকিয়ে থাকে।
+
+**ধাপ ৪ — তত্ত্বটা পরীক্ষা করা।** কাজ-করা subinterface-এর সাথে তুলনা করো: `show running-config interface gigabitEthernet 0/0.10` নিশ্চিত করে `encapsulation dot1Q 10` সঠিকভাবে VLAN 10-এর সাথে মেলে। Mismatch-টা শুধু .20 subinterface-এই সীমাবদ্ধ, যা লক্ষণটা শুধু VLAN 20 ব্যবহারকারীদের মধ্যেই সীমাবদ্ধ থাকার সাথে সঙ্গতিপূর্ণ।
+
+**ধাপ ৫ — ঠিক করা আর যাচাই করা।**
+
+```text
+R1(config)#interface gigabitEthernet 0/0.20
+R1(config-subif)#encapsulation dot1Q 20
+R1(config-subif)#end
+R1#ping 192.168.20.100
+```
+
+VLAN tag-টা 20-এ সংশোধন করলে Accounting host থেকে frame আসলে তাদের default gateway অ্যাড্রেসসহ কনফিগার করা subinterface-এ পৌঁছাতে পারে। Accounting host থেকে Sales file share আর একটা ইন্টারনেট অ্যাড্রেসে একটা follow-up ping পূর্ণ connectivity পুনরুদ্ধার নিশ্চিত করে, শুধু রাউটারের নিজের reachability নয়।
+
+**ধাপ ৬ — নথিভুক্ত করা।** Ticket-টা মূল কারণ (subinterface encapsulation ভুল VLAN ID-তে tagged ছিল) আর সমাধান উল্লেখ করে বন্ধ হয়, তাই একই ধরনের "একটা VLAN রুট করতে পারছে না" রিপোর্ট আবার এলে, `show running-config interface` দিয়ে একটা VLAN-tag mismatch চেক করাটাই প্রথম যা চেষ্টা করা হয়।
+
+## এই অধ্যায়ের পরিসরের জন্য Show আর debug কমান্ড
+
+| কমান্ড | প্ল্যাটফর্ম | কী বলে দেয় |
+|---|---|---|
+| `show ip dhcp binding` | Cisco IOS | রাউটারের নিজের DHCP সার্ভার দেওয়া সক্রিয় DHCP lease তালিকাভুক্ত করে |
+| `show ip interface <if>` | Cisco IOS | একটা ইন্টারফেসে `ip helper-address` সেট আছে কিনা তা নিশ্চিত করে |
+| `debug ip dhcp server events` | Cisco IOS | রাউটারের DHCP প্রক্রিয়া handle করার সময় DORA বার্তাগুলো real-time-এ দেখায় |
+| `show logging` | Cisco IOS | Local log buffer, বর্তমান trap level, আর syslog সার্ভার destination দেখায় |
+| `show run \| include logging` | Cisco IOS | প্রতিটা logging-সম্পর্কিত configuration লাইন দ্রুত তালিকাভুক্ত করে |
+| `show vlan brief` | Cisco IOS | একটা VLAN বিদ্যমান কিনা আর কোন port তার অন্তর্ভুক্ত তা নিশ্চিত করে |
+| `show interfaces trunk` | Cisco IOS | একটা লিংক আসলেই trunking করছে কিনা, আর কোন VLAN আর native VLAN বহন করছে তা নিশ্চিত করে |
+| `show ip interface brief` | Cisco IOS | সব ইন্টারফেস আর subinterface জুড়ে দ্রুত up/down আর IP-address সারসংক্ষেপ |
+| `show running-config interface <if>` | Cisco IOS | একটা subinterface-এর সঠিক `encapsulation dot1Q` VLAN tag-এর চূড়ান্ত চেক |
+| `ping` / `traceroute` | Cisco IOS / Windows / Linux | Reachability আর hop-by-hop path পরীক্ষা, সাধারণ IP troubleshooting-এর মতোই ভূমিকা |
+
+## বাস্তব উদাহরণ
+
+রাজশাহীর একটা বিশ্ববিদ্যালয় কম্পিউটার lab একটা router-on-a-stick লিংক দিয়ে তিনটা VLAN চালায় — Students, Faculty, আর Lab-Printers — প্রতিটা subinterface-এ `ip helper-address` দিয়ে পৌঁছানো একটা কেন্দ্রীয় DHCP সার্ভার সহ। একদিন সকালে শুধু Lab-Printers-এ অ্যাড্রেস lease করা ব্যর্থ হতে শুরু করে; বাকি দুটো VLAN প্রভাবিত হয়নি। ধাপ ১ লক্ষণটাকে একটা VLAN-এ সংকীর্ণ করে; সেই subinterface-এ ধাপ ২-এর `show running-config interface` দেখায় `ip helper-address` লাইনটা পুরোপুরি অনুপস্থিত, দেখে মনে হয় গত সপ্তাহে printer VLAN যোগ করার সময় copy-paste-এর সময় বাদ পড়ে গেছে। ধাপ ৩-এর তত্ত্ব — কোনো relay কনফিগার নেই, তাই DHCPDISCOVER broadcast কখনো দূরবর্তী সার্ভারে পৌঁছায়ই না — ধাপ ৪-এ Students subinterface-এর সাথে তুলনা করে নিশ্চিত হয়, যেখানে লাইনটা অক্ষত আছে। ধাপ ৫ `ip helper-address 10.20.1.5` যোগ করে আর `show ip dhcp binding` দিয়ে নিশ্চিত করে নতুন lease আসতে শুরু করেছে। ধাপ ৬ সমাধানটা নথিভুক্ত করে আর ভবিষ্যতের VLAN rollout-এর জন্য copy-paste ঝুঁকিটা চিহ্নিত করে — একটা ছোট, প্রতিরোধযোগ্য ফাঁক, যা সিস্টেমেটিক পদ্ধতি ঘণ্টার পর ঘণ্টা লক্ষ্যহীন খোঁচাখুঁচির বদলে মিনিটেই খুঁজে বের করেছে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- DHCP-এর DORA প্রক্রিয়া (Discover, Offer, Request, Acknowledge) চারটা broadcast/unicast বার্তায় একটা অ্যাড্রেস lease করে; প্রথম দুটো client-এর কোনো IP অ্যাড্রেস থাকার আগেই ঘটে, ঠিক এই কারণেই DISCOVER-কে broadcast হতেই হয়।
+- একটা রাউটারের LAN-facing ইন্টারফেসে কনফিগার করা `ip helper-address`, DHCP (আর অন্যান্য UDP broadcast) request-কে unicast প্যাকেটে রূপান্তরিত করে, যাতে একটা একক কেন্দ্রীয় DHCP সার্ভার এমন subnet-ও সার্ভ করতে পারে যার সাথে এটা সরাসরি সংযুক্ত নয়।
+- একটা Cisco রাউটার `ip dhcp pool`, `network`, `default-router`, আর `dns-server` দিয়ে নিজেই DHCP সার্ভার হিসেবে কাজ করতে পারে; সবসময় gateway আর যেকোনো static host-এর জন্য এর সাথে `ip dhcp excluded-address` জোড়া লাগাও।
+- Syslog severity 0 (Emergency, সবচেয়ে গুরুতর) থেকে 7 (Debugging, সবচেয়ে কম গুরুতর) পর্যন্ত চলে; একটা কনফিগার করা trap level এর নিচের প্রতিটা বেশি-গুরুতর level-কে অন্তর্ভুক্ত করে, শুধু সেই একটা level নয়।
+- SNMP (একটা NMS আর MIB-এর মাধ্যমে polling + trap) আর NTP (clock synchronization, যা syslog timestamp-কে ডিভাইস জুড়ে অর্থপূর্ণ করে) device-management অধ্যায়ে গভীরভাবে কভার করা হয়েছে; এখানে এদের ভূমিকা জানো, পুরো configuration নয়।
+- সিস্টেমেটিকভাবে troubleshoot করো: সমস্যাটা সংজ্ঞায়িত করো, তথ্য জোগাড় করো, একটা তত্ত্ব তৈরি করো, সেটা পরীক্ষা করো, বিস্তৃতভাবে ঠিক করো আর যাচাই করো, তারপর নথিভুক্ত করো — সরাসরি configuration বদলাতে কখনো লাফ দিও না।
+- একটা router-on-a-stick fault, যেখানে একটা VLAN রুট করতে পারে কিন্তু আরেকটা পারে না, অথচ trunk আর দুটো subinterface-ই up/up দেখায়, একটা mismatched `encapsulation dot1Q` VLAN tag-এর জন্য `show running-config interface` চেক করার একটা ক্লাসিক লক্ষণ।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- DHCPDISCOVER-কে broadcast হতেই হবে এটা ভুলে যাওয়া — একটা সাধারণ পরীক্ষার ফাঁদ হলো পুরো DORA exchange-কে unicast হিসেবে বর্ণনা করা কারণ client "ইতিমধ্যেই একটা IP আছে" মনে করা, যেখানে আসলে DHCPACK না হওয়া পর্যন্ত এটা নেই।
+- `ip helper-address` ভুল ইন্টারফেসে বসানো — এটা client-এর subnet-এর দিকে মুখ করা রাউটার ইন্টারফেসে থাকে, DHCP সার্ভারের দিকে মুখ করা ইন্টারফেসে নয়।
+- `ip dhcp excluded-address` ভুলে যাওয়া — এটা ছাড়া, রাউটারের নিজের DHCP pool একটা client-কে default gateway-র অ্যাড্রেসই দিয়ে দিতে পারে, পুরো subnet ভেঙে দিয়ে।
+- `logging trap warnings`-কে "শুধু warning-level বার্তা" হিসেবে পড়া, সঠিকভাবে "level 0 থেকে 4 পর্যন্ত সবকিছু" হিসেবে না পড়ে।
+- একটা router-on-a-stick সমস্যায় শুধু `show ip interface brief`-কে বিশ্বাস করা — একটা subinterface-এ up/up শুধু নিশ্চিত করে যে ইন্টারফেসটা administratively enabled আর parent link up, এটা নিশ্চিত করে না যে এর VLAN tag সঠিক।
+- ধাপ ৩ (একটা নির্দিষ্ট তত্ত্ব তৈরি করা) বাদ দিয়ে একসাথে বেশ কয়েকটা সেটিং বদলানো — এটা লক্ষণটা ঠিক করে দিতে পারে কিন্তু আসল মূল কারণ, আর আসল শিক্ষা, অনাবিষ্কৃত রেখে দেয়।
+- সময়ের চাপে ধাপ ৬ (documentation) বাদ দেওয়া — সবচেয়ে দ্রুত দেখতে মনে হওয়া সমাধানটাও আসলে শেষ হয় না যতক্ষণ না পরের মানুষটা পুরো তদন্ত পুনরাবৃত্তি না করেই কী ঘটেছিল তা জানতে পারে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **DORA**: Discover (broadcast) → Offer → Request (broadcast) → Acknowledge। ACK না হওয়া পর্যন্ত client-এর কোনো IP নেই।
+- **ip helper-address**: client-facing রাউটার ইন্টারফেসে; DHCP broadcast-কে একটা দূরবর্তী সার্ভারে unicast হিসেবে relay করে।
+- **রাউটার DHCP pool**: `ip dhcp excluded-address` (pool-এর আগে) → `ip dhcp pool <name>` → `network` / `default-router` / `dns-server` / `lease`। `show ip dhcp binding` দিয়ে verify করো।
+- **Syslog severity**: 0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notification, 6 Information, 7 Debugging। একটা trap level এর চেয়ে বেশি গুরুতর সবকিছুও অন্তর্ভুক্ত করে।
+- **SNMP/NTP**: শুধু এখানে recap — পূর্ণ বিস্তারিত device-management অধ্যায়ে। SNMP = NMS/MIB-এর মাধ্যমে polling + trap; NTP = clock sync, syslog timestamp ডিভাইস জুড়ে মেলানোর জন্য দরকার।
+- **ছয়-ধাপ troubleshooting**: সংজ্ঞায়িত করো → তথ্য জোগাড় করো → তত্ত্ব → তত্ত্ব পরীক্ষা করো → ঠিক করো আর যাচাই করো → নথিভুক্ত করো।
+- **Router-on-a-stick fault প্যাটার্ন**: একটা VLAN কাজ করে, আরেকটা করে না, দুটো subinterface-ই up/up → `show running-config interface` দিয়ে `encapsulation dot1Q` VLAN ID চেক করো।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+610203-এর জন্য কোনো official past paper স্থানীয়ভাবে পাওয়া যায়নি, তাই নিচের উদাহরণটাকে প্রত্যাশিত প্যাটার্নের practice guidance হিসেবেই ধরো, ট্রান্সক্রাইব করা exam প্রশ্ন নয়। যেহেতু এই অধ্যায় সিলেবাসের দুটো clause জুড়ে বিস্তৃত, দুটো দিক থেকেই প্রশ্ন আশা করো: একটা configuration/definition কোণ (DORA ব্যাখ্যা করো, `ip helper-address` কনফিগার করো, syslog severity ক্রমানুসারে তালিকাভুক্ত করো) আর একটা diagnostic কোণ (একটা ছোট topology আর একটা লক্ষণ দেওয়া থাকলে, ছয়-ধাপ পদ্ধতি প্রয়োগ করো আর এই অধ্যায়ের show কমান্ড ব্যবহার করে একটা subinterface, trunk, বা VLAN misconfiguration খুঁজে বের করো)। DORA ধারা আর syslog severity টেবিলটা সম্পূর্ণভাবে স্মৃতি থেকে reproduce করার অনুশীলন করো — দুটোই ঠিক এমন বিস্তারিত যা পরীক্ষার চাপে অর্ধেক মনে রাখা সহজ।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+DHCP DORA প্রক্রিয়া ব্যাখ্যা করো আর কীভাবে `ip helper-address` একটা DHCP সার্ভারকে একাধিক subnet সার্ভ করতে দেয়। তারপর, একটা router-on-a-stick config দেওয়া থাকলে যেখানে একটা VLAN-এর subinterface up/up দেখায় কিন্তু এর host কোনো অন্য নেটওয়ার্কে পৌঁছাতে পারে না, fault খুঁজে বের করে ঠিক করার একটা সিস্টেমেটিক পদ্ধতি বর্ণনা করো।
+
+**উত্তরের রূপরেখা:** DORA = DHCPDISCOVER (broadcast, এখনও কোনো IP নেই) → DHCPOFFER → DHCPREQUEST (broadcast) → DHCPACK। `ip helper-address`, client subnet-এর দিকে মুখ করা ইন্টারফেসে, broadcast DISCOVER-কে কনফিগার করা সার্ভারে একটা unicast-এ রূপান্তরিত করে আর উত্তরটা relay করে ফিরিয়ে দেয়, কারণ রাউটার ডিফল্টভাবে subnet জুড়ে broadcast forward করে না। Fault-এর জন্য: লক্ষণটাকে শুধু একটা VLAN হিসেবে সংজ্ঞায়িত করো, প্রভাবিত subinterface-এ `show vlan brief`, `show interfaces trunk`, আর `show running-config interface` দিয়ে প্রমাণ জোগাড় করো, একটা mismatched `encapsulation dot1Q` tag তত্ত্ব করো, একটা কাজ-করা subinterface-এর বিপরীতে নিশ্চিত করো, tag-টা সংশোধন করো, আর নথিভুক্ত করার আগে ping দিয়ে যাচাই করো।
+</QuestionCard>

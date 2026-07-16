@@ -1,0 +1,23 @@
+[
+  { "topic": "Ethernet Networking and Data Encapsulation", "chapters": ["ethernet-networking-and-data-encapsulation"] },
+  { "topic": "Introduction to TCP/IP", "chapters": ["introduction-to-tcpip"] },
+  { "topic": "Easy Subnetting", "chapters": ["easy-subnetting"] },
+  { "topic": "VLSMs, Summarization, and Troubleshooting TCP/IP", "chapters": ["vlsm-summarization-and-troubleshooting"] },
+  { "topic": "Cisco's Internetworking Operating System (IOS)", "chapters": ["cisco-ios"] },
+  { "topic": "Managing a Cisco Internetwork", "chapters": ["managing-a-cisco-internetwork"] },
+  { "topic": "IP Routing", "chapters": ["ip-routing"] },
+  { "topic": "Open Shortest Path First (OSPF)", "chapters": ["ospf"] },
+  { "topic": "Layer 2, Switching", "chapters": ["layer-2-switching"] },
+  { "topic": "VLANs and Inter-VLAN Routing", "chapters": ["vlans-and-intervlan-routing"] },
+  { "topic": "Security", "chapters": ["security-and-acl"] },
+  { "topic": "Network Address Translation (NAT)", "chapters": ["nat"] },
+  { "topic": "Internet Protocol Version 6 (IPv6)", "chapters": ["ipv6"] },
+  { "topic": "ICND2, Enhanced Switched Technologies", "chapters": ["enhanced-switching-and-device-management"] },
+  { "topic": "Managing Cisco Devices", "chapters": ["enhanced-switching-and-device-management"] },
+  { "topic": "IP Services", "chapters": ["ip-services-and-troubleshooting"] },
+  { "topic": "Troubleshooting IP, IPv6, and VLANs", "chapters": ["ip-services-and-troubleshooting"] },
+  { "topic": "Enhanced IGRP", "chapters": ["eigrp"] },
+  { "topic": "Multi-Area OSPF", "chapters": ["ospf"] },
+  { "topic": "Wide Area Networks", "chapters": ["wide-area-networks"] },
+  { "topic": "Access Control List (ACL)", "chapters": ["security-and-acl"] }
+]

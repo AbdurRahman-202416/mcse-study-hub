@@ -1,0 +1,197 @@
+---
+title: এনহ্যান্সড ইন্টেরিয়র গেটওয়ে রাউটিং প্রোটোকল (EIGRP)
+slug: eigrp
+order: 16
+description: EIGRP as Cisco's advanced (hybrid) distance-vector protocol — how its composite metric and DUAL algorithm pick a loop-free successor route with a pre-computed backup, and how to configure and verify a basic EIGRP network.
+objectives:
+  - Explain why EIGRP is called an advanced distance-vector or hybrid protocol
+  - Compare RIP, EIGRP, and OSPF across protocol type, metric, and convergence behavior
+  - Describe how EIGRP's composite metric is built from bandwidth and delay
+  - Explain DUAL, and define successor route and feasible successor
+  - Describe how EIGRP neighbor relationships form and what Hello/hold timers do
+  - Configure basic EIGRP, disable auto-summarization, and verify neighbors and routes
+prerequisites:
+  - IP Routing
+  - Open Shortest Path First (OSPF)
+tags: [eigrp, dual, successor, feasible-successor, advanced-distance-vector, hybrid-protocol, hello-timer, hold-timer, auto-summary]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 19 (Enhanced IGRP)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+[IP Routing](/bn/subject/610203/ip-routing/) অধ্যায়ে আমরা RIP-ধাঁচের distance-vector routing দেখেছি, আর [OSPF](/bn/subject/610203/ospf/) অধ্যায়ে link-state routing। এই অধ্যায় দিয়ে সেই ত্রয়ী সম্পূর্ণ হচ্ছে EIGRP দিয়ে — Cisco-র নিজস্ব routing protocol, আর বাস্তবে বেশিরভাগ Cisco-only নেটওয়ার্ক যেটাই production-এ চালায়। EIGRP দুই জগতেরই সেরাটা ধার নিয়েছে: এটা প্রায় RIP-এর মতোই সহজে configure করা যায়, কিন্তু কনভার্জ করে সেই প্রায়-তাৎক্ষণিক গতিতে, যা সাধারণত মানুষ শুধু link-state protocol-এর সাথেই যুক্ত করে। এটা ঠিক কীভাবে সামলায় তা বোঝা একইসাথে একটা মূল configuration দক্ষতা, আর পরীক্ষায় সবচেয়ে বেশি জিজ্ঞাসিত তুলনামূলক বিষয়গুলোর একটা।
+
+## সহজ ভাষায়
+
+RIP একটা distance-vector protocol, যেটা সবকিছুতেই প্রতিবেশীর কথা বিশ্বাস করে, আর কোনো failure-এর পর নেটওয়ার্ক জুড়ে আবার জিজ্ঞাসা করে ধীরে ধীরে পুনর্গণনা করে। OSPF একটা link-state protocol, যেটা বরং পুরো area-র একটা সম্পূর্ণ মানচিত্র বানিয়ে নিজেই সেরা পথ হিসাব করে — বিনিময়ে configuration জটিল হয় আর router-এর রিসোর্সও বেশি লাগে। EIGRP এই দুইয়ের মাঝামাঝি বসে আছে: RIP-এর মতোই, এটা সরাসরি সংযুক্ত প্রতিবেশীদের রিপোর্ট করা route তথ্যের উপর ভরসা করে, পুরো topology map বানায় না — কিন্তু OSPF-এর মতোই, এটা সবসময় মেমোরিতে একটা *ব্যাকআপ* route প্রস্তুত রাখে, যাতে primary route ব্যর্থ হলে EIGRP-কে অপেক্ষা করতে হয় না, আবার জিজ্ঞাসাও করতে হয় না, শূন্য থেকে পুনর্গণনাও করতে হয় না। এটা আগে থেকেই জানে দ্বিতীয়-সেরা পথটা কী, আর প্রায় তাৎক্ষণিকভাবে সেদিকে সুইচ করে ফেলে। এই ব্যাকআপ-route-এর হিসাব-নিকাশ সামলায় DUAL নামের একটা algorithm, যেটাই এই পুরো অধ্যায়ের প্রাণকেন্দ্র। <Bn>EIGRP হলো RIP আর OSPF-এর মাঝামাঝি একটি প্রোটোকল — RIP-এর মতো প্রতিবেশীর তথ্যের ওপর ভরসা করে, কিন্তু OSPF-এর মতো দ্রুত কনভার্জ করতে পারে, কারণ এটি সবসময় একটি ব্যাকআপ রুট (feasible successor) প্রস্তুত রাখে।</Bn>
+
+## EIGRP: একটা advanced distance-vector (hybrid) protocol হিসেবে
+
+<Definition term="EIGRP">Enhanced Interior Gateway Routing Protocol (EIGRP) হলো একটা Cisco routing protocol, classless এবং VLSM-aware, যাকে প্রায়ই advanced distance-vector বা hybrid protocol বলা হয় — কারণ এটা সরাসরি সংযুক্ত প্রতিবেশীদের সাথে route বিনিময় করে distance-vector protocol-এর মতোই, কিন্তু startup-এ নিজের topology database সিঙ্ক্রোনাইজ করে ফেলে আর failure-এ প্রায় তাৎক্ষণিক সাড়া দেয়, link-state protocol-এর মতো।</Definition>
+
+EIGRP "hybrid" নামটা পেয়েছে সত্যিকারের মিশ্র আচরণের কারণে। RIP-এর মতোই, এটা কখনও OSPF-এর মতো পুরো নেটওয়ার্কের একটা সম্পূর্ণ মানচিত্র বানায় না — একটা router শুধু ততটুকুই জানে, যতটুকু তার সরাসরি সংযুক্ত প্রতিবেশীরা তাকে বলেছে। কিন্তু link-state protocol-এর মতোই, EIGRP একটা প্রতিবেশীর সাথে সম্পূর্ণ routing তথ্য মাত্র একবারই বিনিময় করে — সেই মুহূর্তে, যখন সেই neighbor relationship প্রথম তৈরি হয়; তারপর থেকে এটা শুধু সীমিত (bounded) update পাঠায়, যা আসলে কী বদলেছে তাই বর্ণনা করে — RIP প্রতি ৩০ সেকেন্ডে যেভাবে কিছু বদলাক বা না বদলাক পুরোটাই আবার বিজ্ঞাপিত করে, সেরকম নয়।
+
+| Aspect | RIP | EIGRP | OSPF |
+|---|---|---|---|
+| Protocol type | Distance-vector | Advanced distance-vector (hybrid) | Link-state |
+| Metric | Hop count only | Composite: bandwidth + delay (by default) | Cost (derived from bandwidth) |
+| Topology awareness | None — trusts neighbor's word entirely | Neighbor + topology tables, no full map | Full link-state database of the area |
+| Convergence after failure | Slow — periodic updates, hold-down timers | Very fast — pre-computed feasible successor, if one exists | Fast — recalculates via SPF over the known database |
+| Updates | Full routing table, every 30 seconds | Bounded — only changes, after initial full exchange | Bounded — only changes, after initial full exchange |
+| Vendor support | Open standard | Cisco proprietary (traditionally) | Open standard |
+| Max usable hop-style limit | 15 hops | 224 hop-count limit by default (100, adjustable to 255), not used as the metric | No hop limit; area design instead |
+
+একটা জিনিস নির্দিষ্টভাবে মনে রাখার মতো: EIGRP আসলেই একটা hop count ট্র্যাক করে, ডিফল্টে 100 hop (বাড়িয়ে 255 পর্যন্ত করা যায়), কিন্তু এটা নিছক একটা loop-safety সীমা — কোনো update কতগুলো router পার হওয়ার পর বাতিল হয়ে যাবে, তার সীমা। এটা কখনোই সেরা পথ বেছে নেওয়ার metric হিসেবে ব্যবহৃত হয় না — RIP-এর ঠিক উল্টো, যেখানে hop count-ই *পুরো* metric।
+
+## EIGRP-এর composite metric
+
+RIP যেখানে hop গোনে আর OSPF যেখানে শুধু bandwidth থেকে cost বের করে, সেখানে EIGRP ডিফল্টে গন্তব্যের পথ ধরে রিপোর্ট করা দুইটা মানের উপর ভিত্তি করে নিজের metric বানায়:
+
+- **Bandwidth** — যোগ করা হয় না, বরং পুরো পথের যে-কোনো জায়গায় *সবচেয়ে কম* bandwidth-এর link-টাই নেওয়া হয়, কারণ সেই সবচেয়ে ধীর link-টাই আসলে পুরো পথের প্রকৃত throughput-কে সীমাবদ্ধ করে দেয়।
+- **Delay** — পথের প্রতিটা link-এর configure করা delay-র *যোগফল*, কারণ delay hop-বাই-hop জমতে থাকে, ঠিক যেমন একটা প্রকৃত সিগন্যালের ভ্রমণ-সময় জমে।
+
+Cisco-র সূত্রে reliability আর load-এর জন্যও জায়গা আছে (K3–K5 weighting), কিন্তু ডিফল্ট K-value weighting-এ শুধু bandwidth আর delay-ই আসলে ব্যবহৃত হয় — reliability আর load হিসাব করা হলেও ডিফল্টে সেগুলোর weight শূন্য, তাই একই bandwidth ও delay-র দুইটা পথ একই metric দেয়, এমনকি একটা বর্তমানে অন্যটার চেয়ে অনেক বেশি লোড-এ থাকলেও। এটা একটা প্রকৃত, পরীক্ষার জন্য প্রাসঙ্গিক সীমাবদ্ধতা ডিফল্ট configuration-এর — এই সংক্ষিপ্তসারের কোনো ভুল নয়।
+
+<Bn>ডিফল্ট অবস্থায় EIGRP-এর মেট্রিক নির্ভর করে পথের সবচেয়ে কম ব্যান্ডউইথ এবং প্রতিটি লিংকের ডিলে-এর যোগফলের ওপর — reliability আর load ডিফল্টভাবে হিসাবে ধরা হয় না।</Bn>
+
+## Neighbor relationships
+
+দুইটা EIGRP router একটা route বিনিময় করার আগেই তাদের প্রথমে **neighbor** হয়ে উঠতে হয়, যার জন্য তিনটা বিষয়ে সম্মতি লাগে: একটা Hello বা acknowledgment প্যাকেট পাওয়া যাচ্ছে, দুইটা router-ই একই autonomous system (AS) নম্বরে configure করা, আর দুইটাই একই metric-weighting (K) value ব্যবহার করছে। ভিন্ন EIGRP autonomous system-এর router একেবারেই neighbor হয়ে ওঠে না — এটা একটা ইচ্ছাকৃত সীমারেখা, কোনো ত্রুটি নয়; এর ফলে একজন administrator আলাদা EIGRP domain-কে স্বয়ংক্রিয়ভাবে route ভাগাভাগি করা থেকে আটকে রাখতে পারেন।
+
+দুইটা timer এই relationship বজায় রাখা নিয়ন্ত্রণ করে:
+
+- **Hello timer** — ডিফল্টে, একটা EIGRP router প্রতি ৫ সেকেন্ডে তার প্রতিবেশীদের কাছে একটা Hello প্যাকেট পাঠায়, জানিয়ে দেয় যে সে এখনও সক্রিয়।
+- **Hold timer** — একটা router একটা নির্দিষ্ট প্রতিবেশীর থেকে Hello না পেয়ে কতক্ষণ অপেক্ষা করবে, তারপর সেই প্রতিবেশীকে মৃত ঘোষণা করে তার মাধ্যমে শেখা প্রতিটা route সরিয়ে দেবে। এই মানটা প্রতিবেশীকে জানানো হয়, নিজের উপর স্থানীয়ভাবে প্রয়োগ করা হয় না — তাই দুইটা প্রতিবেশী router-এ configure করা hold timer একে অপরের সাথে মিলতেই হবে এমন নয়; প্রতিটা router শুধু অন্যটাকে জানিয়ে দিচ্ছে যে তার জন্য কতক্ষণ অপেক্ষা করতে হবে।
+
+একবার neighbor relationship নিশ্চিত হয়ে গেলে, দুইটা router-ই তাদের সম্পূর্ণ routing তথ্য ঠিক একবার বিনিময় করে; এরপর থেকে শুধু আসল topology পরিবর্তনই বিজ্ঞাপিত হয় — এটাই সেই সীমিত-update আচরণ, যা বড়, স্থিতিশীল নেটওয়ার্কেও EIGRP-এর bandwidth ব্যবহার কম রাখে।
+
+## DUAL, successor, আর feasible successor
+
+<Definition term="DUAL Algorithm">Diffusing Update Algorithm (DUAL) হলো সেই route-selection ইঞ্জিন, যা EIGRP প্রতিটা গন্তব্যের জন্য সেরা loop-free পথ হিসাব করতে, একটা আগে-থেকে-গণনা-করা ব্যাকআপ route তাৎক্ষণিকভাবে ব্যবহার করা নিরাপদ কিনা তা সিদ্ধান্ত নিতে, আর — শুধুমাত্র যখন কোনো নিরাপদ ব্যাকআপ নেই তখনই — প্রতিবেশী router-দের কাছে বিকল্প পথের জন্য query করতে ব্যবহার করে। DUAL-ই EIGRP-কে তার দ্রুত convergence দেয়।</Definition>
+
+DUAL-এর হিসাব-নিকাশ সমর্থন করতে EIGRP তিনটা আলাদা table রাখে:
+
+| Table | Contents | Stored in routing table? |
+|---|---|---|
+| Neighbor table | Directly connected EIGRP neighbors and their state | No |
+| Topology table | Every route advertised by every neighbor — successors and feasible successors alike | No |
+| Routing table | Only the single best (successor) route to each destination | Yes |
+
+<Definition term="Successor Route">একটা successor route হলো DUAL-এর খুঁজে পাওয়া কোনো নির্দিষ্ট গন্তব্যের সেরা (সবচেয়ে কম composite metric) পথ। এটাই আসল IP routing table-এ কপি হয়ে যায় আর traffic forward করতে ব্যবহৃত হয়। স্থানীয় router-এ হিসাব করা এর মোট metric-কে বলা হয় feasible distance (FD)।</Definition>
+
+<Definition term="Feasible Successor">একটা feasible successor হলো একটা গন্তব্যের ব্যাকআপ route, যা topology table-এ রাখা থাকে কিন্তু routing table-এ নয়, আর যা DUAL গাণিতিকভাবে প্রমাণ করে ফেলেছে যে loop-free। কোনো প্রতিবেশীর বিজ্ঞাপিত route তখনই feasible successor হিসেবে যোগ্য হয়, যদি সেই প্রতিবেশীর নিজের রিপোর্ট করা গন্তব্যের দূরত্ব বর্তমান successor-এর feasible distance-এর চেয়ে কঠোরভাবে কম হয় — এটাই feasibility condition, আর এটাই নিশ্চিত করে যে ব্যাকআপ route আবার primary path-এর ভেতর দিয়ে ফিরে গিয়ে loop তৈরি করতে পারবে না।</Definition>
+
+Feasibility condition-টাই সেই একটামাত্র হিসাব, যা মুখস্থ না করে বুঝে নেওয়া দরকার: একটা প্রতিবেশীকে তাৎক্ষণিক failover ব্যাকআপ হিসেবে তখনই বিশ্বাস করা যায়, যদি সেই প্রতিবেশী ইতিমধ্যেই, প্রমাণিতভাবে, গন্তব্যের কাছাকাছি ছিল বর্তমান সেরা পথের চেয়ে — নাহলে failure-এর সময় সেটা চোখ বন্ধ করে ব্যবহার করলে একটা routing loop তৈরি হয়ে যেতে পারত। এটাই ঠিক সেই ঝুঁকি, যা সাধারণ distance-vector protocol যেমন RIP সামলায় *অপেক্ষা করে* (hold-down timer), গাণিতিকভাবে নিরাপত্তা *প্রমাণ* না করে, যেমনটা EIGRP করে।
+
+<Mermaid caption="DUAL selecting a successor and feasible successor. The Corp router reaches network 10.0.0.0 through both SF and NY; SF's total cost (feasible distance) is lower, so SF becomes the successor in the routing table, while NY qualifies as a feasible successor because its own reported distance is still lower than SF's feasible distance — a safe, loop-free backup." chart={`flowchart LR
+  Corp["Corp router"]
+  SF["SF router\nreported distance to 10.0.0.0: 500"]
+  NY["NY router\nreported distance to 10.0.0.0: 500"]
+  Net["Network 10.0.0.0/8"]
+
+  Corp -->|"cost 500\nFD via SF = 1000 (successor, in routing table)"| SF
+  Corp -->|"cost 1500\nFD via NY = 2000 (feasible successor, topology table only)"| NY
+  SF --> Net
+  NY --> Net`} />
+
+Diagram-টা পড়ো এভাবে: Corp router নেটওয়ার্ক 10.0.0.0-তে পৌঁছাতে পারে SF আর NY দুইটা দিয়েই; SF-এর মোট cost (feasible distance) কম, তাই SF-ই routing table-এ successor হয়ে যায়, আর NY feasible successor হিসেবে যোগ্য হয় কারণ তার নিজের রিপোর্ট করা দূরত্ব এখনও SF-এর feasible distance-এর চেয়ে কম — একটা নিরাপদ, loop-free ব্যাকআপ।
+
+যখন successor route ব্যর্থ হয়, DUAL প্রথমে topology table-এ একটা feasible successor আছে কিনা তা যাচাই করে। থাকলে, সেটা সরাসরি প্রায় কোনো বিলম্ব ছাড়াই, আর অন্য কোনো router-এর সাথে যোগাযোগ না করেই routing table-এ প্রোমোট হয়ে যায়। শুধু তখনই, যখন কোনো feasible successor পাওয়া যায় না, DUAL প্রতিবেশীদের সক্রিয়ভাবে বিকল্প পথের জন্য query করার দিকে ফিরে যায় — একটা ধীরতর পথ, কিন্তু তারপরও RIP-এর অন্ধভাবে অপেক্ষা-করে-পুনর্গণনার তুলনায় অনেক বেশি লক্ষ্যভেদী, কারণ EIGRP-এর query নেটওয়ার্কের ভেতরে ঠিক ততদূর পর্যন্তই যায়, যতদূর আসলে দরকার।
+
+## Basic EIGRP configure করা
+
+EIGRP চালু করতে মাত্র দুইটা তথ্য দরকার: একটা autonomous system নম্বর (যেটা neighbor হতে চাওয়া প্রতিটা router-এ মিলতেই হবে) আর সেই router-এ সরাসরি সংযুক্ত classful network(গুলো):
+
+```text
+Corp(config)#router eigrp 20
+Corp(config-router)#network 10.0.0.0
+Corp(config-router)#network 172.16.0.0
+```
+
+AS নম্বরটা (এখানে 20) নির্বিচারে বাছাই করা — 1 থেকে 65,535 পর্যন্ত যে-কোনো মান কাজ করে — যতক্ষণ adjacency গঠন করতে চাওয়া প্রতিটা router একই নম্বর ব্যবহার করছে। `network` statement ডিফল্টে classful network address ব্যবহার করে, যা সেই classful range-এর ভেতরে পড়া প্রতিটা interface-এ EIGRP চালু করে দেয়; একটা wildcard mask যোগ করা যায়, ঠিক OSPF-এর `network` statement-এর মতোই, শুধু একটা নির্দিষ্ট interface-এ EIGRP চালু করার জন্য।
+
+যেহেতু EIGRP classless আর পুরোপুরি VLSM-aware, কিন্তু তারপরও ডিফল্টে classful boundary-তে route auto-summarize করে (RIPv2-এর ঠিক একই ঐতিহাসিক আচরণ), তাই প্রায় যে-কোনো আধুনিক EIGRP configuration-এর সবচেয়ে গুরুত্বপূর্ণ পরবর্তী command হলো সেই স্বয়ংক্রিয় summarization বন্ধ করা:
+
+```text
+Corp(config-router)#no auto-summary
+```
+
+`no auto-summary` ছাড়া, একাধিক classful network থেকে VLSM subnet ব্যবহার করা একটা নেটওয়ার্ক নিঃশব্দে ও ভুলভাবে classful boundary-তে route summarize করে ফেলতে পারে, যার ফলে নেটওয়ার্ক discontiguous হওয়া যে-কোনো জায়গায় route হারিয়ে যেতে পারে বা দ্বিধাগ্রস্ত হয়ে যেতে পারে — এই একটামাত্র command পুরো ধরনের এই fault আটকে দেয়, আর প্রায় প্রতিটা অ-তুচ্ছ EIGRP নেটওয়ার্কে এটা প্রত্যাশিত।
+
+## EIGRP যাচাই করা
+
+দুইটা command প্রাত্যহিক EIGRP verification-এর বেশিরভাগটাই কভার করে:
+
+```text
+Corp#show ip eigrp neighbors
+IP-EIGRP neighbors for process 20
+H   Address         Interface   Hold  Uptime    SRTT   RTO  Q  Seq
+1   172.16.10.2     Se0/0       11    03:54:25  1      200  0  127
+0   172.16.10.6     Se0/1       11    04:14:47  1      200  0  2010
+```
+
+`show ip eigrp neighbors` troubleshooting করার সময় প্রথমেই চালানোর মতো command — যদি প্রত্যাশিত কোনো প্রতিবেশী একেবারেই না থাকে, তাহলে AS নম্বর, K-value, অথবা link নিজেই — এই তিনটা প্রথম যাচাই করার মতো জিনিস, কারণ তিনটা neighbor-formation শর্তের যে-কোনো একটায় mismatch থাকলে adjacency পুরোপুরিই গঠিত হতে ব্যর্থ হয়, শুধু খারাপ হয় না।
+
+```text
+Corp#show ip route eigrp
+D    10.0.0.0/8 [90/2195456] via 172.16.10.2, 00:27:06, Serial0/0
+```
+
+`D` prefix একটা DUAL-installed EIGRP route চিহ্নিত করে। bracket-এর ভেতরে, প্রথম সংখ্যাটা (90) হলো EIGRP-এর ডিফল্ট administrative distance, আর দ্বিতীয়টা (2195456) হলো feasible distance — table-এ ইনস্টল হওয়া successor route-এর মোট composite metric। `show ip eigrp topology` আরও এক ধাপ গভীরে যায়, প্রতিটা ইনস্টল হওয়া successor-এর পাশাপাশি সংরক্ষিত প্রতিটা feasible successor তালিকাভুক্ত করে — এটাই সেই command, যা কোনো failure ঘটার *পরে* নয়, বরং *আগেই* একটা ব্যাকআপ route সত্যিই আছে কিনা তা নিশ্চিত করতে ব্যবহার করা উচিত।
+
+## বাস্তব উদাহরণ
+
+ঢাকার একটা আঞ্চলিক ISP তিনটা router চালায় — একটা core router আর দুইটা branch router, Lammle-এর নামকরণে SF আর NY, কিন্তু এখানে সহজেই উত্তরা আর গুলশান শাখা হিসেবে ভাবা যায় — প্রতিটা core-এর সাথে ভিন্ন একটা serial link দিয়ে সংযুক্ত, আর দুইটা শাখাই দুইটা পথের যে-কোনো একটা দিয়ে একটা shared data-center নেটওয়ার্কে পৌঁছাতে পারে। তিনটা router-েই মিলিয়ে AS নম্বর আর `no auto-summary` দিয়ে EIGRP configure করলে DUAL আবিষ্কার করে যে উত্তরা link-এর composite metric কম, আর সেটাকে successor হিসেবে ইনস্টল করে, আর গুলশান link — এখনও বর্তমান successor-এর নিজের রিপোর্ট করা দূরত্বের চেয়ে সস্তা — একটা feasible successor হিসেবে যোগ্য হয়ে চুপচাপ topology table-এ বসে থাকে। যখন একটা excavator উত্তরার fiber কেটে ফেলে, core router তাৎক্ষণিকভাবে গুলশান পথটাকে routing table-এ প্রোমোট করে দেয় — কোনো neighbor query না, কোনো পুনর্গণনার বিলম্ব না — আর data center পুরোটা সময়ই সংযুক্ত থাকে, যা প্রথম থেকেই একটা feasible successor প্রস্তুত রাখার মূল উদ্দেশ্য।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- EIGRP হলো Cisco-র advanced distance-vector (hybrid) protocol: RIP-এর মতো প্রতিবেশী-রিপোর্ট করা route বিশ্বাস করে, কিন্তু link-state protocol-এর মতো প্রায় তাৎক্ষণিকভাবে কনভার্জ করে, OSPF-এর মতো পুরো topology map না বানিয়েই।
+- ডিফল্ট composite metric = পথের সবচেয়ে কম bandwidth + পথের delay-র যোগফল; reliability আর load হিসাব করা হলেও ডিফল্টে তাদের weight শূন্য।
+- Neighbor তখনই গঠিত হয় যখন Hello/ACK পাওয়া যায়, AS নম্বর মেলে, আর K-value মেলে; Hello ডিফল্টে ৫ সেকেন্ড, আর hold timer একটা প্রতিবেশীকে জানায় এই router-কে মৃত ঘোষণা করার আগে কতক্ষণ অপেক্ষা করতে হবে।
+- DUAL একটা successor route (সেরা পথ, routing table-এ ইনস্টল হওয়া) হিসাব করে, আর যেখানে feasibility condition পূরণ হয়, একটা feasible successor (নিরাপদ ব্যাকআপ, শুধু topology table-এ)।
+- Feasibility condition: কোনো প্রতিবেশীর route feasible successor হিসেবে যোগ্য হতে হলে, সেই প্রতিবেশীর নিজের রিপোর্ট করা গন্তব্যের দূরত্ব বর্তমান successor-এর feasible distance-এর চেয়ে কম হতে হবে।
+- Failure হলে, একটা feasible successor থাকলে সেটা কোনো neighbor query ছাড়াই তাৎক্ষণিকভাবে প্রোমোট হয়ে যায়; না থাকলেই শুধু DUAL প্রতিবেশীদের কাছে query করে।
+- `router eigrp [AS]`, `network [classful address]`, আর — প্রায় সবসময়ই — `no auto-summary` হলো মূল configuration command।
+- `show ip eigrp neighbors` adjacency যাচাই করে; `show ip route eigrp` আর `show ip eigrp topology` যথাক্রমে ইনস্টল হওয়া successor আর উপলব্ধ feasible successor যাচাই করে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- EIGRP-কে একটা pure link-state protocol হিসেবে বর্ণনা করা — এটা একটা hybrid; এটা এখনও প্রতিবেশী-রিপোর্ট করা দূরত্ব বিশ্বাস করে, আর OSPF-এর মতো কখনও পুরো topology database বানায় না।
+- EIGRP-এর hop count-কে (ডিফল্ট 100) এর metric ভেবে ফেলা — এটা শুধু একটা loop-safety সীমা যে একটা update কতদূর ছড়াতে পারবে; metric হলো bandwidth আর delay।
+- VLSM বা discontiguous নেটওয়ার্কে `no auto-summary` দিতে ভুলে যাওয়া, যার ফলে route নিঃশব্দে classful boundary-তে ভুলভাবে summarize হয়ে যায়।
+- topology table-এর যে-কোনো ব্যাকআপ route-কেই স্বয়ংক্রিয়ভাবে একটা feasible successor ধরে নেওয়া — শুধু যে route feasibility condition পূরণ করে সেটাই যোগ্য; বাকিগুলোর জন্য failure-এ একটা neighbor query দরকার।
+- দুইটা router-এর মধ্যে AS নম্বর বা K-value mismatch রেখে configure করে ফেলা, আর কেন কোনো neighbor relationship কখনোই গঠিত হচ্ছে না তা নিয়ে বিভ্রান্ত হওয়া — আগে `show ip eigrp neighbors` যাচাই করা উচিত।
+- ধরে নেওয়া যে দুইটা প্রতিবেশী router-এর hold timer একে অপরের সাথে মিলতেই হবে — একটা router-এর hold timer তার প্রতিবেশীকে জানায় তার জন্য কতক্ষণ অপেক্ষা করতে হবে, আর দুইটা মান একে অপরের থেকে স্বাধীন।
+- একটা EIGRP routing-table entry-র bracket-এর দুইটা সংখ্যাকে গুলিয়ে ফেলা — প্রথমটা administrative distance (ডিফল্টে 90), দ্বিতীয়টা feasible distance (আসল metric), দুইটা অসম্পর্কিত metric নয়।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- EIGRP = advanced distance-vector/hybrid protocol; classless, VLSM-aware, Cisco-এর সাথে সম্পর্কিত।
+- Metric (ডিফল্ট) = পথের সবচেয়ে কম bandwidth + পথের delay-র যোগফল; reliability/load-এর weight ডিফল্টে শূন্য।
+- Neighbor গঠনের জন্য দরকার: Hello/ACK, মিলে যাওয়া AS নম্বর, মিলে যাওয়া K-value। Hello = ডিফল্টে 5s; hold timer = একটা প্রতিবেশীকে মৃত ঘোষণা করার আগে কতক্ষণ অপেক্ষা করা হবে।
+- DUAL: successor = সেরা route (routing table-এ); feasible successor = প্রমাণিত-নিরাপদ ব্যাকআপ (শুধু topology table-এ), যোগ্য হয় যখন প্রতিবেশীর রিপোর্ট করা দূরত্ব < বর্তমান successor-এর feasible distance।
+- Failure হলে: feasible successor থাকলে তাৎক্ষণিক প্রোমোট; না থাকলে DUAL প্রতিবেশীদের query করে।
+- Config: `router eigrp [AS]` → `network [classful address]` → `no auto-summary` (প্রায় সবসময়ই দরকার)।
+- Verify: `show ip eigrp neighbors` (adjacency), `show ip route eigrp` (ইনস্টল হওয়া successor, D-prefixed, [AD/FD]), `show ip eigrp topology` (successor + feasible successor)।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+CCNA-ধাঁচের প্রশ্নপত্রে EIGRP-এর প্রশ্ন সাধারণত RIP আর OSPF-এর বিপরীতে একটা সংজ্ঞা-স্তরের তুলনা চায়, সাথে একটা ছোট topology-তে দেওয়া metric থেকে successor/feasible-successor চিহ্নিত করার একটা scenario — feasibility-condition-এর হিসাবটা নির্দিষ্টভাবে অনুশীলন করো, কারণ এটাই সেই একটামাত্র হিসাব যা শিক্ষার্থীরা সবচেয়ে বেশি বাদ দিয়ে শুধু আন্দাজ করে বসে। একটা basic `router eigrp` / `network` / `no auto-summary` configuration লিখে দেখানোও একটা খুব সম্ভাব্য সরাসরি প্রশ্ন। যেহেতু এই বিষয়ের কোনো official past paper স্থানীয়ভাবে এখনও পাওয়া যায়নি, নিচের প্রশ্নটাকে একটা প্রকৃত পরীক্ষার প্রশ্নের প্রতিলিপি হিসেবে নয়, বরং যে ধরনের প্রশ্ন আশা করা উচিত তার অনুশীলন-নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU CCNA-based papers">
+Define successor route and feasible successor, and explain the feasibility condition that a route must satisfy to be accepted as a feasible successor. A router has two paths to a remote network: Path A with a feasible distance of 3072 and Path B, learned from a neighbor whose own reported distance to that network is 2816. Is Path B a valid feasible successor if Path A is the current successor? Justify your answer.
+
+**উত্তরের রূপরেখা:** একটা successor route হলো কোনো গন্তব্যের সেরা (সবচেয়ে কম metric) পথ, যা routing table-এ ইনস্টল থাকে; একটা feasible successor হলো topology table-এ থাকা একটা ব্যাকআপ route, যা loop-free বলে প্রমাণিত, আর successor ব্যর্থ হলে তাৎক্ষণিকভাবে routing table-এ প্রোমোট হয়। Feasibility condition দাবি করে যে candidate প্রতিবেশীর নিজের রিপোর্ট করা দূরত্ব বর্তমান successor-এর feasible distance-এর চেয়ে কঠোরভাবে কম হতে হবে। এখানে, Path B-এর রিপোর্ট করা দূরত্ব (2816) Path A-এর feasible distance (3072)-এর চেয়ে কম, তাই Path B feasibility condition পূরণ করে আর একটা বৈধ feasible successor।
+</QuestionCard>

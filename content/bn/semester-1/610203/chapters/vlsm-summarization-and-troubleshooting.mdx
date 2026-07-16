@@ -1,0 +1,229 @@
+---
+title: VLSM, রুট সামারাইজেশন ও TCP/IP ট্রাবলশুটিং
+slug: vlsm-summarization-and-troubleshooting
+order: 4
+description: How to design a network with variable-length subnet masks instead of wasting addresses on fixed-size subnets, how to summarize contiguous subnets into one advertised route, and a systematic method for troubleshooting IP connectivity.
+objectives:
+  - Explain why fixed-length subnetting wastes address space and how VLSM fixes it
+  - Design a VLSM addressing scheme from a list of host-count requirements, largest first
+  - Summarize a set of contiguous subnets into one route using the "count matching bits" method
+  - Apply Cisco's four-step (plus DNS) TCP/IP troubleshooting sequence to a connectivity problem
+  - Choose the right diagnostic command (ping, tracert/traceroute, ipconfig/ifconfig, arp -a) for a given symptom
+prerequisites:
+  - Easy Subnetting (block-size shortcut, CIDR, subnet/broadcast/host-range calculation)
+tags: [vlsm, route-summarization, supernetting, troubleshooting, tcp-ip, default-gateway, classless-routing]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 5 (VLSMs, Summarization, and Troubleshooting TCP/IP)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610203
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content, CLI transcripts, and subnetting math
+---
+
+Easy Subnetting অধ্যায়ে তুমি শিখেছিলে কীভাবে একটা নেটওয়ার্ককে সমান আকারের কয়েকটা Subnet-এ ভাগ করা যায়। এই অধ্যায় দেখাবে, প্রতিটা Subnet-কে একই আকারে রাখার জেদ ছেড়ে দিলে কী হয় — আর বাস্তব নেটওয়ার্কে ঠিক এই নমনীয়তাটাই কেন দরকার। এরপর Route Summarization দিয়ে সমস্যাটা উল্টো দিক থেকে দেখা হবে, আর শেষে থাকবে সেই Troubleshooting পদ্ধতি, যা প্রতিটা কর্মরত নেটওয়ার্ক ইঞ্জিনিয়ার কোনো Config ফাইল স্পর্শ করার আগে মাথায় চালান। এই অংশ পরীক্ষায় দুইভাবে আসতে পারে — Design প্রশ্ন ("এই Subnet-গুলোর আকার ঠিক করো") এবং Diagnostic প্রশ্ন ("এই যে একটা ভাঙা Config, ত্রুটিটা খুঁজে বের করো")।
+
+## সহজ ভাষায়
+
+VLSM মানে শুধু এইটুকুই: একটা নেটওয়ার্কের প্রতিটা Subnet-কে একই Subnet Mask ব্যবহার করতে বাধ্য কোরো না। যে Subnet-এর ৫০টা Host দরকার, তাকে একটা বড় Block দাও; যে Subnet-এর মাত্র ২টা Host দরকার (যেমন একটা Router-to-Router লিংক), তাকে একটা ছোট্ট Block দাও — আর Point-to-Point লিংকে, যেখানে মাত্র দুইটা Address কখনোই ব্যবহার হবে না, সেখানে ঠিকানা নষ্ট করা বন্ধ করো। Route Summarization ঠিক এর আয়নার প্রতিবিম্ব: একবার তোমার Subnet-গুলো পরিপাটি, পাশাপাশি (Contiguous) Block-এ সাজানো হয়ে গেলে, একটা Router প্রতিটা Subnet আলাদাভাবে তালিকাভুক্ত না করে "X থেকে Y পর্যন্ত সবকিছু" — এক লাইনে ঘোষণা করতে পারে। <Bn>VLSM মানে প্রতিটি সাবনেটে একই মাস্ক ব্যবহার না করে, যার যতটুকু দরকার ঠিক ততটুকু ব্লক-সাইজ দেওয়া — যাতে ঠিকানা নষ্ট না হয়।</Bn>
+
+## Fixed-Length Subnetting কেন ঠিকানা নষ্ট করে
+
+একটা ছোট Internetwork কল্পনা করো: দুইটা Router, প্রতিটার সাথে দুইটা করে LAN Segment (যাদের ২৫, ৬, ১০ আর ১২টা Host দরকার) আর দুই Router-এর মাঝখানে একটা WAN লিংক (যার মাত্র ২টা Host দরকার)। Parent নেটওয়ার্ক 192.168.10.0/24-কে ক্লাসিক্যাল পদ্ধতিতে Subnet করো, সবকিছুর জন্য একটাই ফিক্সড মাস্ক দিয়ে — ধরো /28 (Block Size 16, প্রতি Subnet-এ ১৪টা ব্যবহারযোগ্য Host)। সাথে সাথে দুইটা সমস্যা দেখা দেয়:
+
+1. **২৫-Host-এর LAN আঁটে না।** একটা /28 Subnet-এ মাত্র ১৪টা ব্যবহারযোগ্য Host থাকে, তাই যে Segment-এর ২৫টা Host দরকার সেটা এই Scheme দিয়ে একেবারেই Address করা যায় না — সেটা সোজাসাপ্টাভাবে ভেঙে যায়।
+2. **WAN লিংক ১২টা Address নষ্ট করে।** দুই Router-এর মাঝখানের একটা Point-to-Point Serial লিংক সবসময় ঠিক ২টা Host Address ব্যবহার করবে, অথচ তাকে দেওয়া /28 Subnet ১৪টা রিজার্ভ করে রাখে। বারোটা Address চিরকালের জন্য অব্যবহৃত পড়ে থাকে।
+
+<Definition term="VLSM">Variable Length Subnet Masking — একটাই Major নেটওয়ার্ক Address-কে ভিন্ন ভিন্ন Subnet-এ ভিন্ন ভিন্ন দৈর্ঘ্যের Mask দিয়ে Subnet করা, যাতে প্রতিটা Subnet তার প্রকৃত Host প্রয়োজনের মাপে সাজানো হয় — সব Subnet একটাই ফিক্সড Mask ভাগ করে নেওয়ার বদলে।</Definition>
+
+সমাধান হলো প্রতিটা Subnet-কে তার প্রকৃত প্রয়োজন অনুযায়ী মাপে আনা: ২৫-Host LAN-এর জন্য একটা /27 (৩০ Host), ১২-Host LAN-এর জন্য একটা /28 (১৪ Host), ৬-Host LAN-এর জন্য একটা /29 (৬ Host), আর WAN লিংকের জন্য একটা /30 (২ Host)। প্রতিটা প্রয়োজনই পূরণ হয়, ঠিকানার অপচয় নাটকীয়ভাবে কমে যায় — আর তার উপর ভবিষ্যতের বৃদ্ধির জন্য জায়গাও থেকে যায়।
+
+<Callout variant="warning" title="VLSM-এর জন্য একটা Classless Routing Protocol দরকার">
+VLSM তখনই কাজ করে যখন Routing Protocol আসলেই প্রতিটা Route-এর সাথে Subnet Mask তথ্য পাঠায়। RIPv1 তা করে না — এটা ধরে নেয় একটা Classful Address Space-এর প্রতিটা Interface একই Mask ভাগ করে নিচ্ছে, তাই RIPv1-এর অধীনে ভিন্ন ভিন্ন Mask দৈর্ঘ্য মেশালে Routing ভেঙে যায়। RIPv2, EIGRP আর OSPF Classless, আর এরা প্রতিটা Advertisement-এর সাথে Mask বহন করে, তাই এরা VLSM সাপোর্ট করে।
+</Callout>
+
+## VLSM ডিজাইন পদ্ধতি
+
+একবার এই পদ্ধতিতে ভরসা করতে পারলে ডিজাইন প্রক্রিয়াটা একেবারে যান্ত্রিক হয়ে যায়:
+
+1. প্রতিটা Subnet-এর Host প্রয়োজনীয়তা তালিকাভুক্ত করো।
+2. তালিকাটা **বড় প্রয়োজনীয়তা আগে** এভাবে সাজাও।
+3. প্রতিটা প্রয়োজনীয়তার জন্য, সবচেয়ে ছোট Block Size বেছে নাও যেটা তবুও যথেষ্ট বড় (Block Size − 2 ≥ প্রয়োজনীয়তা)।
+4. Block-এর শুরুর বিন্দু **ক্রমবর্ধমান ক্রমে বসাও, সবসময় সেই Block-এর নিজের Size-এর একটা গুণিতক থেকে শুরু করে** — কখনোই একটা যাচ্ছেতাই সংখ্যা থেকে নয়।
+5. সবচেয়ে বড় Block-গুলো আগে বরাদ্দ করো, তারপর ধাপে ধাপে ছোটগুলোর দিকে যাও; এতে স্বাভাবিকভাবেই প্রতিটা Block সঠিক Boundary-তে পড়ে, আর যে বাড়তি জায়গা থাকে সেটা শেষে একটা একক, পাশাপাশি (Contiguous) অংশে জমা থাকে ভবিষ্যতের বৃদ্ধির জন্য।
+
+Easy Subnetting-এর Block-Size টেবিলটাই ধাপ ৩-এর Lookup টেবিল:
+
+| Prefix | Mask (last octet) | Usable hosts | Block size |
+|---|---|---|---|
+| /25 | 128 | 126 | 128 |
+| /26 | 192 | 62 | 64 |
+| /27 | 224 | 30 | 32 |
+| /28 | 240 | 14 | 16 |
+| /29 | 248 | 6 | 8 |
+| /30 | 252 | 2 | 4 |
+
+## পুরো একটা VLSM উদাহরণ সমাধান করা
+
+Major নেটওয়ার্ক **192.168.1.0/24** আর ৫০, ৩০, ১২ ও ২টা Host প্রয়োজন এমন চারটা Subnet দেওয়া থাকলে, Addressing Scheme ডিজাইন করো।
+
+**ধাপ ১ — বড়টা আগে সাজাও, Block Size বেছে নাও:**
+
+| Requirement | Smallest sufficient block | Prefix |
+|---|---|---|
+| 50 hosts | 64 (62 usable) | /26 |
+| 30 hosts | 32 (30 usable) | /27 |
+| 12 hosts | 16 (14 usable) | /28 |
+| 2 hosts | 4 (2 usable) | /30 |
+
+**ধাপ ২ — 0 থেকে শুরু করে বরাদ্দ করো, বড় Block আগে, প্রতিটা নিজের Boundary-তে:**
+
+| Subnet (need) | Network address | Mask | Prefix | Valid host range | Broadcast |
+|---|---|---|---|---|---|
+| A (50 hosts) | 192.168.1.0 | 255.255.255.192 | /26 | .1 – .62 | 192.168.1.63 |
+| B (30 hosts) | 192.168.1.64 | 255.255.255.224 | /27 | .65 – .94 | 192.168.1.95 |
+| C (12 hosts) | 192.168.1.96 | 255.255.255.240 | /28 | .97 – .110 | 192.168.1.111 |
+| D (2 hosts) | 192.168.1.112 | 255.255.255.252 | /30 | .113 – .114 | 192.168.1.115 |
+
+প্রতিটা Subnet ঠিক তার নিজের Block-Size Boundary-তে পড়ে (0, 64, 96, 112 — যথাক্রমে 64, 32, 16, আর 4-এর একটা করে বৈধ গুণিতক), কোথাও Overlap নেই, আর ভবিষ্যতের Subnet-এর জন্য এখনও 192.168.1.116 থেকে .255 পর্যন্ত অবশিষ্ট আছে। Lammle-এর VLSM Worksheet ঠিক এই শৃঙ্খলাটাই বলবৎ করে: প্রতিটা Block Size-এর গণনা সবসময় শূন্য থেকে শুরু করো, আর সবসময় সবচেয়ে বড় Block-গুলো আগে বসাও যাতে ছোটগুলো বাকি ফাঁকা জায়গায় সুন্দরভাবে বসে যায়।
+
+<Callout variant="tip" title="বড়টা আগে কেন কাজ করে">
+তুমি যদি একটা ছোট Block আগে বরাদ্দ করো, সেটা এমন জায়গায় পড়ে যেতে পারে যেখানে পরের, বড় Block-টার শুরু হওয়ার কথা ছিল (Block অবশ্যই তার নিজের Size-এর একটা গুণিতক থেকেই শুরু হতে হবে)। সবচেয়ে বড় প্রয়োজনীয়তা দিয়ে শুরু করে ধাপে ধাপে নিচে নামলে, নিশ্চয়তা থাকে যে পরের প্রতিটা ছোট Block অবশিষ্ট জায়গায় একটা বৈধ Boundary খুঁজে পাবেই।
+</Callout>
+
+## Route Summarization (Supernetting)
+
+<Definition term="Route Summarization">Route Aggregation নামেও পরিচিত: পাশাপাশি (Contiguous) থাকা একগুচ্ছ Subnet-কে আলাদা আলাদাভাবে Advertise না করে, তাদের ঢেকে ফেলা একটা মাত্র Route Advertise করা — যাতে প্রতিবেশী Router-গুলো Routing Table-এ অনেকগুলো লাইনের বদলে একটা মাত্র লাইন দেখে।</Definition>
+
+<Definition term="Supernetting">একাধিক পাশাপাশি (Contiguous) Classful বা Subnet-করা নেটওয়ার্ককে একটা ছোট (কম নির্দিষ্ট) Mask-এর অধীনে একত্র করার কৌশল, যাতে সেগুলোকে একটা একক Summarized Block হিসেবে উপস্থাপন ও Route করা যায় — Subnetting-এর একই Block-Size যুক্তি, শুধু উল্টো দিকে প্রয়োগ করা।</Definition>
+
+Summarization গুরুত্বপূর্ণ কারণ শত শত আলাদা Subnet Entry-ওয়ালা একটা Routing Table খুঁজতে ধীরগতির হয় এবং Update-এ Memory ও Bandwidth নষ্ট করে; অনেকগুলো Entry-কে একটাতে গুটিয়ে ফেললে দুটোই নাটকীয়ভাবে কমে যায়।
+
+### "Matching Bits গোনা" পদ্ধতি
+
+পাশাপাশি নেটওয়ার্কের একটা দলকে একটা মাত্র Advertisement-এ Summarize করতে:
+
+1. নেটওয়ার্কগুলো Binary-তে লেখো আর খুঁজে বের করো কোন Octet-এ গিয়ে তারা আলাদা হতে শুরু করে।
+2. দলের প্রতিটা নেটওয়ার্কে শুরুর কতগুলো Bit **একই রকম** তা গোনো — সেই সংখ্যাটাই নতুন Prefix Length।
+3. Summary নেটওয়ার্ক Address হলো Block-এর **প্রথম** নেটওয়ার্ক Address (আলাদা হয়ে যাওয়া সব Bit 0 বসিয়ে)।
+4. Summary Mask হবে সেই Mask, যা ঠিক সেই Block Size তৈরি করে যা পুরো Range-টাকে ঢেকে ফেলে।
+
+**সমাধান করা উদাহরণ:** 192.168.16.0 থেকে 192.168.31.0 Summarize করো।
+
+- নেটওয়ার্কগুলো গোনো: 16, 17, 18 … 31 — মানে ঠিক ১৬টা Class C নেটওয়ার্ক — একটা Block Size 16।
+- তৃতীয় Octet-এ Block Size 16-এর জন্য দরকার একটা Mask মান 256 − 16 = 240, অর্থাৎ 255.255.240.0।
+- Summary নেটওয়ার্ক Address হলো Range-এর প্রথমটা: **192.168.16.0**।
+- Summary Route: **192.168.16.0/20** (255.255.240.0 = 16 Bit + 4 Bit = /20)।
+
+এই একটা মাত্র Summary Route ধরে রাখা একটা Router 192.168.16.1 থেকে 192.168.31.254 পর্যন্ত যেকোনো গন্তব্যের Packet Forward করবে — ষোলোটা আলাদা Subnet একটা মাত্র Advertisement-এ গুটিয়ে গেছে।
+
+**একটু জটিল একটা কেস:** 172.16.32.0 থেকে 172.16.50.0 Summarize করো। যেহেতু Range শুরু হয় 32 থেকে, একের বেশি Block Size কাজ করতে পারে — 16 আর 32 দুটোই সম্ভাব্য:
+
+- **Block Size 16** → Summary 172.16.32.0/20, যা শুধু 32–47 ঢাকে। নেটওয়ার্ক 48–50 তখনও আলাদাভাবে Advertise করতে হবে। এটা নিরাপদ, কারণ এটা এমন Address-এর (51–63) দাবি কখনো করে না যেগুলো আসলে এই Design-এ এখনও নেই।
+- **Block Size 32** → Summary 172.16.32.0/19, যা 32–63 ঢাকে। এটা বেশি Compact, কিন্তু নেটওয়ার্ক 51–63 যদি কখনো Internetwork-এর অন্য কোথাও দেখা দেয়, তাহলে এই Summary ভুলভাবে সেগুলোর মালিকানা দাবি করবে, যার ফলে Traffic ভুল পথে চলে যাবে।
+
+শিক্ষা হলো: তোমার হাতে যা আছে তা ঠিক ঠিক ঢেকে ফেলে এমন সবচেয়ে ছোট Block Size বেছে নাও — যদি না তুমি ইচ্ছাকৃতভাবে ভবিষ্যতের জন্য একটা বড় Block রিজার্ভ রাখতে চাও, আর নিশ্চিত করতে পারো যে অন্য কিছু কখনো সেটা ব্যবহার করবে না।
+
+<Bn>সামারাইজেশন মানে পাশাপাশি থাকা কয়েকটি সাবনেটকে একটাই বড় রুট হিসেবে ঘোষণা করা, যাতে রাউটিং টেবিল ছোট থাকে এবং আপডেট কম ব্যান্ডউইথ খরচ করে।</Bn>
+
+<Callout variant="info" title="একটা Summary Route উল্টো দিক থেকে পড়া">
+192.168.144.0/20-এর মতো একটা Summary দেওয়া থাকলে, একই কায়দায় এর Coverage বের করো: /20 = 255.255.240.0, তৃতীয় Octet-এ Block Size 16, 144 থেকে শুরু করে পরের Boundary হলো 160 — তাই এই Summary 192.168.144.1 থেকে 192.168.159.254 পর্যন্ত ঢাকে। Summarization আর Subnetting একই অঙ্ক; শুধু প্রশ্নের দিকটা বদলায়।
+</Callout>
+
+## Systematic TCP/IP Troubleshooting
+
+যখন একটা Host কোনো দূরের Server-এ পৌঁছাতে পারে না, অনুমান করা সময় নষ্ট করে। Cisco-র সুপারিশ করা ক্রম বাইরের দিকে, Layer ধরে ধরে Connectivity যাচাই করে, যাতে প্রতিটা ধাপ পথের একটা ছোট অংশে ত্রুটিকে আলাদা করে ফেলে।
+
+<Steps>
+
+### Step 1: Physical Connectivity যাচাই করো
+
+Software-এ হাত দেওয়ার আগে নিশ্চিত হও যে Cable লাগানো আছে, Link Light জ্বলছে, আর NIC "Connected" দেখাচ্ছে। "নেটওয়ার্ক ডাউন" অভিযোগের একটা বিশাল অংশই আসলে একটা ঢিলা বা খুলে-যাওয়া Cable — সবসময় প্রথমে Physical Layer বাদ দিয়ে দাও, যাতে একটা Hardware সমস্যায় Software যাচাই নষ্ট না হয়।
+
+### Step 2: IP Configuration নিশ্চিত করো
+
+Host-এর নিজের IP Address, Subnet Mask আর Default Gateway যাচাই করো (Windows-এ `ipconfig /all`, Linux/macOS-এ `ifconfig` বা `ip addr`)। "Connect করতে পারছি না" ধরনের অনেক Ticket-ই আসলে একটা ভুল Mask, অথবা এমন একটা Default Gateway যেটা আসলে সেই Segment-এর একটা Subnet বা Broadcast Address — দুটোই অবৈধ, বরাদ্দযোগ্য নয় এমন Address।
+
+### Step 3: Loopback Address (127.0.0.1) Ping করো
+
+`ping 127.0.0.1` Host-এর নিজের IP Stack পরীক্ষা করে, যেকোনো নেটওয়ার্ক Hardware-এর থেকে স্বাধীনভাবে। একটা সফল Reply নিশ্চিত করে যে Host-এ TCP/IP ঠিকভাবে Initialize হয়েছে। ব্যর্থ হলে বোঝা যায় IP Stack নিজেই ভাঙা, আর সেটা পুনরায় Install বা Repair করা লাগবে — এটা পাশ না হলে যতই Cable বা Gateway ঠিক করো, কোনো লাভ হবে না।
+
+### Step 4: Local Host-এর নিজের IP Address Ping করো
+
+এরপর নিজের কাছ থেকেই Host-এর নিজস্ব বরাদ্দ করা IP Address Ping করো। সফল হওয়া নিশ্চিত করে যে IP Stack LAN Driver হয়ে NIC-এর সাথে কথা বলতে পারছে — এর মানে এই নয় যে Cable লাগানো আছে, শুধু এইটুকু বোঝায় যে নেটওয়ার্ক Card পর্যন্ত Software Path কাজ করছে। ব্যর্থ হলে বোঝা যায় NIC বা Driver-এ সমস্যা আছে।
+
+### Step 5: Default Gateway Ping করো
+
+`ping <default gateway>` যাচাই করে Host তার Subnet-এর সেবাদানকারী Router পর্যন্ত পৌঁছাতে পারছে কিনা। সফল হওয়া মানে NIC কাজ করছে আর Local নেটওয়ার্কে যোগাযোগ করতে পারছে। ব্যর্থ হলে বোঝা যায় ত্রুটিটা Local Physical নেটওয়ার্কের কোথাও আছে — NIC আর Router-এর মাঝখানে — আর Step 1 (Physical Connectivity) আবার দেখে নেওয়া দরকার।
+
+### Step 6: দূরের Host Ping করো
+
+সবশেষে, আসল দূরের Server-টা Ping করো। এই পর্যায়ে সফল হওয়া মানে End-to-End IP Connectivity নিশ্চিত হয়েছে: Local Stack, NIC, Local নেটওয়ার্ক, Routing, আর দূরের নেটওয়ার্ক — সবকিছুই কাজ করছে। Step 1–5 সফল হওয়ার পরেও যদি এটা ব্যর্থ হয়, তাহলে সমস্যাটা দূরের নেটওয়ার্কে অথবা সেখানে পৌঁছানোর পথে আছে।
+
+### Step 7: IP-লেভেলের সব ধাপ সফল হলেও DNS চেক করো
+
+উপরের সব Ping কাজ করলেও যদি User নাম দিয়ে Server-এ পৌঁছাতে না পারেন (যেমন `\\fileserver\share`), তাহলে সমস্যাটা প্রায় সবসময় Name Resolution-এ, IP Connectivity-তে নয় — Host-এর DNS Server সেটিং যাচাই করো আর নিশ্চিত হও যে নামটা আসলেই প্রত্যাশিত Address-এ Resolve হচ্ছে।
+
+</Steps>
+
+<Bn>সমস্যা সমাধানের ধাপগুলো সবসময় ভেতর থেকে বাইরের দিকে যাওয়া উচিত — নিজের কম্পিউটার, তারপর লোকাল নেটওয়ার্ক, তারপর গেটওয়ে, তারপর দূরের সার্ভার — যাতে সমস্যাটা ঠিক কোথায় তা ধাপে ধাপে বোঝা যায়।</Bn>
+
+## Troubleshooting কমান্ড আর সেগুলো কী বলে
+
+| Command | Platform | What it tells you |
+|---|---|---|
+| `ping` | Windows / Linux / Cisco IOS | Sends ICMP echo requests and reports echo replies — confirms whether a specific node's IP stack is initialized and reachable. |
+| `tracert` | Windows only | Shows every router hop from this host to a destination, using incrementing TTL values — pinpoints where along a path connectivity breaks or slows down. |
+| `traceroute` | Linux/macOS and Cisco IOS | Same function as `tracert`, different command name; not interchangeable across platforms even though the output looks the same. |
+| `ipconfig /all` | Windows | Displays the host's full network configuration — IP address, mask, default gateway, DNS servers, DHCP lease info. |
+| `ifconfig` / `ip addr` | Linux/macOS | Equivalent host network configuration display on non-Windows systems. |
+| `arp -a` | Windows / Linux | Displays the host's IP-to-MAC address mapping table — useful for confirming a host has actually resolved the correct hardware address for its gateway or a peer. |
+| `show ip arp` | Cisco IOS | The router-side equivalent of `arp -a` — displays the router's ARP table. |
+
+<Definition term="Default Gateway">একটা Host-এর নিজের Subnet-এর Router Interface-এর IP Address, যেখানে Host গন্তব্য তার Local Subnet-এর বাইরে হলেই Traffic পাঠায় — একটা সঠিক Default Gateway ছাড়া, একটা Host তার নিজের Subnet-এর অন্যদের সাথে কথা বলতে পারে, কিন্তু তার বাইরে কিছুই না।</Definition>
+
+## বাস্তব উদাহরণ
+
+সিলেটের একটা অফিসের Sales বিভাগের একজন User রিপোর্ট করেন যে তিনি তার নিজের তলার সহকর্মীদের সাথে যোগাযোগ করতে পারছেন, কিন্তু Marketing বিভাগের ServerB-তে একটা ফাইল খুলতে পারছেন না। Troubleshooting ক্রম অনুসরণ করলে: Physical Link ঠিক আছে, তার IP Configuration যুক্তিসঙ্গত দেখাচ্ছে, Loopback Ping সফল, তার নিজের IP Address ফেরত Ping দিচ্ছে, আর তিনি এমনকি Default Gateway-ও Ping করতে পারছেন — মানে Step 1 থেকে 5 সবই পাস। Step 6, ServerB-কে Ping করা, ব্যর্থ হয়। Network Diagram খুলে দেখা যায় দুই Site-এর Router-এর মাঝখানের WAN লিংক নেটওয়ার্ক 192.168.1.0-তে একটা /27 Mask (255.255.255.224, Block Size 32) ব্যবহার করছে। Subnet গুনে দেখলে — 0, 32, 64, 96, 128 — Sales বসে আছে 32 Subnet-এ, WAN লিংক বসে আছে 96 Subnet-এ, আর Marketing বসে আছে 64 Subnet-এ, যা Marketing-কে একটা বৈধ Host Range .65–.94 আর Broadcast .95 দেয়। দেখা যায় ServerB-এর কনফিগার করা Default Gateway আসলে 192.168.1.95 — যা তার নিজের Subnet-এর **Broadcast Address**, কোনো বৈধ Router Interface Address-ই নয়। এই এক-অঙ্কের ভুল কনফিগারেশনটাই কারণ কেন Local Subnet ছাড়িয়ে প্রতিটা Ping ব্যর্থ হচ্ছিল: Gateway Address-টাই কখনো পৌঁছানোর যোগ্য ছিল না। সেটাকে Router-এর প্রকৃত Interface Address-এ (.94, শেষ বৈধ Host) সংশোধন করলে তাৎক্ষণিকভাবে Connectivity ফিরে আসে। Easy Subnetting-এর Block-Size Shortcut ঠিক এই ধরনের ত্রুটি দ্রুত ধরার জন্যই আছে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- VLSM একই Major নেটওয়ার্কের ভিন্ন ভিন্ন Subnet-কে ভিন্ন ভিন্ন Mask দৈর্ঘ্য ব্যবহার করতে দেয়, প্রতিটা Subnet-কে তার প্রকৃত Host প্রয়োজন অনুযায়ী মাপে আনে — এক-মাপ-সবার-জন্য একটা Mask-এ ঠিকানা নষ্ট করার বদলে।
+- VLSM-এর জন্য এমন একটা Classless Routing Protocol দরকার যা Mask তথ্য Advertise করে — RIPv2, EIGRP, OSPF — কারণ RIPv1 (Classful) প্রতি-Route Subnet Mask বহন করতে পারে না।
+- VLSM ডিজাইন পদ্ধতি: প্রয়োজনীয়তা তালিকাভুক্ত করো, বড়টা আগে সাজাও, প্রতিটার জন্য সবচেয়ে ছোট যথেষ্ট Block Size বেছে নাও, আর শূন্য থেকে বড় Block আগে বরাদ্দ করো যাতে প্রতিটা Block একটা বৈধ Boundary-তে পড়ে।
+- Route Summarization (Supernetting) অনেকগুলো পাশাপাশি Subnet ঢেকে ফেলা একটা মাত্র Route Advertise করে — Range-টাকে ঢেকে ফেলার Block Size খুঁজে বের করো, Range-এর প্রথম নেটওয়ার্ক Address-কে Summary Address হিসেবে ব্যবহার করো, আর সেই Block Size তৈরি করে এমন Mask বেছে নাও।
+- তোমার বর্তমান নেটওয়ার্কগুলোকে ঠিক ঠিক ঢেকে ফেলে এমন সবচেয়ে ছোট Summarizing Block Size বেছে নাও, যদি না তুমি ইচ্ছাকৃতভাবে নিশ্চিত ভবিষ্যত-বৃদ্ধির জন্য জায়গা রিজার্ভ রাখতে চাও।
+- বাইরের দিকে ক্রমানুসারে Troubleshoot করো: Physical Link, Host IP Configuration, Loopback (127.0.0.1), নিজের IP Address, Default Gateway, দূরের Host, আর শুধু Name Resolution ব্যর্থ হলে DNS।
+- `ping`/`traceroute` Reachability আর Path পরীক্ষা করে; `ipconfig`/`ifconfig` Host Configuration দেখায়; `arp -a`/`show ip arp` IP-to-MAC Mapping দেখায় — প্রতিটা সমস্যার একটা ভিন্ন Layer আলাদা করে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- বড় Block আসার আগে ছোট VLSM Block বরাদ্দ করে ফেলা — এতে প্রায়ই পরের, বড় Block-টার জন্য একটা বৈধ Boundary-তে শুরু করার কোনো জায়গা থাকে না।
+- শূন্য ছাড়া অন্য কোথাও থেকে একটা Block Size গোনা শুরু করা — Block Boundary সবসময় Block Size-এর ফিক্সড গুণিতক; তুমি একটা Block-Size-32 বরাদ্দ, ধরো, 40 থেকে শুরু করতে পারো না।
+- "শুধু যদি লাগে" ভেবে আসলে যতটা Subnet আছে তার চেয়ে বেশি প্রশস্ত একটা Range Summarize করা, নেটওয়ার্কের অন্য কোনো অংশ কখনো সেই বাড়তি Address ব্যবহার করবে না তা নিশ্চিত না করেই — এতে Routing Black Hole বা ভুল পথে Traffic যাওয়ার ঝুঁকি থাকে, যদি সেই Address-গুলো অন্য কোথাও দেখা দেয়।
+- `tracert` (Windows) আর `traceroute` (Linux/Cisco IOS) গুলিয়ে ফেলা — এদের Output প্রায় একই রকম দেখতে, কিন্তু এরা একই Command নয় আর ভুল Platform-এ চলবে না।
+- Loopback আর Local IP Address নিশ্চিত না করেই সরাসরি দূরের Server Ping করতে চলে যাওয়া — এতে সময় নষ্ট হয় "দূরের নেটওয়ার্ক" তত্ত্বের পেছনে ছোটার, যখন ত্রুটিটা আসলে Local।
+- একটা Subnet-এর নিজের Broadcast Address বা নেটওয়ার্ক Address-কে Default Gateway বা Host Address হিসেবে বসিয়ে দেওয়া — একটা Classic Off-by-One ভুল, যা Subnet ছেড়ে যাওয়া সব Traffic ভেঙে দেয়, ঠিক উপরের বাস্তব উদাহরণের মতো।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **VLSM** = একই Major নেটওয়ার্কের ভিন্ন Subnet-এ ভিন্ন Mask দৈর্ঘ্য; RIPv2/EIGRP/OSPF দরকার, RIPv1 নয়।
+- **VLSM ডিজাইন**: প্রয়োজনীয়তা বড় → ছোট সাজাও, সবচেয়ে ছোট যথেষ্ট Block Size বেছে নাও, শূন্য থেকে বড় Block আগে বরাদ্দ করো।
+- উদাহরণ: 192.168.1.0/24, প্রয়োজন 50/30/12/2 → /26 (0), /27 (64), /28 (96), /30 (112)।
+- **Summarization**: Range ঢেকে ফেলা Block Size খুঁজে বের করো → Summary Address = Range-এর প্রথম নেটওয়ার্ক → Mask = 256 − Block Size।
+- উদাহরণ: 192.168.16.0–192.168.31.0 → 192.168.16.0/20।
+- **Troubleshooting ক্রম**: Physical → IP Config → ping 127.0.0.1 → ping own IP → ping default gateway → ping remote host → DNS চেক করো।
+- **কমান্ড**: ping (Reachability), tracert/traceroute (Path/Hop-by-Hop), ipconfig/ifconfig (Host Config), arp -a / show ip arp (IP-to-MAC টেবিল)।
+- **Default Gateway** = একটা Host সব Off-Subnet Traffic যাকে পাঠায় সেই Local Router Interface; কখনো একটা Subnet-এর নেটওয়ার্ক বা Broadcast Address-কে Gateway হিসেবে বসিয়ো না।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+একটা VLSM Design প্রশ্নের জন্য প্রস্তুত থাকো, যেখানে একটা Major নেটওয়ার্ক আর একগুচ্ছ Host সংখ্যা দিয়ে বলা হবে উপরের সমাধান করা উদাহরণের মতো একটা পূর্ণাঙ্গ Subnet/Mask/Range/Broadcast টেবিল বানাতে — বড়টা-আগে বরাদ্দ পদ্ধতিটা এতটাই অনুশীলন করো যেন সেটা স্বয়ংক্রিয় হয়ে যায়। Summarization প্রশ্নে সাধারণত একগুচ্ছ নেটওয়ার্ক দিয়ে সবচেয়ে ভালো একটা Summary Address চাওয়া হয়; সবসময় দুইবার যাচাই করো তোমার উত্তর ভুলবশত এমন নেটওয়ার্ক অন্তর্ভুক্ত করছে না যা তালিকায় নেই (172.16.32.0–50.0 ধরনের ফাঁদ)। Troubleshooting-এর জন্য, Cisco-র ধাপের ক্রম মুখস্থ বলতে পারার জন্য প্রস্তুত থাকো, একটা ছোট Network Diagram পড়ে Block-Size পদ্ধতি ব্যবহার করে ভুলভাবে বসানো একটা Gateway বা Host Address ধরতে পারো, আর ঠিক বলতে পারো ক্রমের কোন ধাপ সেটা ধরে ফেলত। এখানকার যেকোনো উদাহরণ প্রশ্নকে শুধু অনুশীলনের নির্দেশনা হিসেবে দেখো — 610203-এর জন্য স্থানীয়ভাবে সরাসরি উদ্ধৃত করার মতো কোনো Official Past Paper পাওয়া যায়নি।
+</ExamTip>

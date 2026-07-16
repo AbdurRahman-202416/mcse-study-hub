@@ -1,0 +1,257 @@
+---
+title: ইথারনেট নেটওয়ার্কিং ও ডেটা এনক্যাপসুলেশন
+slug: ethernet-networking-and-data-encapsulation
+order: 1
+description: কেন নেটওয়ার্ককে ছোট ছোট অংশে ভাগ করতে হয়, OSI ও TCP/IP রেফারেন্স মডেল লেয়ার বাই লেয়ার, ইথারনেট আসলে কীভাবে তারের মধ্য দিয়ে বিট পাঠায়, আর একটা মেসেজ কীভাবে এক অ্যাপ্লিকেশন থেকে আরেক অ্যাপ্লিকেশনে যাওয়ার পথে মোড়ানো (wrap) ও খোলা (unwrap) হয়।
+objectives:
+  - কেন LAN সেগমেন্ট করা হয় তা ব্যাখ্যা করতে পারা, এবং collision domain ও broadcast domain-এর সংজ্ঞা দিতে পারা
+  - সাতটা OSI লেয়ার ক্রমানুসারে বলতে পারা, প্রতিটা লেয়ারের কাজ বলতে পারা, আর প্রতিটার PDU-র নাম বলতে পারা
+  - OSI মডেলকে TCP/IP (DoD) চার-লেয়ার মডেলের সাথে তুলনা করতে পারা
+  - CSMA/CD এবং half-duplex ও full-duplex ইথারনেটের পার্থক্য বর্ণনা করতে পারা
+  - straight-through, crossover, আর rollover কেবল চেনা এবং কোনটা কখন ব্যবহার হয় তা বলতে পারা
+  - অ্যাপ্লিকেশন থেকে বিট পর্যন্ত, এবং আবার ফিরে, ডেটার encapsulation ও de-encapsulation ট্রেস করতে পারা
+prerequisites: []
+tags: [ethernet, osi-model, tcpip-dod-model, encapsulation, mac-address, csma-cd, collision-domain, broadcast-domain, ethernet-cabling, ethernet-frame]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 1–2 (Internetworking; Ethernet Networking and Data Encapsulation)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+এই কোর্সের প্রথম অধ্যায়টা এখানেই শুরু হওয়ার একটা কারণ আছে — বাকি সবকিছুই, TCP/IP, সাবনেটিং, IOS, রাউটিং, OSPF, VLAN, সবকিছুর ভিত্তি তৈরি হয় এখানকার ধারণাগুলোর উপর। এই সাবজেক্টের প্রায় প্রতিটা প্রশ্নপত্রই OSI মডেল, PDU-র নাম, বা collision/broadcast domain নিয়ে একটা প্রশ্ন দিয়ে শুরু হয় — কারণ একজন পরীক্ষক একটা মাত্র ডায়াগ্রাম দিয়েই তোমার পুরো ভিত্তিটা যাচাই করে ফেলতে পারেন। সাতটা লেয়ার তাদের PDU-সহ আঁকতে আর একটা মেসেজকে অ্যাপ্লিকেশন থেকে তার পর্যন্ত ট্রেস করতে স্বচ্ছন্দ হয়ে গেলে "define/explain/differentiate" ধরনের প্রশ্নের একটা বড় অংশ সহজ নম্বর হয়ে যায়।
+
+## সহজ ভাষায়
+
+একটা নেটওয়ার্ক আসলে কম্পিউটারদের কিছু জিনিস ভাগাভাগি করে ব্যবহারের একটা উপায় — ফাইল, প্রিন্টার, প্রিন্টার কিউ, একটা ইন্টারনেট সংযোগ — সবাইকে এক ঘরে গাদাগাদি করে না রেখেই। কয়েকটার বেশি ডিভাইস একসাথে জড়িয়ে গেলেই দুটো সমস্যা দেখা দেয়: একই তারে অনেক ডিভাইস একসাথে কথা বলার চেষ্টা করা (একটা collision সমস্যা), আর অনেক ডিভাইস এমন ঘোষণা শুনতে বাধ্য হওয়া যা আসলে অন্য কারও জন্য পাঠানো (একটা broadcast সমস্যা)। Hub দুটো সমস্যাকেই আরও খারাপ করে দেয়, switch প্রথমটা ঠিক করে, আর শুধু router-ই দ্বিতীয়টা ঠিক করতে পারে। এই ফিজিক্যাল সমস্যার উপরে আরেকটা স্তরে, বিভিন্ন ভেন্ডরের কম্পিউটারদের একে অপরের সাথে কথা বলার জন্য একটা সম্মত, লেয়ারভিত্তিক পদ্ধতি দরকার হয়েছিল — সেই সম্মতিটাই হলো OSI মডেল, আর ইন্টারনেটে বাস্তবে ব্যবহৃত প্র্যাকটিক্যাল, চার-লেয়ারের সংস্করণটা হলো TCP/IP (DoD) মডেল। ইথারনেট আসলে সবচেয়ে জনপ্রিয় সেই টেকনোলজি, যেটা ওই লেয়ারগুলোর সবচেয়ে নিচের দুটো বাস্তবায়ন করে। <Bn>এই অধ্যায়ে দুটো জিনিস মনে রাখতে হবে: (১) নেটওয়ার্ক ডিভাইস (হাব/সুইচ/রাউটার) কীভাবে ভিড় কমায়, আর (২) ডেটা কীভাবে ধাপে ধাপে প্যাকেট মুড়ে (encapsulate) তারের মধ্য দিয়ে পাঠানো হয় এবং আবার খুলে (de-encapsulate) আসল বার্তায় ফিরিয়ে আনা হয়।</Bn>
+
+## কেন নেটওয়ার্ক সেগমেন্ট করা হয়
+
+একটা **LAN** (local area network) কাছাকাছি ডিভাইসগুলোকে সংযুক্ত করে — একটা অফিস, একটা বিল্ডিং বা একটা ক্যাম্পাস — সাধারণত একটা মাত্র প্রতিষ্ঠানের মালিকানায়। একটা **WAN** (wide area network) ভৌগোলিকভাবে দূরে থাকা LAN-গুলোকে সংযুক্ত করে, সাধারণত একটা প্রোভাইডারের কাছ থেকে সিরিয়াল বা ফাইবার লিংকে লিজ নেওয়া। একটা **internetwork** তৈরি হয় ঠিক তখনই, যখন দুই বা ততোধিক নেটওয়ার্ক একটা router দিয়ে সংযুক্ত হয় IP-র মতো একটা লজিক্যাল অ্যাড্রেসিং স্কিম সহ।
+
+সবচেয়ে সরল নেটওয়ার্ক হলো একটা **hub**-এ বসানো কয়েকটা host — একটা মাল্টি-পোর্ট রিপিটার, যেটা এক পোর্টে একটা সিগন্যাল পেয়ে সেটাকে অন্ধভাবে অন্য প্রতিটা পোর্ট দিয়ে আবার পাঠিয়ে দেয়, কোনো অ্যাড্রেস না পড়েই। Hub-এর প্রতিটা ডিভাইস একটা মাত্র collision domain আর একটা মাত্র broadcast domain শেয়ার করে: একটা host কথা বললে, বাকি সবাইকে থামতে হয় আর শুনতে হয়, মেসেজটা তার জন্য ছিল কি না তা না জেনেই।
+
+<Definition term="Collision Domain">একটা নেটওয়ার্ক সেগমেন্ট, যেখানে একই সময়ে শুধু একটা ডিভাইস ট্রান্সমিট করতে পারে, নইলে তার সিগন্যাল অন্য ডিভাইসের সিগন্যালের সাথে সংঘর্ষে (collide) জড়িয়ে যায়। Hub-এর প্রতিটা পোর্ট একই collision domain-এর অংশ; switch-এর প্রতিটা পোর্ট নিজেই আলাদা একটা collision domain।</Definition>
+
+<Definition term="Broadcast Domain">এমন একদল ডিভাইস, যারা সবাই একে অপরের broadcast frame পায় — অর্থাৎ সেগমেন্টের "সবার জন্য" পাঠানো মেসেজ। Switch আর bridge broadcast domain ভাঙে না (ডিফল্টভাবে এরা broadcast সবখানে ফরওয়ার্ড করে); শুধু একটা router, বা একটা VLAN boundary, নতুন একটা broadcast domain তৈরি করে।</Definition>
+
+একটা LAN বড় হতে থাকলে সমাধান হলো **segmentation** — সঠিক লেয়ারে সঠিক ডিভাইস ব্যবহার করে একটা বড়, কোলাহলপূর্ণ নেটওয়ার্ককে ছোট ছোট, শান্ত নেটওয়ার্কে ভেঙে ফেলা:
+
+- **Hub** (layer 1) কিছুই সেগমেন্ট করে না; এটা শুধু একটা মাত্র collision domain আর একটা মাত্র broadcast domain-কে আরও বেশি তারের উপর ছড়িয়ে দেয়।
+- **Bridge আর switch** (layer 2) প্রতিটা frame-এর ভেতরের হার্ডওয়্যার অ্যাড্রেস পড়ে আর সেটা শুধু সেই সেগমেন্টের দিকেই ফরওয়ার্ড করে যেখানে গন্তব্যটা থাকে। প্রতিটা switch পোর্ট নিজেই একটা আলাদা collision domain হয়ে যায়, কিন্তু broadcast তখনও প্রতিটা পোর্টেই যায়, তাই সুইচড নেটওয়ার্ক ডিফল্টভাবে একটাই broadcast domain থেকে যায়। একটা switch মূলত একটা bridge-ই, শুধু আরও অনেক বেশি পোর্ট আর বুদ্ধিমত্তা নিয়ে, দ্রুতগতির ASIC হার্ডওয়্যারের উপর তৈরি।
+- **Router** (layer 3) লজিক্যাল (IP) অ্যাড্রেস দেখে। যেহেতু এরা ডিফল্টভাবে broadcast ফরওয়ার্ড করে না, তাই প্রতিটা router ইন্টারফেস একটা নতুন broadcast domain তৈরি করে — আর, নিজে একটা আলাদা সেগমেন্ট হওয়ায়, একটা নতুন collision domainও তৈরি করে।
+
+পরীক্ষার জন্য সহজ নিয়ম: **switch collision domain বাড়ায়; শুধু router-ই broadcast domain বাড়ায়।** একটা worked উদাহরণ: একটা hub সেগমেন্ট (১) + একটা ৩-পোর্ট bridge (৩) + একটা ৫-পোর্ট switch (৫), সবগুলোই একটা router-এর সাথে যুক্ত যার ৩টা ইন্টারফেস আছে — এতে মোট ৯টা collision domain কিন্তু মাত্র ৩টা broadcast domain, router-এর প্রতিটা ইন্টারফেসে একটা করে।
+
+## OSI রেফারেন্স মডেল
+
+**Open Systems Interconnection (OSI)** মডেল ১৯৭০-এর দশকের শেষ দিকে ISO প্রকাশ করেছিল, যাতে বিভিন্ন ভেন্ডরের যন্ত্রপাতি একে অপরের সাথে কাজ করতে পারে। এটা একটা লজিক্যাল, কনসেপচুয়াল নকশা, কোনো ফিজিক্যাল জিনিস নয় — কোনো তারই "Physical লেয়ার" নয়, কিন্তু প্রতিটা তারই সেই লেয়ার যা বলে তা বাস্তবায়ন করে। সাতটা লেয়ার দুই ভাগে ভাগ হয়: উপরের তিনটা (Application, Presentation, Session) ঠিক করে অ্যাপ্লিকেশনগুলো কীভাবে একে অপরের সাথে আর ইউজারের সাথে কথা বলে; নিচের চারটা (Transport, Network, Data Link, Physical) ঠিক করে বিটগুলো আসলে কীভাবে এক host থেকে আরেক host-এ পৌঁছায়।
+
+<Definition term="OSI Model">একটা সাত-লেয়ারের কনসেপচুয়াল ফ্রেমওয়ার্ক (Application, Presentation, Session, Transport, Network, Data Link, Physical), যা স্ট্যান্ডার্ডাইজ করে দেয় কীভাবে ডেটা এক host-এর একটা অ্যাপ্লিকেশন থেকে, নেটওয়ার্কের মধ্য দিয়ে, আরেক host-এর একটা অ্যাপ্লিকেশনে পৌঁছায় — যাতে বিভিন্ন ভেন্ডরের হার্ডওয়্যার আর সফটওয়্যার একে অপরের সাথে কাজ করতে পারে।</Definition>
+
+<Mermaid caption="সাতটা OSI লেয়ার, প্রতিটার দায়িত্ব কী, আর প্রতিটা লেয়ারে ব্যবহৃত PDU (protocol data unit)-র নাম" chart={`flowchart TB
+  L7["Layer 7 — Application<br/>User-facing services: file transfer, email, browsing<br/>PDU: Data"]
+  L6["Layer 6 — Presentation<br/>Formats, compresses, encrypts/decrypts data (e.g. ASCII/EBCDIC)<br/>PDU: Data"]
+  L5["Layer 5 — Session<br/>Opens, manages and closes dialogues between hosts<br/>PDU: Data"]
+  L4["Layer 4 — Transport<br/>End-to-end delivery; TCP (reliable) or UDP (unreliable); windowing, flow control<br/>PDU: Segment"]
+  L3["Layer 3 — Network<br/>Logical (IP) addressing and routing between networks<br/>PDU: Packet"]
+  L2["Layer 2 — Data Link<br/>MAC addressing and framing for the local medium; switches and bridges live here<br/>PDU: Frame"]
+  L1["Layer 1 — Physical<br/>Voltage, wire speed, connectors; puts raw bits on the medium<br/>PDU: Bits"]
+  L7 --> L6 --> L5 --> L4 --> L3 --> L2 --> L1`} />
+
+প্রতিটা লেয়ার উপর থেকে নিচে সংক্ষেপে দেখে নিই:
+
+- **Application (7):** যেখানে ইউজারের রিকোয়েস্ট নেটওয়ার্ককে স্পর্শ করে — ইমেইল, ফাইল ট্রান্সফার, রিমোট অ্যাক্সেস। সাধারণ প্রোগ্রাম (যেমন একটা ওয়ার্ড প্রসেসর) এখানে থাকে না; সেগুলো Application-লেয়ার প্রোটোকলের সাথে যুক্ত হয় শুধু নেটওয়ার্ক দরকার হলে।
+- **Presentation (6):** অনুবাদক — ডেটাকে একটা কমন ফরম্যাটে রূপান্তর করে (যেমন EBCDIC থেকে ASCII) আর compression/encryption সামলায়, যাতে পিয়ার Application লেয়ার সেটা পড়তে পারে।
+- **Session (5):** দুই host-এর মধ্যেকার কথোপকথন খোলে, পরিচালনা করে আর বন্ধ করে, বিভিন্ন অ্যাপ্লিকেশনের কথোপকথন আলাদা রাখে। এখানেই সংজ্ঞায়িত হয় **simplex** (একমুখী), **half-duplex** (দ্বিমুখী, একবারে একদিকে) আর **full-duplex** (একসাথে দুই দিকে)।
+- **Transport (4):** ডেটা স্ট্রিমকে segment-এ ভাঙে (বা আবার জোড়া দেয়), connection-oriented, নির্ভরযোগ্য ডেলিভারি দেয় (TCP — handshake, sequencing, acknowledgment, windowing, flow control) অথবা connectionless, best-effort ডেলিভারি দেয় (UDP)।
+- **Network (3):** লজিক্যাল (IP) অ্যাড্রেসিং যোগ করে আর সেরা পথটা বেছে নেয় — router এখানেই কাজ করে, একটা routing table দেখে exit ইন্টারফেস ঠিক করে।
+- **Data Link (2):** প্যাকেটকে একটা frame-এ মুড়ে দেয়, স্থানীয় ডেলিভারির জন্য সোর্স/ডেস্টিনেশন MAC অ্যাড্রেস সহ; একটা checksum দিয়ে error *detect* করে (correct নয়)। দুটো sublayer আছে: **LLC** (Network-লেয়ার প্রোটোকল শনাক্ত করে) আর **MAC** (শেয়ার্ড মিডিয়ামে অ্যাক্সেস নিয়ন্ত্রণ করে)।
+- **Physical (1):** frame-কে বিটে রূপান্তর করে, বৈদ্যুতিক, আলোক বা রেডিও সিগন্যাল হিসেবে এনকোড করে — ভোল্টেজ, তারের গতি, কানেক্টরের পিনআউট।
+
+<Bn>মনে রাখার সহজ কৌশল (mnemonic): "All People Seem To Need Data Processing" — Application, Presentation, Session, Transport, Network, Data Link, Physical। উপরের তিন লেয়ার অ্যাপ্লিকেশন নিয়ে কাজ করে, নিচের চার লেয়ার ডেটা প্রকৃতপক্ষে গন্তব্যে পৌঁছে দেয়।</Bn>
+
+## TCP/IP (DoD) মডেল
+
+OSI মডেল একটা শেখার আর ডিজাইনের রেফারেন্স; ইন্টারনেট আসলে যে নেটওয়ার্কের উপর চলে সেটা তৈরি হয়েছিল একটা সহজ, চার-লেয়ারের স্কিমের উপর, যা মূলত US Department of Defense (DoD)-এর জন্য তৈরি হয়েছিল — একে সাধারণত শুধু **TCP/IP মডেল** বলা হয়। এটা সাতটা OSI লেয়ারকে চারটাতে সংকুচিত করে:
+
+| TCP/IP (DoD) লেয়ার | কাছাকাছি OSI সমতুল্য | কাজ | উদাহরণ প্রোটোকল |
+|---|---|---|---|
+| Process/Application | Application + Presentation + Session | ইউজার-ফেসিং সার্ভিস, ফরম্যাটিং, session-এর কথোপকথন | HTTP, FTP, DNS, Telnet, SMTP |
+| Host-to-Host (Transport) | Transport | প্রসেসগুলোর মধ্যে end-to-end, নির্ভরযোগ্য বা অনির্ভরযোগ্য ডেলিভারি | TCP, UDP |
+| Internet | Network | নেটওয়ার্কগুলোর মধ্যে লজিক্যাল অ্যাড্রেসিং আর রাউটিং | IP, ICMP, ARP |
+| Network Access (Link) | Data Link + Physical | স্থানীয় মিডিয়ামে ফ্রেমিং আর ফিজিক্যাল ডেলিভারি | Ethernet, Wi-Fi (802.11) |
+
+ম্যাপিংটা একদম এক-থেকে-এক নয় — উপরের DoD লেয়ারটা একাই তিনটা OSI লেয়ার শুষে নেয় — কিন্তু কার্যকরীভাবে কিছুই বাদ পড়ে না, শুধু কম নামে সাজানো হয়েছে। মনে রাখো: **ইথারনেট চলে TCP/IP-র সবচেয়ে নিচের লেয়ারে**, OSI-র Data Link আর Physical লেয়ার জুড়ে বিস্তৃত — ঠিক যেখানে এই অধ্যায়ের বিষয়বস্তু (MAC অ্যাড্রেসিং, ফ্রেমিং, কেবলিং) থাকে।
+
+## ইথারনেটের মূল বিষয়গুলো
+
+ইথারনেট একটা **contention-based** মিডিয়া অ্যাক্সেস পদ্ধতি: প্রতিটা host একই ব্যান্ডউইথ শেয়ার করে আর ট্রান্সমিট করার একটা সুযোগের জন্য প্রতিযোগিতা করে, কোনো রিজার্ভড টাইম স্লট পায় না। এটা জনপ্রিয় কারণ এটা বাস্তবায়ন করা সহজ, ট্রাবলশুট করা সহজ, আর মিশ্র 100 Mbps/1 Gbps/10 Gbps সেগমেন্ট জুড়ে স্কেল করা যায়।
+
+### CSMA/CD
+
+**Carrier Sense Multiple Access with Collision Detection (CSMA/CD)** হলো সেই নিয়ম, যা ইথারনেট একটা শেয়ার্ড, half-duplex মিডিয়ামে ব্যবহার করে ঠিক করতে কে কথা বলবে: (১) একটা host পাঠাতে চাইলে প্রথমে **শোনে** — যদি নীরব থাকে, তাহলে পাঠায়; (২) পাঠানোর সময়ও শুনতে থাকে, আর ওভারল্যাপিং সিগন্যাল মানেই একটা **collision**; (৩) এটা একটা **jam signal** পাঠায়, যা সবাইকে থামতে বলে; (৪) প্রতিটা ডিভাইস আবার চেষ্টা করার আগে একটা **random backoff timer** চালায়, পরে সবার একই priority থাকে। কোনো ডিভাইস পরপর ১৫ বার চেষ্টায় ব্যর্থ হলে টাইমআউট হয়ে যায়। বেশি collision মানে দেরি, কম throughput আর যানজট — CSMA/CD ক্ষতি সামলায়, প্রতিরোধ করে না।
+
+<Bn>CSMA/CD মূলত "কথা বলার আগে শোনো, বলতে বলতেও শোনো" — কেউ কথা বলার সময় লাইনে অন্য কারও সিগন্যাল পেলে সংঘর্ষ (collision) হয়েছে ধরে নিয়ে সবাই থেমে যায় এবং এলোমেলো সময় অপেক্ষা করে আবার চেষ্টা করে।</Bn>
+
+### Half-duplex বনাম full-duplex
+
+**Half-duplex** একটা তারের জোড়া ব্যবহার করে, পাঠায় অথবা গ্রহণ করে কিন্তু দুটো একসাথে নয়, CSMA/CD দরকার হয়, বাস্তবে সর্বোচ্চ প্রায় ৩০–৪০% efficiency পাওয়া যায়, আর যেখানেই একটা hub পথে থাকে সেখানে এটা বাধ্যতামূলক। **Full-duplex** দুটো তারের জোড়া ব্যবহার করে — ট্রান্সমিট আর রিসিভ আলাদাভাবে — তাই দুই প্রান্তই একসাথে কথা বলতে পারে, কোনো collision নেই, কোনো CSMA/CD দরকার নেই; এর জন্য একটা প্রকৃত point-to-point লিংক লাগে (switch↔host/switch/router, router↔router/host) আর কখনোই একটা hub-এর মধ্য দিয়ে সম্ভব নয়। পোর্টগুলো নিজে থেকেই speed/duplex auto-negotiate করে; ব্যর্থ হলে দুই দিকই 10 Mbps half-duplex-এ ফিরে যায়, তাই ইঞ্জিনিয়াররা প্রায়ই গুরুত্বপূর্ণ লিংক হাতে-কলমে সেট করে দেন।
+
+### ইথারনেট কেবলিং
+
+তিনটা UTP ওয়্যারিং প্রায় প্রতিটা Cisco পরিস্থিতি কভার করে, সবগুলোই একই RJ45 কানেক্টরে কিন্তু আলাদা পিন ম্যাপিং সহ:
+
+| কেবলের ধরন | কোন পিন সংযুক্ত | কী সংযোগ করতে ব্যবহৃত হয় |
+|---|---|---|
+| Straight-through | 1↔1, 2↔2, 3↔3, 6↔6 | Host↔switch/hub; router↔switch/hub |
+| Crossover | 1↔3, 2↔6 (Tx পিন থেকে Rx পিনে) | Switch↔switch; hub↔hub; host↔host; router↔router; router সরাসরি host-এ |
+| Rolled (rollover) | সবগুলো ৮টা পিন উল্টানো (1↔8, 2↔7, …) | PC থেকে একটা router/switch-এর **console** পোর্ট, শুধু এখানেই — ইথারনেট ডেটার জন্য কখনোই নয় |
+
+সহজ নিয়ম: **একই রকম ডিভাইস → crossover; ভিন্ন রকম ডিভাইস → straight-through** (switch-থেকে-router হলো classic ব্যতিক্রম, তারপরও straight-through-ই লাগে)। Rolled কেবল শুধু out-of-band console ম্যানেজমেন্টের জন্য (9600 bps, 8 data bits, no parity, no flow control)। Gigabit ওয়্যারিং (1000Base-T) চারটা জোড়াই ব্যবহার করে কিন্তু একই crossover/straight-through লজিক মেনে চলে। ফাইবার (single-mode দূরপাল্লার জন্য, multimode ছোট ক্যাম্পাস রানের জন্য) কপারের জায়গা নেয় যেখানেই দূরত্ব বা interference-এর কারণে UTP অনুপযুক্ত হয়ে যায়।
+
+## MAC অ্যাড্রেসিং
+
+প্রতিটা ইথারনেট NIC-এ একটা বিশ্বব্যাপী ইউনিক **MAC address** বার্ন করা থাকে — 48 বিট (6 বাইট), hex-এ লেখা (যেমন `00:0C:29:3E:7F:DD`)। প্রথম 24 বিট হলো **OUI (Organizationally Unique Identifier)**, IEEE কর্তৃক প্রস্তুতকারককে বরাদ্দ করা; শেষ 24 বিট হলো ভেন্ডর-নির্ধারিত সিরিয়াল অংশ। পরীক্ষার জন্য দুটো বিট গুরুত্বপূর্ণ: **I/G বিট** (0 = individual device, 1 = broadcast/multicast) আর **U/L বিট** (0 = globally IEEE-assigned, 1 = locally administered)।
+
+<Definition term="MAC Address">একটা network interface card-এ বার্ন করা 48-বিটের hexadecimal অ্যাড্রেস, যা তৈরি একটা 24-বিটের ভেন্ডর OUI (IEEE কর্তৃক বরাদ্দ) আর একটা 24-বিটের ভেন্ডর-নির্ধারিত সিরিয়াল নম্বর দিয়ে, Data Link লেয়ারে একটা ডিভাইসকে তার স্থানীয় নেটওয়ার্ক সেগমেন্টে শনাক্ত করতে ব্যবহৃত হয়। সব-1 অ্যাড্রেস (FF:FF:FF:FF:FF:FF) হলো ইথারনেটের broadcast অ্যাড্রেস।</Definition>
+
+MAC অ্যাড্রেস শুধু তার স্থানীয় সেগমেন্টে ইউনিক হলেই চলে (switch এগুলো থেকে একটা MAC-address/port টেবিল তৈরি করে); IP অ্যাড্রেসই একটা প্যাকেটকে বিভিন্ন নেটওয়ার্ক জুড়ে রাউট করতে দেয়।
+
+## ইথারনেট ফ্রেম
+
+Data Link লেয়ারে, তারে বসানোর আগে ইথারনেট ডেটাকে একটা **frame**-এ প্যাকেজ করে।
+
+<Definition term="Ethernet Frame">ইথারনেট নেটওয়ার্কে ব্যবহৃত Data Link লেয়ারের PDU: clock synchronisation-এর জন্য একটা Preamble আর Start Frame Delimiter, তারপর destination আর source MAC address, একটা Type ফিল্ড, encapsulate করা ডেটা (46–1500 বাইট), আর error detection-এর জন্য একটা trailing Frame Check Sequence।</Definition>
+
+<Figure caption="The Ethernet_II frame format: field names, sizes in bytes, and what each field is for">
+<svg viewBox="0 0 1000 210" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of an Ethernet II frame showing the Preamble, Start Frame Delimiter, Destination Address, Source Address, Type, Data and Pad, and Frame Check Sequence fields with their sizes in bytes">
+  <text x="500" y="18" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">Ethernet_II frame</text>
+
+  <text x="65" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Preamble</text>
+  <text x="132" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">SFD</text>
+  <text x="230" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Destination MAC</text>
+  <text x="400" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Source MAC</text>
+  <text x="525" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Type</text>
+  <text x="725" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">Data and Pad</text>
+  <text x="925" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">FCS</text>
+
+  <rect x="20" y="70" width="90" height="80" fill="#64748b" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="110" y="70" width="35" height="80" fill="#475569" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="145" y="70" width="170" height="80" fill="#2563eb" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="315" y="70" width="170" height="80" fill="#7c3aed" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="485" y="70" width="80" height="80" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="565" y="70" width="320" height="80" fill="#d97706" stroke="#ffffff" strokeWidth="1.5" />
+  <rect x="885" y="70" width="80" height="80" fill="#dc2626" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="65" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">1010...</text>
+  <text x="230" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">dest.</text>
+  <text x="400" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">src.</text>
+  <text x="725" y="115" textAnchor="middle" fontSize="11" fill="#ffffff">IP packet</text>
+
+  <text x="65" y="168" textAnchor="middle" fontSize="11" fill="currentColor">7 bytes</text>
+  <text x="132" y="168" textAnchor="middle" fontSize="11" fill="currentColor">1 byte</text>
+  <text x="230" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="400" y="168" textAnchor="middle" fontSize="11" fill="currentColor">6 bytes</text>
+  <text x="525" y="168" textAnchor="middle" fontSize="11" fill="currentColor">2 bytes</text>
+  <text x="725" y="168" textAnchor="middle" fontSize="11" fill="currentColor">46–1500 bytes</text>
+  <text x="925" y="168" textAnchor="middle" fontSize="11" fill="currentColor">4 bytes</text>
+
+  <line x1="565" y1="185" x2="885" y2="185" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+  <text x="725" y="200" textAnchor="middle" fontSize="11" fill="currentColor">= the Network-layer packet handed down from IP</text>
+</svg>
+</Figure>
+
+- **Preamble (7B) + Start Frame Delimiter (1B):** একটা পালাক্রমে 1-0 প্যাটার্ন, যা রিসিভারকে সিঙ্ক্রোনাইজ করার জন্য একটা clock দেয়, শেষ হয় `10101011`-এ, যাতে রিসিভার ঠিক জানে আসল frame কোথা থেকে শুরু হচ্ছে।
+- **Destination / Source address (প্রতিটা 6B):** রিসিভিং আর সেন্ডিং MAC address। সব-F destination = broadcast; broadcast/multicast কখনোই source হিসেবে বৈধ নয়।
+- **Type (2B):** ভেতরে কোন Network-লেয়ার প্রোটোকল আছে তা শনাক্ত করে (`0x0800` = IPv4, `0x86DD` = IPv6)। এটাই একে "Ethernet_II" frame বানায়; পুরনো 802.3 frame এই জায়গায় একটা Length ফিল্ড ব্যবহার করত আর নিজের প্রোটোকল নিজেই শনাক্ত করতে পারত না।
+- **Data and Pad (46–1500B):** Network লেয়ার থেকে আসা প্যাকেট, দরকার হলে 46-বাইট মিনিমাম পর্যন্ত pad করা হয়, যাতে collision নির্ভরযোগ্যভাবে ধরা পড়ে।
+- **FCS (4B):** frame-এর উপর গণনা করা একটা CRC; রিসিভার নিজে আবার গণনা করে তুলনা করে, না মিললে বাদ দিয়ে দেয়। এটা error **detection**, error **correction** নয় — একটা ক্ষতিগ্রস্ত frame ফেলে দেওয়া হয়, এখানে কখনো মেরামত বা আবার পাঠানো হয় না।
+
+## ডেটা এনক্যাপসুলেশন: একটা মেসেজ আসলে কীভাবে যাত্রা করে
+
+**Encapsulation** স্ট্যাক বেয়ে নিচে নামার সময় প্রতিটা লেয়ারে ডেটাকে সঠিক কন্ট্রোল ইনফরমেশন দিয়ে মুড়ে দেয়; রিসিভারের দিকে উপরে ওঠার সময় লেয়ার-বাই-লেয়ার সেটা খুলে ফেলাকে বলে **de-encapsulation**। প্রতিটা লেয়ার শুধু অন্য host-এর তার মিলিত পিয়ার লেয়ারের সাথেই কথা বলে — উপরের বা নিচের লেয়ার কী করছে তা তার বোঝার দরকার নেই, যা এই লেয়ারড মডেলটাকে আসলে উপযোগী করে তোলে।
+
+<Definition term="Encapsulation">OSI মডেলের প্রতিটা লেয়ারে ডেটাকে একটা header (আর কখনো কখনো একটা trailer) দিয়ে মুড়ে দেওয়ার প্রক্রিয়া, যখন এটা Application লেয়ার থেকে Physical লেয়ার পর্যন্ত স্ট্যাক বেয়ে নিচে নামে — যাতে রিসিভিং host-এর মিলিত পিয়ার লেয়ার প্রতিটা লেয়ারের কন্ট্রোল ইনফরমেশন পড়তে ও সরাতে পারে।</Definition>
+
+<Mermaid caption="Encapsulation on the sending host and de-encapsulation on the receiving host, with the PDU name changing at every layer" chart={`flowchart TB
+  subgraph SEND["Sender: Host A"]
+    A1["Application: user data"] --> A2["Transport adds a header → Data becomes a SEGMENT"]
+    A2 --> A3["Network adds a header with source/destination IP → Segment becomes a PACKET"]
+    A3 --> A4["Data Link adds a header (dest/source MAC) and trailer (FCS) → Packet becomes a FRAME"]
+    A4 --> A5["Physical encodes the frame → FRAME becomes BITS"]
+  end
+  A5 --> WIRE[["Bits travel across the medium: copper, fibre, or radio"]]
+  WIRE --> B5
+  subgraph RECV["Receiver: Host B"]
+    B5["Physical decodes the signal → BITS become a FRAME"] --> B4["Data Link checks the FCS, strips its header/trailer → Frame becomes a PACKET"]
+    B4 --> B3["Network checks the destination IP, strips its header → Packet becomes a SEGMENT"]
+    B3 --> B2["Transport reassembles the stream, strips its header → Segment becomes DATA"]
+    B2 --> B1["Application: user data delivered"]
+  end`} />
+
+কথায় বললে, Cisco যেসব সঠিক PDU নাম ব্যবহার করে সেগুলো দিয়ে: **Data** (Application/Presentation/Session ইউজারের তথ্য প্রস্তুত করে, যেমন একটা ব্রাউজার রিকোয়েস্ট) → **Segment** (Transport সোর্স/ডেস্টিনেশন পোর্ট যোগ করে, আর TCP-র ক্ষেত্রে একটা **three-way handshake** নেগোশিয়েট করে: SYN → SYN/ACK → ACK) → **Packet** (Network সোর্স/ডেস্টিনেশন IP যোগ করে; ডেস্টিনেশন স্থানীয় হলে ARP তার MAC রিজলভ করে, দূরের হলে default gateway-র MAC রিজলভ করে) → **Frame** (Data Link সোর্স/ডেস্টিনেশন MAC আর Type header, সাথে একটা FCS trailer যোগ করে) → **Bits** (Physical frame-কে তারের সিগন্যালে এনকোড করে)।
+
+প্রতিটা router hop-এ এই চক্রটা আংশিকভাবে আবার ঘটে: frame খুলে একটা packet-এ নামিয়ে আনা হয়, router ঠিক করে কোথায় পাঠাবে, আর একই, অপরিবর্তিত packet-এর চারপাশে নতুন MAC address সহ একটা **একদম নতুন frame** তৈরি হয় — IP অ্যাড্রেস শুরু থেকে শেষ পর্যন্ত কখনো বদলায় না, শুধু Layer 2-র ফ্রেমিং প্রতিটা hop-এ বদলায়। চূড়ান্ত গন্তব্যে রিসিভার পুরো প্রক্রিয়াটা লেয়ার-বাই-লেয়ার উল্টো দিকে চালায়, যতক্ষণ না আসল ডেটা অপেক্ষায়-থাকা অ্যাপ্লিকেশনে পৌঁছায়।
+
+<Bn>মনে রাখার ছক: Data → Segment → Packet → Frame → Bits — উপর থেকে নিচে নামার সময় প্রতিটি লেয়ার একটা করে হেডার (দরকার হলে ট্রেইলারও) জুড়ে দেয়; রিসিভারের দিকে নিচ থেকে উপরে ওঠার সময় প্রতিটি লেয়ার নিজের হেডার/ট্রেইলার খুলে ফেলে আসল ডেটা বের করে আনে।</Bn>
+
+## বাস্তব উদাহরণ
+
+ঢাকার উত্তরায় একটা ছোট ISP অফিসের কথা ভাবা যাক। একজন সাপোর্ট ইঞ্জিনিয়ারের ল্যাপটপ দুই তলা উপরে, একটা ভিন্ন VLAN-এ থাকা একটা হেল্পডেস্ক সার্ভারে একটা টিকেট খোলে। "Submit"-এ ক্লিক করলে ফর্মের ডেটা স্ট্যাক বেয়ে নিচে নামে: Transport সেটাকে TCP segment-এ মুড়ে সার্ভারের 443 পোর্টের সাথে হ্যান্ডশেক করে; Network ল্যাপটপের IP-কে সোর্স আর সার্ভারের IP-কে ডেস্টিনেশন হিসেবে বসায়, তারপর — যেহেতু সার্ভারটা ভিন্ন সাবনেটে — সার্ভারের বদলে *default gateway*-র MAC address রিজলভ করে; Data Link ল্যাপটপের MAC-কে সোর্স আর gateway-র MAC-কে ডেস্টিনেশন ধরে প্যাকেটটাকে frame করে; Physical সেটাকে দেয়াল-জ্যাক পর্যন্ত CAT6 straight-through কেবলের সিগন্যালে রূপান্তর করে, একটা switch হয়ে, router পর্যন্ত। Router-এ, frame খুলে packet-এ নামানো হয়, পরের hop-এর জন্য একটা নতুন frame তৈরি হয়, আর চক্রটা আবার চলতে থাকে যতক্ষণ না প্যাকেটটা সার্ভারে পৌঁছায়, যেখানে এটা de-encapsulate হয়ে আসল ফর্ম ডেটায় ফিরে যায়, হেল্পডেস্ক অ্যাপ্লিকেশনের প্রসেস করার জন্য।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা LAN স্থানীয়, একটা WAN দূরত্ব জুড়ে বিস্তৃত; একটা internetwork তৈরি হয় যখন router একটা লজিক্যাল অ্যাড্রেসিং স্কিম দিয়ে নেটওয়ার্কগুলোকে সংযুক্ত করে।
+- Hub তৈরি করে ১টা collision domain + ১টা broadcast domain; switch/bridge শুধু collision domain ভাঙে; শুধু router-ই broadcast domainও ভাঙে।
+- OSI-র ৭টা লেয়ার (Application, Presentation, Session, Transport, Network, Data Link, Physical) ব্যবহার করে PDU যথাক্রমে Data, Data, Data, Segment, Packet, Frame, Bits।
+- TCP/IP (DoD) OSI-কে ৪টা লেয়ারে সংকুচিত করে: Process/Application, Host-to-Host, Internet, Network Access।
+- CSMA/CD: sense, send, collision detect, jam, random backoff, সমান priority-তে retry।
+- Full-duplex-এর জন্য একটা point-to-point লিংক আর দুটো তারের জোড়া লাগে; কোনো collision নেই, কোনো CSMA/CD নেই, hub-এর মধ্য দিয়ে কখনো সম্ভব নয়।
+- Straight-through = ভিন্ন ডিভাইস; crossover = একই ধরনের ডিভাইস; rolled/rollover = শুধু console configuration-এর জন্য।
+- MAC address = 48 বিট: 24-বিট IEEE OUI + 24-বিট ভেন্ডর সিরিয়াল, hex-এ।
+- Ethernet_II frame = Preamble + SFD + Dest MAC + Src MAC + Type + Data/Pad (46–1500B) + FCS; FCS হলো detection, correction নয়।
+- Encapsulation: নিচে নামার সময় Data → Segment → Packet → Frame → Bits; রিসিভারে উল্টো (de-encapsulation)।
+- একটা প্যাকেটের IP অ্যাড্রেস শুরু থেকে শেষ পর্যন্ত অপরিবর্তিত থাকে; একটা frame-এর MAC অ্যাড্রেস প্রতিটা router hop-এ বদলায়।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- বলা যে switch broadcast domain ভাঙে — এটা ভুল; শুধু router (বা VLAN boundary) সেটা করে।
+- PDU-র ক্রম গুলিয়ে ফেলা — সবসময় Data, Segment, Packet, Frame, Bits; একটা "packet"-এ কখনো MAC address থাকে না আর একটা "segment"-এ কখনো IP address থাকে না।
+- ভুলে যাওয়া যে hub-এর সাথে যুক্ত যেকোনো পোর্টকে half-duplex-ই থাকতে হয়, যাতে collision তখনও ধরা যায়।
+- ধরে নেওয়া যে দুটো switch-এর মাঝে একটা straight-through কেবল কাজ করবে — সেই লিংকে crossover কেবল লাগে (CCNA objective-এ auto-MDIX-এর জন্য নম্বর পাওয়া যায় না)।
+- error detection-কে error correction ভেবে গুলিয়ে ফেলা — FCS/CRC শুধু একটা খারাপ frame শনাক্ত করে আর বাদ দেয়; এটা কখনো মেরামত বা আবার পাঠায় না (সেটা TCP-র কাজ, Transport-এ)।
+- মনে করা যে একটা router যে frame পেয়েছে হুবহু সেটাই ফরওয়ার্ড করে — এটা প্রতিটা hop-এ নতুন MAC address সহ একদম নতুন একটা frame তৈরি করে; শুধু ভেতরের প্যাকেটটাই অপরিবর্তিত থাকে।
+- TCP/IP লেয়ারের নামকে OSI-র নামের সাথে অভিন্ন ধরা — Process/Application OSI-র Application লেয়ারের "সমান" নয়; এটা Presentation আর Session-ও শুষে নেয়।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **ডিভাইস:** Hub = ১টা collision domain (CD) + ১টা broadcast domain (BD)। Switch/Bridge = অনেক CD, তবু ১টা BD। Router = প্রতিটা ইন্টারফেসে নতুন CD + BD।
+- **OSI + PDU (উপর→নিচ):** App–Data, Presentation–Data, Session–Data, Transport–Segment, Network–Packet, Data Link–Frame, Physical–Bits। Mnemonic: All People Seem To Need Data Processing।
+- **TCP/IP-এর ৪টা লেয়ার:** Process/App ↔ (App+Pres+Sess); Host-to-Host ↔ Transport; Internet ↔ Network; Network Access ↔ (Data Link+Physical)।
+- **CSMA/CD:** sense → send → collision detect → jam → random backoff → সমান-priority-তে retry।
+- **Duplex:** Half = ১ জোড়া, CSMA/CD, hub-compatible। Full = ২ জোড়া, কোনো collision নেই, শুধু point-to-point।
+- **কেবলিং:** Straight-through = ভিন্ন ডিভাইস। Crossover = একই ধরনের ডিভাইস। Rolled = শুধু console।
+- **MAC:** 48 বিট = 24-বিট OUI + 24-বিট ভেন্ডর সিরিয়াল, hex; সব-F = broadcast।
+- **Frame:** Preamble(7)+SFD(1)+DestMAC(6)+SrcMAC(6)+Type(2)+Data/Pad(46–1500)+FCS(4)।
+- **Encapsulation:** নিচে নামার সময় Data→Segment→Packet→Frame→Bits, উপরে ওঠার সময় উল্টো। IP শুরু থেকে শেষ পর্যন্ত অপরিবর্তিত থাকে; MAC প্রতি hop-এ বদলায়।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+610203-এর জন্য এখনও কোনো লোকাল পুরনো প্রশ্নপত্র রেকর্ডে নেই, তাই এটাকে ধরো **সম্ভাব্য দিক নিয়ে AI-তৈরি প্র্যাকটিস গাইডেন্স**, কোনো গ্যারান্টি নয় — কোনো সাজেশন শিট থাকলে সেটার সাথে মিলিয়ে দেখো। এই ধরনের প্রশ্ন আশা করা যায়: collision বনাম broadcast domain define/differentiate করা (প্রায়ই একটা hub/switch/router ডায়াগ্রাম দিয়ে domain গোনা); ৭টা OSI লেয়ার তাদের PDU নাম-সহ আঁকা/লেবেল করা, অথবা একটা matching/fill-in-the-blank টেবিল; OSI আর TCP/IP লেয়ার-বাই-লেয়ার তুলনা করা; CSMA/CD ব্যাখ্যা করা, অথবা half- বনাম full-duplex তুলনা করা; দেওয়া দুটো ডিভাইসের মধ্যে কোন কেবল লাগবে তা বলা; বাইট সাইজ-সহ ইথারনেট frame-এর ফিল্ড লেবেল করা; Data→Segment→Packet→Frame→Bits ট্রেস করা আর প্রতিটা router hop-এ কী বদলায় তা ব্যাখ্যা করা।
+
+<QuestionCard provenance="practice" marks={10}>OSI মডেলের সাতটা লেয়ার আঁকো, প্রতিটা লেয়ারের PDU-র নাম বলো, আর প্রতিটা লেয়ারের প্রধান কাজ বর্ণনা করো। — উপরের "OSI রেফারেন্স মডেল" অংশের Mermaid ডায়াগ্রাম আর বুলেট-লিস্ট ব্যবহার করো।</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6}>৪টা host-সহ একটা hub একটা switch পোর্টের সাথে যুক্ত; আরও দুটো host একই switch-এর নিজস্ব দুটো আলাদা পোর্টের সাথে যুক্ত; switch-টা একটা router-এর সাথে যুক্ত, যেটা আবার ৩টা host-সহ একটা দ্বিতীয় switch-এর সাথেও যুক্ত। মোট কয়টা collision domain আর broadcast domain আছে? — ১ (hub) + ১ + ১ (দুটো সরাসরি switch পোর্ট) + ৩ (দ্বিতীয় switch) = ৬টা collision domain; ২টা broadcast domain (router-এর প্রতিটা ইন্টারফেসে একটা করে)।</QuestionCard>
+
+তিন মিনিটের কম সময়ে frame format আর encapsulation flow মুখস্থ থেকে আঁকার অনুশীলন করো — এই দুটো একসাথে উপরের বেশিরভাগ দিকই কভার করে দেয়।
+</ExamTip>

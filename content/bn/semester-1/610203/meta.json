@@ -1,0 +1,16 @@
+{
+  "code": "610203",
+  "slug": "network-routing-switching",
+  "title": "নেটওয়ার্ক রাউটিং ও সুইচিং (Network Routing and Switching)",
+  "semester": 1,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "CCNA-লেভেলের ইন্টারনেটওয়ার্কিং — Ethernet ও encapsulation, TCP/IP ও subnetting, Cisco IOS, IP routing, OSPF ও EIGRP, layer-2 switching, VLAN, security, NAT, IPv6, WAN ও ACL।",
+  "outline": "Ethernet Networking and Data Encapsulation, Introduction to TCP/IP, Easy Subnetting, VLSMs, Summarization, and Troubleshooting TCP/IP, Cisco's Internetworking Operating System (IOS), Managing a Cisco Internetwork, IP Routing, Open Shortest Path First (OSPF), Layer 2 Switching, VLANs and Inter-VLAN Routing, Security, Network Address Translation (NAT), Internet Protocol Version 6 (IPv6), ICND2, Enhanced Switched Technologies, Managing Cisco Devices, IP Services, Troubleshooting IP, IPv6, and VLANs, Enhanced IGRP, Multi-Area OSPF, Wide Area Networks, Access Control List (ACL).",
+  "books": [
+    "Todd Lammle — CCNA Routing and Switching Study Guide (Sybex)"
+  ],
+  "hasContent": true,
+  "icon": "Network"
+}

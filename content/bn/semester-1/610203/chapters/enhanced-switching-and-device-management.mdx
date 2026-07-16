@@ -1,0 +1,277 @@
+---
+title: এনহ্যান্সড সুইচিং টেকনোলজি ও ডিভাইস ম্যানেজমেন্ট
+slug: enhanced-switching-and-device-management
+order: 14
+description: একটা অধ্যায়ে দুটো সিলেবাস clause — EtherChannel link aggregation আর Rapid Spanning Tree Protocol, Layer 2 সুইচিং-এর production-grade বিবর্তন হিসেবে, এরপর বেসিক configuration ছাড়িয়ে প্রতিটা administrator-এর দরকারি device-management দক্ষতা — IOS image handling, password recovery, আর SNMP/NTP।
+objectives:
+  - কেন EtherChannel ব্যবহার করা হয় তা ব্যাখ্যা করতে এবং PAgP-কে LACP থেকে আলাদা করতে পারা
+  - দুটো সুইচের মধ্যে একটা EtherChannel বান্ডল কনফিগার ও verify করতে পারা
+  - RSTP কীভাবে classic STP-এর port state ও convergence time-এর উন্নতি করে তা ব্যাখ্যা করতে পারা
+  - flash memory-তে Cisco IOS image ম্যানেজ করতে পারা, TFTP সার্ভারে ব্যাকআপ নেওয়া ও সেখান থেকে restore করাসহ
+  - ROMMON আর configuration register ব্যবহার করে password recovery করতে পারা
+  - conceptual level-এ SNMP আর NTP প্রতিটা device management-এ কী করে তা ব্যাখ্যা করতে পারা
+prerequisites:
+  - Layer 2 Switching
+  - Cisco's Internetworking Operating System (IOS)
+  - Managing a Cisco Internetwork
+tags: [etherchannel, pagp, lacp, rstp, spanning-tree, rommon, password-recovery, configuration-register, snmp, ntp, ios-image]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 15 (Enhanced Switched Technologies) and 16 (Managing Cisco Devices)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 (covers both the "ICND2, Enhanced Switched Technologies" and "Managing Cisco Devices" syllabus clauses)
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+এই অধ্যায় একসাথে দুটো সিলেবাস clause-এর উত্তর দেয় — "ICND2, Enhanced Switched Technologies" আর "Managing Cisco Devices" — কারণ বাস্তবে এই দুটোই একটা lab exercise-কে একটা production network থেকে আলাদা করে। প্রথম অংশ [Layer 2 Switching](/bn/subject/610203/layer-2-switching/) আর [VLANs and Inter-VLAN Routing](/bn/subject/610203/vlans-and-intervlan-routing/)-এ তৈরি হওয়া সুইচিং ভিত্তির কাছে ফিরে যায় এবং জিজ্ঞাসা করে, একটা আসল নেটওয়ার্ক কীভাবে redundant link-গুলোকে অপচয়মূলকভাবে ব্লক না রেখে ব্যবহারযোগ্য রাখে, আর কীভাবে classic STP-এর ধীর ৫০ সেকেন্ডের চেয়ে দ্রুত converge করে। দ্বিতীয় অংশ [Cisco's IOS](/bn/subject/610203/cisco-ios/) আর [Managing a Cisco Internetwork](/bn/subject/610203/managing-a-cisco-internetwork/) অধ্যায়ে ইতিমধ্যে কভার হওয়া CLI বেসিকের বাইরে গিয়ে এমন দক্ষতায় প্রবেশ করে, যা একটা ডিভাইসকে তার পুরো কর্মজীবন জুড়ে চালু ও পুনরুদ্ধারযোগ্য রাখে — IOS image নিজেই ম্যানেজ করা, লক-আউট হওয়া একটা ডিভাইস পুনরুদ্ধার করা, আর দূর থেকে অনেকগুলো ডিভাইস monitor করা।
+
+## সহজ ভাষায়
+
+মনে করো STP একটা redundant ক্যাবলকে ব্লক করে দিচ্ছে যাতে লুপ না হয় — সেই লিংকটা চালাতে টাকা খরচ হয়, কিন্তু প্রধান লিংক ব্যর্থ না হওয়া পর্যন্ত এটা অলসভাবে বসে থাকে। EtherChannel তখনই কাজে লাগে যখন তুমি এই redundant ক্যাবলগুলোকে প্রতিদ্বন্দ্বী হিসেবে না দেখে বরং একটা মোটা logical পাইপে বান্ডল করে ফেলো, যাতে একটাকে অপচয় হতে না দিয়ে সবগুলোই একসাথে ট্রাফিক বহন করে। RSTP একই ধারণা সময়ের উপর প্রয়োগ করে: classic STP-এর পাঁচ-state, ৫০-সেকেন্ডের convergence তখন যুক্তিসঙ্গত ছিল যখন link failure বিরল আর মেশিন ধীর ছিল, কিন্তু RSTP এটাকে তিনটা দ্রুত state-এ সংকুচিত করে দেয়, কারণ একটা আধুনিক নেটওয়ার্ক প্রতিবার একটা ক্যাবল খুলে ফেলার সময় প্রায় এক মিনিটের বেশিরভাগ সময় ধরে জমে থাকতে পারে না। এই অধ্যায়ের দ্বিতীয় অংশ একটা ভিন্ন ধরনের "আলো জ্বালিয়ে রাখা" — যদি একটা ডিভাইসের IOS image নষ্ট হয়ে যায়, তোমার জানা দরকার কীভাবে একটা ব্যাকআপ থেকে সেটা reload করতে হয়; যদি তুমি এমন একটা রাউটার পাও যার enable password অজানা, তোমার জানা দরকার নতুন hardware কেনা ছাড়াই ফিরে যাওয়ার একটা নথিভুক্ত উপায়; আর যদি তুমি একমুঠোর বেশি ডিভাইস ম্যানেজ করো, তোমার দরকার একটা মাত্র dashboard (SNMP) আর একটা শেয়ার করা ঘড়ি (NTP), প্রতিটা ডিভাইসে হাতে লগ ইন করার বদলে। <Bn>এই অধ্যায়ের প্রথম অংশ শেখায় কীভাবে অতিরিক্ত (redundant) লিংকগুলো অলসভাবে ব্লক না রেখে একসাথে ব্যবহার করা যায় (EtherChannel) এবং কীভাবে দ্রুত কনভার্জ করা যায় (RSTP); দ্বিতীয় অংশ শেখায় কীভাবে একটি ডিভাইসের IOS ইমেজ ব্যাকআপ রাখা যায়, পাসওয়ার্ড হারিয়ে গেলে তা রিকভার করা যায়, এবং SNMP ও NTP দিয়ে ডিভাইস মনিটর করা যায়।</Bn>
+
+## অংশ ১ — Enhanced Switched Technologies
+
+### কেন লিংক বান্ডল করা হয়: EtherChannel সমস্যা
+
+দুটো সুইচের মধ্যে redundant link থাকা একটা switched network দুটো আলাদা খরচের মুখোমুখি হয়, যদিও STP ঠিকঠাক একটা লুপ আটকে দেয়। প্রথমত, STP নিজেই একটা বাদে বাকি সব redundant link-কে blocking state-এ রাখতে বাধ্য, তাই যে অতিরিক্ত bandwidth-এর টাকা দেওয়া হয়েছিল সেটা স্বাভাবিক operation-এর সময় পুরোপুরি অব্যবহৃত থেকে যায়। দ্বিতীয়ত, একই লিংকের উপর চলা যেকোনো Layer 3 routing protocol (OSPF, EIGRP) প্রতিটা physical link-কে আলাদা path হিসেবে দেখতে পারে, যা STP-এর খরচের উপর অপ্রয়োজনীয় adjacency আর routing overhead যোগ করে।
+
+<Definition term="EtherChannel">EtherChannel হলো Cisco-র port-channeling টেকনোলজি, যা দুটো সুইচের মধ্যে (বা একটা সুইচ আর একটা রাউটার/সার্ভারের মধ্যে) দুই থেকে আট পর্যন্ত physical Ethernet link-কে একটা একক logical link-এ বান্ডল করে। STP আর Layer 3 routing protocol পুরো বান্ডলটাকে একটা লিংক হিসেবেই দেখে, তাই কোনো member link-ই STP দিয়ে ব্লক হয় না আর পুরো বান্ডল জুড়ে শুধু একটা adjacency তৈরি হয়।</Definition>
+
+একবার বান্ডল হয়ে গেলে, সব member link একসাথে ট্রাফিক বহন করে — ট্রাফিক একটা hashing algorithm দিয়ে সেগুলোর মধ্যে ভাগ করা হয়, একটা লিংক STP backup হিসেবে অলস বসে থাকার বদলে — আর যদি একটা member link ব্যর্থ হয়, বান্ডলটা শুধু বাকি লিংকগুলোর উপর চলতে থাকে, কোনো STP পুনর্গণনা ট্রিগার না করেই, কারণ logical channel নিজেই কখনো down হয়নি।
+
+### PAgP বনাম LACP
+
+দুটো negotiation protocol স্বয়ংক্রিয়ভাবে একটা EtherChannel বান্ডল তৈরি করতে পারে এবং লিংক যোগ হওয়া বা ব্যর্থ হওয়ার সময় এটাকে সামঞ্জস্যপূর্ণ রাখতে পারে; কোনো negotiation protocol ছাড়াও একটা বান্ডল তৈরি করা যায় (`mode on`), কিন্তু এটা ভঙ্গুর, কারণ কোনো কিছুই যাচাই করে না যে দুই প্রান্তই একমত যে channel তৈরি হওয়া উচিত।
+
+| দিক | PAgP | LACP |
+|---|---|---|
+| উৎস | Cisco proprietary | IEEE 802.3ad, open standard |
+| non-Cisco গিয়ারের সাথে কাজ করে | না | হ্যাঁ |
+| Active/initiating mode | `desirable` | `active` |
+| Passive/responding mode | `auto` | `passive` |
+| Static, কোনো negotiation নেই | `on` (শেয়ার করা কীওয়ার্ড, protocol-নির্দিষ্ট নয়) | `on` |
+
+যে protocol-ই বেছে নেওয়া হোক না কেন, বান্ডলের প্রতিটা member link-এর speed, duplex, আর VLAN/trunking configuration একইরকম হতে হবে — negotiation protocol-এর কাজ মূলত সেই সামঞ্জস্য নিশ্চিত করা আর একটা mismatch হওয়া link-কে বান্ডল করতে অস্বীকার করা, একটা misconfiguration স্বয়ংক্রিয়ভাবে ধরে ফেলা, চুপচাপ channel-টা ভেঙে দেওয়ার বদলে।
+
+### EtherChannel কনফিগার ও verify করা
+
+প্রথমে physical ইন্টারফেসগুলো একইভাবে কনফিগার করা হয় (এই উদাহরণে, trunking), তারপর একটা বেছে নেওয়া negotiation mode দিয়ে একটা channel group-এ বান্ডল করা হয়, আর শেষে ফলাফলস্বরূপ logical `port-channel` ইন্টারফেসটাকে ঠিক এমনভাবেই কনফিগার করা হয় যেন এটা একটা একক physical trunk port:
+
+```text
+S1(config)#interface range gi0/1 - 2
+S1(config-if-range)#switchport trunk encapsulation dot1q
+S1(config-if-range)#switchport mode trunk
+S1(config-if-range)#channel-group 1 mode active
+S1(config-if-range)#exit
+S1(config)#interface port-channel 1
+S1(config-if)#switchport trunk encapsulation dot1q
+S1(config-if)#switchport mode trunk
+```
+
+`mode active` LACP বেছে নেয় এবং এই সুইচকে negotiation শুরু করতে বলে; far-end সুইচের `active` অথবা `passive` লাগবে, LACP পরিবারের সাথে মিলিয়ে, কোনো PAgP কীওয়ার্ড নয়। দুটো কমান্ড নিশ্চিত করে একটা বান্ডল আসলেই up এবং কাজে লাগছে:
+
+```text
+S1#show etherchannel summary
+Flags: D - down   P - in port-channel   S - Layer2   U - in use
+Group  Port-channel  Protocol   Ports
+1      Po1(SU)       LACP       Gi0/1(P)  Gi0/2(P)
+```
+
+প্রতিটা physical ইন্টারফেসের পাশে `(P)` নিশ্চিত করে যে এটা আসলেই port channel-এ বান্ডল করা, শুধু কনফিগার করে অপেক্ষা করা নয়; `show etherchannel port-channel` প্রতিটা বান্ডল সম্পর্কে আরও বিস্তারিত দেয়, কোন protocol এটা negotiate করেছে আর কতক্ষণ ধরে up আছে সহ।
+
+### RSTP — classic STP-এর উপর ভিত্তি করে তৈরি
+
+[Layer 2 Switching](/bn/subject/610203/layer-2-switching/) ইতিমধ্যে classic 802.1d STP পুরোপুরি কভার করেছে: Bridge ID দিয়ে root bridge নির্বাচন, root/designated/blocked port role, আর Blocking → Listening → Learning → Forwarding state ধারা যা converge হতে প্রায় ৩০–৫০ সেকেন্ড নেয়। এই ধীরগতিটাই 802.1d-এর সবচেয়ে বড় বাস্তব দুর্বলতা, আর ঠিক এটাই ঠিক করার জন্য **RSTP (802.1w)** তৈরি হয়েছিল।
+
+<Definition term="RSTP">Rapid Spanning Tree Protocol (RSTP, IEEE 802.1w) হলো classic STP-এর একটা বিবর্তন, যা STP-এর পাঁচটা port state-কে তিনটায় সংকুচিত করে এবং fixed timer-এর জন্য passively অপেক্ষা করার বদলে neighboring সুইচের সাথে সক্রিয়ভাবে port role negotiate করে, একটা topology পরিবর্তনের পর convergence-কে নাটকীয়ভাবে দ্রুত করে দেয়। RSTP এখনও একটা একক root bridge নির্বাচন করে এবং 802.1d-এর মতো একই cost logic ব্যবহার করে root/designated port গণনা করে।</Definition>
+
+মূল election logic অপরিবর্তিত — RSTP এখনও সবচেয়ে কম Bridge ID-কে root হিসেবে বেছে নেয় এবং 802.1d-এর মতো ঠিক একইভাবে link cost থেকে root, designated, আর non-designated port গণনা করে। যা বদলায় তা হলো একটা port কত দ্রুত সেখানে পৌঁছায় আর "এই মুহূর্তে forward করছে না" state-গুলোর নাম কী:
+
+| দিক | 802.1d (classic STP) | 802.1w (RSTP) |
+|---|---|---|
+| Port state | ৫টা: Disabled, Blocking, Listening, Learning, Forwarding | ৩টা: Discarding, Learning, Forwarding |
+| "Not forwarding" state | Disabled, Blocking, আর Listening তিনটা আলাদা state | একটা state-এ মিলে গেছে, Discarding |
+| সাধারণ convergence | ডিফল্ট টাইমারে ~৩০–৫০ সেকেন্ড | একটা স্থিতিশীল topology-তে sub-second থেকে কয়েক সেকেন্ড |
+| নতুন port role | Root, Designated, Non-designated (blocked) | Root, Designated, আর যোগ হয়েছে **Alternate** (root port-এর backup) আর **Backup** (একই সেগমেন্টের একটা designated port-এর backup) |
+| Standard বনাম Cisco | IEEE 802.1d; PVST+ হলো Cisco-র per-VLAN proprietary extension | IEEE 802.1w; Rapid PVST+ হলো এর Cisco-র per-VLAN extension |
+| Backward compatible | — | হ্যাঁ — একটা পুরনো সুইচের বিপরীতে per-port ভিত্তিতে স্বয়ংক্রিয়ভাবে 802.1d আচরণে ফিরে যায় |
+
+RSTP-এর গতি আসে **proactive** হওয়া থেকে, শুধু timer-driven হওয়া থেকে নয়: একটা blocked port নীরবে Listening আর Learning delay-এর মধ্য দিয়ে forward করার সাহস পাওয়ার আগে অপেক্ষা করার বদলে, RSTP সুইচগুলো বর্তমান topology সম্পর্কে সক্রিয়ভাবে তথ্য আদান-প্রদান করে, তাই একটা সুইচ তার primary root port ব্যর্থ হওয়ার মুহূর্তেই একটা **alternate port**-কে (root-এর দিকে তার designated backup path) সরাসরি forwarding-এ নিয়ে আসতে পারে, পুরো topology নতুন করে আবিষ্কার করার দরকার ছাড়াই। এই কারণেই Alternate আর Backup role-গুলো তৈরি করা হয়েছে — এগুলো একটা সুইচকে প্রতিবার নতুন election বাধ্য করার বদলে একটা আগে-থেকে-গণনা-করা fallback দেয়।
+
+Cisco IOS বেয়ার RSTP-এর বদলে Rapid PVST+ চালায় (প্রতিটা VLAN-এর জন্য একটা আলাদা RSTP instance), আর এটা enable করা একটা একক গ্লোবাল কমান্ড:
+
+```text
+S1(config)#spanning-tree mode rapid-pvst
+```
+
+```text
+S1#show spanning-tree summary
+Switch is in rapid-pvst mode
+Root bridge for: VLAN10 VLAN20
+```
+
+যেহেতু এটা একটা গ্লোবাল কমান্ড, per-interface নয়, তাই পুরো একটা সুইচকে classic STP থেকে RSTP-তে রূপান্তর করা সত্যিই এতটাই সহজ — কঠিন অংশটা, সবসময়ের মতোই, নিশ্চিত করা যে topology-র প্রতিটা সুইচ সামঞ্জস্যপূর্ণভাবে কনফিগার করা আছে, কারণ RSTP আর 802.1d সুইচের একটা মিশ্রণ তবুও কাজ করে (RSTP gracefully fallback করে) কিন্তু শুধু RSTP-থেকে-RSTP লিংকেই RSTP-এর গতির সুবিধা পায়। <Bn>RSTP-এর মূল সুবিধা হলো এটি Alternate ও Backup পোর্ট রোল আগে থেকেই হিসাব করে রাখে, ফলে প্রধান লিংক নষ্ট হলে ৫০ সেকেন্ড অপেক্ষা না করে কয়েক সেকেন্ডের মধ্যেই ব্যাকআপ পোর্ট ফরওয়ার্ডিং শুরু করে দেয়।</Bn>
+
+### Layer 3 সুইচিং, পুনরালোচনা
+
+[VLANs and Inter-VLAN Routing](/bn/subject/610203/vlans-and-intervlan-routing/) ইতিমধ্যেই SVI আর `ip routing`-কে সেই উপায় হিসেবে introduce করেছে, যাতে একটা multilayer সুইচ একটা external router-on-a-stick-এর দরকার ছাড়াই নিজের backplane-এ ভেতরে-ভেতরে inter-VLAN routing করে। এই অধ্যায়ের জন্য একটা নির্দিষ্ট কারণে এটা এখানে আবার বলা দরকার: দুটো Layer 3 সুইচের মধ্যে একটা EtherChannel বান্ডল নিজেই একটা Layer 2 trunk-এর বদলে একটা routed Layer 3 port-channel হিসেবে কনফিগার করা যায়, যা সুইচগুলোর মধ্যে একটা একক logical high-bandwidth routed link দেয় — উপরের একই বান্ডলিং ও negotiation ধারণা, শুধু VLAN-tagged frame-এর বদলে routed IP ট্রাফিক বহন করে।
+
+## অংশ ২ — Managing Cisco Devices
+
+### Flash-এ IOS image ম্যানেজ করা
+
+[Managing a Cisco Internetwork](/bn/subject/610203/managing-a-cisco-internetwork/) ইতিমধ্যেই *configuration* — running-config আর startup-config — একটা TFTP সার্ভারে ব্যাকআপ ও restore করা কভার করেছে। এই অংশ সম্পূর্ণ ভিন্ন একটা ফাইল কভার করে: IOS *image* নিজেই, যে software আসলে ডিভাইসটা চালায়, যা NVRAM-এর বদলে flash memory-তে থাকে।
+
+নতুন একটা IOS image load করার আগে, `show flash` নিশ্চিত করে কতটুকু জায়গা আছে আর সেখানে ইতিমধ্যে কী আছে:
+
+```text
+Router#show flash
+-#- --length-- -----date/time------ path
+1    45392400 Apr 14 2026 05:31:44  c2900-universalk9-mz.SPA.bin
+
+18620416 bytes available (45395968 bytes used)
+```
+
+দেখানো free space-এর চেয়ে যদি নতুন একটা image বড় হয়, IOS প্রথমে বিদ্যমান image মুছে ফেলতে বলবে — একটা সত্যিকারের ঝুঁকিপূর্ণ মুহূর্ত, কারণ পুরনো image ইতিমধ্যে মুছে যাওয়ার পর একটা বাধাগ্রস্ত বা ব্যর্থ copy একটা রাউটারকে বুট করার জন্য কোনো IOS ছাড়াই ফেলে দিতে পারে। কোনো upgrade চেষ্টা করার আগেই বর্তমান image-টা ব্যাকআপ করে রাখা নিরাপদ অভ্যাস:
+
+```text
+Router#copy flash tftp
+Source filename []? c2900-universalk9-mz.SPA.bin
+Address or name of remote host []? 10.10.10.5
+Destination filename [c2900-universalk9-mz.SPA.bin]? [Enter]
+```
+
+Restoring বা upgrading একই কাজ উল্টো দিকে করে, TFTP সার্ভার থেকে একটা ফাইল আবার flash-এ টেনে আনে:
+
+```text
+Router#copy tftp flash
+Address or name of remote host []? 10.10.10.5
+Source filename []? c2900-universalk9-mz.SPA.bin
+Destination filename [c2900-universalk9-mz.SPA.bin]? [Enter]
+```
+
+`show version` হলো image management-এর অন্য অর্ধেক — Managing a Cisco Internetwork অধ্যায়ে ইতিমধ্যে introduce করা IOS version আর uptime ছাড়াও, এর শেষ লাইন সবসময় বর্তমান **configuration register** মান রিপোর্ট করে, যা ডিভাইসটা কীভাবে বুট করে তা নিয়ন্ত্রণ করে এবং এরপর কভার করা password recovery পদ্ধতির কেন্দ্রে থাকে।
+
+### Password recovery
+
+প্রতিটা Cisco ডিভাইস NVRAM-এ একটা ১৬-বিট configuration register সংরক্ষণ করে যা এর boot behavior নিয়ন্ত্রণ করে, আর এর ডিফল্ট মান হলো `0x2102` — রাউটারকে বলে flash থেকে IOS load করতে আর NVRAM থেকে সেভ করা configuration স্বাভাবিকভাবে load করতে। সেই register-এর bit 6 হলো সেটা যা password recovery-র জন্য গুরুত্বপূর্ণ: এটা চালু করা (register-কে `0x2142` বানানো) ডিভাইসকে বলে NVRAM-এ সেভ করা configuration সম্পূর্ণভাবে উপেক্ষা করে বুট করতে — সেখানে সেট করা যেকোনো password সহ।
+
+<Definition term="ROMMON">ROM monitor (ROMMON) mode হলো ROM-এ সংরক্ষিত একটা ন্যূনতম, নিম্ন-স্তরের command environment, যেখানে একটা Cisco ডিভাইস তখনই পড়ে যায় যখন স্বাভাবিক boot sequence ইচ্ছাকৃতভাবে বাধাগ্রস্ত করা হয় (অথবা যখন এটা কোনো ব্যবহারযোগ্য IOS image খুঁজে পায় না)। এটা manufacturing test, IOS recovery, আর — configuration register-এর সাথে মিলিয়ে — password recovery-র জন্য ব্যবহৃত হয়, আর এর বৈশিষ্ট্যপূর্ণ `rommon 1 >` prompt দেখায়।</Definition>
+
+<Steps>
+
+### ধাপ ১ — Boot sequence বাধাগ্রস্ত করে ROMMON-এ ঢোকা
+
+ডিভাইসটা reboot করো আর boot-এর প্রথম মুহূর্তে, IOS load হওয়ার আগে, একটা break signal পাঠাও (সাধারণত Ctrl+Break, অথবা Ctrl+Shift+6 তারপর `b`, terminal program-এর উপর নির্ভর করে)। ডিভাইসটা স্বাভাবিক boot চালিয়ে যাওয়ার বদলে `rommon 1 >` prompt-এ নেমে আসে।
+
+### ধাপ ২ — NVRAM এড়িয়ে যেতে configuration register বদলানো
+
+ROMMON prompt-এ, পরের বুটে সেভ করা configuration উপেক্ষা করার জন্য register সেট করো:
+
+```text
+rommon 1 > confreg 0x2142
+rommon 2 > reset
+```
+
+### ধাপ ৩ — Reload-এ startup-config এড়িয়ে যাওয়া
+
+ডিভাইসটা bit 6 সেট করে reload হয়, তাই এটা (password-protected) startup-config load করার বদলে একেবারে কোনো configuration ছাড়াই বুট করে। Setup mode-এর জন্য জিজ্ঞাসা করা হলে না বলো, তারপর user mode-এর জন্য Enter চাপো আর privileged mode-এ পৌঁছাতে `enable` টাইপ করো — কোনো password লাগবে না, কারণ কিছুই load হয়নি।
+
+### ধাপ ৪ — আসল configuration আবার কপি করে password রিসেট করা
+
+NVRAM-এর startup-config কখনো মুছে যায়নি — এই একটা বুটে শুধু এড়িয়ে যাওয়া হয়েছিল — তাই এটা এখন ম্যানুয়ালি load করে এডিট করা যায়:
+
+```text
+Router#copy startup-config running-config
+Router#config t
+Router(config)#enable secret NewPassword123
+Router(config)#interface gi0/0
+Router(config-if)#no shutdown
+```
+
+সেভ করা configuration-এ administratively shut করা ইন্টারফেসগুলো এই copy দিয়ে স্বয়ংক্রিয়ভাবে আবার enable হয় না, তাই যে ইন্টারফেসগুলো active থাকা উচিত সেগুলোতে আবার `no shutdown` চেক করাটা এখানে সহজেই ভুলে যাওয়ার মতো একটা ধাপ।
+
+### ধাপ ৫ — Configuration register পুনরুদ্ধার করে সেভ করা
+
+```text
+Router(config)#config-register 0x2102
+Router(config)#end
+Router#copy running-config startup-config
+Router#reload
+```
+
+Register-কে ডিফল্ট মানে ফিরিয়ে আনাই ডিভাইসটাকে প্রতিটা future বুটে স্বাভাবিকভাবে তার (এখন password-সংশোধিত) startup-config load করতে দেয় — এই ধাপ বাদ দিলে ডিভাইসটা প্রতিটা reload-এ চিরস্থায়ীভাবে NVRAM এড়িয়ে যেতে থাকে, যা দেখতে মনে হয় configuration "সেভ হচ্ছে না" যদিও আসলে হচ্ছে। <Bn>কনফিগারেশন রেজিস্টার 0x2142 করলে রাউটার শুধু পরের একবার বুটের সময় NVRAM-এর সেভ করা কনফিগারেশন উপেক্ষা করে — কনফিগারেশনটি মুছে যায় না, শুধু এড়িয়ে যাওয়া হয়। তাই কাজ শেষে অবশ্যই আবার 0x2102-এ ফিরিয়ে আনতে হবে।</Bn>
+
+</Steps>
+
+### show version আর licensing, সংক্ষেপে
+
+IOS version, uptime, আর configuration register ছাড়াও, `show version` hardware platform, installed memory, আর — নতুন ISR-সিরিজ রাউটারে — feature license status-ও রিপোর্ট করে। একটা universal image দিয়ে পাঠানো রাউটারে কোনো software আবার install না করেই একটা license key দিয়ে ঐচ্ছিক feature set (security, data, unified communications) unlock করা যায়; `show version` রিপোর্ট করে কোন technology package বর্তমানে সক্রিয়, যা নিশ্চিত করার সবচেয়ে দ্রুত উপায় যে একটা অনুপস্থিত feature আসলে একটা licensing gap, configuration ভুল নয়।
+
+### SNMP, ধারণাগতভাবে
+
+<Definition term="SNMP">Simple Network Management Protocol (SNMP) এমন একটা protocol যা একটা কেন্দ্রীয় network management station (NMS)-কে অনেকগুলো নেটওয়ার্ক ডিভাইস দূর থেকে monitor করতে এবং, সীমিত পরিসরে, কনফিগার করতে দেয়। NMS একটা hierarchical Management Information Base (MIB)-এ রাখা মানের জন্য GET request দিয়ে ডিভাইসগুলোকে poll করে, আর ডিভাইসগুলো কিছু ভুল হওয়ার মুহূর্তেই সক্রিয়ভাবে TRAP বার্তা পাঠাতে পারে, জিজ্ঞাসা করার জন্য অপেক্ষা না করেই।</Definition>
+
+SNMP-এর অস্তিত্বের কারণ হলো ইন্টারফেস counter, CPU load, বা error rate চেক করতে আলাদাভাবে ডজন বা শত শত ডিভাইসে লগ ইন করা কোনোভাবেই স্কেল করে না। একটা SNMP-enabled ডিভাইস একটা MIB প্রকাশ করে — manageable মানের একটা structured tree (interface status, traffic counter, temperature, ইত্যাদি) — যা একটা NMS একটা নির্ধারিত সময়ে query করতে পারে (polling) অথবা একটা threshold পার হওয়ার মুহূর্তেই সতর্ক করা হতে পারে (একটা trap), যা অন্যথায় ক্রমাগত ম্যানুয়াল চেকিং হতো তাকে একটা স্বয়ংক্রিয় dashboard-এ রূপান্তরিত করে। প্রাথমিক SNMP ভার্সন (v1, v2c) একটা plaintext "community string" দিয়ে authenticate করে, যা একটা অবিশ্বস্ত নেটওয়ার্কে একটা সত্যিকারের security দুর্বলতা; SNMPv3 হলো পরীক্ষার জন্য মনে রাখার মতো ভার্সন, কারণ এটা v1/v2c-এর শেয়ার করা plaintext string-এর বদলে আসল authentication আর encryption যোগ করে, যা তারের উপর যে কেউ পড়ে ফেলতে পারত।
+
+### NTP, ধারণাগতভাবে
+
+<Definition term="NTP">Network Time Protocol (NTP) একটা ডিভাইসের ঘড়িকে একটা সঠিক, সম্মত সময় উৎসের সাথে synchronize করে, একটা নেটওয়ার্কের প্রতিটা ডিভাইসকে একই সময়ের মিলিসেকেন্ডের মধ্যে রাখে। ডিভাইসগুলোকে এক বা একাধিক authoritative সার্ভারের দিকে তাকানো NTP client হিসেবে কনফিগার করা যায়, আর Cisco ডিভাইসগুলো অন্যদের জন্য একটা NTP সার্ভার হিসেবেও কাজ করতে পারে।</Definition>
+
+একটা unsynchronized ঘড়ি একটা ছোট সেটিং যার প্রভাব বিশাল: [IP Services and Systematic Troubleshooting](/bn/subject/610203/ip-services-and-troubleshooting/) ইতিমধ্যে দেখিয়েছে syslog বার্তা timestamp করে একটা কেন্দ্রীয় সার্ভারে পাঠানো হচ্ছে, আর সেই timestamp তখনই একাধিক ডিভাইস জুড়ে একটা ঘটনা মেলানোর জন্য কাজে লাগে যদি প্রতিটা ডিভাইসের ঘড়ি আসলেই একমত হয়। একটা security log পড়া, দুটো সুইচ জুড়ে একটা EtherChannel বা RSTP topology-change ঘটনা মেলানো, অথবা শুধু বিশ্বাস করা যে "outage শুরু হয়েছিল 14:32-এ" প্রতিটা ডিভাইসেই একই জিনিস বোঝায় — এই সবকিছুই নীরবে প্রতিটা ঘড়িকে সমন্বিত রাখা NTP-এর উপর নির্ভর করে।
+
+## বাস্তব উদাহরণ
+
+একটা আঞ্চলিক ISP-র core-এ চারটা Gigabit লিংক দিয়ে সংযুক্ত দুটো সুইচ আছে, redundancy আর bandwidth-এর জন্য। বান্ডল না করলে, STP চারটা লিংকের তিনটাকে ব্লক করে দেবে, কেনা bandwidth-এর তিন-চতুর্থাংশ অপচয় করে, আর দুটো সুইচই এখনো classic 802.1d চালায়, তাই যেকোনো লিংক ব্যর্থতা নেটওয়ার্ককে ৫০ সেকেন্ড পর্যন্ত অস্থিরতার খরচ দেয় যতক্ষণ STP পুনরায় converge করে। নেটওয়ার্ক টিম চারটা লিংককেই একটা LACP EtherChannel-এ বান্ডল করে এবং দুটো সুইচকেই `spanning-tree mode rapid-pvst`-এ পাল্টায়, তাই বান্ডলটা চারটা লিংকই একসাথে ব্যবহার করে আর নেটওয়ার্কের অন্য কোথাও যেকোনো আসল topology পরিবর্তন এক মিনিটের বেশিরভাগ সময়ের বদলে কয়েক সেকেন্ডেরও কমে converge করে। কয়েক মাস পরে, একজন টেকনিশিয়ান এমন একটা branch রাউটার উত্তরাধিকারসূত্রে পান যার enable password অজানা, মূল administrator কোম্পানি ছেড়ে যাওয়ার পর; প্রতিটা ইন্টারফেস আর routing configuration মুছে ফেলবে এমন একটা factory reset-এর অনুরোধ করার বদলে, তারা ROMMON-এর মাধ্যমে password recovery করেন, বিদ্যমান startup-config অক্ষত রেখে শুধু password রিসেট করেন। দুটো সুইচ আর branch রাউটার একই SNMP-monitored NMS dashboard-এ রিপোর্ট করে, আর যেহেতু প্রতিটা ডিভাইস একই উৎসের বিপরীতে NTP চালায়, syslog সার্ভারের রেকর্ডের timestamp-গুলো ঠিক এতটাই নির্ভুলভাবে মিলে যায় যে তিনটা ডিভাইস জুড়ে ঠিক কী ঘটেছিল, কোন ক্রমে, তা পুনর্গঠন করা যায়।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- EtherChannel ২–৮টা physical link-কে একটা logical link-এ বান্ডল করে, তাই STP এদের কোনোটাকেই ব্লক করে না আর পুরো বান্ডল জুড়ে শুধু একটা routing adjacency তৈরি হয়।
+- PAgP (Cisco proprietary: desirable/auto) আর LACP (IEEE 802.3ad, vendor-neutral: active/passive) দুটোই স্বয়ংক্রিয়ভাবে একটা বান্ডল negotiate করে; `channel-group [n] mode on` কোনো negotiation ছাড়াই স্ট্যাটিকভাবে একটা বান্ডল বাধ্য করে।
+- RSTP (802.1w) 802.1d-এর root-bridge-by-Bridge-ID election logic রেখে দেয় কিন্তু পাঁচটা port state-কে তিনটায় সংকুচিত করে (Discarding/Learning/Forwarding) আর প্রায়-তাৎক্ষণিক failover-এর জন্য Alternate/Backup port role যোগ করে, ~৩০–৫০ সেকেন্ডের বদলে সেকেন্ডে converge করে।
+- `spanning-tree mode rapid-pvst` একটা একক গ্লোবাল কমান্ড, যা একটা পুরো ডিভাইসকে classic STP থেকে Rapid PVST+-এ পাল্টে দেয়।
+- `show flash` আর `copy flash tftp` / `copy tftp flash` flash-এ IOS *image* ম্যানেজ করে — Managing a Cisco Internetwork-এ কভার করা *configuration* (NVRAM) ব্যাকআপ থেকে একটা আলাদা কাজ।
+- Password recovery configuration register-কে ROMMON ব্যবহার করে 0x2142-এ সেট করে কাজ করে, যা ডিভাইসকে শুধু পরের বুটেই তার সেভ করা (password-protected) configuration এড়িয়ে যেতে বাধ্য করে; সেভ করা configuration মুছে যায় না আর ম্যানুয়ালি আবার load করা হয়, তারপর register 0x2102-এ রিসেট করা হয়।
+- SNMP একটা কেন্দ্রীয় NMS-কে একটা hierarchical MIB-এর মাধ্যমে ডিভাইস poll করতে (GET) আর সক্রিয় alert (TRAP) পেতে দেয়; SNMPv3 v1/v2c-এর plaintext community string-এর উপর আসল authentication আর encryption যোগ করে।
+- NTP ডিভাইসের ঘড়ি synchronize করে, যা troubleshooting-এর সময় একাধিক ডিভাইস জুড়ে syslog timestamp মেলানোর জন্য সরাসরি গুরুত্বপূর্ণ।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- একই বান্ডলের দুই প্রান্তে PAgP আর LACP কীওয়ার্ড মিশিয়ে ফেলা (যেমন, এক পাশে `desirable`, অন্য পাশে `passive`) — এরা interoperate করে না; দুই প্রান্তকেই একই protocol বলতে হবে।
+- Mismatched speed, duplex, বা trunk configuration-এর physical link বান্ডল করা এবং channel তৈরি হতে অস্বীকার করলে বা নীরবে একটা লিংক বাদ দিলে অবাক হওয়া।
+- ধরে নেওয়া RSTP root bridge নির্বাচনের পদ্ধতি বদলে দেয় — বদলায় না; শুধু port-state মডেল আর convergence গতিই বদলায়।
+- IOS image backup-কে (`copy flash tftp`, flash-এ) configuration backup-এর (`copy running-config tftp`, NVRAM-এ) সাথে গুলিয়ে ফেলা — এরা সম্পূর্ণ দুটো ভিন্ন ফাইল ব্যাকআপ করে।
+- Password recovery-র পরে configuration register-কে আবার 0x2102-এ রিসেট করতে ভুলে যাওয়া, ডিভাইসটাকে প্রতিটা future reload-এ চিরস্থায়ীভাবে তার সেভ করা configuration এড়িয়ে যেতে রেখে দেওয়া।
+- Password recovery-র সময় startup-config-কে running-config-এ কপি করার পর ইন্টারফেসে `no shutdown` করতে ভুলে যাওয়া — সেভ করা configuration-এ একটা shut ইন্টারফেস shut-ই থেকে যায়।
+- SNMP v1/v2c community string-কে একটা আসল security control হিসেবে বিশ্বাস করা — এগুলো plain text-এ পাঠানো হয় আর সহজেই sniff করা যায়; SNMPv3 হলো সেই ভার্সন যা আসলেই authenticate আর encrypt করে।
+- NTP ছাড়া একটা ডিভাইসের ঘড়ি "যথেষ্ট কাছাকাছি" ধরে নেওয়া — কয়েক সেকেন্ডের drift-ই syslog timestamp থেকে একটা multi-device ঘটনা মেলানোকে সত্যিকারভাবে অনির্ভরযোগ্য করার জন্য যথেষ্ট।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- EtherChannel: ২–৮টা লিংক বান্ডল করে; PAgP (desirable/auto, Cisco) বা LACP (active/passive, IEEE) এটা negotiate করে; `mode on` = স্ট্যাটিক, কোনো negotiation নেই।
+- `channel-group [n] mode active|passive|desirable|auto|on`, তারপর ফলাফলস্বরূপ `interface port-channel [n]`-কে যেকোনো trunk/access port-এর মতোই কনফিগার করো।
+- RSTP (802.1w): 802.1d-এর মতোই root-bridge election, কিন্তু ৫টা নয় ৩টা state (Discarding/Learning/Forwarding), সাথে Alternate/Backup port role, ~৩০–৫০ সেকেন্ডের বদলে সেকেন্ডে converge করে। `spanning-tree mode rapid-pvst` দিয়ে enable করো।
+- IOS image management: `show flash` (কী সংরক্ষিত আছে), `copy flash tftp` (image ব্যাকআপ), `copy tftp flash` (image restore/upgrade) — config ব্যাকআপ থেকে আলাদা।
+- Password recovery: ROMMON → `confreg 0x2142` → reset → setup mode এড়িয়ে যাও → `copy start run` → password বদলাও → দরকারি ইন্টারফেসে `no shutdown` → `config-register 0x2102` → `copy run start` → reload।
+- `show version`: IOS version, uptime, hardware, license package, আর — শেষ লাইনে — বর্তমান configuration register মান।
+- SNMP: NMS একটা MIB-এর মাধ্যমে ডিভাইস poll করে (GET) আর TRAP alert পায়; আসল authentication/encryption-এর জন্য SNMPv3 ব্যবহার করো।
+- NTP: ডিভাইস জুড়ে ঘড়ি synchronize করে — multi-device troubleshooting-এর সময় syslog timestamp-কে তুলনাযোগ্য করার জন্য অপরিহার্য।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় দুটো আলাদা কোণ থেকে আলাদাভাবে পরীক্ষায় আসবে বলে আশা করো, কারণ এটা দুটো আলাদা সিলেবাস clause-এর উত্তর দেয়। সুইচিং অংশটা সাধারণত PAgP-বনাম-LACP কীওয়ার্ড টেবিল আর 802.1d-বনাম-802.1w port-state তুলনা পরীক্ষা করে; device-management অংশটা সাধারণত password recovery ধারাটা একটা ordered list হিসেবে পরীক্ষা করে — প্রতিটা ধাপ ক্রমানুসারে জানো, দুটো মুহূর্তসহ (এই-বুটে-configuration-এড়িয়ে-যাওয়া, আর পরে-register-পুনরুদ্ধার-করা) যেগুলো উল্টো করে ফেলা সহজ। যেহেতু এই বিষয়ের জন্য এখনো কোনো official past paper স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে প্রত্যাশিত প্যাটার্নের practice guidance হিসেবেই ধরো, ট্রান্সক্রাইব করা exam প্রশ্ন নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+একজন administrator একটা রাউটারের privileged EXEC mode থেকে লক-আউট হয়ে গেছেন কারণ enable secret password অজানা, আর বিদ্যমান interface ও routing configuration হারানো যাবে না। Password recovery পদ্ধতি বর্ণনা করো, configuration register মান 0x2142 আসলে কী করে আর কেন এরপর register-কে 0x2102-এ পুনরুদ্ধার করতে হবে সহ।
+
+**উত্তরের রূপরেখা:** Boot-কে ROMMON-এ বাধাগ্রস্ত করো, `confreg 0x2142` সেট করো, আর reset করো — এই bit-6 পরিবর্তন ডিভাইসকে বলে শুধু পরের বুটেই তার সেভ করা (NVRAM) configuration এড়িয়ে যেতে, মুছে না ফেলেই, তাই ডিভাইসটা কোনো password সেট ছাড়াই চালু হয়। Setup mode-এ না বলো, কোনো password ছাড়াই privileged mode-এ পৌঁছাও, তারপর `copy startup-config running-config` দিয়ে আসল configuration আবার load করো, enable secret বদলাও, আর যেসব ইন্টারফেস administratively shut অবস্থায় এসেছিল সেগুলো আবার enable করো। শেষে `config-register 0x2102` (ডিফল্ট) সেট করো আর সেভ করো — এই শেষ ধাপ ছাড়া ডিভাইসটা প্রতিটা future reload-এ তার সেভ করা configuration এড়িয়ে যেতে থাকবে, যা উদ্দিষ্ট স্থায়ী আচরণ নয়।
+</QuestionCard>

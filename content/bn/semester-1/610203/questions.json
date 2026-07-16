@@ -1,0 +1,497 @@
+[
+  {
+    "id": "610203-q-001",
+    "text": "OSI মডেলের সাতটি Layer এঁকে ব্যাখ্যা করো, প্রতিটি Layer-এ ব্যবহৃত PDU-র নামসহ।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Ethernet & OSI Model",
+    "answerOutline": "Application (7) - Data - user-facing service (HTTP, FTP, DNS)।\nPresentation (6) - Data - format/compress/encrypt করে (ASCII/EBCDIC, TLS)।\nSession (5) - Data - host-দের মধ্যে dialogue খোলে, পরিচালনা করে, বন্ধ করে।\nTransport (4) - Segment - TCP (reliable) অথবা UDP (unreliable), windowing।\nNetwork (3) - Packet - logical IP addressing আর routing।\nData Link (2) - Frame - MAC addressing, framing, FCS দিয়ে error detection।\nPhysical (1) - Bits - voltage, wire speed, connector।\nমনে রাখার Mnemonic: All People Seem To Need Data Processing।"
+  },
+  {
+    "id": "610203-q-002",
+    "text": "Collision domain আর broadcast domain-এর মধ্যে পার্থক্য করো, আর কোন নেটওয়ার্ক ডিভাইস কোনটাকে ভাঙে তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Ethernet & OSI Model",
+    "answerOutline": "Collision domain: এমন একটা segment যেখানে একই সময়ে শুধু একটা ডিভাইসই collision ছাড়া transmit করতে পারে।\nBroadcast domain: এমন একদল ডিভাইস, যারা একে অপরের broadcast frame পায়।\nHub: মোট ১টা collision domain + ১টা broadcast domain, কোনো segmentation নেই।\nSwitch/bridge: প্রতিটা port নিজের collision domain, কিন্তু broadcast তবুও সব জায়গায় flood হয় - broadcast domain এখনো ১টাই।\nRouter (অথবা VLAN boundary): প্রতিটা interface-এর জন্য একটা নতুন broadcast domain (আর collision domain) তৈরি করে।\nসংক্ষেপে: switch collision domain বাড়ায়; শুধু router-ই broadcast domain বাড়ায়।"
+  },
+  {
+    "id": "610203-q-003",
+    "text": "একটা source host-এর application থেকে wire-এর bit পর্যন্ত data encapsulation-এর প্রক্রিয়া বর্ণনা করো, প্রতিটা ধাপে PDU-র নামসহ।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Ethernet & OSI Model",
+    "answerOutline": "Data: Application/Presentation/Session ইউজারের তথ্য প্রস্তুত করে (যেমন একটা browser request)।\nSegment: Transport source/destination port যোগ করে; TCP হলে three-way handshake (SYN, SYN-ACK, ACK) হয়।\nPacket: Network source/destination IP যোগ করে; ARP destination বা gateway-র MAC বের করে।\nFrame: Data Link source/destination MAC আর Type header যোগ করে, শেষে একটা FCS trailer।\nBits: Physical frame-কে মাধ্যমে electrical/light/radio signal হিসেবে encode করে।\nপ্রতিটা router hop-এ frame খুলে packet বের করা হয় আর নতুন MAC address দিয়ে সম্পূর্ণ নতুন একটা frame বানানো হয়; IP address কিন্তু শুরু থেকে শেষ পর্যন্ত অপরিবর্তিত থাকে।\nReceiver-এ de-encapsulation ঠিক উল্টো ক্রমে হয়ে application পর্যন্ত পৌঁছায়।"
+  },
+  {
+    "id": "610203-q-004",
+    "text": "Connection type, reliability, আর typical use case-এর ভিত্তিতে TCP আর UDP-র তুলনা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "TCP/IP Fundamentals",
+    "answerOutline": "TCP: connection-oriented (three-way handshake), reliable (acknowledgment + retransmission), sequenced, windowed flow control, বেশি overhead (20-24 byte header)।\nUDP: connectionless, unreliable (কোনো ack বা sequencing নেই), ন্যূনতম overhead (8-byte header)।\nTCP-র ব্যবহার: HTTP/HTTPS, FTP, SMTP, Telnet/SSH - যেখানে guaranteed, ordered delivery দরকার।\nUDP-র ব্যবহার: DNS lookup, DHCP, TFTP, streaming video, VoIP, SNMP - যেখানে guaranteed delivery-র চেয়ে speed বেশি জরুরি।\nকোনোটাই 'ভালো' নয় - কোনটা ব্যবহার করবে তা নির্ভর করে application আসলে কী চায় তার উপর।"
+  },
+  {
+    "id": "610203-q-005",
+    "text": "একটা লেবেলযুক্ত diagram দিয়ে TCP-র three-way handshake ব্যাখ্যা করো, আর চার-ধাপের connection teardown বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "TCP/IP Fundamentals",
+    "answerOutline": "ধাপ ১: Client একটা initial sequence number সহ SYN পাঠায় (যেমন seq=100)।\nধাপ ২: Server SYN-ACK দিয়ে উত্তর দেয়, client-কে acknowledge করে (ack=101) আর নিজের sequence number পাঠায় (যেমন seq=300)।\nধাপ ৩: Client ACK পাঠায় (ack=301) - এখন connection established।\nতিনটা ধাপ শেষ হওয়ার পরই data transfer শুরু হয়।\nTeardown symmetrically কাজ করে: দুই দিকই একটা FIN পাঠায় আর একটা ACK পায় (৪-ধাপের FIN/ACK exchange), যা দুই দিকেই session ঔপচারিকভাবে বন্ধ করে দেয়।"
+  },
+  {
+    "id": "610203-q-006",
+    "text": "172.16.30.56 IP address-টা class অনুযায়ী চিহ্নিত করো, এর default subnet mask বলো, আর এটা public নাকি private address তা বলো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "TCP/IP Fundamentals",
+    "answerOutline": "প্রথম octet 172, যা 128-191 রেঞ্জে পড়ে, তাই এটা একটা Class B address।\nClass B-র default mask হলো 255.255.0.0 (/16)।\nRFC 1918 Class B private রেঞ্জ হলো 172.16.0.0-172.31.255.255।\n172.16.30.56 সেই রেঞ্জের ভেতরে পড়ে, তাই এটা একটা private address, public internet-এ routable নয়।"
+  },
+  {
+    "id": "610203-q-007",
+    "text": "192.168.20.0/26 নেটওয়ার্ক দেওয়া থাকলে, subnet সংখ্যা, প্রতি subnet-এ usable host সংখ্যা হিসাব করো, আর প্রতিটা subnet address তার first/last usable host আর broadcast address-সহ তালিকা করো।",
+    "provenance": "practice",
+    "marks": 12,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "Mask 255.255.255.192 (/26): borrow করা বিট n = 2, host বিট y = 6।\nSubnet = 2² = 4। প্রতি subnet-এ usable host = 2⁶ - 2 = 62।\nBlock size = 256 - 192 = 64, তাই subnet শুরু হয় 0, 64, 128, 192 থেকে।\nSubnet 192.168.20.0: host .1-.62, broadcast .63।\nSubnet 192.168.20.64: host .65-.126, broadcast .127।\nSubnet 192.168.20.128: host .129-.190, broadcast .191।\nSubnet 192.168.20.192: host .193-.254, broadcast .255।\nপ্রতিটা subnet-এর broadcast পরের subnet নম্বরের থেকে ঠিক ১ কম।"
+  },
+  {
+    "id": "610203-q-008",
+    "text": "172.16.0.0/20 নেটওয়ার্ক দেওয়া থাকলে, block size, subnet সংখ্যা, প্রতি subnet-এ host সংখ্যা হিসাব করো, আর প্রথম তিনটা subnet-এর host range আর broadcast address বের করো।",
+    "provenance": "practice",
+    "marks": 12,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "Mask 255.255.240.0 (/20): interesting octet হলো তৃতীয় octet, borrow করা বিট n = 4, host বিট y = 12।\nBlock size = 256 - 240 = 16, তৃতীয় octet-এ প্রয়োগ হয়; চতুর্থ octet প্রতিটা subnet-এর ভেতরে সবসময় 0-255 পুরোটা চলে।\nSubnet = 2⁴ = 16। প্রতি subnet-এ usable host = 2¹² - 2 = 4,094।\nSubnet 172.16.0.0: host 172.16.0.1-172.16.15.254, broadcast 172.16.15.255।\nSubnet 172.16.16.0: host 172.16.16.1-172.16.31.254, broadcast 172.16.31.255।\nSubnet 172.16.32.0: host 172.16.32.1-172.16.47.254, broadcast 172.16.47.255।\nএকই block-size list (16, 32, 48...) যা চতুর্থ octet-এ Class C subnetting-এ ব্যবহার হয়, এখানেও কাজ করে, শুধু এক octet বাঁ দিকে।"
+  },
+  {
+    "id": "610203-q-009",
+    "text": "CIDR notation কী? Subnet mask 255.255.255.224-কে CIDR notation-এ রূপান্তর করো আর block size বলো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "CIDR (Classless Inter-Domain Routing) একটা subnet mask-কে dotted-decimal-এ না লিখে, mask-এর 1-বিট সংখ্যা দিয়ে স্ল্যাশ-সহ লেখে।\n255.255.255.224 বাইনারিতে: 11111111.11111111.11111111.11100000 - এখানে 27টা 1 আছে।\nতাই CIDR notation হলো /27।\nBlock size = 256 - 224 = 32।\nতাই প্রতিটা /27 subnet-এ 30টা usable host address থাকে (32 - 2)।"
+  },
+  {
+    "id": "610203-q-010",
+    "text": "Host 192.168.10.174/28-এর subnet address, broadcast address, আর valid host range বের করো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Subnetting",
+    "answerOutline": "Mask /28 = 255.255.255.240, block size = 256 - 240 = 16।\n16 করে গুনলে: 0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176...\n174 পড়ে 160 আর 176-এর মাঝখানে, তাই subnet address হলো 192.168.10.160।\nBroadcast address পরের subnet (176)-এর থেকে ঠিক ১ কম, অর্থাৎ 192.168.10.175।\nValid host range: 192.168.10.161 থেকে 192.168.10.174।"
+  },
+  {
+    "id": "610203-q-011",
+    "text": "একটা কোম্পানিকে 192.168.5.0/24 নেটওয়ার্ক দেওয়া হয়েছে আর তার চারটা subnet দরকার - যথাক্রমে 60, 28, 12, আর 2 host সহ। একটা পূর্ণাঙ্গ VLSM addressing scheme ডিজাইন করো, প্রতিটা subnet-এর network address, mask, valid host range, আর broadcast address দেখিয়ে।",
+    "provenance": "practice",
+    "marks": 16,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "চাহিদাগুলো বড় থেকে ছোট সাজাও: 60, 28, 12, 2 host।\n60 host-এর জন্য 64-র block দরকার (62 usable) -> /26। 28 host-এর জন্য 32-র block (30 usable) -> /27। 12 host-এর জন্য 16-র block (14 usable) -> /28। 2 host-এর জন্য 4-র block (2 usable) -> /30।\nবড় block আগে বরাদ্দ করো, প্রতিটা নিজের block size-এর multiple থেকে শুরু করে:\nSubnet A (60 host): 192.168.5.0/26, mask 255.255.255.192, host .1-.62, broadcast .63।\nSubnet B (28 host): 192.168.5.64/27, mask 255.255.255.224, host .65-.94, broadcast .95।\nSubnet C (12 host): 192.168.5.96/28, mask 255.255.255.240, host .97-.110, broadcast .111।\nSubnet D (2 host): 192.168.5.112/30, mask 255.255.255.252, host .113-.114, broadcast .115।\nপ্রতিটা চাহিদা ন্যূনতম অপচয়ে পূরণ হয়, আর 192.168.5.116-.255 ভবিষ্যতের বৃদ্ধির জন্য ফাঁকা থাকে।"
+  },
+  {
+    "id": "610203-q-012",
+    "text": "নিচের নেটওয়ার্কগুলোকে একটা মাত্র route-এ summarize করো: 172.16.32.0 থেকে 172.16.35.0 পর্যন্ত। হিসাবটা দেখাও।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "নেটওয়ার্ক গোনো: 32, 33, 34, 35 - অর্থাৎ 4টা পরপর Class C-আকারের নেটওয়ার্ক, block size 4।\nতৃতীয় octet-এ block size 4-এর জন্য mask value দরকার 256 - 4 = 252, অর্থাৎ 255.255.252.0।\nSummary network address হলো রেঞ্জের প্রথমটা: 172.16.32.0।\nSummary route: 172.16.32.0/22 (16 + 6 = 22 বিট, কারণ 252 = 11111100 = 6টা 1)।\nএই একটা route থাকলে একটা router 172.16.32.0 থেকে 172.16.35.255 পর্যন্ত যেকোনো destination-এর packet forward করতে পারবে।"
+  },
+  {
+    "id": "610203-q-013",
+    "text": "একটা host থেকে TCP/IP connectivity troubleshoot করার জন্য Cisco-recommended ধাপগুলো ক্রমানুসারে লেখো, আর প্রতিটা ধাপ কী নিশ্চিত করে তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "১. Physical connectivity চেক করো - cable, link light, NIC status।\n২. IP configuration verify করো - address, mask, default gateway (ipconfig/ifconfig)।\n৩. Loopback address 127.0.0.1-এ ping করো - local TCP/IP stack ঠিকমতো initialize হয়েছে কিনা নিশ্চিত করে।\n৪. Host-এর নিজের IP address-এ ping করো - driver-এর মধ্য দিয়ে stack NIC পর্যন্ত পৌঁছাতে পারছে কিনা নিশ্চিত করে।\n৫. Default gateway-তে ping করো - host local router পর্যন্ত পৌঁছাতে পারছে কিনা নিশ্চিত করে।\n৬. Remote host-এ ping করো - end-to-end IP connectivity নিশ্চিত করে।\n৭. সব ping সফল হলেও user নাম দিয়ে connect করতে না পারলে DNS চেক করো।"
+  },
+  {
+    "id": "610203-q-014",
+    "text": "RIPv1 কেন VLSM সাপোর্ট করতে পারে না, অথচ RIPv2, EIGRP আর OSPF পারে - ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLSM & Summarization",
+    "answerOutline": "VLSM-এর জন্য দরকার একই major network-এর subnet-গুলো বিভিন্ন length-এর mask ব্যবহার করুক।\nএটা ঠিকমতো কাজ করতে হলে routing protocol-কে প্রতিটা route-এর সাথে subnet mask-ও advertise করতে হয় - একেই বলে classless হওয়া।\nRIPv1 একটা classful protocol - এটা ধরে নেয় একটা network-এর প্রতিটা interface একই mask শেয়ার করে, আর নিজের update-এ mask তথ্য পাঠায় না।\nRIPv2, EIGRP, আর OSPF - সবগুলোই classless protocol, প্রতিটা route advertisement-এর সাথে mask পাঠায়, তাই এরা নিরাপদে VLSM সাপোর্ট করে।"
+  },
+  {
+    "id": "610203-q-015",
+    "text": "Power-on থেকে শুরু করে usable running-config পাওয়া পর্যন্ত একটা Cisco router-এর boot sequence বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Cisco IOS",
+    "answerOutline": "১. POST (power-on self-test), ROM থেকে চলে, hardware চেক করে আর interface-গুলোর inventory নেয়।\n২. Bootstrap program, এটাও ROM-এ থাকে, Cisco IOS খুঁজে load করে, ডিফল্টভাবে flash memory থেকে।\n৩. IOS image RAM-এ expand হয়ে চলা শুরু করে (flash ব্যর্থ হলে device TFTP-তে, তারপর ROM-এর mini-IOS-এ fallback করে)।\n৪. IOS NVRAM-এ startup-config নামের একটা saved configuration file খোঁজে।\n৫. পাওয়া গেলে, সেটা RAM-এ কপি হয়ে running-config হয়ে যায় - অর্থাৎ যে configuration আসলে effect-এ আছে।\nStartup-config না থাকলে device নেটওয়ার্কে চেষ্টা করে, তারপর setup mode-এ চলে যায়।"
+  },
+  {
+    "id": "610203-q-016",
+    "text": "Cisco IOS CLI-র mode-গুলো তাদের prompt-সহ তালিকা করো, আর global configuration mode থেকে interface configuration mode-এ কীভাবে যাওয়া যায় তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Cisco IOS",
+    "answerOutline": "User EXEC: prompt Switch> - শুধু সীমিত monitoring।\nPrivileged EXEC: prompt Switch# - user EXEC থেকে enable দিয়ে পৌঁছানো যায়।\nGlobal configuration: prompt Switch(config)# - configure terminal দিয়ে পৌঁছানো যায়।\nInterface configuration: prompt Switch(config-if)# - global config থেকে interface <type> <number> দিয়ে পৌঁছানো যায়।\nLine configuration: prompt Switch(config-line)# - line <type> <number> দিয়ে পৌঁছানো যায়।\nexit একবারে এক level পেছনে যায়; end (অথবা Ctrl+Z) যেকোনো depth থেকে সরাসরি privileged EXEC-এ চলে যায়।"
+  },
+  {
+    "id": "610203-q-017",
+    "text": "Cisco device-এ RAM, ROM, flash, আর NVRAM-এ কী সংরক্ষিত থাকে, আর reload হলে এদের মধ্যে কোনগুলো মুছে যায়?",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Cisco IOS",
+    "answerOutline": "RAM: running-config, packet buffer, ARP cache, routing table, IOS-এর চলমান কপি - reload হলে মুছে যায়।\nROM: POST routine, bootstrap program, mini-IOS backup - তৈরির সময় fix করা, কখনো মোছে না।\nFlash: Cisco IOS image নিজেই - reload-এ টিকে থাকে।\nNVRAM: startup-config আর configuration register - reload-এ টিকে থাকে; এটাই NVRAM থাকার আসল কারণ।"
+  },
+  {
+    "id": "610203-q-018",
+    "text": "Cisco Discovery Protocol ব্যাখ্যা করো: এটা কী প্রকাশ করে, দেখার command কী, আর কোন কোন interface-এ administrator কেন এটা বন্ধ রাখতে পারেন।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Managing Cisco Devices",
+    "answerOutline": "CDP একটা Cisco-proprietary protocol, ডিফল্টভাবে চালু থাকে, যা সরাসরি সংযুক্ত Cisco device-গুলোকে কোনো IP addressing configure ছাড়াই hostname, platform, capability, আর interface তথ্য আদান-প্রদান করতে দেয়।\nএটা প্রায় প্রতি 60 সেকেন্ডে packet পাঠায় আর প্রায় 180 সেকেন্ড পর্যন্ত neighbor তথ্য ধরে রাখে।\nshow cdp neighbors দিয়ে device ID (hostname), local interface, holdtime, capability, platform, আর remote port ID দেখা যায়।\nCDP শুধু সরাসরি সংযুক্ত neighbor-ই দেখায়, দূরের কোনো device কখনো নয়।\nno cdp run (global) অথবা no cdp enable (per interface) দিয়ে অবিশ্বস্ত নেটওয়ার্কের দিকে থাকা interface-এ এটা বন্ধ করা হয়, কারণ এটা hostname, platform, আর IOS-এর বিস্তারিত প্রকাশ করে দেয়, যা আক্রমণকারীর জন্য উপযোগী reconnaissance তথ্য।"
+  },
+  {
+    "id": "610203-q-019",
+    "text": "একটা router-এর configuration NVRAM-এ আর একটা TFTP server-এ backup করার ধাপগুলো বর্ণনা করো, আর দুটোই কেন গুরুত্বপূর্ণ তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Managing Cisco Devices",
+    "answerOutline": "১. প্রথমে show running-config আর show startup-config দিয়ে বর্তমান configuration verify করো।\n২. copy running-config startup-config চালিয়ে live RAM configuration NVRAM-এ সংরক্ষণ করো - reload-এ টিকে থাকে।\n৩. copy running-config tftp দিয়ে একটা দ্বিতীয় কপি TFTP server-এ পাঠাও, যা এর address আর একটা filename চাইবে।\nNVRAM device-এর ভেতরেই থাকে - hardware সম্পূর্ণভাবে নষ্ট হয়ে গেলে, শুধু একটা বাইরের TFTP backup-ই replacement hardware-এ configuration ফিরিয়ে আনতে পারে, তাই দুটো backup-ই ভিন্ন ভিন্ন failure scenario-র জন্য জরুরি।"
+  },
+  {
+    "id": "610203-q-020",
+    "text": "Remote device access-এর জন্য Telnet আর SSH-এর তুলনা করো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Managing Cisco Devices",
+    "answerOutline": "Telnet সবকিছু, username আর password-সহ, plain unencrypted text হিসেবে পাঠায় - traffic দেখলে যে কেউ পড়ে ফেলতে পারে।\nSSH generated RSA key দিয়ে পুরো session encrypt করে, তাই capture করা traffic পড়া যায় না।\nSSH setup-এর জন্য দরকার একটা hostname, একটা domain name, একটা locally configured username/password, আর generated RSA key।\nএই কারণে production device-এর জন্য SSH-ই পছন্দনীয়; Telnet শুধু আলাদা করা lab environment-এর জন্য রাখা হয়।"
+  },
+  {
+    "id": "610203-q-021",
+    "text": "Static আর dynamic routing-এর মধ্যে পার্থক্য করো, আর administrative distance ধারণাটা সাধারণ route source-গুলোর default value-সহ ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IP Routing",
+    "answerOutline": "Static routing: হাতে টাইপ করা একটা path, কোনো overhead নেই, topology বদলালে নিজে থেকে বদলায় না, scalability কম।\nDynamic routing: একটা routing protocol নিজে থেকে route খুঁজে বের করে আর update করে, CPU/bandwidth খরচ হয়, স্বয়ংক্রিয়ভাবে adapt করে, বড় নেটওয়ার্কে scale করে।\nAdministrative distance (AD) হলো 0-255-এর একটা trust rating, ভিন্ন source থেকে শেখা একই destination-এর route-গুলোর মধ্যে বেছে নিতে ব্যবহৃত হয়, কারণ ভিন্ন protocol-এর metric সরাসরি তুলনা করা যায় না।\nDefault AD: directly connected = 0, static = 1, EIGRP = 90, OSPF = 110, RIP = 120, unknown = 255।\nএকটা network একাধিকভাবে শেখা গেলে সমাধানের ক্রম: প্রথমে সবচেয়ে কম AD জেতে, তারপর metric (শুধু AD সমান হলে), তারপর load balancing (শুধু দুটোই সমান হলে)।"
+  },
+  {
+    "id": "610203-q-022",
+    "text": "Routing protocol আর routed protocol-এর মধ্যে পার্থক্য ব্যাখ্যা করো, প্রতিটার একটা করে উদাহরণসহ।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IP Routing",
+    "answerOutline": "Routed protocol নেটওয়ার্ক জুড়ে আসল user data বহন করতে ব্যবহৃত হয়, এর জন্য একটা logical addressing scheme দরকার - উদাহরণ: IP (অথবা IPv6)।\nRouting protocol router-দের মধ্যে তথ্য আদান-প্রদান করতে আর routing table বানাতে ব্যবহৃত হয়, যা ঠিক করে routed protocol-এর traffic কীভাবে forward হবে - উদাহরণ: RIP, OSPF, EIGRP।\nসংক্ষেপে: routed protocol হলো যেটা delivered হয়; routing protocol হলো যেটা সেরা path ঠিক করে দেয়।\nএকটা নেটওয়ার্কে একসাথে একাধিক routing protocol চলতে পারে, কিন্তু প্রতিটা host-এর traffic তবুও একটাই routed protocol (IP), যা administrative distance-এ যে routing protocol বর্তমানে জিতছে তার অনুযায়ী forward হয়।"
+  },
+  {
+    "id": "610203-q-023",
+    "text": "Next hop 203.0.113.1-এর দিকে একটা default route configure করার command লেখো, আর কখন একটা default route যুক্তিসঙ্গত তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IP Routing",
+    "answerOutline": "Command: ip route 0.0.0.0 0.0.0.0 203.0.113.1\nএকটা default route routing table-এ 'অন্য কোথাও না পাওয়া যেকোনো কিছু'-র সাথে মেলে, আর একে gateway of last resort হিসেবে দেখানো হয় (show ip route-এ S* চিহ্নিত)।\nএটা একটা stub network-এর জন্য আদর্শ - যার বের হওয়ার মাত্র একটাই পথ আছে - কারণ সেখানে প্রতিটা remote network-এর জন্য আলাদা route টাইপ করা অর্থহীন হবে।\nDefault route সাবধানে বসাতে হয় - সরাসরি সংযুক্ত দুটো router-এর default route একে অপরের দিকে মুখ করালে একটা routing loop তৈরি হয়।"
+  },
+  {
+    "id": "610203-q-024",
+    "text": "OSPF কীভাবে RIP-এর মতো একটা distance-vector protocol থেকে আলাদা তা ব্যাখ্যা করো, আর একটা broadcast multi-access নেটওয়ার্কে DR/BDR election কীভাবে কাজ করে তা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "RIP (distance-vector) neighbor-দের সারসংক্ষিপ্ত রিপোর্ট বিশ্বাস করে আর প্রতি 30 সেকেন্ডে নিজের পুরো table আবার broadcast করে।\nOSPF (link-state)-এ প্রতিটা router নিজের link বর্ণনা করে LSA flood করে, ফলে প্রতিটা router একই link-state database (LSDB) বানায় - একটা পূর্ণাঙ্গ topology মানচিত্র - আর নিজে নিজে তার উপর Dijkstra-র SPF algorithm চালায়।\nএকটা broadcast multi-access নেটওয়ার্কে (যেমন Ethernet), প্রতিটা router-জোড়ার মধ্যে full adjacency অসম্ভব হয়ে পড়বে, তাই OSPF সেই segment-কে প্রতিনিধিত্ব করার জন্য একটা Designated Router (DR) আর Backup Designated Router (BDR) নির্বাচন করে।\nElection হয় সর্বোচ্চ OSPF priority দিয়ে (ডিফল্ট 1; 0 মানে কখনো eligible নয়); সমান হলে সর্বোচ্চ Router ID দিয়ে tie ভাঙা হয়।\nবাকি প্রতিটা router শুধু DR আর BDR-এর সাথেই full adjacency বানায়, যা adjacency সংখ্যা আর duplicate LSA flooding অনেক কমিয়ে দেয়। Point-to-point link-এ কখনো election হয় না।"
+  },
+  {
+    "id": "610203-q-025",
+    "text": "64 kbps serial link আর Fast Ethernet link-এর জন্য OSPF cost হিসাব করো, ব্যবহৃত formula দেখিয়ে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "OSPF cost formula: Cost = reference bandwidth / interface bandwidth।\nCisco-র default reference bandwidth হলো 10^8 (100 Mbps)।\n64 kbps serial link: 100,000,000 / 64,000 = 1,562 (রাউন্ড করা)।\nFast Ethernet (100 Mbps): 100,000,000 / 100,000,000 = 1।\nএকটা path-এর মোট cost হলো তার প্রতিটা outgoing interface-এর cost-এর যোগফল, আর OSPF সবচেয়ে কম মোট cost-এর path-কে প্রাধান্য দেয়।"
+  },
+  {
+    "id": "610203-q-026",
+    "text": "OSPF কেন একাধিক area-র মাধ্যমে scale করে তা ব্যাখ্যা করো, আর Area Border Router-এর ভূমিকা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "একটা flat area-তে, প্রতিটা router পুরো topology-র LSDB রাখে আর area-র যেকোনো জায়গায় কোনো link বদলালেই SPF আবার চালাতে হয় - নেটওয়ার্ক বড় হওয়ার সাথে সাথে এটা scale করে না।\nOSPF একটা বড় topology-কে area-তে ভাগ করে: ঠিক একটা বাধ্যতামূলক Area 0 (backbone), আর বাকি প্রতিটা area একটা Area Border Router (ABR)-এর মাধ্যমে এর সাথে সংযুক্ত হয়।\nসুবিধা: প্রতি router ছোট LSDB, দ্রুত convergence (একটা area-র পরিবর্তন শুধু সেই area-তেই recalculation ঘটায়), আর instability একটা মাত্র area-তে সীমাবদ্ধ থাকে।\nএকটা ABR-এর অন্তত একটা interface Area 0-তে আর অন্তত একটা অন্য area-তে থাকে; এটা প্রতিটা area-র জন্য আলাদা LSDB রাখে আর তাদের মধ্যে summarized routing তথ্য forward করে, পুরো topology detail flood না করে।"
+  },
+  {
+    "id": "610203-q-027",
+    "text": "OSPF neighbor state-গুলো সঠিক ক্রমে তালিকা করো, আর কোন দুটো স্থিতিশীল end state হিসেবে গণ্য হয় তা বলো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "OSPF",
+    "answerOutline": "Down -> Init -> 2-Way -> ExStart -> Exchange -> Loading -> Full।\nDown: এখনো কোনো Hello পাওয়া যায়নি। Init: একটা Hello পাওয়া গেছে কিন্তু একদিক থেকেই। 2-Way: দ্বিমুখী যোগাযোগ নিশ্চিত (এখানেই DR/BDR election হয়)। ExStart/Exchange/Loading: database synchronization চলছে। Full: database সম্পূর্ণভাবে synchronized।\nশুধু 2-Way আর Full-ই স্থিতিশীল end state হিসেবে ধরা হয় - broadcast segment-এ non-DR/BDR router একে অপরের সাথে 2-Way-তে থিতু হয়, আর DR, BDR, আর point-to-point neighbor Full-এ থিতু হয়।\nExStart, Exchange, বা Loading-এ আটকে থাকা একটা neighbor আসল সমস্যার সংকেত দেয় - সাধারণত mismatched MTU, timer, area ID, বা authentication - আর এর জন্য দরকার troubleshooting, ধৈর্য নয়।"
+  },
+  {
+    "id": "610203-q-028",
+    "text": "একটা Layer 2 switch-এর তিনটা function ব্যাখ্যা করো, আর একটা খালি table থেকে শুরু করে চার-host উদাহরণ দিয়ে দেখাও কীভাবে একটা switch তার MAC address table বানায়।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Layer 2 Switching",
+    "answerOutline": "তিনটা function: address learning (source MAC + port রেকর্ড করা), forward/filter decision (destination MAC lookup করা), loop avoidance (STP চালানো)।\nHost A, Host B-কে একটা frame পাঠায়; সেটা Fa0/0-তে এসে পৌঁছায়।\nSwitch Host A-র MAC-কে Fa0/0-র সাথে শিখে নেয়।\nDestination B অজানা, তাই switch Fa0/0 ছাড়া বাকি সব port দিয়ে frame flood করে - Host C আর D পায় কিন্তু উপেক্ষা করে।\nHost B উত্তর দেয়; switch Host B-র MAC-ও তার port-এর সাথে শিখে নেয়।\nদুটো address জানা হয়ে গেলে, পরের সব A-B traffic সরাসরি forward হয়, কখনো flood হয় না, আর C/D কখনো সেই কথোপকথন দেখে না।"
+  },
+  {
+    "id": "610203-q-029",
+    "text": "Layer 2 loop কেন বিপজ্জনক তা ব্যাখ্যা করো, এর নির্দিষ্ট failure mode-গুলো তালিকা করে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Layer 2 Switching",
+    "answerOutline": "Ethernet frame-এ কোনো TTL থাকে না, তাই IP packet-এর মতো কিছুই একটা frame-কে loop-এ চিরকাল ঘুরতে থাকা থেকে থামায় না।\nBroadcast storm: একটা broadcast frame loop-এর প্রতিটা switch বারবার re-flood করতে থাকে, সব bandwidth শেষ করে দেয়।\nDuplicate frame delivery: দুই path দিয়ে পৌঁছানো যায় এমন একটা unicast frame destination-এ দুইবার পৌঁছাতে পারে।\nMAC address table instability (thrashing): একই source address প্রায় একই সময়ে দুই দিক থেকে আসে, তাই switch বারবার লিখতে থাকে সেটা কোন port-এর পেছনে আছে, আর হয়তো বৈধ traffic forward করতেই ব্যর্থ হয়।\nSpanning Tree Protocol ঠিক এই সমস্যাগুলো ঠেকাতেই তৈরি, তবুও redundant cabling-কে একটা standby path হিসেবে রাখতে দেয়।"
+  },
+  {
+    "id": "610203-q-030",
+    "text": "Spanning Tree Protocol কীভাবে root bridge নির্বাচন করে বর্ণনা করো, আর STP port state-গুলো সঠিক ক্রমে তালিকা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Layer 2 Switching",
+    "answerOutline": "প্রতিটা switch-এর একটা Bridge ID থাকে, যা একটা priority (default 32,768) আর তার MAC address দিয়ে তৈরি।\nসবচেয়ে কম numeric Bridge ID-র switch election জিতে root bridge হয়ে যায় - priority আগে তুলনা করা হয়, MAC address tiebreaker হিসেবে।\nপ্রতিটা non-root switch একটা root port বেছে নেয় (root-এর দিকে সবচেয়ে কম-cost path); প্রতিটা segment-এ একটা designated port সেদিকে traffic forward করে; বাকি সব redundant port block হয়ে যায়।\nPort state ক্রমানুসারে: Blocking -> Listening -> Learning -> Forwarding।\nশুধু Forwarding-ই address শেখে আর data forward করে; default timer-এ পুরো প্রক্রিয়া প্রায় 30-50 সেকেন্ড সময় নেয়।"
+  },
+  {
+    "id": "610203-q-031",
+    "text": "একটা switch-এ তিনটা VLAN আছে - 10, 20, আর 30 - প্রতিটার নিজস্ব default gateway দরকার, কিন্তু router-এর মাত্র একটা spare interface আছে। এই সমস্যা সমাধানের কৌশলটা ব্যাখ্যা করো, আর gateway 192.168.10.1/24 সহ VLAN 10-এর জন্য router configuration লেখো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLANs & Inter-VLAN Routing",
+    "answerOutline": "Router-on-a-stick একটা physical interface-কে একাধিক 802.1Q subinterface-এ ভাগ করে, প্রতি VLAN-এর জন্য একটা করে, সবগুলো switch-এর দিকে একটাই trunk link দিয়ে পৌঁছায়।\nRouter-এর দিকে থাকা switch port-টাকে অবশ্যই trunk হিসেবে configure করতে হবে, কারণ এখন এটা একটাই cable দিয়ে প্রতিটা VLAN-এর traffic বহন করছে।\nConfiguration:\ninterface gi0/0\nno shutdown\ninterface gi0/0.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\n(VLAN 20 আর 30-এর জন্য সঠিক VLAN ID আর subnet দিয়ে একই কাজ পুনরাবৃত্তি করো।)"
+  },
+  {
+    "id": "610203-q-032",
+    "text": "একটা access port আর একটা trunk port-এর মধ্যে পার্থক্য করো, আর 802.1Q tagging-এর উদ্দেশ্য ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLANs & Inter-VLAN Routing",
+    "answerOutline": "Access port: ঠিক একটা VLAN-এর অন্তর্গত, untagged traffic বহন করে, end host সংযুক্ত করে।\nTrunk port: একটা physical link দিয়ে একাধিক VLAN-এর tagged traffic বহন করে, switch-কে switch-এর সাথে বা switch-কে router/server-এর সাথে সংযুক্ত করে।\n802.1Q একটা trunk পার হওয়া frame-এর source MAC আর Type field-এর মাঝখানে একটা 4-byte tag বসায়, যাতে একটা 12-bit VLAN ID field থাকে, যাতে receiving switch জানে frame-টা কোন VLAN-এর।\nAccess port থেকে বের হওয়ার আগে tag খুলে ফেলা হয়; native VLAN (default VLAN 1) trunk পার হয় untagged অবস্থায়।"
+  },
+  {
+    "id": "610203-q-033",
+    "text": "Inter-VLAN routing-এর পদ্ধতি হিসেবে router-on-a-stick-কে SVI ব্যবহার করা Layer 3 switching-এর সাথে তুলনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "VLANs & Inter-VLAN Routing",
+    "answerOutline": "Router-on-a-stick: একটা physical router interface-এ dot1Q subinterface ব্যবহার করে, প্রতি VLAN-এর জন্য একটা, switch-এর দিকে একটাই trunk link দিয়ে। সহজ আর সস্তা, কিন্তু প্রতিটা inter-VLAN packet-কে trunk link পার হতে হয়, ফলে VLAN/traffic বাড়ার সাথে সাথে এটা একটা bandwidth bottleneck আর single point of failure হয়ে ওঠে।\nSVI-সহ Layer 3 switching: প্রতিটা VLAN-এর gateway দরকার হলে ip routing আর interface vlan <id> লাগে। Switch-এর নিজের backplane-এ ভেতরে-ভেতরে route করে - কোনো বাইরের cabling বা trunk bottleneck নেই।\nSVI দ্রুত আর বেশি resilient, তাই budget থাকলে production নেটওয়ার্কে multilayer switch দিয়ে Layer 3 switching-ই বেশি পছন্দ করা হয়।\nবাজেট-এ multilayer switch কেনা যুক্তিসঙ্গত না হলে, শুধু একটা plain Layer 2 switch থাকলে router-on-a-stick এখনো কাজে লাগে।"
+  },
+  {
+    "id": "610203-q-034",
+    "text": "একটা কোম্পানির নেটওয়ার্কে Sales subnet 172.16.40.0/24-কে একটা Finance server subnet-এ পৌঁছানো থেকে আটকাতে হবে, তবুও একই router-এর Fa0/1 interface (যেটা Finance-এর দিকে যায়) দিয়ে Internet আর Marketing-এ পৌঁছানোর অনুমতি থাকবে। এটা অর্জন করতে একটা standard ACL লেখো, এটা কোথায় আর কোন direction-এ apply করতে হবে তা ব্যাখ্যা করো, আর তোমার placement-এর যুক্তি দাও।",
+    "provenance": "practice",
+    "marks": 16,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "Standard ACL শুধু source address মেলায়, তাই এটাকে destination-এর যতটা সম্ভব কাছে বসাতে হয় - source-এর কাছে apply করলে Sales, router দিয়ে পৌঁছানো যায় এমন প্রতিটা destination থেকেই আটকে যাবে, শুধু Finance থেকে নয়।\nTest statement:\naccess-list 10 deny 172.16.40.0 0.0.0.255\naccess-list 10 permit any\n(permit any বাধ্যতামূলক - এটা না থাকলে implicit deny বাকি সবাইকেও আটকে দেবে।)\nApplication:\ninterface fa0/1\nip access-group 10 out\nএটা Finance-এর দিকে বের হওয়ার সময় traffic filter করে। Sales তবুও Internet আর Marketing-এ পৌঁছাতে পারবে কারণ সেই traffic কখনো Fa0/1 পার হয় না; শুধু 172.16.40.0/24 থেকে Finance-এর দিকে বের হওয়া packet-ই drop হয়।"
+  },
+  {
+    "id": "610203-q-035",
+    "text": "একটা extended ACL লেখো যা 172.22.89.26-এ থাকা একটা web server-এ শুধু HTTP আর HTTPS traffic-ই যেকোনো source থেকে permit করে, ওই server-এর দিকে যাওয়া বাকি সব traffic deny করে, আর নেটওয়ার্কের বাকি অংশে কোনো প্রভাব ফেলে না। এই ACL কোথায় apply করা উচিত তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "access-list 110 permit tcp any host 172.22.89.26 eq 80\naccess-list 110 permit tcp any host 172.22.89.26 eq 443\naccess-list 110 deny ip any host 172.22.89.26\naccess-list 110 permit ip any any\nদুটো permit line-ই বড় deny-র আগে থাকতে হবে, কারণ first-match processing অনুযায়ী - নাহলে deny HTTP/HTTPS traffic-ও ধরে ফেলবে।\nExtended ACL destination আর port দুটোই মেলাতে পারে, তাই over-blocking-এর ঝুঁকি নেই; এটা source-এর যতটা সম্ভব কাছে apply করো:\ninterface fa0/0\nip access-group 110 in\nশেষের permit ip any any নেটওয়ার্কের বাকি প্রতিটা কথোপকথন অক্ষত রাখে।"
+  },
+  {
+    "id": "610203-q-036",
+    "text": "AAA কী তা ব্যাখ্যা করো, আর একটা একক Cisco router-এ local configuration দিয়ে এটা কীভাবে আনুমানিকভাবে বাস্তবায়ন করা হয় তা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "AAA = Authentication (তুমি কে), Authorization (তুমি কী করতে পারো), Accounting (পরে audit-এর জন্য তুমি কী করেছো)।\nবড় নেটওয়ার্কে এগুলো একটা central RADIUS বা TACACS+ server দিয়ে সামলানো হয়।\nএকটা ছোট/মাঝারি router-এ এগুলো local-ভাবে আনুমানিক করা হয়: physical access-এর জন্য একটা console password, remote Telnet/SSH access-এর জন্য একটা VTY password (login enabled সহ), আর privileged EXEC mode পাহারা দেওয়ার জন্য একটা enable secret।\nVTY line-এ access-class আরও restrict করতে পারে কোন source address login চেষ্টা করতে পারবে, যা শুধু VTY password রেখে দেওয়া একটা ফাঁক বন্ধ করে দেয়।"
+  },
+  {
+    "id": "610203-q-037",
+    "text": "172.16.16.0 থেকে 172.16.19.255 পর্যন্ত রেঞ্জ একটা মাত্র ACL statement-এ মেলাতে যে wildcard mask দরকার তা হিসাব করো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Security & ACLs",
+    "answerOutline": "রেঞ্জ 16, 17, 18, 19 হলো 4টা নেটওয়ার্কের একটা block - block size 4।\nWildcard mask = block size - 1 = 3।\nStarting address অবশ্যই block size-এর একটা multiple-এ পড়তে হবে (16, 4-এর multiple), যা এখানে ঠিক আছে।\nACL line: 172.16.16.0 0.0.3.255"
+  },
+  {
+    "id": "610203-q-038",
+    "text": "একটা ছোট office-এ 192.168.5.0/24-এ 40টা internal host আছে আর মাত্র একটা public IP address আছে। কোন ধরনের NAT configure করা উচিত, আর বাকি দুই ধরন কেন উপযুক্ত নয়? Configuration command দাও।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "NAT",
+    "answerOutline": "PAT (NAT overload)-ই একমাত্র কার্যকর বিকল্প।\nStatic NAT-এর জন্য 40টা public address লাগবে (প্রতি host-এ একটা) - মাত্র একটা public address দিয়ে সম্ভব নয়।\nOverload ছাড়া Dynamic NAT-এর জন্য একই সময়ে সক্রিয় প্রতিটা host-এর জন্য pool-এ যথেষ্ট address লাগে - এখানেও একটার বেশি address দরকার।\nPAT একটা public address শেয়ার করা 40টা host-কে source port দিয়ে আলাদা করে চিনতে পারে।\nConfiguration:\naccess-list 1 permit 192.168.5.0 0.0.0.255\nip nat inside source list 1 interface Serial0/0 overload\ninterface Serial0/0 - ip nat outside; internal interface - ip nat inside।"
+  },
+  {
+    "id": "610203-q-039",
+    "text": "একটা লেবেলযুক্ত উদাহরণ দিয়ে inside local, inside global, outside local, আর outside global address-এর মধ্যে পার্থক্য করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "NAT",
+    "answerOutline": "Inside local: translation-এর আগে একটা host-এর নিজস্ব private address, যেমন 10.1.1.1।\nInside global: সেই host যে public address-এ translate হয়, যেমন 170.168.2.2 - বাইরের দুনিয়া এটাকেই source হিসেবে দেখে।\nOutside local: বাইরের destination-এর address, internal নেটওয়ার্কে যেভাবে জানা - প্রায় সবসময়ই outside global-এর সমান।\nOutside global: বাইরের destination-এর আসল public address, যেমন 63.40.7.3।\nবেশিরভাগ setup-এ traffic বের হওয়ার সময় শুধু source address-ই বদলায় (inside local -> inside global); destination-এর address পুরো সময় একই থাকে।"
+  },
+  {
+    "id": "610203-q-040",
+    "text": "একটা উদাহরণসহ ব্যাখ্যা করো, PAT কীভাবে একাধিক internal host-কে একটা মাত্র public IP address শেয়ার করতে দেয়।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "NAT",
+    "answerOutline": "PAT (Port Address Translation) অনেকগুলো inside local address-কে একটা inside global address-এ ম্যাপ করে, প্রতিটা session-এর জন্য একটা unique source port ব্যবহার করে host-গুলোকে আলাদা করে চিনতে।\nউদাহরণ: 10.1.1.1:1026, 10.1.1.2:1025, আর 10.1.1.3:1024 - সবগুলো 170.168.2.1-এ translate হয়, নিজের নিজের port number সহ।\n170.168.2.1:1026-এ পাঠানো একটা reply এলে, router-এর NAT table সেই port-টাকে আবার 10.1.1.1:1026-এ ম্যাপ করে forward করে দেয়।\nPort প্রায় 65,000 concurrent session চালাতে দেয় বলে, একটা public address একসাথে অনেক host-কে সেবা দিতে পারে।"
+  },
+  {
+    "id": "610203-q-041",
+    "text": "IPv6 address 2001:0db8:0000:0000:0000:ff00:0042:8329-কে তার সবচেয়ে ছোট বৈধ রূপে compress করো, হিসাবটা দেখিয়ে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IPv6 Addressing",
+    "answerOutline": "ধাপ ১ - প্রতিটা block-এর leading zero বাদ দাও: 2001:db8:0:0:0:ff00:42:8329।\nধাপ ২ - পরপর সব-zero block-এর সবচেয়ে লম্বা run খুঁজে বের করো: তিনটা পরপর 0 block (position 3, 4, 5)।\nধাপ ৩ - সেই run-টাকে :: দিয়ে replace করো।\nফলাফল: 2001:db8::ff00:42:8329।\nএকটা address-এ শুধু একটা :: ব্যবহার করা যায়, কারণ দুইবার ব্যবহার করলে প্রতিটা gap-এ কতগুলো block suppress হয়েছে তা অস্পষ্ট হয়ে যাবে।"
+  },
+  {
+    "id": "610203-q-042",
+    "text": "SLAAC প্রক্রিয়া বর্ণনা করো, যার মাধ্যমে একটা IPv6 host স্বয়ংক্রিয়ভাবে একটা global unicast address পায়, আদান-প্রদান হওয়া message আর EUI-64 সহ।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IPv6 Addressing",
+    "answerOutline": "১. Host একটা Router Solicitation (RS) FF02::2-তে multicast করে (ICMPv6 type 133), একটা prefix চেয়ে।\n২. একটা router একটা Router Advertisement (RA) দিয়ে উত্তর দেয়, FF02::1-এ multicast করা হয় (ICMPv6 type 134), যাতে /64 prefix থাকে।\n৩. Host নিজের 64-বিটের interface ID বানায়, সাধারণত EUI-64 দিয়ে: নিজের 48-বিট MAC-কে দুই ভাগে ভাগ করে, মাঝখানে FFFE বসিয়ে, আর 7th (U/L) বিট flip করে।\n৪. Host একটা duplicate address detection করে (একটা neighbor solicitation) নিশ্চিত করতে যে ওই address আগে থেকেই অন্য কোনো device ব্যবহার করছে না, ব্যবহার শুরুর আগে।\n'Stateless' মানে কোনো server-ই রেকর্ড রাখে না কোন device-কে কোন address দেওয়া হয়েছে - device নিজেই সেটা বের করে নেয়।"
+  },
+  {
+    "id": "610203-q-043",
+    "text": "IPv4 আর IPv6 header-এর তুলনা করো, আর ব্যাখ্যা করো কেন IPv6 header চার গুণ লম্বা address বহন করা সত্ত্বেও IPv4-এর মাত্র দ্বিগুণ আকারের।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "IPv6 Addressing",
+    "answerOutline": "IPv4 header: 20 byte (option-সহ variable), প্রতি hop-এ পুনর্গণনা করা একটা Header Checksum থাকে।\nIPv6 header: fixed 40 byte, 8টা streamlined field, কোনো header checksum বা inline option নেই।\nIPv6 checksum বাদ দিয়েছে (upper layer-ও checksum করে বলে redundant) আর ঐচ্ছিক feature-গুলোকে base header-এ না রেখে Next Header দিয়ে chainable extension header-এ সরিয়ে দিয়েছে।\nফলাফল: 128-বিট address IPv4-এর 32-বিট address-এর চার গুণ লম্বা হওয়া সত্ত্বেও, fixed IPv6 header IPv4-এর মাত্র দ্বিগুণ আকারের (40 বনাম 20 byte), চার গুণ নয়।"
+  },
+  {
+    "id": "610203-q-044",
+    "text": "EtherChannel কেন ব্যবহার করা হয় তা ব্যাখ্যা করো, আর PAgP আর LACP-র মধ্যে পার্থক্য করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EtherChannel, RSTP & Device Mgmt",
+    "answerOutline": "EtherChannel ছাড়া, দুই switch-এর মধ্যে একাধিক redundant link থাকলে STP একটা বাদে বাকি সব block করে দিতে বাধ্য হয়, যা কেনা bandwidth নষ্ট করে, আর Layer 3 protocol প্রতিটা physical link-কে আলাদা path হিসেবে দেখে, extra overhead যোগ করে।\nEtherChannel 2-8টা physical link-কে একটা logical link-এ বান্ডিল করে; STP আর routing protocol পুরো bundle-কে একটা মাত্র link হিসেবে দেখে, তাই কোনো member link block হয় না আর মাত্র একটা adjacency তৈরি হয়।\nPAgP: Cisco-proprietary; active mode হলো 'desirable', passive হলো 'auto'; non-Cisco যন্ত্রপাতির সাথে কাজ করে না।\nLACP: IEEE 802.3ad open standard; active mode হলো 'active', passive হলো 'passive'; non-Cisco যন্ত্রপাতির সাথেও কাজ করে।\nদুটোই consistency (speed, duplex, VLAN/trunking) স্বয়ংক্রিয়ভাবে negotiate করে; 'mode on' কোনো negotiation ছাড়াই জোর করে bundle বানিয়ে ফেলে।"
+  },
+  {
+    "id": "610203-q-045",
+    "text": "Enable secret অজানা বলে একজন administrator router-এর privileged EXEC mode থেকে লক-আউট হয়ে গেছেন, আর বিদ্যমান configuration হারানো যাবে না। Configuration register 0x2142 কী করে আর কেন পরে এটা reset করতে হয়, সহ পুরো password recovery প্রক্রিয়া বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EtherChannel, RSTP & Device Mgmt",
+    "answerOutline": "১. Device reboot করো আর একটা break signal দিয়ে boot sequence-কে ROMMON-এ interrupt করো।\n২. rommon prompt-এ: confreg 0x2142, তারপর reset। Register-এর bit 6 device-কে বলে দেয় পরের বার boot-এই তার saved NVRAM configuration load করা এড়িয়ে যেতে - configuration মুছে যায় না, শুধু bypass হয়।\n৩. Device কোনো configuration ছাড়া reload হয়; setup mode বাতিল করো, কোনো password ছাড়াই privileged mode-এ পৌঁছাও।\n৪. copy startup-config running-config দিয়ে আসল configuration আবার load করো; নতুন একটা enable secret বসাও; বন্ধ থাকা যেকোনো interface আবার চালু করো (no shutdown)।\n৫. config-register 0x2102 default value ফিরিয়ে আনে, তারপর copy running-config startup-config আর reload করো - এই শেষ ধাপ না করলে device ভবিষ্যতে প্রতিটা boot-এ তার saved configuration এড়িয়ে যেতেই থাকবে।"
+  },
+  {
+    "id": "610203-q-046",
+    "text": "Port state আর convergence time-এর দিক থেকে classic STP (802.1d)-কে RSTP (802.1w)-র সাথে তুলনা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EtherChannel, RSTP & Device Mgmt",
+    "answerOutline": "Classic STP (802.1d): 5টা port state - Disabled, Blocking, Listening, Learning, Forwarding; default timer-এ convergence প্রায় 30-50 সেকেন্ড।\nRSTP (802.1w): 'not forwarding' state-গুলোকে একটাতে মিশিয়ে ফেলে - Discarding, Learning, Forwarding (3টা state); sub-second থেকে কয়েক সেকেন্ডে converge করে।\nদুটোর মধ্যে root bridge election-এর যুক্তি অপরিবর্তিত - শুধু একটা port কত দ্রুত তার final role-এ পৌঁছায় সেটাই আলাদা।\nRSTP Alternate আর Backup port role যোগ করে, যা switch-কে একটা আগে-থেকেই-গণনা করা fallback দেয়, ফলে failure হলে fixed timer-এর জন্য অপেক্ষা না করেই একটা port সাথে সাথে forward করা শুরু করতে পারে।"
+  },
+  {
+    "id": "610203-q-047",
+    "text": "DHCP-র DORA প্রক্রিয়া ব্যাখ্যা করো, আর বর্ণনা করো কীভাবে ip helper-address একটা মাত্র DHCP server-কে একাধিক subnet সেবা দিতে দেয়।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "DHCP, Syslog & Troubleshooting",
+    "answerOutline": "DORA: DHCPDISCOVER (client broadcast করে, তখনো কোনো IP নেই) -> DHCPOFFER (server একটা address প্রস্তাব করে) -> DHCPREQUEST (client broadcast করে, একটা offer গ্রহণ করে) -> DHCPACK (server lease নিশ্চিত করে)।\nDHCPACK না আসা পর্যন্ত client-এর কোনো ব্যবহারযোগ্য IP address থাকে না; DISCOVER আর REQUEST দুটোই অবশ্যই broadcast হতে হবে, কারণ client-এর কোনো address ছাড়া unicast করার উপায় নেই।\nRouter ডিফল্টভাবে subnet-এর মধ্যে broadcast forward করে না, তাই একটা দূরের DHCP server কখনো client-এর DISCOVER দেখবে না।\nRouter interface-এ (client-এর subnet-এর দিকে) configure করা ip helper-address broadcast-কে configure করা DHCP server-এর দিকে একটা unicast-এ রূপান্তর করে, তারপর reply ফিরিয়ে relay করে - ফলে একটা central server সরাসরি সংযুক্ত না থাকা subnet-কেও সেবা দিতে পারে।"
+  },
+  {
+    "id": "610203-q-048",
+    "text": "Syslog-এর আটটা severity level ক্রমানুসারে তালিকা করো, আর logging trap warnings আসলে কী চালু করে তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "DHCP, Syslog & Troubleshooting",
+    "answerOutline": "0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notification, 6 Information, 7 Debugging।\nlogging trap warnings trap level 4 (Warning)-এ সেট করে।\nএটা নিচের দিকে inclusive - level 0 থেকে 4 পর্যন্ত (Emergency, Alert, Critical, Error, আর Warning) প্রতিটা message পাঠায়, শুধু warning একা নয়।\nএটা অনেক student-কে বিভ্রান্ত করে কারণ CLI severity-গুলোকে keyword অনুযায়ী alphabetically তালিকা করে, সংখ্যা অনুযায়ী নয়।"
+  },
+  {
+    "id": "610203-q-049",
+    "text": "একটা router-on-a-stick configuration-এ, একটা VLAN-এর subinterface up/up দেখাচ্ছে কিন্তু তার host কোনো অন্য নেটওয়ার্কে পৌঁছাতে পারছে না - এই ত্রুটি খুঁজে বের করে ঠিক করার একটা systematic পদ্ধতি বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "DHCP, Syslog & Troubleshooting",
+    "answerOutline": "ধাপ ১ - সমস্যা define করো: শুধু আক্রান্ত VLAN-এর host-ই বাইরের নেটওয়ার্কে পৌঁছাতে পারছে না; বাকি VLAN ঠিকঠাক কাজ করছে।\nধাপ ২ - তথ্য জোগাড় করো: switch-এ show interfaces trunk আর show vlan brief চালাও (trunk আর VLAN membership ঠিক আছে কিনা নিশ্চিত করো); router-এ show ip interface brief চালাও (দুটো subinterface-ই up/up দেখায়, কিন্তু শুধু এটাই সঠিকতা প্রমাণ করে না)।\nধাপ ৩ - একটা theory বানাও: যেহেতু up/up শুধু administrative আর Layer 1/2 status নিশ্চিত করে, আক্রান্ত subinterface-এ show running-config interface চেক করো ভুল encapsulation dot1Q VLAN tag আছে কিনা দেখতে।\nধাপ ৪ - theory পরীক্ষা করো: একটা ঠিকঠাক কাজ করা subinterface-এর encapsulation line-এর সাথে তুলনা করো।\nধাপ ৫ - ঠিক করো: encapsulation dot1Q tag-টা সঠিক VLAN ID-তে ঠিক করো, তারপর VLAN-এর বাইরের একটা host-এ ping করে যাচাই করো।\nধাপ ৬ - future reference-এর জন্য root cause আর সমাধান document করো।"
+  },
+  {
+    "id": "610203-q-050",
+    "text": "EIGRP-কে কেন একটা advanced distance-vector (hybrid) protocol বলা হয় তা ব্যাখ্যা করো, RIP আর OSPF-এর সাথে তুলনা করে।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EIGRP",
+    "answerOutline": "RIP (distance-vector)-এর মতো, EIGRP কখনো পূর্ণাঙ্গ topology মানচিত্র বানায় না - একটা router শুধু জানে তার সরাসরি সংযুক্ত neighbor-রা তাকে কী বলেছে।\nRIP থেকে ভিন্ন, EIGRP একটা neighbor-এর সাথে সম্পূর্ণ routing তথ্য শুধু একবারই আদান-প্রদান করে, adjacency তৈরির সময়, তারপর শুধু আসল পরিবর্তনের জন্য bounded update পাঠায় - প্রতি 30 সেকেন্ডে পুরো table নয়।\nOSPF (link-state)-এর মতো, EIGRP failure-এর পর প্রায় তাৎক্ষণিকভাবে converge করে - কিন্তু এটা করে DUAL-এর আগে-থেকে-গণনা করা feasible successor দিয়ে, পুরো LSDB বানিয়ে আর পুনর্গণনা করে নয়।\nEIGRP-র default composite metric (bandwidth + delay) RIP-এর সাধারণ hop count-এর চেয়ে সমৃদ্ধ, যদিও এটা OSPF-এর শুধু-bandwidth-ভিত্তিক cost design-এর সাথেও মেলে না।"
+  },
+  {
+    "id": "610203-q-051",
+    "text": "Successor route আর feasible successor সংজ্ঞায়িত করো, আর একটা candidate route-কে পূরণ করতে হবে এমন feasibility condition ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EIGRP",
+    "answerOutline": "Successor route: DUAL-এর খুঁজে পাওয়া কোনো destination-এর সেরা (সবচেয়ে কম composite metric) path; routing table-এ বসানো হয় আর traffic forward করতে ব্যবহৃত হয়। এর মোট metric-কে বলা হয় feasible distance (FD)।\nFeasible successor: topology table-এ (routing table-এ নয়) রাখা একটা backup route, যাকে DUAL গাণিতিকভাবে loop-free বলে প্রমাণ করেছে।\nFeasibility condition: একটা neighbor-এর নিজের report করা distance সেই destination পর্যন্ত অবশ্যই বর্তমান successor-এর feasible distance-এর চেয়ে strictly কম হতে হবে, তবেই সেই neighbor-এর route একটা feasible successor হিসেবে qualify করবে।\nএটা নিশ্চিত করে যে backup route কখনো primary path দিয়ে ঘুরে লুপ করবে না, ফলে DUAL কোনো neighbor query ছাড়াই failure হলে সাথে সাথে সেটাকে promote করতে পারে।"
+  },
+  {
+    "id": "610203-q-052",
+    "text": "10.0.0.0 আর 172.16.0.0 নেটওয়ার্কে AS number 20 দিয়ে EIGRP চালু করার configuration command লেখো, আর ব্যাখ্যা করো কেন সাধারণত no auto-summary দরকার হয়।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "EIGRP",
+    "answerOutline": "router eigrp 20\nnetwork 10.0.0.0\nnetwork 172.16.0.0\nno auto-summary\nAS number (20) নিজে থেকে যেকোনো কিছু হতে পারে, কিন্তু যে router-গুলো neighbor হবে তাদের সবারই একই হতে হবে।\nEIGRP classless আর VLSM-aware, তবুও ডিফল্টভাবে RIPv2-র মতোই classful boundary-তে route auto-summarize করে; যেকোনো VLSM বা discontiguous নেটওয়ার্কে এটা চুপচাপ route হারিয়ে ফেলতে পারে বা অস্পষ্ট করে ফেলতে পারে, তাই প্রায় প্রতিটা non-trivial EIGRP নেটওয়ার্কেই no auto-summary প্রত্যাশিত।"
+  },
+  {
+    "id": "610203-q-053",
+    "text": "একটা LAN আর একটা WAN-এর মধ্যে পার্থক্য করো, আর link সংখ্যার দিক থেকে hub-and-spoke আর full mesh topology-র তুলনা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Wide Area Networks",
+    "answerOutline": "LAN: সংস্থার নিজের মালিকানাধীন infrastructure, সাধারণত একটা building বা campus।\nWAN: একটা service provider থেকে লিজ নেওয়া infrastructure, শহর, দেশ, বা বিশ্বজুড়ে site সংযুক্ত করে। Ownership - দূরত্ব বা bandwidth নয় - এটাই নির্ভরযোগ্য পার্থক্যকারী পরীক্ষা।\nHub-and-spoke: একটা কেন্দ্রীয় hub, N-টা spoke-এর প্রতিটার সাথে একটা করে dedicated link, মোট শুধু N-টা link দরকার; spoke-থেকে-spoke traffic hub দিয়ে যায়।\nFull mesh: প্রতিটা site সরাসরি প্রতিটা অন্য site-এর সাথে সংযুক্ত, N-টা site-এর জন্য N(N-1)/2-টা link দরকার - সেরা redundancy আর latency, কিন্তু scale করতে খরচ বেশি।"
+  },
+  {
+    "id": "610203-q-054",
+    "text": "WAN Data Link encapsulation হিসেবে HDLC আর PPP-র তুলনা করো, আর multi-vendor link-এ কেন PPP দরকার তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Wide Area Networks",
+    "answerOutline": "HDLC: Cisco-র default serial encapsulation; generic standard-এ Layer 3 protocol চিহ্নিত করার কোনো field নেই, তাই প্রতিটা vendor নিজের proprietary extension যোগ করে - Cisco HDLC শুধু Cisco HDLC-র সাথেই কথা বলে। কোনো authentication support নেই।\nPPP: open, industry-standard encapsulation, LCP (link setup) আর NCP (একাধিক Layer 3 protocol) দিয়ে তৈরি; ঐচ্ছিক PAP বা CHAP authentication, compression, আর multilink bundling সাপোর্ট করে। স্পষ্টভাবে configure করতে হয় (Cisco-র default নয়)।\nHDLC proprietary বলে, একটা Cisco router একটা leased line দিয়ে ভিন্ন vendor-এর router-এর সাথে কথা বলতে গেলে HDLC ব্যবহারই করতে পারবে না - link কখনো up হবে না - তাই link Cisco-to-Cisco না হওয়া মাত্রই PPP দরকার হয়ে পড়ে।\nHDLC-তে একেবারেই না থাকা authentication, dynamic addressing, আর multilink feature-এর জন্য পুরো Cisco link-েও প্রায়ই শুধু PPP বেছে নেওয়া হয়।"
+  },
+  {
+    "id": "610203-q-055",
+    "text": "ভিন্ন vendor-এর দুটো router একটা leased line দিয়ে সংযুক্ত করতে হবে, আর session জুড়ে periodic identity re-verification দরকার। সঠিক encapsulation আর authentication পদ্ধতি চিহ্নিত করো, আর link-এর একদিকের জন্য configuration লেখো (hostname RouterA, RouterB-র সাথে সংযুক্ত, shared password LinkSecret1)।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610203",
+    "topic": "Wide Area Networks",
+    "answerOutline": "HDLC-র বদলে PPP দরকার, কারণ HDLC Cisco-proprietary আর ভিন্ন vendor-এর router-এর মধ্যে interoperate করবে না।\nPAP-র বদলে CHAP দরকার, কারণ CHAP hashed challenge ব্যবহার করে session জুড়ে বারবার re-authenticate করে; PAP শুধু link শুরুর সময় একবার, clear text-এ authenticate করে।\nRouterA-তে configuration:\nhostname RouterA\nusername RouterB password LinkSecret1\ninterface s0/0\nencapsulation ppp\nppp authentication chap\nRouterB নিজের দিকে username RouterA password LinkSecret1 দিয়ে এটার mirror করবে।"
+  }
+]

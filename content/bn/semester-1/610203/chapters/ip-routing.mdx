@@ -1,0 +1,229 @@
+---
+title: আইপি রাউটিং (IP Routing)
+slug: ip-routing
+order: 7
+description: একটা Router কীভাবে ঠিক করে একটা Packet কোথায় যাবে, আর সেটাকে কীভাবে গন্তব্যে পৌঁছে দেয় — Routing Table, Static বনাম Dynamic Routing, Administrative Distance, আর Dynamic Routing Protocol-এর তিনটা পরিবার।
+objectives:
+  - একটা Router-এর দুইটা কাজ ব্যাখ্যা করতে পারা — Path Determination আর Packet Switching
+  - একাধিক Router পার হয়ে একটা Packet কীভাবে Hop-by-Hop Forward হয় তা ট্রেস করতে পারা
+  - Static ও Dynamic Routing-এর মধ্যে পার্থক্য করতে এবং তাদের Trade-off বিচার করতে পারা
+  - Distance-Vector, Link-State ও Hybrid Dynamic Routing Protocol তুলনা করতে পারা
+  - Administrative Distance ব্যাখ্যা করতে এবং সাধারণ Route উৎসগুলোর ডিফল্ট AD বলতে পারা
+  - একটা Static Route ও একটা Default Route Configure করতে এবং show ip route-এর Output পড়তে পারা
+prerequisites:
+  - Cisco-র Internetworking Operating System (IOS) (অধ্যায় ৫)
+  - Managing a Cisco Internetwork (অধ্যায় ৬)
+tags: [ip-routing, routing-table, static-route, default-route, administrative-distance, dynamic-routing, distance-vector, link-state]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 8 (IP Routing)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+তোমার ল্যাপটপ থেকে বেরিয়ে অন্য একটা নেটওয়ার্কের সার্ভারে পৌঁছানো প্রতিটা Packet-এর গন্তব্যে পৌঁছানো নির্ভর করে একটাই বারবার ঘটা সিদ্ধান্তের উপর — একটা Router একটা Destination Address দেখে জিজ্ঞাসা করে, "এখন কোন দিকে যাবে?" এই কোর্সের প্রায় সবকিছুর ভিত্তি হলো IP Routing — Switching, VLAN, NAT, ACL, WAN, এই সবকিছুরই উদ্দেশ্য হলো Packet-কে কোনো Router পর্যন্ত পৌঁছে দেওয়া অথবা একটা Router কী করবে তা নিয়ন্ত্রণ করা। এখানে Routing Table, Static ও Dynamic Routing, আর Administrative Distance আয়ত্ত করে ফেলতে পারলে পরের অধ্যায়ের OSPF একটা নতুন পাহাড় মনে হবে না, বরং স্বাভাবিক পরের ধাপ মনে হবে।
+
+## সহজ ভাষায়
+
+একটা Router প্রতিটা Packet-এর জন্য দুইটা কাজ করে, বারবার: গন্তব্য নেটওয়ার্কে পৌঁছানোর সেরা পথ বের করা, আর Packet-টাকে সঠিক Interface দিয়ে শারীরিকভাবে পাঠিয়ে দেওয়া। এটাকে একটা ডাক বাছাই অফিসের মতো ভাবো — এটা তোমার ঠিক রাস্তার ঠিকানা নিয়ে মাথা ঘামায় না (সেটা লোকাল ডেলিভারি ভ্যানের কাজ, অর্থাৎ Layer 2/MAC Addressing), শুধু তোমার শহর বা জেলা (নেটওয়ার্ক অ্যাড্রেস) নিয়ে ভাবে। এটা তার মানচিত্র (Routing Table) দেখে, যে Outgoing Route পার্সেলটাকে সেই জেলার সবচেয়ে কাছে নিয়ে যায় সেটা বেছে নেয়, আর হ্যান্ডওভার করে দেয়। পথের প্রতিটা বাছাই অফিস স্বাধীনভাবে, নিজের মানচিত্র ব্যবহার করে, এই একই কাজ পুনরাবৃত্তি করে। <Bn>রাউটারকে একজন ডাক বাছাইকারী কর্মী হিসেবে চিন্তা করো — সে শুধু গন্তব্য নেটওয়ার্ক দেখে পথ ঠিক করে, প্রতিটি রাউটার নিজের রুটিং টেবিল অনুযায়ী স্বাধীনভাবে সিদ্ধান্ত নেয়।</Bn>
+
+## একটা Router আসলে কী করে
+
+একটা Router প্রতিটা Packet-এর উপর দুইটা আলাদা কাজ করে: **Path Determination** (Routing Table দেখা, সেরা Route ও Exit Interface ঠিক করা) আর **Packet Switching** (নতুন Layer 2 Header Information দিয়ে Packet-টাকে আবার সাজানো আর সেই Interface দিয়ে পাঠিয়ে দেওয়া)। এটা করার জন্য Router-কে সবসময় জানতে হবে: Destination Address, কোন প্রতিবেশী Router থেকে দূরবর্তী নেটওয়ার্ক সম্পর্কে জানা যায়, প্রতিটা দূরবর্তী নেটওয়ার্কে যাওয়ার সম্ভাব্য Route-গুলো, প্রতিটার জন্য সবচেয়ে ভালো একটা Route, আর কীভাবে এই তথ্য হালনাগাদ রাখতে হয়। সরাসরি সংযুক্ত (Directly Connected) নেটওয়ার্কের জন্য এসব কিছুই দরকার নেই — Router সেগুলো এমনিতেই জানে। বাকি সবকিছু শিখতে হয়, হয় হাতে টাইপ করে (Static Routing) নয়তো একটা Routing Protocol স্বয়ংক্রিয়ভাবে আবিষ্কার করে (Dynamic Routing)।
+
+<Definition term="Routing Table">একটা Routing Table হলো Internetwork সম্পর্কে Router-এর রাখা মানচিত্র — জানা Destination নেটওয়ার্কগুলো, প্রতিটার Mask, তাদের কাছে পৌঁছানোর Next Hop বা Exit Interface, এবং প্রতিটা Route কতটা বিশ্বাসযোগ্য ও "কতটা দূরে"। শুধু এখানে থাকা Route-ই একটা Packet Forward করতে ব্যবহার করা যায়; বাকি সবকিছু Drop হয়ে যায়।</Definition>
+
+## একটা Packet কীভাবে দুই বা তিনটা Router পার হয়
+
+পরীক্ষার জন্য গুরুত্বপূর্ণ অভ্যাস: একটা Packet-কে Hop by Hop ট্রেস করো এবং প্রতিটা Router-এ জিজ্ঞাসা করো, "*এই* Router-এর নিজের Table আসলে কী বলছে?" দুইটা বিষয় খেয়াল রাখতে হবে: প্রেরক Host থেকে প্রাপক Host পর্যন্ত **সোর্স ও ডেস্টিনেশন IP অ্যাড্রেস কখনো বদলায় না**, কিন্তু **সোর্স ও ডেস্টিনেশন MAC অ্যাড্রেস প্রতিটা Hop-এ নতুন করে লেখা হয়**, কারণ MAC Addressing সবসময়ই শুধু একটা Physical Segment-এর জন্য স্থানীয়।
+
+<Mermaid caption="Host A থেকে Host B পর্যন্ত একটা Packet দুইটা Router পার হয়। পুরো পথ জুড়ে IP অ্যাড্রেস একই থাকে; প্রতিটা Hop-এ MAC অ্যাড্রেস নতুন করে লেখা হয়, আর প্রতিটা Router নিজে স্বাধীনভাবে Routing-Table লুকআপ করে।" chart={`flowchart LR
+  A["Host A<br/>172.16.1.10"] -->|"dst MAC = R1 Fa0/0"| R1{"R1: lookup 172.16.3.0/24<br/>next hop 10.0.12.2 via S0/0"}
+  R1 -->|"dst MAC = R2 S0/0"| R2{"R2: lookup 172.16.3.0/24<br/>directly connected Fa0/1"}
+  R2 -->|"dst MAC = Host B NIC"| B["Host B<br/>172.16.3.20"]`} />
+
+<Steps>
+
+### ধাপ ১ — Host A তার Default Gateway-এ পাঠায়
+
+Host A দেখে Host B দূরবর্তী, তাই এটা Packet-টাকে তার **Default Gateway**, R1-এর কাছে ফ্রেম করে পাঠায়, R1-এর MAC অ্যাড্রেস ব্যবহার করে (ARP-এর মাধ্যমে জানা)। IP Packet-এর সোর্স ও ডেস্টিনেশন অ্যাড্রেস একবারই সেট হয় এবং আর কখনো বদলায় না।
+
+### ধাপ ২ — R1 নিজে স্বাধীনভাবে লুকআপ করে
+
+R1 ফ্রেমটা খুলে **Longest Match Rule** ব্যবহার করে তার নিজের Table-এ খোঁজে — সবচেয়ে নির্দিষ্ট মেলা Entry-ই সবসময় জেতে। এটা পায় 172.16.3.0/24-এর জন্য Next-Hop 10.0.12.2 হয়ে S0/0 দিয়ে, সেই লিংকের জন্য একটা নতুন Layer 2 Header বানায়, আর Forward করে দেয়। R1-এর শুধু *পরের* Hop-টা জানলেই চলে, বাকি পুরো পথ জানার দরকার নেই।
+
+### ধাপ ৩ — R2 একই প্রক্রিয়া পুনরাবৃত্তি করে
+
+R2 পুরনো Header ফেলে দেয়, নিজের Longest-Match লুকআপ চালায়, 172.16.3.0/24 সরাসরি সংযুক্ত পায়, আর Host B-এর আসল MAC অ্যাড্রেস দিয়ে Packet-টাকে শেষবারের মতো নতুন করে ফ্রেম করে।
+
+### ধাপ ৪ — Host B এটা পায়
+
+Host B নিজের MAC অ্যাড্রেস চিনতে পারে, Payload-টা IP-তে তুলে দেয়, আর নিশ্চিত করে Destination Address তারই। একটা Reply উল্টো দিকে একই পুরো প্রক্রিয়া পুনরাবৃত্তি করে — আর *ফেরত* পথের একটা Router-ও যদি ফেরার Route না জানে, তাহলে Reply-টা সেখানেই নিঃশব্দে Drop হয়ে যায় — যা "One-Way Ping" সমস্যার একটা ক্লাসিক কারণ।
+
+</Steps>
+
+দুইটার বদলে তিনটা Router থাকলে ধারণাগতভাবে কিছুই বদলায় না — ধাপ ২/৩ আরেকবার পুনরাবৃত্তি হয়, এই যা। একটা Router কখনো তার ঠিক পরের Hop-এর বেশি দূর দেখে না।
+
+## Static বনাম Dynamic Routing
+
+<Definition term="Static Route">একটা Static Route হলো একটা দূরবর্তী নেটওয়ার্কে যাওয়ার পথ, যা Router-এর Configuration-এ হাতে টাইপ করা হয়েছে। কেউ এডিট না করা পর্যন্ত এটা কখনো বদলায় না।</Definition>
+
+<Definition term="Dynamic Routing">Dynamic Routing হলো এমন একটা Routing Protocol ব্যবহার করা, যা প্রতিবেশীদের সাথে তথ্য আদান-প্রদান করে স্বয়ংক্রিয়ভাবে দূরবর্তী নেটওয়ার্ক আবিষ্কার করে, আর Topology বদলালে প্রতিটা Router-এর Table স্বয়ংক্রিয়ভাবে হালনাগাদ করে।</Definition>
+
+| দিক | Static Routing | Dynamic Routing |
+|---|---|---|
+| সেটআপের পরিশ্রম | হাতে, প্রতিটা নেটওয়ার্কের জন্য একটা করে লাইন, প্রতিটা Router-এ | কয়েকটা Command দিলেই স্বয়ংক্রিয় আবিষ্কার চালু হয় |
+| CPU / Bandwidth খরচ | নেই | চলমান Update দুটোই খরচ করে |
+| Topology বদলে সাড়া দেয় | না — হাতে এডিট করতে হয় | হ্যাঁ — স্বয়ংক্রিয় |
+| নিরাপত্তা | বেশি টাইট — সুনির্দিষ্ট নিয়ন্ত্রণ | ডিফল্টভাবে কম টাইট |
+| Scalability | কয়েকটা Router-এর পর দুর্বল | বড়, পরিবর্তনশীল নেটওয়ার্কে স্কেল করে |
+| সাধারণ ব্যবহার | Stub Site, Backup Route | Core/Backbone নেটওয়ার্ক |
+
+<Bn>ছোট, একমুখী নেটওয়ার্কে স্ট্যাটিক/ডিফল্ট রুট যথেষ্ট; বড়, পরিবর্তনশীল নেটওয়ার্কে ডায়নামিক রাউটিং প্রোটোকল ছাড়া চলা কঠিন।</Bn>
+
+## Dynamic Routing Protocol-এর তিনটা শ্রেণি
+
+**Distance-Vector** Protocol "দূরত্ব" (সাধারণত Hop Count) আর দিক দেখে সেরা পথ বিচার করে। একটা Distance-Vector Router তার প্রতিবেশীরা নিজেদের Table সম্পর্কে যা বলে তা বিশ্বাস করে, আর নিয়মিত বিরতিতে তার *পুরো* Table তাদের কাছে আবার পাঠায়। RIP এর ক্লাসিক উদাহরণ — এটা Hop গোনে, 16-কে Unreachable ধরে, আর কোনো পরিবর্তন হোক বা না হোক প্রতি ৩০ সেকেন্ডে তার Table Flood করে।
+
+**Link-State** Protocol আলাদাভাবে কাজ করে: প্রতিটা Router Flood হওয়া LSA থেকে নিজেই এলাকার (Area) একটা সম্পূর্ণ মানচিত্র বানায় (Link-State Database), তারপর সেই মানচিত্রের উপর স্বাধীনভাবে Dijkstra Shortest-Path-First (SPF) অ্যালগরিদম চালায়। Update শুধু কিছু বদলালেই পাঠানো হয়, কোনো Timer ধরে নয়। পরের অধ্যায়ের OSPF এর মানদণ্ড উদাহরণ।
+
+**Hybrid / Advanced Distance-Vector** Protocol দুটোর মিশ্রণ: প্রতিবেশীদের সাথে Distance-Vector-ধাঁচের সম্পর্ক, কিন্তু আরও সমৃদ্ধ একটা যৌগিক (Composite) Metric আর প্রায়-Link-State গতির Convergence। EIGRP এর Cisco-র উদাহরণ, যদিও Cisco নিজেই একে সত্যিকারের Hybrid না বলে "Advanced Distance-Vector" বলে।
+
+| বৈশিষ্ট্য | Distance-Vector (RIP) | Link-State (OSPF) | Hybrid / Advanced DV (EIGRP) |
+|---|---|---|---|
+| প্রতিটা Router কী জানে | শুধু প্রতিবেশীদের রিপোর্ট | নিজের Area-এর পূর্ণ Topology | প্রতিবেশী প্লাস DUAL-এর মাধ্যমে আরও সমৃদ্ধ দৃশ্য |
+| Metric-এর ধরন | Hop Count | Cost (Bandwidth থেকে) | যৌগিক (Bandwidth, Delay ইত্যাদি) |
+| Update-এর ধরন | পুরো Table, প্রতি ৩০ সেকেন্ডে | শুধু পরিবর্তন, Event-Triggered | শুধু পরিবর্তন, Event-Triggered |
+| Convergence | ধীর | দ্রুত | খুব দ্রুত |
+| CPU / Memory ব্যবহার | কম | বেশি | মাঝারি |
+
+<Definition term="Convergence">Convergence হলো সেই প্রক্রিয়া — এবং সেই সময় — যেখানে একটা Topology বদলানোর পর নেটওয়ার্কের প্রতিটা Router একটা সঙ্গতিপূর্ণ, হালনাগাদ Routing Table নিয়ে একমত হয়। দ্রুত Convergence মানে পুরনো বা Loop-এ আটকে থাকা পথে কম সময় Forward করা।</Definition>
+
+## Administrative Distance
+
+শুধু Metric দিয়ে সব বিরোধ মেটানো যায় না, কারণ ভিন্ন ভিন্ন Protocol অসামঞ্জস্যপূর্ণ Metric হিসাব করে — RIP-এর Hop Count আর OSPF-এর Cost তুলনা করা যায় না। Cisco এটার সমাধান করে একটা আলাদা, Protocol-স্বাধীন র‍্যাঙ্কিং দিয়ে: Administrative Distance।
+
+<Definition term="Administrative Distance">Administrative Distance (AD) হলো ০ থেকে ২৫৫ পর্যন্ত একটা সংখ্যা, যা একটা Routing Information-এর উৎস কতটা বিশ্বাসযোগ্য তা রেট করে। কম মানে বেশি বিশ্বাসযোগ্য। যখন একটা Router *একই* Destination নেটওয়ার্ক সম্পর্কে দুইটা ভিন্ন উৎস থেকে জানতে পারে, তখন এটা সবসময় কম-AD-ওয়ালা Route-কে প্রাধান্য দেয়, প্রতিটা উৎসের নিজস্ব Metric যাই বলুক না কেন।</Definition>
+
+<Definition term="Metric">একটা Metric হলো সেই মান যা একটা Routing Protocol *তার নিজের Protocol-এর ভেতরে* পথ পরিমাপ ও তুলনা করতে ব্যবহার করে — যেমন RIP-এর Hop Count বা OSPF-এর Cost। ভিন্ন ভিন্ন Protocol-এর মধ্যে Metric কখনো তুলনা করা হয় না।</Definition>
+
+এটা গুরুত্বপূর্ণ হয় যখনই একটা Static Route একটা Routing Protocol-এর Backup হিসেবে থাকে, অথবা একটা Migration-এর সময় দুইটা Protocol একসাথে চলে। Router একটা কঠোর ক্রমে বিরোধ মেটায়: **প্রথমে AD** (সবচেয়ে কম-টাই স্পষ্টভাবে জেতে), **দ্বিতীয়ে Metric** (শুধু AD সমান হলে), **তৃতীয়ে Load Balancing** (শুধু দুটোই সমান হলে)।
+
+| Route-এর উৎস | ডিফল্ট AD |
+|---|---|
+| সরাসরি সংযুক্ত Interface | 0 |
+| Static Route | 1 |
+| EIGRP | 90 |
+| OSPF | 110 |
+| RIP | 120 |
+| অজানা / Unreachable | 255 (কখনো ব্যবহৃত হয় না) |
+
+একটা Static Route (AD 1) সবসময় যেকোনো Dynamic Protocol-এর চেয়ে প্রাধান্য পায়, যদি না ইচ্ছাকৃতভাবে বাড়ানো হয় — একটা "Floating" Backup Route তৈরির একটা সাধারণ কৌশল, যা তখনই দেখা দেয় যখন Dynamic Protocol-এর Route হারিয়ে যায়।
+
+## একটা Static Route ও একটা Default Route Configure করা
+
+```text
+ip route [destination-network] [subnet-mask] [next-hop-address | exit-interface] [administrative-distance] [permanent]
+```
+
+- **next-hop-address** — পরের Router-এর IP, একটা সরাসরি সংযুক্ত নেটওয়ার্কে; এটা সাধারণত Pingable হতে হবে, নয়তো Route Table-এ দেখাবে না।
+- **exit-interface** — Next Hop-এর বদলে ব্যবহৃত হয়; সরাসরি সংযুক্ত হিসেবে দেখা যায়।
+- **administrative-distance** — ঐচ্ছিক; ডিফল্ট 1-কে (Exit Interface দিলে 0) Override করে।
+- **permanent** — ঐচ্ছিক; Next Hop Unreachable হয়ে গেলেও Route রেখে দেয়।
+
+একটা Default Route নেটওয়ার্ক/মাস্ক 0.0.0.0 0.0.0.0 ব্যবহার করে, "অন্য কোথাও না পাওয়া যাওয়া যেকোনো কিছু"-র সাথে মিলে যায়। এটাই **Gateway of Last Resort**, একটা **Stub নেটওয়ার্ক**-এর জন্য আদর্শ — এমন একটা নেটওয়ার্ক যার বেরোনোর মাত্র একটাই পথ, যেখানে প্রতিটা দূরবর্তী নেটওয়ার্কের জন্য আলাদা Route টাইপ করা অর্থহীন।
+
+```text
+! HQ router (Dhaka) — static route to the Branch LAN
+HQ(config)#ip route 192.168.2.0 255.255.255.0 10.0.0.2
+HQ(config)#do show ip route static
+S    192.168.2.0/24 [1/0] via 10.0.0.2
+
+! Branch router (Chattogram) — one exit only, so a default route
+! is simpler than a static route to every remote network
+Branch(config)#ip route 0.0.0.0 0.0.0.0 10.0.0.1
+Branch(config)#do show ip route
+Gateway of last resort is 10.0.0.1 to network 0.0.0.0
+     192.168.2.0/24 is directly connected, FastEthernet0/0
+S*   0.0.0.0/0 [1/0] via 10.0.0.1
+```
+
+`S*` Default Route-কে Gateway of Last Resort-এর প্রার্থী হিসেবে চিহ্নিত করে। Default Route সাবধানে বসাতে হয় — দুইটা Router-এর Default Route একে অপরের দিকে তাক করলে একটা Loop তৈরি হয়ে যায়।
+
+## Routing Table-এর গঠন — show ip route পড়া
+
+```text
+Corp#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, O - OSPF
+Gateway of last resort is 10.0.0.1 to network 0.0.0.0
+
+     172.16.0.0/30 is subnetted, 1 subnets
+C       172.16.10.0 is directly connected, Serial0/0
+L       172.16.10.1/32 is directly connected, Serial0/0
+S       192.168.2.0/24 [1/0] via 10.0.0.2
+R       192.168.30.0/24 [120/2] via 172.16.10.2, 00:00:23, Serial0/0
+S*   0.0.0.0/0 [1/0] via 10.0.0.1
+```
+
+- **Code Letter** — উৎস: `C` Connected, `L` একটা Local /32 Route যা IOS নিজে থেকেই Router-এর নিজের অ্যাড্রেসের জন্য তৈরি করে, `S` Static, `R` RIP, `O` OSPF (পরের অধ্যায়)।
+- **Network/mask** — এই Entry কোন Destination-এর সাথে মেলে।
+- **[AD/metric]** — প্রথম সংখ্যা Administrative Distance, দ্বিতীয়টা সেই Protocol-এর Metric। `[120/2]` মানে "RIP, AD 120, ২ Hop দূরে।"
+- **via next-hop-address** — যে প্রতিবেশী থেকে এই Route শেখা হয়েছে।
+- **Gateway of last resort** — একটা Default Route সক্রিয় কিনা আর সেটা কোথায় নির্দেশ করছে।
+
+শুধু এই Table-এ থাকা নেটওয়ার্কই ব্যবহারযোগ্য; বাকি সবকিছু Drop হয়ে যায়, আর ফেরত একটা ICMP "destination unreachable" পাঠানো হয়। একাধিক Entry মিলে গেলে **Longest Match Rule** সিদ্ধান্ত নেয়: সবচেয়ে নির্দিষ্ট Entry জেতে।
+
+## বাস্তব উদাহরণ
+
+ঢাকার একটা ছোট ISP একটা Head-Office Router (Corp) চালায়, যা চট্টগ্রাম আর সিলেটের Stub Site-এর সাথে সংযুক্ত, প্রতিটার বাড়ি ফেরার একটাই WAN Link আছে। প্রতিটা Stub Router প্রতিটা নেটওয়ার্কের জন্য আলাদা Route রাখার বদলে Corp-এর দিকে একটাই Default Route রাখে — প্রায় শূন্য Configuration পরিশ্রম, Stub-এর "বেরোনোর একটাই পথ" সংজ্ঞার সাথে পুরোপুরি মিলে যায়। Corp-এ নিজেই, তিনটা Static Route Site-গুলোর দিকে নির্দেশ করে, যার AD হাতে বাড়িয়ে 150 করা হয়েছে। পরে যখন কোম্পানি Core জুড়ে OSPF চালায়, তখন সেই Static Route-গুলো নিরাপদে জায়গায় থেকে যায়: OSPF-এর ডিফল্ট AD 110 বাড়ানো Static AD 150-এর চেয়ে জেতে, তাই দৈনন্দিন OSPF-ই প্রাধান্য পায়, কিন্তু যেই মুহূর্তে OSPF ব্যর্থ হয়, Static Route-গুলো নিঃশব্দে একটা নিরাপত্তা জাল হয়ে দায়িত্ব নেয় — Administrative Distance ঠিক এই কাজের জন্যই তৈরি।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা Router প্রতিটা Packet-এ দুইটা কাজ করে: Path Determination (Routing Table লুকআপ) আর Packet Switching (নতুন করে ফ্রেম করে Forward)।
+- IP অ্যাড্রেস শেষ পর্যন্ত একই থাকে; প্রতিটা Hop-এ MAC অ্যাড্রেস নতুন করে লেখা হয়; প্রতিটা Router নিজে Longest-Match লুকআপ করে।
+- Static Routing-এ কোনো Overhead নেই কিন্তু এটা মানিয়ে নেয় না বা Scale করে না; Dynamic Routing CPU ও Bandwidth-এর খরচে স্বয়ংক্রিয়ভাবে মানিয়ে নেয়।
+- Distance-Vector (RIP) প্রতিবেশীর সারসংক্ষেপ বিশ্বাস করে আর Hop গোনে; Link-State (OSPF) একটা পূর্ণ Topology মানচিত্র বানায় আর SPF চালায়; Hybrid/Advanced DV (EIGRP) দুটোকে একটা যৌগিক Metric দিয়ে মেশায়।
+- Administrative Distance (0–255, কম = বেশি বিশ্বাসযোগ্য) হলো প্রথম Tiebreaker যখন একাধিক উৎস থেকে একটা নেটওয়ার্ক জানা যায়; AD সমান হলেই শুধু Metric গুরুত্বপূর্ণ হয়।
+- ডিফল্ট AD: Connected = 0, Static = 1, EIGRP = 90, OSPF = 110, RIP = 120।
+- একটা Default Route (0.0.0.0 0.0.0.0) হলো Gateway of Last Resort — Stub Site-এর জন্য আদর্শ।
+- show ip route: Code Letter = উৎস, [AD/metric], via = Next Hop; একাধিক মিলে গেলে Longest Match সিদ্ধান্ত নেয়।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- মনে করা যে Destination MAC অ্যাড্রেস IP অ্যাড্রেসের মতো শেষ পর্যন্ত একই থাকে — এটা প্রতিটা Hop-এ নতুন করে লেখা হয়; শুধু IP অ্যাড্রেসই ধ্রুবক।
+- একটা Routing Protocol-কে (RIP/OSPF/EIGRP, Router-দের মধ্যে Table বানাতে ব্যবহৃত) একটা Routed Protocol-এর (IP/IPv6, ব্যবহারকারীর Data বহন করতে ব্যবহৃত) সাথে গুলিয়ে ফেলা।
+- ভুলে যাওয়া যে AD সবসময় Metric-এর আগে যাচাই করা হয় — খারাপ Metric-এর একটা Route কম AD থাকলেও জিতে যায়।
+- AD সংখ্যা উল্টে ফেলা — একটা সাধারণ ফাঁদ হলো EIGRP-এর 90 আর OSPF-এর 110 গুলিয়ে ফেলা, অথবা ভুলে যাওয়া যে Static 1 নিয়ে দুটোকেই হারায়।
+- একটা Unpingable Next Hop-এ একটা Static Route টাইপ করা আর বুঝতে না পারা কেন সেটা show ip route-এ দেখাচ্ছে না — permanent Keyword ব্যবহার না করলে এটা Configure হয়ে থাকে কিন্তু Install হয় না।
+- সরাসরি সংযুক্ত দুইটা Router-এর Default Route একে অপরের দিকে তাক করা, যা একটা Loop তৈরি করে।
+- show ip interface brief-এ "up/up" দেখে ধরে নেওয়া এটা Layer 3 Reachability-র প্রমাণ — এটা শুধু Physical/Data Link Status নিশ্চিত করে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- Router-এর দুইটা কাজ: **Path Determination** + **Packet Switching**। Longest Match Rule সবসময় জেতে।
+- Static: হাতে, কোনো Overhead নেই, মানিয়ে নেয় না। Dynamic: স্বয়ংক্রিয়, CPU/Bandwidth ব্যবহার করে, মানিয়ে নেয়।
+- তিনটা শ্রেণি: **Distance-Vector** (RIP, Hop Count, ধীর), **Link-State** (OSPF, SPF দিয়ে Cost, দ্রুত), **Hybrid/Advanced DV** (EIGRP, যৌগিক Metric, খুব দ্রুত)।
+- AD: Connected **0**, Static **1**, EIGRP **90**, OSPF **110**, RIP **120**, অজানা **255**। AD, Metric-কে হারায়।
+- `ip route [network] [mask] [next-hop | exit-interface] [AD] [permanent]`।
+- Default Route: `ip route 0.0.0.0 0.0.0.0 [next-hop]` — Gateway of Last Resort, Stub Site-এর জন্য সেরা।
+- `show ip route`: Code Letter + Network/mask + `[AD/metric]` + `via` Next Hop; "Gateway of last resort" যাচাই করো।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+IP Routing একটা সরাসরি বিষয় হিসেবেও আসে (Static বনাম Dynamic, AD Table, তিনটা Protocol শ্রেণি) এবং প্রায় প্রতিটা OSPF/EIGRP প্রশ্নের ভেতরেও পরোক্ষভাবে আসে, কারণ প্রতিটা Protocol-কে এই একই AD ও Metric নিয়ম দিয়েই বিচার করা হয়। Static-Route ও Default-Route Syntax স্মৃতি থেকে লিখতে, AD Table কোনো দ্বিধা ছাড়া পুনরুৎপাদন করতে, আর একটা অপরিচিত `show ip route` Output সঠিকভাবে পড়তে প্রস্তুত থাকো। যেহেতু এই বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং কী ধরনের প্রশ্ন আসতে পারে তার একটা Practice নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU CCNA-based papers">
+Static ও Dynamic Routing-এর মধ্যে পার্থক্য করো। Administrative Distance কী, এবং একটা Router যখন একাধিক উৎস থেকে একই নেটওয়ার্ক সম্পর্কে জানতে পারে তখন এটা কেন প্রয়োজন হয়?
+
+**উত্তরের রূপরেখা:** Static Routing (হাতে, কোনো Overhead নেই, মানিয়ে নেয় না) আর Dynamic Routing (Protocol-চালিত, স্বয়ংক্রিয়, CPU/Bandwidth খরচ করে) সংজ্ঞায়িত করো, সাথে একটা সংক্ষিপ্ত Trade-off তুলনা। Administrative Distance-কে ০–২৫৫ পর্যন্ত একটা বিশ্বাসযোগ্যতা রেটিং হিসেবে সংজ্ঞায়িত করো, যা ভিন্ন ভিন্ন উৎস থেকে *একই* Destination-এ যাওয়া Route-এর মধ্যে বেছে নিতে ব্যবহৃত হয়, যেহেতু ভিন্ন Protocol-এর Metric তুলনা করা যায় না; ডিফল্ট AD Table দাও (Connected 0, Static 1, EIGRP 90, OSPF 110, RIP 120) আর সমাধানের ক্রম — প্রথমে AD, দ্বিতীয়ে Metric, দুটো সমান হলে Load Balancing।
+</QuestionCard>

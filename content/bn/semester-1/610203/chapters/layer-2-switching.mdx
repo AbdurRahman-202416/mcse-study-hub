@@ -1,0 +1,268 @@
+---
+title: লেয়ার ২ সুইচিং (Layer 2 Switching)
+slug: layer-2-switching
+order: 9
+description: একটা Switch কীভাবে MAC অ্যাড্রেস শেখে আর তার Address Table বানায়, তিনটা Switch Function, কেন Layer 2 Loop বিপজ্জনক, আর Spanning Tree Protocol কীভাবে একটা Root Bridge Elect করে আর Port-গুলোকে বিভিন্ন State-এর মধ্য দিয়ে নিয়ে গিয়ে একটা Redundant নেটওয়ার্ককে Loop-মুক্ত রাখে।
+objectives:
+  - একটা Switch কীভাবে MAC অ্যাড্রেস শেখে আর আসা Frame থেকে তার MAC Address Table বানায় তা ব্যাখ্যা করতে পারা
+  - তিনটা Switch Forwarding Function বর্ণনা করতে পারা — Address Learning, Forward/Filter Decision, Loop Avoidance
+  - কেন Layer 2 Loop বিপজ্জনক তা ব্যাখ্যা করতে এবং এদের সৃষ্ট নির্দিষ্ট Failure Mode চিহ্নিত করতে পারা
+  - STP কীভাবে একটা Root Bridge Elect করে এবং Root, Designated, ও Blocked Port Role বরাদ্দ করে তা বর্ণনা করতে পারা
+  - STP Port State-গুলো সঠিক ক্রমে তালিকাভুক্ত করতে এবং প্রতিটাতে কী ঘটে তা ব্যাখ্যা করতে পারা
+  - CLI থেকে একটা Switch-এর Management IP অ্যাড্রেস আর মৌলিক Port Setting Configure করতে পারা
+prerequisites:
+  - Ethernet Networking and Data Encapsulation (অধ্যায় ১)
+  - Cisco-র Internetworking Operating System (IOS) (অধ্যায় ৫)
+tags: [layer-2-switching, mac-address-table, cam-table, spanning-tree-protocol, stp, root-bridge, broadcast-storm, port-security]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 10 (Layer 2 Switching)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 — this chapter covers the "Layer 2 Switching" clause of the syllabus
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+তুমি এখন পর্যন্ত পড়া প্রতিটা Ethernet LAN — মৌলিক Encapsulation থেকে IP Routing পর্যন্ত — শেষমেশ Switch-দের আসল কাজের উপরই দাঁড়িয়ে থাকে: শুধুমাত্র Hardware (MAC) অ্যাড্রেস ব্যবহার করে Wire Speed-এ Port-দের মধ্যে Frame সরিয়ে নেওয়া। এই অধ্যায় সেই প্রক্রিয়ার ভেতরে ঢোকে — একটা Switch শূন্য থেকে কীভাবে তার Address Table বানায়, কেন Redundant Switch Link একই সাথে একটা নেটওয়ার্কে যোগ করার সেরা এবং সবচেয়ে খারাপ জিনিস, আর Spanning Tree Protocol কীভাবে সেই Redundancy-কে নিরাপদ রাখে। এটা পরের অধ্যায়, VLAN-এরও ভিত্তি, যা একই Switch Hardware পুনর্ব্যবহার করে যৌক্তিকভাবে আলাদা নেটওয়ার্ক তৈরি করে।
+
+## সহজ ভাষায়
+
+একটা Switch জীবন শুরু করে কিছুই না জেনে — এটা নেটওয়ার্কে একটাও যন্ত্র আগে কখনো দেখেনি, আর এটা শুধু একটা কাজই করতে পারে: শোনা। যখনই একটা Port-এ একটা Frame আসে, Switch দেখে *কে এটা পাঠিয়েছে* আর লিখে রাখে "এই অ্যাড্রেসটা এই Port-এর পেছনে থাকে।" সময়ের সাথে, শুধু স্বাভাবিক Traffic শুনে শুনেই, Switch কোন যন্ত্র কোন Port-এর পেছনে বসে আছে তার একটা সম্পূর্ণ মানচিত্র বানিয়ে ফেলে, কাউকে সরাসরি না বলেই, আর একবার একটা Destination কোথায় থাকে জানলে এটা Frame শুধু সেই একটা Port দিয়েই Forward করে, সবখানে ছড়িয়ে না দিয়ে — এটাই একটা Switch-কে একটা Hub-এর চেয়ে নাটকীয়ভাবে বেশি কার্যকর বানায়। একমাত্র বিপদ হলো, দুইটা Switch-কে Redundancy-র জন্য একাধিকবার তার দিয়ে জোড়া দিলে একটা Loop তৈরি হতে পারে, আর একটা Routed IP নেটওয়ার্কের মতো নয়, একটা Layer 2 Frame-এর মেয়াদ শেষ করার মতো কোনো TTL নেই — একটা Loop-এ ঘুরতে থাকা Frame চিরকাল ঘুরতে পারে, প্রতিবার Loop ঘোরার সাথে সাথে নিজেকে দ্বিগুণ করতে করতে। Spanning Tree Protocol-এর কাজ হলো সেই Redundant তার-সংযোগ খুঁজে বের করা আর ইচ্ছাকৃতভাবে ঠিক ততটুকু বন্ধ করে দেওয়া যাতে যেকোনো দুইটা বিন্দুর মধ্যে ঠিক একটাই সক্রিয় পথ থাকে, আবার Backup পথটাও প্রস্তুত রাখা যদি Primary ব্যর্থ হয়। <Bn>সুইচ প্রথমে কিছুই জানে না — শুধু ফ্রেম শুনে শুনে কোন MAC address কোন পোর্টের পেছনে আছে তা শেখে। আর একাধিক সংযোগ (redundant link) থাকলে লুপ তৈরি হতে পারে, যা Spanning Tree Protocol একটি পোর্ট ব্লক করে ঠেকায়।</Bn>
+
+## Layer 2-এ তিনটা Switch Function
+
+Vendor বা Model যাই হোক না কেন, প্রতিটা Layer 2 Switch হুবহু তিনটা কাজ করে। এই তিনটা Function বোঝাটাই এই অধ্যায়ের বাকি সবকিছুর ভিত্তি।
+
+- **Address Learning** — Switch প্রতিটা আসা Frame-এর *Source* MAC অ্যাড্রেস দেখে আর সেটা তার MAC Address Table-এ লিখে রাখে, সেই Frame যে Port দিয়ে এসেছে তার সাথে জুটি বানিয়ে।
+- **Forward/Filter Decision** — Switch প্রতিটা আসা Frame-এর *Destination* MAC অ্যাড্রেস দেখে আর, যদি সেই অ্যাড্রেসটা ইতিমধ্যে জানা থাকে, তাহলে Frame-টা শুধু সঠিক Port দিয়ে Forward করে, প্রতিটা Port দিয়ে নয়।
+- **Loop Avoidance** — Switch-দের মধ্যে Redundant Link থাকলে, Switch Spanning Tree Protocol চালায় যাতে সেই Redundant Link-এর তৈরি করা Loop আটকানো যায়।
+
+<Definition term="MAC Address Table">MAC Address Table (যাকে CAM Table-ও বলা হয়, Content Addressable Memory-র জন্য, অথবা Forward/Filter Table) হলো সেই Database যা একটা Switch বানায় প্রতিটা পাওয়া Frame-এর Source MAC অ্যাড্রেস লিখে রেখে, সেই Frame যে Port দিয়ে এসেছে তার সাথে জুটি বানিয়ে। Switch এই Table দেখেই সিদ্ধান্ত নেয় একটা Frame একটা Port দিয়ে Forward করবে নাকি প্রতিটা Port দিয়ে Flood করবে।</Definition>
+
+একটা Switch-কে সবচেয়ে ভালোভাবে বোঝা যায় একটা দ্রুত, Hardware-ভিত্তিক Multiport Bridge হিসেবে: এর থাকার কারণই হলো Collision Domain ভেঙে দেওয়া, Software-এর বদলে বিশেষায়িত ASIC দিয়ে করা, যা Wire-Speed, Low-Latency Forwarding দেয়। যেহেতু একটা Switch শুধু Frame Header পড়ে — ভেতরের Layer 3 Packet কখনো নয় — এটা Routing-এর চেয়ে অনেক দ্রুত আর সহজ।
+
+## একটা Switch কীভাবে MAC অ্যাড্রেস শেখে: ধাপে ধাপে ট্রেস
+
+একটা Switch প্রথমবার চালু হলে, তার MAC Address Table সম্পূর্ণ খালি থাকে। Table শুধু স্বাভাবিক Traffic পর্যবেক্ষণ করেই ভরে ওঠে — কাউকে এটা Configure করতে হয় না। চারটা Host, A, B, C, আর D, Port Fa0/0 থেকে Fa0/3-এ সংযুক্ত, কথা বলা শুরু করলে কী ঘটে তা দেখা যাক:
+
+<Steps>
+
+### ধাপ ১ — Host A একটা Frame Host B-কে পাঠায়
+
+Host A (MAC `0000.8c01.000A`) Host B-কে (MAC `0000.8c01.000B`) ঠিকানা করে একটা Frame পাঠায়। এই Frame Switch-এর Fa0/0 Port-এ এসে পৌঁছায়।
+
+### ধাপ ২ — Switch Host A-এর অবস্থান শেখে
+
+Switch Frame-এর *Source* অ্যাড্রেস, `0000.8c01.000A`, পড়ে আর সেটা MAC Address Table-এ Port Fa0/0-এর বিপরীতে লিখে রাখে। Table-এ এখন একটা Entry আছে।
+
+### ধাপ ৩ — Switch Flood করে, কারণ এটা এখনো Host B-কে জানে না
+
+Switch তার Table-এ *Destination* অ্যাড্রেস, `0000.8c01.000B`, খোঁজে — এটা এখনো সেখানে নেই। Host B কোন Port-এর পেছনে বসে আছে তার কোনো ধারণা না থাকায়, Switch-এর কাছে Frame-টা যে Port দিয়ে এসেছে সেটা (Fa0/0) বাদে প্রতিটা সক্রিয় Port দিয়ে Flood করা ছাড়া উপায় নেই। Host C আর D-ও এই Frame-এর একটা কপি পায়, যদিও এটা কখনোই তাদের জন্য ছিল না; তারা শুধু এটা উপেক্ষা করে কারণ Destination অ্যাড্রেসটা তাদের নিজেদেরটার সাথে মেলে না।
+
+### ধাপ ৪ — Host B উত্তর দেয়, আর Switch Host B-এর অবস্থান শেখে
+
+Host B Host A-কে উত্তর দেয়। এই Reply Fa0/1-এ এসে পৌঁছায়, তাই Switch `0000.8c01.000B`-কে Port Fa0/1-এর বিপরীতে লিখে রাখে। Table-এ এখন দুইটা Entry আছে।
+
+### ধাপ ৫ — A আর B এখন সরাসরি কথা বলতে পারে
+
+দুইটা MAC অ্যাড্রেসই জানা হয়ে যাওয়ায়, A আর B-এর মধ্যে বাকি সব Frame Forward হয় — কখনো Flood হয় না — সরাসরি সঠিক Port-এ। Host C আর D কখনো এই কথোপকথন দেখে না, আর তাদের নিজেদের অ্যাড্রেসও এখনো Table-এ নেই কারণ তারা এখনো কোনো Frame পাঠায়নি।
+
+</Steps>
+
+Host A আর Host B যদি Table-এর Aging Timer পার হয়ে চুপ থেকে যায়, Switch নিঃশব্দে তাদের Entry মুছে দেয় — একটা সরে যাওয়া বা Offline হয়ে যাওয়া যন্ত্রের দিকে নির্দেশ করা একটা পুরনো Entry কোনো Entry না থাকার চেয়েও খারাপ, কারণ একটা তাজা Flood অন্তত প্রতিটা Port-এ পৌঁছায়।
+
+## বিস্তারিতভাবে Forward/Filter Decision
+
+একবার একটা অ্যাড্রেস জানা হয়ে গেলে, পরবর্তী প্রতিটা Frame-এ Switch-এর কাজ সহজ: *Destination* MAC অ্যাড্রেস খোঁজো।
+
+- Destination অ্যাড্রেসটা যদি Table-এ **থাকে**, Frame-টা শুধু মেলা Port দিয়ে পাঠানো হয় — একে বলা হয় **Frame Filtering**, কারণ Switch সক্রিয়ভাবে Frame-টা বাকি প্রতিটা Segment থেকে আটকে রাখে।
+- Destination অ্যাড্রেসটা যদি Table-এ **না থাকে**, Frame-টা এটা যে Port দিয়ে এসেছে সেটা বাদে প্রতিটা সক্রিয় Port দিয়ে **Flood** হয়, ঠিক উপরের ধাপ ৩-এর মতো।
+- Frame যদি একটা **Broadcast** হয় (Destination `FFFF.FFFF.FFFF`), Switch এটা Source Port বাদে প্রতিটা সক্রিয় Port দিয়ে Flood করে, প্রতিবারই। এটা গুরুত্বপূর্ণ: একটা Switch, নিজে থেকে, শুধু *Collision* Domain ভাঙে — কখনো *Broadcast* Domain নয়। VLAN Configure না করা পর্যন্ত (পরের অধ্যায়) প্রতিটা Port একটাই Broadcast Domain-এর অংশ থেকে যায়।
+
+*Source* অ্যাড্রেস সবসময় প্রথমে যাচাই করা হয়, প্রতিটা Frame-এ, যাতে Table হালনাগাদ থাকে — এমনকি একটা Frame যার Destination আগে থেকেই জানা, সেটাও পাঠানো যন্ত্রের Source-Address Entry নতুন করে সতেজ করে।
+
+**Worked উদাহরণ।** ধরো একটা Switch-এ `show mac address-table` এই রিপোর্ট দেয়:
+
+```text
+Switch#sh mac address-table
+Vlan    Mac Address       Type          Ports
+----    -----------       --------      -----
+   1    0005.dccb.d74b    DYNAMIC       Fa0/1
+   1    000a.f467.9e80    DYNAMIC       Fa0/3
+   1    000a.f467.9e8c    DYNAMIC       Fa0/3
+```
+
+Source MAC `0005.dccb.d74b` আর Destination MAC `000a.f467.9e8c` নিয়ে একটা Frame আসে। যেহেতু Destination-টা ইতিমধ্যে Table-এ Fa0/3-এর বিপরীতে আছে, Switch Frame-টা শুধু Fa0/3 দিয়ে Forward করে। Destination অজানা হলে, Switch বরং এটা যে Port দিয়ে এসেছে সেটা বাদে প্রতিটা Port দিয়ে Flood করত।
+
+## কেন Layer 2 Loop বিপজ্জনক
+
+Switch-দের মধ্যে Redundant Link ভালো অভ্যাস — একটা ব্যর্থ তার বা মৃত Switch পুরো LAN বন্ধ করে দেওয়া উচিত নয়। কিন্তু একটা অব্যবস্থাপিত Redundant Link একটা গুরুতর বিপদ, কারণ Ethernet Frame-এ একটা IP Packet-এর TTL-এর সমতুল্য কিছু নেই, তাই কিছুই একটা Frame-কে চিরকাল একটা Loop-এ ঘুরতে বাধা দেয় না। এখান থেকেই তিনটা নির্দিষ্ট Failure Mode সরাসরি তৈরি হয়:
+
+- **Broadcast Storm** — একাধিক Redundant Link দিয়ে Flood হওয়া একটা Broadcast Frame Loop-এর প্রতিটা Switch দিয়ে বারবার আবার Flood হতে থাকে, শেষহীনভাবে, যতক্ষণ না Segment ব্যবহারের অযোগ্য হয়ে যায় ততক্ষণ পর্যন্ত সব উপলব্ধ Bandwidth খেয়ে ফেলে।
+
+<Definition term="Broadcast Storm">একটা Broadcast Storm হলো একটা Layer 2 Loop-এর চারপাশে Broadcast (বা Flood হওয়া Unknown-Destination) Frame-এর অনিয়ন্ত্রিত, শেষহীন পুনরায়-Flooding। যেহেতু Ethernet Frame-এ মেয়াদ শেষ করার মতো কোনো TTL নেই, Loop-এর প্রতিটা চক্করে Frame-এর আরও কপি নেটওয়ার্কে যোগ হয়, দ্রুত সব উপলব্ধ Bandwidth খেয়ে ফেলে যতক্ষণ না Segment কাজ করা বন্ধ করে দেয়।</Definition>
+
+- **Duplicate Frame Delivery** — দুইটা ভিন্ন পথ দিয়ে পৌঁছানো যায় এমন একটা Destination-এর দিকে পাঠানো একটা Unicast Frame সেই Destination-এ দুইবার (বা তার বেশি) পৌঁছাতে পারে, প্রতিটা পথ থেকে একবার করে, গ্রহণকারী যন্ত্রের জন্য অপ্রয়োজনীয় কাজ তৈরি করে।
+- **MAC Address Table Instability** — যেহেতু একই Source অ্যাড্রেস প্রায় একসাথে দুইটা ভিন্ন দিক থেকে Switch-এ এসে পৌঁছাতে পারে (Loop-এর কিছু অংশ ঘুরে এসে), Switch বারবার লিখতে থাকে সেই অ্যাড্রেসটা কোন Port-এর "পেছনে" আছে, একটা অবস্থা যাকে মাঝেমধ্যে MAC Table *Thrashing* বলা হয়। Thrashing-এ ব্যস্ত একটা Switch বৈধ Traffic Forward করতেই ব্যর্থ হতে পারে।
+
+<Mermaid caption="A looped topology: two switches connected by two separate links create a Layer 2 loop. A broadcast entering on Segment 1 is flooded out Segment 2, arrives back at the originating switch, and is flooded out Segment 1 again — repeating without end unless one link is blocked." chart={`flowchart LR
+  SA["Switch A"] ---|Segment 1| SB["Switch B"]
+  SA ---|Segment 2| SB
+  H1["Host"] --- SA
+  H1 -.->|broadcast frame| SA`} />
+
+Diagram-টা দেখো: দুইটা Switch দুইটা আলাদা Link দিয়ে সংযুক্ত হয়ে একটা Layer 2 Loop তৈরি করেছে। Segment 1-এ ঢোকা একটা Broadcast Segment 2 দিয়ে Flood হয়, যে Switch থেকে শুরু হয়েছিল সেখানেই আবার ফিরে আসে, আর আবার Segment 1 দিয়ে Flood হয় — একটা Link Block না করলে এভাবে শেষহীন পুনরাবৃত্তি চলতেই থাকে।
+
+এই সমস্যাগুলো একে অপরকে আরও খারাপ করে তোলে: MAC Table Thrashing চলাকালীন একটা Loop-এর চারপাশে ছুটতে থাকা একটা Broadcast Storm Frame Switching সম্পূর্ণভাবে থামিয়ে দিতে পারে। Spanning Tree Protocol ঠিক এটাই আটকাতে তৈরি, একই সাথে Redundant তার-সংযোগ একটা Standby পথ হিসেবে রেখে দেওয়ার সুযোগও দেয়।
+
+## Spanning Tree Protocol
+
+<Definition term="Spanning Tree Protocol">Spanning Tree Protocol (STP) হলো একটা Layer 2 Protocol যা Redundant Link-সহ একটা Switched নেটওয়ার্কে Loop আটকায়, একটা Switch-কে Root Bridge হিসেবে Elect করে আর তারপর Topology-র বাকি জায়গায় ঠিক ততগুলো Port Selectively Block করে যাতে যেকোনো দুইটা বিন্দুর মধ্যে ঠিক একটাই সক্রিয় পথ থাকে — একইসাথে Blocked Port-গুলোকে সক্রিয় পথ ব্যর্থ হলে স্বয়ংক্রিয়ভাবে সক্রিয় হতে প্রস্তুত রাখে।</Definition>
+
+STP দুই ধাপে Loop-মুক্ত Redundancy অর্জন করে: প্রথমে এটা পুরো Topology-র জন্য একটা রেফারেন্স বিন্দু হিসেবে কাজ করার জন্য একটা একক **Root Bridge** Elect করে, তারপর বাকি প্রতিটা Switch Root Bridge-এ ফেরার নিজের সেরা (সর্বনিম্ন-Cost) পথ বের করে আর সেই হিসাবের ভিত্তিতে তার প্রতিটা Port-কে একটা Role বরাদ্দ করে।
+
+### Root Bridge Election
+
+STP চালানো প্রতিটা Switch-এর একটা **Bridge ID** থাকে, যা দুইটা অংশ নিয়ে গঠিত: একটা Configurable **Priority** (ডিফল্ট 32,768, সবসময় 4,096-এর গুণিতক) আর Switch-এর নিজের MAC অ্যাড্রেস। সংখ্যাগতভাবে **সবচেয়ে কম Bridge ID-ওয়ালা Switch Election জিতে যায়** আর Root Bridge হয়ে যায় — প্রথমে Priority তুলনা করা হয়, আর শুধু দুইটা Switch-এর Priority সমান হলেই সবচেয়ে কম MAC অ্যাড্রেস দিয়ে Tie ভাঙা হয়।
+
+<Definition term="Root Bridge">Root Bridge হলো একটা STP Topology-র রেফারেন্স বিন্দু হওয়ার জন্য সবচেয়ে কম Bridge ID দিয়ে (Priority, তারপর MAC অ্যাড্রেস) Elect হওয়া একক Switch। বাকি প্রতিটা Switch Root Bridge-এ ফেরার নিজের সেরা পথ হিসাব করে, আর Root Bridge-এর নিজের প্রতিটা Port একটা Designated Port হয়ে যায়, কারণ Root Bridge নিজের কাছে যাওয়ার সংজ্ঞাগতভাবে সবচেয়ে ছোট পথ।</Definition>
+
+একবার Elect হয়ে গেলে, প্রতিটা Non-Root Switch তার নিজের একটা Port-কে তার **Root Port** হিসেবে বরাদ্দ করে — Root Bridge-এ ফেরার সবচেয়ে কম-Cost পথ — আর, প্রতিটা ভাগাভাগি করা Segment-এ, ঠিক একটা Switch-এর Port **Designated Port** হয়ে যায়, সেটার উপর Forward করার দায়িত্বে থাকে। একটা Redundant Link-এর বাকি প্রতিটা Port **Blocked** State-এ রাখা হয়, Loop কেটে দিয়ে তবুও দায়িত্ব নিতে প্রস্তুত থেকে।
+
+| Port Role | অর্থ |
+|---|---|
+| **Root Port** | প্রতি Non-Root Switch-এ একটা করে: Root Bridge-এ যাওয়ার সবচেয়ে কম-Cost পথ; সবসময় Forward করে। |
+| **Designated Port** | প্রতি Segment-এ একটা করে: এর উপর Traffic Forward করে। Root Bridge-এর প্রতিটা Port Designated। |
+| **Blocked Port** | Forward করলে একটা Loop তৈরি হতো; BPDU গ্রহণ করে কিন্তু কোনো Data Forward করে না। |
+
+### Worked উদাহরণ: তিনটা Switch জুড়ে Root Bridge Election
+
+তিনটা Switch — S1, S2, আর S3 — কে Redundant Link দিয়ে একসাথে তার দিয়ে জোড়া দেওয়া বিবেচনা করো, ঠিক সেই ধরনের Triangle Topology যার STP দরকার।
+
+| Switch | Priority | MAC অ্যাড্রেস | Bridge ID (কার্যকর) |
+|---|---|---|---|
+| S1 | 32,768 | `001c.575e.c8c0` | 32768.001c.575e.c8c0 |
+| S2 | 32,768 | `b414.89d9.18c0` | 32768.b414.89d9.18c0 |
+| S3 | 4,096 | `ecc8.8202.82c0` | 4096.ecc8.8202.82c0 |
+
+তিনটা Priority-ই ফ্যাক্টরির ডিফল্ট 32,768 দিয়ে শুরু হয় — শুধু এখানে Administrator ইচ্ছাকৃতভাবে S3-এর Priority কমিয়ে 4,096 করেছেন যাতে এটা Root Bridge হতে বাধ্য হয়, একটা সাধারণ চর্চা কারণ Election ভাগ্যের উপর ছেড়ে দিলে প্রায়ই যেই Switch আগে চালু হয়েছিল সেটাই বেছে নেয়, আসল Core Switch নয়। যেহেতু 4,096 সংখ্যাগতভাবে কম, **S3 শুধু Priority দিয়েই জিতে যায়** — MAC Tiebreaker-এর কখনো দরকার হয় না। S3 Root Bridge হয়ে যায় আর এর প্রতিটা Port Designated হয়ে যায়। S1 আর S2 প্রতিটা নিজের Root Port বেছে নেয় (S3-এ ফেরার সবচেয়ে কম-Cost Link), আর S1 আর S2-এর মধ্যেকার Segment-এ, যারটা Bridge ID কম সেটা সেখানে Designated হয়ে যায়, বাকিটা Blocked থেকে যায়।
+
+### Port State
+
+একটা Port তার চূড়ান্ত Forwarding-বা-Blocked Role-এ থিতু হওয়ার আগে, STP এটাকে একটা নির্দিষ্ট ক্রমের State-এর মধ্য দিয়ে নিয়ে যায়, পুরো Topology-কে কোনো Switch Loop-এ Forward করার ঝুঁকি নেওয়ার আগে Role নিয়ে একমত হওয়ার সময় দিয়ে।
+
+<Definition term="Port State">একটা Port State হলো Spanning Tree Protocol-এর Loop-প্রতিরোধ প্রক্রিয়ার মধ্য দিয়ে একটা Switch Port-এর অগ্রগতির পর্যায় — Blocking, Listening, Learning, অথবা Forwarding — যা নিয়ন্ত্রণ করে সেই Port কোনো নির্দিষ্ট মুহূর্তে Data Frame Forward করে, MAC অ্যাড্রেস শেখে, দুটোই করে, নাকি কোনোটাই না।</Definition>
+
+<Mermaid caption="STP port states, in order. A newly active port begins in Blocking, and only reaches Forwarding once the whole topology has had time to agree on root bridge, root ports, and designated ports — around 30-50 seconds with default timers." chart={`stateDiagram-v2
+  [*] --> Blocking
+  Blocking --> Listening: timer expires
+  Listening --> Learning: 15s (listen for BPDUs, no MAC learning yet)
+  Learning --> Forwarding: 15s (MAC addresses now learned)
+  Forwarding --> [*]
+  Blocking --> Blocking: stays blocked if not selected as root/designated port`} />
+
+- **Blocking** — Topology সম্পর্কে সচেতন থাকতে BPDU (Switch-দের STP চালাতে আদান-প্রদান করা বার্তা) গ্রহণ করে, কিন্তু কোনো Data Forward করে না আর কোনো অ্যাড্রেস শেখে না। Root/Designated Election হেরে যাওয়া একটা Redundant Port স্থায়ীভাবে এখানেই বসে থাকে।
+- **Listening** — Forwarding-এর দিকে এগোনোর জন্য নির্বাচিত আর Election-এ সক্রিয়ভাবে অংশ নেয়, কিন্তু তবুও কোনো Data Forward করে না আর কোনো অ্যাড্রেস শেখে না।
+- **Learning** — যা দেখে তা থেকে MAC Address Table ভরানো শুরু করে, কিন্তু তবুও Data Forward করে না — এটা একটা অসম্পূর্ণ Table-এর ভিত্তিতে Forward করা এড়ায়।
+- **Forwarding** — স্বাভাবিক কাজ; Data Forward করে আর অ্যাড্রেস শেখে।
+
+STP-এর মূল ডিফল্ট Timer দিয়ে এই অগ্রগতি একটা Link Up হওয়ার পর মোটামুটি ৩০-৫০ সেকেন্ড সময় নেয় — একটা Switch Port-এর Link Light Amber দেখানোর পর অবশেষে Green হয়ে ওঠার পেছনের বিলম্ব।
+
+## মৌলিক Switch Configuration CLI
+
+Switch প্রতিটা Port আগে থেকেই সক্রিয় অবস্থায় আসে, আর একটা Router-এর মতো নয়, একটা Switch-এর তার আসল Layer 2 Forwarding কাজ করতে কোনো IP অ্যাড্রেসেরই দরকার নেই — এটা Box থেকে বেরিয়েই অ্যাড্রেস শেখে আর Frame Switch করে। একমাত্র কারণ যার জন্য একটা IP অ্যাড্রেস Configure করতে হয় তা হলো **In-Band Management** — যাতে একজন Administrator নেটওয়ার্কের মাধ্যমে Switch-এ Telnet বা SSH করতে পারেন। সেই অ্যাড্রেসটা কখনো একটা Physical Port-এ বসানো হয় না; এটা যায় Logical **Management VLAN Interface**-এ, ডিফল্টভাবে `interface vlan 1`।
+
+```text
+Switch>en
+Switch#config t
+Switch(config)#hostname S1
+S1(config)#enable secret todd
+S1(config)#int f0/15
+S1(config-if)#description 1st connection to S3
+S1(config-if)#int f0/17
+S1(config-if)#description 1st connection to S2
+S1(config-if)#line con 0
+S1(config-line)#password console
+S1(config-line)#login
+S1(config-line)#line vty 0 15
+S1(config-line)#password telnet
+S1(config-line)#login
+S1(config-line)#int vlan 1
+S1(config-if)#ip address 192.168.10.17 255.255.255.240
+S1(config-if)#no shut
+S1(config-if)#exit
+S1(config)#banner motd #this is my S1 switch#
+S1(config)#exit
+S1#copy run start
+```
+
+খেয়াল করো একটা Physical `f0/x` Interface-এর নিচে কোনো `ip address` নেই — স্বাভাবিক Layer 2 কাজে Physical Switch Port কোনো IP অ্যাড্রেস বহন করে না। Auto-Negotiation বিশ্বাস করার বদলে সরাসরি Port Speed আর Duplex ঠিক করা Physical Interface-এর নিচে সরাসরি করা হয়:
+
+```text
+S1(config)#int f0/1
+S1(config-if)#speed 100
+S1(config-if)#duplex full
+```
+
+একটা অমিলযুক্ত Duplex Setting একটা ক্লাসিক বাস্তব সমস্যা — এটা একটা Port LED Green আর Amber-এর মধ্যে বদলাতে থাকার মতো দেখা দেয়, আর একটা সরাসরি ব্যর্থতার বদলে বিক্ষিপ্ত Collision-সহ ধীর Performance হিসেবে, যা একটা মৃত Link-এর চেয়ে খুঁজে বের করা কঠিন বানায়।
+
+একটা Switch-এ তার নিজের Subnet-এর বাইরে থেকে পৌঁছাতে, Global Configuration Mode থেকে একটা Default Gateway-ও ঠিক করতে হয়:
+
+```text
+S1(config)#ip default-gateway 192.168.10.30
+```
+
+## বাস্তব উদাহরণ
+
+ঢাকার একটা ছোট ISP তার Access-Layer নেটওয়ার্ক তিনটা Stacked Switch দিয়ে চালায়, যা Customer Premises Equipment সংযুক্ত করে। একটা ব্যর্থ Uplink গোটা POP-কে অফলাইন করে দেওয়া থেকে রক্ষা পেতে, নেটওয়ার্ক টিম ইচ্ছাকৃতভাবে প্রতিটা Switch জোড়ার মধ্যে দুইটা আলাদা Link তার দিয়ে জোড়া দেয় — ঠিক এই অধ্যায়ে বর্ণিত Redundant-Link Topology। STP ছাড়া, এই ডিজাইন কয়েক সেকেন্ডের মধ্যেই নিজেকে Broadcast-Storm করে ফেলত, কারণ প্রতিটা Broadcast Double-Cabled Triangle-এর চারপাশে শেষহীনভাবে Loop করত। STP চালু থাকলে, ইচ্ছাকৃতভাবে সবচেয়ে কম Priority দেওয়া Switch Root Bridge হয়ে যায়, প্রতিটা Redundant Link জোড়ার একটা সক্রিয় আর অন্যটা Blocked হিসেবে হিসাব করা হয়, আর গ্রাহকরা একটা স্থিতিশীল নেটওয়ার্ক দেখেন — যতক্ষণ না একজন Technician দুর্ঘটনাক্রমে সক্রিয় Fiber খুলে ফেলেন। STP তখন পরিবর্তনটা শনাক্ত করে, Standby Link Unblock করে দেয়, আর কাউকে হাতে হস্তক্ষেপ করতে হয় না, Traffic আবার শুরু হয়ে যায়।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা Switch-এর MAC Address Table খালি অবস্থায় শুরু হয় আর শুধু প্রতিটা আসা Frame-এর *Source* অ্যাড্রেস পর্যবেক্ষণ করেই বানানো হয়, সেটা যে Port দিয়ে এসেছে তার সাথে জুটি বানিয়ে।
+- তিনটা Switch Function হলো Address Learning, Forward/Filter Decision, আর Loop Avoidance।
+- জানা Destination → শুধু সেই একটা Port দিয়ে Forward (Filtering); অজানা Destination বা Broadcast → Source Port বাদে প্রতিটা Port দিয়ে Flood।
+- একটা Switch ডিফল্টভাবে শুধু Collision Domain ভাঙে — কখনো Broadcast Domain নয়; তার জন্য VLAN দরকার (পরের অধ্যায়)।
+- Layer 2 Loop Broadcast Storm, Duplicate Frame, আর MAC Table Thrashing তৈরি করে, কারণ Ethernet Frame-এ কোনো TTL নেই।
+- STP সবচেয়ে কম Bridge ID (Priority, তারপর MAC) দিয়ে একটা Root Bridge Elect করে, তারপর Root Port, Designated Port, আর Blocked Port বরাদ্দ করে যাতে যেকোনো দুইটা বিন্দুর মধ্যে ঠিক একটাই সক্রিয় পথ থাকে।
+- STP Port State ক্রমানুসারে: Blocking → Listening → Learning → Forwarding; শুধু Forwarding-ই অ্যাড্রেস শেখে আর Data Forward করে।
+- Switch-দের শুধু In-Band Management-এর জন্য একটা IP অ্যাড্রেস দরকার, Logical `interface vlan 1`-এর নিচে, কখনো একটা Physical Port-এ নয়।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- মনে করা যে একটা Switch-এর Layer 2-তে Frame Forward করতে একটা IP অ্যাড্রেস দরকার — IP অ্যাড্রেসটা শুধুই Switch নিজেকে Manage করার জন্য।
+- কোন অ্যাড্রেসটা শেখা হয় (*Source*) আর কোনটা খোঁজা হয় (*Destination*) তা গুলিয়ে ফেলা — এটা পুরো Address-Learning ব্যাখ্যাটাই উল্টে দেয়।
+- ধরে নেওয়া যে একটা অজানা Destination MAC মানে Switch Frame-টা Drop করে দেয় — এটা বরং Source Port বাদে প্রতিটা Port দিয়ে Flood করে।
+- ভাবা যে একটা Switch ডিফল্টভাবে Broadcast Domain ভাঙে — VLAN Configure না হওয়া পর্যন্ত এটা শুধু Collision Domain ভাঙে।
+- STP-কে "IP Routing Loop" আটকানো হিসেবে বর্ণনা করা — এটা একটা Layer 2 সমস্যা সমাধান করে, Layer 3 Routing Loop-এর সাথে সম্পর্কহীন।
+- Bridge ID তুলনা উল্টে ফেলা — *সবচেয়ে কম* মান Root Bridge Election জেতে, সবচেয়ে বেশি নয়।
+- ধরে নেওয়া যে একটা Blocked STP Port নিষ্ক্রিয় — এটা তবুও BPDU গ্রহণ করে আর Topology বদলালে Forwarding-এ যেতে পারে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- MAC Address Table: আসা Frame থেকে *Source* অ্যাড্রেস শেখে, গ্রহণকারী Port-এর সাথে জুটি বানিয়ে; প্রতিটা Frame-এ *Destination* অ্যাড্রেসের জন্য দেখা হয়।
+- তিনটা Switch Function: Address Learning, Forward/Filter Decision, Loop Avoidance।
+- জানা Destination → একটা Port দিয়ে Forward। অজানা Destination বা Broadcast → Source Port বাদে সব Port দিয়ে Flood।
+- Switch ডিফল্টভাবে শুধু Collision Domain ভাঙে, কখনো Broadcast Domain নয়।
+- Loop-এর বিপদ: Broadcast Storm, Duplicate Frame, MAC Table Thrashing — সবকিছু Ethernet Frame-এ TTL না থাকার কারণে।
+- STP Root Bridge Election: সবচেয়ে কম Bridge ID (প্রথমে Priority, ডিফল্ট 32,768; তারপর সবচেয়ে কম MAC) জেতে।
+- Port Role: Root Port, Designated Port (প্রতি Segment-এ একটা), Blocked Port (বাকি সব Redundant)।
+- Port State ক্রমানুসারে: Blocking → Listening → Learning → Forwarding।
+- Switch-এর IP অ্যাড্রেস যায় `interface vlan 1`-এর নিচে, কখনো একটা Physical Port-এ নয়, শুধুই In-Band Management-এর জন্য।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+CCNA-ধাঁচের প্রশ্নপত্রে Layer 2 Switching প্রশ্ন সাধারণত Address-Learning Trace পরীক্ষা করে (একটা ছোট Topology আর Frame-এর একটা ক্রম দিয়ে, এরপর MAC Table কেমন দেখাবে তা বলতে বলে) আর STP-এর মূল বিষয় — Bridge ID দিয়ে Root Bridge Election, Port Role, আর Port State-এর ক্রম। Blocking → Listening → Learning → Forwarding ক্রমটা স্মৃতি থেকে পুনরুৎপাদন করতে, আর নিজের ভাষায় ব্যাখ্যা করতে প্রস্তুত থাকো কেন একটা Layer 2 Loop বিপজ্জনক যখন একটা IP Routing Loop TTL দিয়ে শুধু Time Out করে যেত। যেহেতু এই বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং কী ধরনের প্রশ্ন আসতে পারে তার একটা Practice নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+একটা Layer 2 Switch-এর তিনটা Function ব্যাখ্যা করো। একটা সহজ চার-Host উদাহরণ ব্যবহার করে, একটা Switch খালি অবস্থা থেকে কীভাবে তার MAC Address Table বানায় তা ট্রেস করো। তারপর ব্যাখ্যা করো একটা Broadcast Storm কী আর Spanning Tree Protocol কীভাবে এটা আটকায়।
+
+**উত্তরের রূপরেখা:** Address Learning, Forward/Filter Decision, আর Loop Avoidance নাম দাও ও সংজ্ঞায়িত করো। Table তৈরি হওয়া ট্রেস করো: Host A-এর Frame Host B-র দিকে আসে, Source অ্যাড্রেস A তার Port-এর বিপরীতে শেখা হয়, Destination B অজানা হওয়ায় Frame Flood হয়; B উত্তর দেয়, Source অ্যাড্রেস B শেখা হয়, আর এখন A আর B Flooding ছাড়াই সরাসরি Frame আদান-প্রদান করতে পারে। একটা Broadcast Storm-কে সংজ্ঞায়িত করো একটা Layer 2 Loop-এর চারপাশে শেষহীনভাবে পুনরায়-Flood হওয়া Broadcast Frame হিসেবে, কারণ Ethernet Frame-এ কোনো TTL নেই। ব্যাখ্যা করো যে STP সবচেয়ে কম Bridge ID দিয়ে একটা Root Bridge Elect করে, তারপর Root/Designated Port বরাদ্দ করে আর বাকি Redundant Port Block করে দেয় যাতে শুধু একটা সক্রিয় Loop-মুক্ত পথ থাকে, আর Blocked Port সক্রিয় পথ ব্যর্থ হলে সক্রিয় হতে প্রস্তুত থাকে।
+</QuestionCard>

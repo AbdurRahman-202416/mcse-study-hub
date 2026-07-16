@@ -1,0 +1,204 @@
+---
+title: সিসকো ইন্টারনেটওয়ার্কিং অপারেটিং সিস্টেম (Cisco IOS)
+slug: cisco-ios
+order: 5
+description: What the Cisco IOS actually is, how a router or switch boots itself up, and how to move around the command-line interface — EXEC modes, prompts, help features, and where each piece of configuration actually lives in memory.
+objectives:
+  - Define the Cisco IOS and list what it is responsible for on a router or switch
+  - Explain the boot sequence from POST through loading the IOS and the configuration
+  - Distinguish user EXEC, privileged EXEC, global configuration, interface configuration, and line configuration modes by their prompts
+  - Use the CLI help, tab-completion, history, and editing features confidently
+  - Describe what RAM, ROM, flash, and NVRAM each store and why that placement matters
+prerequisites:
+  - Ethernet Networking and Data Encapsulation
+  - Introduction to TCP/IP
+tags: [cisco-ios, cli, exec-mode, boot-sequence, nvram, flash, running-config, startup-config]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 6 (Cisco's Internetworking Operating System (IOS))
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610203 (Cisco's Internetworking Operating System (IOS))
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content, CLI transcripts, and tables
+---
+
+তুমি যেই Cisco Router বা Switch-এ কখনো হাত দেবে — Lab-এ, কোনো ISP-এর Server Room-এ, বা পরীক্ষার Packet Tracer ফাইলে — সেটাকে জীবন্ত করে তোলে একটাই Software: Cisco IOS। একটা Interface Configure করার আগে, জানতে হবে ডিভাইসটা কীভাবে জেগে ওঠে আর তার Command Line দিয়ে কীভাবে তার সাথে কথা বলতে হয়। এই অধ্যায় সেই ভিত্তিটাই তৈরি করে — Boot Sequence, EXEC Mode, Prompt, আর Help Feature — যা Routing, Switching, আর Security নিয়ে পরের প্রতিটা অধ্যায় ধরেই নেয় তুমি আগে থেকে জানো।
+
+## সহজ ভাষায়
+
+একটা Cisco Router বা Switch-কে একটা ছোট, বিশেষায়িত কম্পিউটার হিসেবে ভাবো। এটাকেও চলতে গেলে একটা Operating System দরকার — সেটাই IOS, যা একটা Laptop-এ Windows যে ভূমিকা পালন করে ঠিক সেই ভূমিকাই পালন করে, শুধু App চালানোর বদলে এটা তৈরি Packet সরানোর জন্য। ডিভাইসটা চালু করলেই এটা একটা দ্রুত Self-Check চালায়, নিজের Storage থেকে সেই Operating System খুঁজে নিয়ে Load করে, তারপর তার Save করা Settings Load করে। এরপর থেকে তুমি এর সাথে সম্পূর্ণভাবে টাইপ করা Command দিয়ে কথা বলো, আর Prompt-এর আকৃতিই বদলে গিয়ে তোমাকে ঠিক বলে দেয় এরপর কী ধরনের Command গ্রহণ করবে। <Bn>সিসকো রাউটার বা সুইচ চালু হওয়ার সাথে সাথে প্রথমে নিজের হার্ডওয়্যার পরীক্ষা করে, তারপর IOS (তার নিজস্ব অপারেটিং সিস্টেম) লোড করে, এরপর আগে সেভ করা কনফিগারেশন লোড করে — তারপরই আপনি কমান্ড লাইন দিয়ে ডিভাইসটির সাথে কথা বলতে পারেন।</Bn>
+
+## Cisco IOS আসলে কী এবং এটা কী করে
+
+<Definition term="IOS">Internetwork Operating System (IOS) হলো Cisco-র নিজস্ব (Proprietary) Operating System — Kernel — যা Cisco Router-এ আর বর্তমানের সব Catalyst Switch-এ চলে। একটা Kernel হলো Operating System-এর সেই মূল অংশ, যা Hardware Resource বরাদ্দ করে, নিচু-স্তরের Hardware Interface পরিচালনা করে, আর Security বলবৎ করে; এটা না থাকলে ডিভাইসটা শুধুই একটা নিষ্প্রাণ ধাতু।</Definition>
+
+Cisco-র IOS, ১৯৮৬ সালে প্রথম লেখা, একটা Router বা Switch যা যা করে তার প্রায় সবকিছুর জন্যই দায়ী: Data সরানোর Protocol আর Function বহন করা, High-Speed Traffic-কে Interface-এর মধ্যে Switch করা, Access নিয়ন্ত্রণ করতে Security যোগ করা, নেটওয়ার্ক বড় হওয়ার সাথে Scalability দেওয়া, আর অন্য ডিভাইসগুলো যে Reliability-র উপর নির্ভর করে সেটা সরবরাহ করা।
+
+তুমি তিনভাবে IOS-এ পৌঁছাতে পারো: **Console Port** (একটা সরাসরি Cable সংযোগ, নতুন ডিভাইসে সাধারণত প্রথম যোগাযোগ), Router-এর **Auxiliary Port** (একটা Console Port যা Out-of-Band Access-এর জন্য একটা Dial-up Modem-ও গ্রহণ করতে পারে — Switch-এ এই Port থাকে না), আর ডিভাইসের একটা IP Address হয়ে গেলে Telnet বা SSH দিয়ে **In-Band**। এদের যেকোনোটাই Cisco যাকে বলে EXEC Session সেটা খুলে দেয়।
+
+## Router এবং Switch-এর Boot Sequence
+
+তুমি যখন একটা Cisco ডিভাইস চালু করো, এটা শুধু "চালু হয়ে যায়" না — এটা প্রতিবার একটা ফিক্সড ক্রম অনুসরণ করে। এই ক্রমটা জানাই তোমাকে যুক্তি দিয়ে বুঝতে দেয় যে একটা ডিভাইস অস্বাভাবিক আচরণ করলে ঠিক *কোথায়* সমস্যা হয়েছে।
+
+1. **POST (Power-On Self-Test)।** ROM থেকে চালিত, POST Hardware ঠিক আছে কিনা যাচাই করে আর কোন Interface গুলো শারীরিকভাবে আছে তার একটা তালিকা তৈরি করে।
+2. **Bootstrap।** এটাও ROM-এ থাকে, Bootstrap প্রোগ্রাম Cisco IOS খুঁজে বের করে Load করে, ডিফল্টভাবে Flash Memory-তে খোঁজে।
+3. **Flash থেকে IOS Load করা।** একটা বৈধ Image থাকলে, Bootstrap সেটা Load করে RAM-এ Expand করে, যেখানে এটা চলে। (Flash-এ সফল হওয়াই স্বাভাবিক ঘটনা; ব্যর্থ হলে, ডিভাইসটা একটা TFTP Server-এর দিকে ফিরে যায়, তারপর ROM-এর একটা Minimal IOS-এর দিকে।)
+4. **NVRAM থেকে Configuration Load করা।** IOS চালু হয়ে গেলে, এটা NVRAM-এ Startup-Config নামের একটা Save করা Configuration ফাইল খোঁজে।
+5. **Startup-Config-কে RAM-এ Running-Config হিসেবে Copy করা।** পাওয়া গেলে, সেটা RAM-এ Copy হয়ে যায় আর তখন থেকে একে Running-Config বলা হয় — যে Configuration আসলে এখন ডিভাইসটা পরিচালনা করছে।
+
+কোনো বৈধ Startup-Config না থাকলে, ডিভাইসটা নেটওয়ার্ক চেষ্টা করে, আর সেটাও ব্যর্থ হলে (প্রায় সবসময়ই হয়), এটা একটা Interactive **Setup Mode** Dialog-এ ঢুকে পড়ে। কৌতূহলের বসে একবার দেখার মতো, কিন্তু আসল Configuration কাজ সবসময় সরাসরি CLI ব্যবহার করা উচিত।
+
+<Mermaid caption="Router/switch boot sequence: POST, bootstrap, IOS from flash, then config from NVRAM" chart={`flowchart TD
+    A["Power on"] --> B["POST: ROM tests hardware<br/>and inventories interfaces"]
+    B --> C["Bootstrap (in ROM) locates<br/>and loads the IOS"]
+    C --> D{"Valid IOS<br/>in flash?"}
+    D -- "Yes (normal case)" --> E["IOS loads from flash,<br/>expands into RAM"]
+    D -- "No" --> F["Fall back: search TFTP,<br/>then mini-IOS in ROM"]
+    E --> G{"Valid startup-config<br/>in NVRAM?"}
+    G -- "Yes" --> H["Copy startup-config into RAM<br/>as the running-config"]
+    G -- "No" --> I["Try network config,<br/>then enter setup mode"]
+`} />
+
+প্রতিটা ধাপ পরেরটাকে সুরক্ষা দেয়: POST নিশ্চিত করে Hardware আদৌ Software চালাতে পারবে, Bootstrap নিশ্চিত করে সঠিক IOS পাওয়া গেছে, আর NVRAM Lookup নিশ্চিত করে ডিভাইসটা ঠিক শেষবার যেভাবে Configure করা হয়েছিল সেভাবেই ফিরে আসছে — খালি নয়, অনুমান করে নয়।
+
+<Definition term="NVRAM">Nonvolatile RAM (NVRAM) হলো Memory-র একটা ছোট Block, যা Router বা Switch-এর Configuration ধরে রাখে আর ডিভাইসটা Reload হলে বা Power হারালেও Erase হয় না। এটা IOS নিজে সংরক্ষণ করে না, শুধু Configuration আর Configuration Register রাখে।</Definition>
+
+<Definition term="Startup Configuration">Startup-Config হলো NVRAM-এ Save করা রাখা Configuration ফাইল। এটা তখনই থাকে যখন কোনো Administrator আগে Running-Config-কে NVRAM-এ Copy করে রেখেছেন, আর ডিভাইসটা প্রতিবার Boot হওয়ার সময় এটাই Load করে প্রয়োগ করে।</Definition>
+
+<Definition term="Running Configuration">Running-Config হলো RAM-এ এখন সক্রিয় থাকা Configuration — যে Settings ডিভাইসটা এই মুহূর্তে আসলে ব্যবহার করছে। Configuration Mode-এ তুমি যেকোনো Command টাইপ করলেই তা সাথে সাথে Running-Config বদলে দেয়; Reload হলেই এটা হারিয়ে যায়, যদি না তুমি সেটা স্পষ্টভাবে NVRAM-এ Startup-Config হিসেবে Save করো।</Definition>
+
+<Bn>এখানে সবচেয়ে গুরুত্বপূর্ণ কথা: আপনি যখন কমান্ড লাইনে কোনো কনফিগারেশন পরিবর্তন করেন, সেটা সাথে সাথে running-config (RAM-এ) পরিবর্তন হয়ে যায় — কিন্তু ডিভাইস রিবুট হলে সেই পরিবর্তন হারিয়ে যাবে, যদি না আপনি সেটা startup-config হিসেবে NVRAM-এ সেভ করেন।</Bn>
+
+## Router আর Switch-এর Memory এক নজরে
+
+প্রতিটা Router আর Switch-এর ভেতরে চার ধরনের Memory একসাথে কাজ করে। কোনটা কোন কাজে জানাটাই ব্যাখ্যা করে *কেন* একটা `reload` কিছু জিনিস মুছে দেয়, কিন্তু সবকিছু নয়।
+
+| Memory | What it holds | Erased on reload/power loss? |
+|---|---|---|
+| RAM (random access memory) | The running-config, plus packet buffers, the ARP cache, routing tables, and the expanded, currently executing copy of the IOS | Yes — everything in RAM is lost |
+| ROM (read-only memory) | The POST routine, the bootstrap program, and a small backup "mini-IOS" for emergencies | No — it is fixed at manufacture |
+| Flash memory (EEPROM) | The Cisco IOS image itself, by default | No — flash survives reloads |
+| NVRAM (nonvolatile RAM) | The startup-config and the configuration register (a value that controls how the device boots) | No — that is the entire point of NVRAM |
+
+এই টেবিলের পরীক্ষার দিক থেকে সবচেয়ে গুরুত্বপূর্ণ তথ্যটা হলো: **Running-Config থাকে RAM-এ, আর Startup-Config থাকে NVRAM-এ।** এরা দুটো আলাদা ফাইল, যেগুলো সাধারণত একই থাকে শুধু কারণ তুমি ডিভাইসটাকে একটাকে আরেকটার উপর Copy করতে বলেছিলে।
+
+## Cisco CLI-তে চলাফেরা
+
+Cisco CLI-কে সাজানো হয়েছে একগুচ্ছ Nested **Mode** হিসেবে, আর সবচেয়ে নির্ভরযোগ্য অভ্যাস যা তুমি গড়ে তুলতে পারো তা হলো টাইপ করার আগে Prompt পড়া — এটা তোমাকে ঠিক বলে দেয় কী ধরনের Command গ্রহণ করা হবে।
+
+| Mode | Prompt looks like | What you can do here |
+|---|---|---|
+| User EXEC | `Switch>` | Limited to basic monitoring — you cannot change anything |
+| Privileged EXEC | `Switch#` | Full view access, plus the gateway into configuration modes |
+| Global configuration | `Switch(config)#` | Commands that affect the whole device, entered once |
+| Interface configuration | `Switch(config-if)#` | Commands that affect only the specific interface you selected |
+| Line configuration | `Switch(config-line)#` | Commands that affect only a specific access line (console, vty) |
+
+<Definition term="Privileged EXEC Mode">Privileged EXEC Mode (User EXEC Mode থেকে `enable` Command দিয়ে পৌঁছানো যায়, `#` Prompt দিয়ে বোঝা যায়) হলো সেই Mode যা অন্য সব Router বা Switch Command-এর Access দেয়, প্রতিটা Configuration Mode-এর প্রবেশপথ সহ। এটার ক্ষমতার কারণে প্রায়ই একটা Enable Password বা Enable Secret দিয়ে সুরক্ষিত রাখা হয়।</Definition>
+
+এই Mode-গুলোর মধ্যে চলাফেরা করাটা Terminal-এ দেখতে এমন লাগে:
+
+```text
+Switch>enable
+Switch#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)#interface fastEthernet 0/1
+Switch(config-if)#exit
+Switch(config)#line console 0
+Switch(config-line)#exit
+Switch(config)#end
+Switch#disable
+Switch>logout
+```
+
+লাইনে লাইনে পড়ে দেখা যাক: `enable` তোমাকে User EXEC (`>`) থেকে Privileged EXEC (`#`)-এ নিয়ে যায়। `configure terminal` (প্রায়ই `config t`) তোমাকে Global Configuration Mode-এ নামিয়ে দেয়, চিহ্নিত `(config)#` দিয়ে। `interface fastEthernet 0/1` Scope-টাকে সেই একটা Interface-এ সংকুচিত করে, Prompt বদলে `(config-if)#` করে দেয় — এখানে টাইপ করা Command, যেমন Speed বা Duplex, শুধু সেই একটা Port-কেই প্রভাবিত করে। `exit` একবারে এক ধাপ করে পেছনে যায়; `end` (বা `Ctrl+Z`) তুমি যত গভীরেই থাকো না কেন, এক ধাপেই সরাসরি Privileged EXEC-এ ফিরিয়ে নেয়। `disable` তোমাকে User EXEC-এ নামিয়ে দেয়, আর `logout` Session শেষ করে দেয়।
+
+<Bn>মনে রাখবেন: `exit` শুধু এক ধাপ পেছনে যায় (interface mode থেকে global config-এ), কিন্তু `end` বা `Ctrl+Z` সরাসরি privileged EXEC-এ ফিরিয়ে নিয়ে যায়, আপনি যত গভীরেই থাকুন না কেন।</Bn>
+
+## Help পাওয়া: Command-Line সহায়তা Feature-গুলো
+
+IOS CLI-তে একটা Command পুরোপুরি মুখস্থ রাখার দরকার খুব কমই হয়। চারটা Feature প্রায় সব কাজ করে দেয়:
+
+**Question Mark (`?`)।** যেকোনো Prompt-এ একা টাইপ করলে, এটা সেই Prompt থেকে পাওয়া যায় এমন প্রতিটা Command তালিকাভুক্ত করে। কোনো Space ছাড়া একটা আংশিক শব্দের ঠিক পরে টাইপ করলে — `c?` — এটা সেই অক্ষর দিয়ে শুরু হওয়া প্রতিটা Command তালিকাভুক্ত করে আর তোমার আংশিক Command আবার দেখায় যাতে তুমি টাইপ চালিয়ে যেতে পারো। একটা সম্পূর্ণ Command আর একটা Space-এর পরে টাইপ করলে — `clock ?` — এটা বৈধ পরবর্তী Parameter তালিকাভুক্ত করে। `command space ?` এভাবে চেইন করতে থাকো যতক্ষণ না বাকি থাকা একমাত্র বিকল্পটা হয় `<cr>` (Carriage Return), মানে Command সম্পূর্ণ।
+
+**Tab Completion।** একটা Command দ্ব্যর্থহীন করার মতো যথেষ্ট অক্ষর টাইপ করার পর Tab চাপলে বাকিটা তোমার জন্য টাইপ হয়ে যায় — দ্রুত, আর `configure` বা `fastethernet`-এর মতো লম্বা Keyword-এ Typo এড়িয়ে যায়।
+
+**Command History।** `show history` শেষ টাইপ করা Command-গুলো তালিকাভুক্ত করে (ডিফল্টভাবে ২০টা); `show terminal` বর্তমান Buffer Size দেখায়, আর `terminal history size` সেটা বদলায় (২৫৬ পর্যন্ত)। Up Arrow / `Ctrl+P` আগের Command আবার দেখায়, Down Arrow / `Ctrl+N` আবার সামনে যায় — যখন একটা Command `% Incomplete command` ফিরিয়ে দেয় আর তুমি শুধু সেটাকে আরেকটা `?` দিয়ে চালিয়ে যেতে চাও তখন কাজে লাগে।
+
+**Editing Shortcut।** এগুলো সরাসরি পুরনো Unix Convention থেকে পাওয়া:
+
+| Shortcut | What it does |
+|---|---|
+| Ctrl+A | Jump to the beginning of the line |
+| Ctrl+E | Jump to the end of the line |
+| Ctrl+B / Ctrl+F | Move back / forward one character |
+| Esc+B / Esc+F | Move back / forward one word |
+| Ctrl+D / Backspace | Delete one character |
+| Ctrl+W | Erase one word |
+| Ctrl+U | Erase the whole line |
+| Ctrl+R | Redisplay the current line |
+| Tab | Complete the command |
+
+একটা Classic কৌশল: শেষ Command মনে করাতে Up চাপো, এর শুরুতে যেতে **Ctrl+A** চাপো, `no` আর একটা Space টাইপ করো, তারপর Enter — এটা আবার টাইপ না করেই শেষ Command-টা Negate করে দেয়। প্রতিটা Command এটা Support করে না, কিন্তু যেগুলো করে সেগুলোতে সত্যিকারের সময় বাঁচায়।
+
+দুইটা Error Message দেখেই চেনা দরকার। `% Invalid input detected at '^' marker` — Caret চিহ্নটা দেখায় ঠিক কোথায় Command অর্থহীন হয়ে গেছে, প্রায়ই একটা Typo (`sh fastethernet 0/0` ব্যর্থ হয় কারণ আসল Command হলো `show interface fastethernet 0/0`)। `% Ambiguous command` — তুমি যা টাইপ করেছো তা দিয়ে একের বেশি বৈধ Command শুরু হয়; এর পরে `?` দাও Candidate-গুলো দেখতে।
+
+## বাস্তব উদাহরণ
+
+একজন Junior Technician একজন Client-এর অফিসের জন্য একদম নতুন একটা Catalyst Switch Unbox করেন। তিনি একটা Console Cable লাগান, চালু করেন, আর Boot Message দেখেন: POST সম্পন্ন হয়, Bootstrap Flash-এ IOS খুঁজে পায় আর Load করে, আর যেহেতু এই কখনো-Configure-না-করা Switch-এ NVRAM-এ কোনো Startup-Config নেই, এটা তাকে Setup-Mode Dialog দেখায়। তিনি সেটা বাতিল করতে Ctrl+C চাপেন, কারণ আসল কাজের জন্য CLI-ই সঠিক টুল, Guided Dialog নয়।
+
+`Switch>`-এ তিনি `enable` টাইপ করেন, `Switch#`-এ পৌঁছান। তিনি `configure terminal` চালান, `hostname SylhetSW1` Set করেন, Uplink Port Set করতে `interface gigabitEthernet 0/1`-এ নামেন, তারপর সরাসরি Privileged EXEC-এ লাফ দিতে `end` টাইপ করেন। যাওয়ার আগে, তিনি কী টাইপ করেছেন তা দেখতে `show history` চালান — আর, মনে রেখে এই পরিবর্তন শুধু RAM-এ আছে, তিনি জানেন রাতে বিদ্যুৎ চলে গেলে Switch-টা একটা খালি Configuration-এ ফিরে যাবে, যদি না তিনি এটা Save করেন — ঠিক পরের অধ্যায়ের বিষয়বস্তু।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Cisco IOS হলো Cisco Router আর Catalyst Switch চালানো নিজস্ব (Proprietary) Kernel — Protocol, Switching/Routing, Security, Scalability, Reliability।
+- Console, Auxiliary Port (শুধু Router-এ, Modem Dial-in Support করে), অথবা In-Band Telnet/SSH দিয়ে IOS-এ পৌঁছাও — এগুলোর যেকোনোটাই একটা EXEC Session খোলে।
+- Boot Sequence: POST (ROM) → Bootstrap (ROM) IOS খুঁজে Load করে → IOS Flash থেকে RAM-এ Load হয় → NVRAM-এ Startup-Config খোঁজে → RAM-এ Copy করে Running-Config বানায়।
+- Startup-Config না পেলে → নেটওয়ার্ক চেষ্টা করে → Setup Mode-এ পড়ে যায় — একবার দেখার জন্য কাজে লাগে, আসল কাজের জন্য নয়।
+- RAM = Running-Config + Buffer/ARP/Routing Table + চলমান IOS; ROM = POST/Bootstrap/Mini-IOS; Flash = IOS Image; NVRAM = Startup-Config + Config Register। শুধু RAM আর NVRAM-ই Reload-Sensitive।
+- EXEC Prompt: User EXEC (`>`), Privileged EXEC (`#`), Global Config (`(config)#`), Interface Config (`(config-if)#`), Line Config (`(config-line)#`)।
+- `enable` → Privileged EXEC; `configure terminal` → Global Config; `exit` এক ধাপ করে পেছায়; `end`/Ctrl+Z যত গভীরেই থাকো না কেন সরাসরি Privileged EXEC-এ লাফ দেয়।
+- Help: Command তালিকার জন্য `?`, Tab Completion, স্মরণের জন্য `show history`/Arrow, Ctrl/Esc Editing Shortcut।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Running-Config আর Startup-Config গুলিয়ে ফেলা — একটা পরিবর্তন তখনই "স্থায়ী" হয় যখন সেটা RAM থেকে NVRAM-এ Copy করা হয়; নাহলে একটা Reload সেটা মুছে দেয়।
+- ধরে নেওয়া IOS NVRAM-এ Store থাকে। এটা ভুল — NVRAM শুধু Configuration আর Configuration Register রাখে; IOS Image থাকে Flash-এ।
+- আগে Prompt না দেখেই Configuration Command টাইপ করা — Global Config-এর জন্য বানানো একটা Command একটা Interface Prompt-এ টাইপ করলে হয় ব্যর্থ হয়, নাহলে ভুল Scope-এ প্রয়োগ হয়।
+- মনে করা `exit` আর `end` একই কাজ করে। `exit` একবারে এক ধাপ করে পেছায়; `end`/Ctrl+Z যত গভীরই হোক না কেন সরাসরি Privileged EXEC-এ ফিরিয়ে দেয়।
+- ভুলে যাওয়া Switch-এ কোনো Auxiliary Port নেই — শুধু Router-এ থাকে, যে Modem Dial-in ব্যবহারের জন্য এই Port তৈরি হয়েছে সেই কাজেই।
+- মনে করা Setup Mode-ই একটা ডিভাইস Configure করার স্বাভাবিক উপায়। এটা শুধু একটা Fallback Dialog, যখন কোনো Startup-Config থাকে না; আসল কাজ সরাসরি CLI ব্যবহার করে।
+- POST আর Bootstrap গুলিয়ে ফেলা — POST Hardware যাচাই করে, Bootstrap IOS খুঁজে Load করে; একই ROM-এ থাকা দুটো আলাদা ধাপ।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **IOS** = Cisco-র Kernel; Router আর Catalyst Switch চালায়; Console, Aux (শুধু Router), বা Telnet/SSH দিয়ে Access।
+- **Boot Sequence**: POST → Bootstrap (ROM) → Flash থেকে IOS Load → NVRAM-এ Startup-Config খোঁজা → RAM-এ Copy করে Running-Config বানানো। Startup-Config না থাকলে → নেটওয়ার্ক চেষ্টা → Setup Mode।
+- **Memory**: RAM = Running-Config + Buffer/ARP/Routing Table (Volatile) • ROM = POST/Bootstrap/Mini-IOS (Fixed) • Flash = IOS Image (Reload-এ টিকে থাকে) • NVRAM = Startup-Config + Config Register (Reload-এ টিকে থাকে)।
+- **Prompt**: `>` User EXEC → `#` Privileged EXEC (`enable` দিয়ে) → `(config)#` Global Config (`configure terminal` দিয়ে) → নির্দিষ্ট Scope-এর জন্য `(config-if)#` / `(config-line)#`।
+- **Navigation**: `exit` = এক ধাপ পেছনে। `end` / Ctrl+Z = সরাসরি Privileged EXEC-এ।
+- **Help**: `?` (একা, শব্দের মাঝে, বা Command-এর পরে), Tab Completion, `show history`, Up/Down Arrow, Ctrl+A (লাইনের শুরু) / Ctrl+E (লাইনের শেষ) / Ctrl+W (শব্দ মোছা)।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই বিষয়ের জন্য এখনও স্থানীয়ভাবে কোনো Official Past Paper পাওয়া যায়নি, তাই নিচের দুইটা প্রশ্নকে এই বিষয়বস্তু থেকে পরীক্ষকরা সাধারণত যেমন প্রশ্ন করেন তার অনুশীলনের নির্দেশনা হিসেবে দেখো — কোনো নির্দিষ্ট Paper-এর প্রতিলিপি নয়। Boot Sequence, Memory টেবিল, আর EXEC-Mode Prompt-গুলো ছোট সংজ্ঞা হিসেবে অথবা "ক্রমটা সাজাও/Prompt চিহ্নিত করো" ধরনের প্রশ্ন হিসেবে আসতে পারে বলে ধরে নাও; POST → Bootstrap → Flash → NVRAM ক্রমটা মুখস্থ রাখো, আর কোন Memory Type কোন ফাইল রাখে তা তাৎক্ষণিকভাবে বলতে পারো নিশ্চিত হও।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of MCSE 610203">
+Describe the boot sequence of a Cisco router or switch, and explain where the running-config and startup-config are each stored.
+
+**উত্তরের রূপরেখা:** POST (ROM-এ) Hardware আর Interface যাচাই করে → Bootstrap (ROM-এ) IOS খুঁজে বের করে Load করে, ডিফল্টভাবে Flash Memory থেকে → IOS RAM-এ Expand হয় → এরপর IOS NVRAM-এ একটা Startup-Config খোঁজে → পেলে, সেটা RAM-এ Copy হয়ে Running-Config হয়ে যায়। Startup-Config থাকে NVRAM-এ (Reload-এ টিকে থাকে); Running-Config থাকে RAM-এ (NVRAM-এ ফিরে Save না করলে Reload-এ হারিয়ে যায়)।
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6} source="Practice question in the style of MCSE 610203">
+List the Cisco IOS CLI modes with their prompts, and explain how to move between global configuration mode and interface configuration mode.
+
+**উত্তরের রূপরেখা:** User EXEC (`>`), Privileged EXEC (`#`, `enable` দিয়ে), Global Configuration (`(config)#`, `configure terminal` দিয়ে), Interface Configuration (`(config-if)#`, Global Config থেকে `interface <type> <number>` দিয়ে), Line Configuration (`(config-line)#`, Global Config থেকে `line <type> <number>` দিয়ে)। `exit` এক ধাপ পেছায়; `end`/Ctrl+Z সরাসরি Privileged EXEC-এ ফিরিয়ে দেয়।
+</QuestionCard>

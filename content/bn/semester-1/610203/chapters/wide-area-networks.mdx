@@ -1,0 +1,233 @@
+---
+title: ওয়াইড এরিয়া নেটওয়ার্ক (Wide Area Network, WAN)
+slug: wide-area-networks
+order: 17
+description: The final syllabus clause and a course capstone — how a WAN differs from a LAN, the topologies and connection types service providers offer, HDLC vs PPP encapsulation with PAP/CHAP authentication, and how VLANs, NAT, ACLs, and routing already covered in this course all meet at the WAN edge.
+objectives:
+  - Differentiate a WAN from a LAN in terms of ownership, distance, and who provides the link
+  - Compare point-to-point, hub-and-spoke, and mesh WAN topologies
+  - Describe leased lines, circuit switching, packet switching, MPLS, and broadband/Metro Ethernet conceptually
+  - Compare HDLC and PPP as WAN Data Link encapsulations, and PAP vs CHAP as PPP authentication methods
+  - Configure PPP encapsulation and CHAP authentication on a Cisco serial interface
+  - Explain how VLANs, NAT, ACLs, and routing combine at a small enterprise's WAN edge
+prerequisites:
+  - Security and Access Control Lists
+  - Network Address Translation (NAT)
+  - VLANs and Inter-VLAN Routing
+tags: [wan, leased-line, circuit-switching, packet-switching, mpls, hdlc, ppp, pap, chap, hub-and-spoke, mesh-topology]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 21 (Wide Area Networks)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203
+  - type: ai-generated
+    citation: Course-wide WAN-edge synthesis diagram
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+এই কোর্সের প্রতিটা অধ্যায় এতদিন একটা একক ভবনের নেটওয়ার্কের ভেতরেই থেকেছে — একটা switch-এ VLAN, subnet-এর মাঝে routing, একটা router-এ NAT আর ACL। এই শেষ অধ্যায়টা বাইরের দিকে তাকায়: সেই পুরো internal নেটওয়ার্কটা আসলে বাকি দুনিয়ায় কীভাবে পৌঁছায়? একটা wide area network (WAN) হলো সেই leased, provider-owned link, যা একটা site-কে আরেকটার সাথে, অথবা একটা পুরো private নেটওয়ার্ককে Internet-এর সাথে সংযুক্ত করে — আর এখানেই এই কোর্সের প্রায় সবকিছু, VLAN, routing, NAT, ACL, একসাথে কাজে লাগানো হয়। এই অধ্যায় WAN-এর মূল বিষয়গুলো দিয়ে কোর্স শেষ করে, তারপর একটা ছোট এন্টারপ্রাইজ নেটওয়ার্ক তার ISP-র সাথে মিলিত হওয়ার বিন্দুতে আগের প্রতিটা অধ্যায়কে স্পষ্টভাবে একসাথে জুড়ে দেয়।
+
+## সহজ ভাষায়
+
+একটা LAN হলো তোমার নিজের বাড়ির ভেতরের নেটওয়ার্ক — তুমি নিজেই তার তার-এর মালিক, তুমিই লেআউট ঠিক করো, আর যখন খুশি বিনামূল্যে সেটা পুনর্বিন্যাস করতে পারো। একটা WAN অনেকটা সেই ফোন লাইন বা রাস্তার মতো, যেটা তোমার বাড়িকে শহরের বাকি অংশের সাথে সংযুক্ত করে: রাস্তাটার মালিক তুমি নও, একটা provider-কে (একটা telecom কোম্পানি বা ISP) সেটা ব্যবহারের অধিকারের জন্য টাকা দাও, আর কত টাকা দিতে হবে তা সাধারণত নির্ভর করে দূরত্ব আর সেই shared অবকাঠামোর কতটুকু তুমি একচেটিয়াভাবে চাও তার উপর। কিছু WAN সংযোগ যেন তোমার একচেটিয়া ব্যক্তিগত driveway-র মতো, সবসময় উপলব্ধ (leased line); কিছু যেন একটা ফোন কল যেটা শুধু তখনই থাকে যখন তুমি আসলেই কথা বলছ (circuit switching); আর কিছু যেন একটা shared মহাসড়ক যেখানে অনেক কোম্পানির traffic মিশে যায় আর তুমি শুধু যা আসলে পাঠাও তার জন্যই টাকা দাও (packet switching, MPLS)। এই অধ্যায়ের পরের অংশে আসা PPP আর HDLC আসলে শুধু সেই "ভাষা", যেটা দুইটা router একবার link চালু হয়ে গেলে একে অপরের সাথে বলতে সম্মত হয়। <Bn>WAN হলো এমন একটি নেটওয়ার্ক সংযোগ যা আপনি নিজে মালিক নন, বরং একটি সার্ভিস প্রোভাইডারের কাছ থেকে ভাড়া নেন — LAN-এর ঠিক বিপরীত, যেখানে পুরো অবকাঠামোটাই আপনার নিজের।</Bn>
+
+## LAN বনাম WAN
+
+| Aspect | LAN | WAN |
+|---|---|---|
+| Ownership | Owned outright by the organization | Leased from a service provider |
+| Typical distance | One building or campus | City, country, or global |
+| Who provides the link | The organization's own cabling | A telco/ISP's toll network |
+| Typical technologies | Ethernet, VLANs, switching | Leased lines, Frame Relay, MPLS, cellular |
+| Typical Data Link encapsulation | Ethernet (802.3) | HDLC, PPP, Frame Relay |
+| Cost driver | Mostly a one-time hardware/cabling cost | Ongoing, usage- or distance-based provider billing |
+
+শুধু দূরত্ব আর কাঁচা bandwidth দিয়ে আজকাল আর নির্ভরযোগ্যভাবে LAN আর WAN-কে আলাদা করা যায় না — আধুনিক wireless LAN সত্যিকারের দূরত্ব কভার করে, আর কিছু leased WAN link এখন খুবই দ্রুতগতির। যে পার্থক্যটা সবসময় টিকে থাকে সেটা হলো ownership: একটা LAN হলো এমন অবকাঠামো যার মালিক তুমি নিজেই; একটা WAN হলো এমন অবকাঠামো যা তুমি একটা service provider থেকে ভাড়া নাও — যে কারণে WAN পরিকল্পনা যতটা একটা প্রযুক্তিগত সিদ্ধান্ত, ততটাই একটা চুক্তি ও খরচের সিদ্ধান্ত।
+
+<Definition term="WAN">একটা wide area network (WAN) হলো এমন একটা নেটওয়ার্ক, যা ভৌগোলিকভাবে আলাদা site-কে — অথবা একটা private নেটওয়ার্ককে Internet-এর সাথে — সংযুক্ত করে, সাধারণত একটা টেলিকমিউনিকেশন provider বা ISP থেকে leased অবকাঠামো ব্যবহার করে, প্রতিষ্ঠানের নিজের মালিকানাধীন ও নিজে তার-কাটা অবকাঠামো দিয়ে নয়।</Definition>
+
+## WAN topology
+
+একাধিক site WAN link দিয়ে কীভাবে একসাথে জোড়া লাগানো হয়, সেটা নিজেই একটা ডিজাইন সিদ্ধান্ত, যা কোন নির্দিষ্ট প্রযুক্তি traffic বহন করছে তা থেকে স্বাধীন:
+
+- **Point-to-point** — একটামাত্র dedicated link যা ঠিক দুইটা site-কে সরাসরি জোড়া লাগায়। সহজ ও অনুমানযোগ্য, কিন্তু scale করে না — এভাবে অনেক site সংযুক্ত করতে হলে, সরাসরি কথা বলা দরকার এমন প্রতিটা জোড়ার মধ্যে আলাদা link দরকার হবে।
+- **Hub-and-spoke (star)** — একটা কেন্দ্রীয় site-এর (hub, প্রায়ই head office বা data center) প্রতিটা remote site (spoke)-এর সাথে একটা dedicated link থাকে; spoke-গুলো একে অপরের সাথে সরাসরি সংযুক্ত থাকে না। একটা main site আর কয়েকটা branch থাকা প্রতিষ্ঠানের জন্য এটাই সবচেয়ে সাধারণ ও সবচেয়ে খরচ-সাশ্রয়ী ডিজাইন, কারণ N spoke-এর জন্য শুধু N-টা link দরকার, প্রতিটা সম্ভাব্য জোড়ার জন্য একটা করে link নয়।
+- **Full mesh** — প্রতিটা site-এর প্রতিটা অন্য site-এর সাথে একটা dedicated link থাকে। এটা সেরা redundancy দেয় আর যেকোনো দুইটা site-এর মধ্যে সবচেয়ে কম latency (traffic কখনোই তৃতীয় কোনো site দিয়ে যেতে হয় না), কিন্তু link-এর সংখ্যা খুব দ্রুত বাড়ে — N site-এর জন্য, একটা full mesh-এ N(N−1)/2 link দরকার, যা site যোগ হওয়ার সাথে সাথে দ্রুত ব্যয়বহুল হয়ে ওঠে।
+- **Partial mesh** — একটা মাঝামাঝি অবস্থান: কিছু site সরাসরি সংযুক্ত থাকে, সব নয় — সাধারণত সবচেয়ে ব্যস্ত বা সবচেয়ে latency-sensitive জোড়াগুলো — বাকি কম-গুরুত্বপূর্ণ জোড়াগুলো তখনও একটা মধ্যবর্তী site দিয়ে route হয়।
+
+<Mermaid caption="Hub-and-spoke vs full mesh for four sites. Hub-and-spoke needs only 4 links and is cheap to scale, but every spoke-to-spoke conversation must pass through the hub. Full mesh needs 6 links for the same four sites, giving direct site-to-site paths at a steeper cost." chart={`flowchart TD
+  subgraph HubSpoke["Hub-and-spoke — 4 links"]
+    direction TB
+    HQ1["HQ (hub)"]
+    B1["Branch 1"]
+    B2["Branch 2"]
+    B3["Branch 3"]
+    HQ1 --- B1
+    HQ1 --- B2
+    HQ1 --- B3
+  end
+  subgraph FullMesh["Full mesh — 6 links"]
+    direction TB
+    HQ2["HQ"]
+    C1["Branch 1"]
+    C2["Branch 2"]
+    C3["Branch 3"]
+    HQ2 --- C1
+    HQ2 --- C2
+    HQ2 --- C3
+    C1 --- C2
+    C2 --- C3
+    C1 --- C3
+  end`} />
+
+চারটা site-এর জন্য hub-and-spoke-এ শুধু ৪টা link দরকার, আর scale করাও সস্তা — কিন্তু spoke-থেকে-spoke প্রতিটা কথোপকথনকে hub দিয়েই যেতে হয়। একই চারটা site-এর জন্য full mesh-এ ৬টা link দরকার, বিনিময়ে সরাসরি site-থেকে-site পথ পাওয়া যায়, তবে খরচ অনেক বেশি খাড়া হয়ে ওঠে।
+
+একটা Frame Relay বা MPLS-ভিত্তিক WAN সাধারণত hub-and-spoke logic কার্যকর করে, এমনকি একটামাত্র shared cloud সংযোগের মতো দেখতে জিনিসের উপরেও — head office router provider-এর সাথে একটামাত্র physical link শেষ করে, কিন্তু তার মধ্য দিয়েই প্রতিটা branch-এ পৌঁছায়, ঠিক যেভাবে একটা hub router একটা shared provider নেটওয়ার্কের উপর virtual circuit-এর একটা "star"-এর কেন্দ্রে থাকে, প্রতিটা individual branch-এর জন্য আলাদা physical link ছাড়াই।
+
+## WAN connection type
+
+Topology ছাড়াও, একটা WAN link মৌলিকভাবে ভিন্ন উপায়ে কেনা যায়:
+
+<Definition term="Leased Line">একটা leased line হলো একটা dedicated, সবসময়-উপলব্ধ, point-to-point WAN সংযোগ, যা দুইটা নির্দিষ্ট অবস্থানের মধ্যে একজন গ্রাহকের জন্যই সংরক্ষিত — সাধারণত একটা synchronous serial link-এর উপর HDLC বা PPP encapsulation চালায়। এটা সবচেয়ে অনুমানযোগ্য আর সবচেয়ে ব্যয়বহুল WAN সংযোগের ধরন, দাম নির্ধারিত হয় মূলত দূরত্ব ও bandwidth অনুসারে, প্রকৃত ব্যবহার অনুসারে নয়।</Definition>
+
+- **Leased line (dedicated)** — একটা আগে-থেকে-স্থাপিত, সবসময়-চালু পথ, একজন গ্রাহকের জন্য সংরক্ষিত, এক site-এর CPE (customer premises equipment) থেকে provider-এর নেটওয়ার্কের মধ্য দিয়ে সোজা অন্য site-এর CPE পর্যন্ত। ডেটা প্রবাহিত হওয়ার আগে কোনো setup বিলম্ব নেই, কারণ circuit স্থায়ীভাবে স্থাপিত থাকে; এই নির্ভরযোগ্যতাই এর সবচেয়ে বেশি খরচের কারণ।
+- **Circuit switching** — একটা ফোন কলের কথা ভাবো: একটা dedicated পথ শুধু "কলের" সময়টুকুর জন্যই স্থাপিত হয়, তারপর ভেঙে ফেলা হয়, ফ্ল্যাট মাসিক হারের বদলে ব্যবহার অনুযায়ী বিল করা হয়। প্রথাগত dial-up modem আর ISDN circuit-switched; bandwidth কম, কিন্তু মাঝেমধ্যে বা backup সংযোগের জন্য সত্যিকারের খরচ-সাশ্রয়ী।
+- **Packet switching** — অনেক গ্রাহক provider-এর অন্তর্নিহিত অবকাঠামো ভাগাভাগি করেন, আর প্রতিটা গ্রাহককে মোটামুটিভাবে সে আসলে কী পাঠায় তার অনুযায়ী বিল করা হয়, স্থায়ীভাবে সংরক্ষিত কোনো পথের জন্য নয় — বিক্ষিপ্ত (bursty) traffic-এর জন্য একটা leased line-এর চেয়ে সস্তা, কিন্তু dedicated line-এর মতো throughput নিশ্চিত নয়। Frame Relay আর X.25 classic packet-switched WAN প্রযুক্তি।
+- **MPLS (MultiProtocol Label Switching)** ইচ্ছাকৃতভাবে দুইটা ধারণাকে মেশায় — প্যাকেট provider-এর core-এর ভেতরে প্রতিটা hop-এ পূর্ণ routing lookup-এর বদলে একটা label-এর উপর ভিত্তি করে দ্রুত forward হয়, যা packet switching-এর খরচ-দক্ষতার অনেকটা আর circuit switching-এর অনুমানযোগ্যতার অনেকটা একসাথে দেয়। অনেক provider এই কারণেই পুরনো Frame Relay offering-কে MPLS-ভিত্তিক সেবা দিয়ে প্রতিস্থাপন করেছে।
+- **Broadband ও Metro Ethernet** — cable আর DSL বিদ্যমান telco বা cable-TV অবকাঠামোর উপর একটা site-এ খরচ-সাশ্রয়ী, সবসময়-চালু Internet অ্যাক্সেস আনে; Metro Ethernet সেই ধারণাটাকে একটা মহানগর এলাকা জুড়ে প্রসারিত করে, একটা ব্যবসাকে একই শহরের একাধিক অফিস সংযুক্ত করতে দেয় সাধারণ Ethernet handoff দিয়ে, প্রথাগত serial WAN interface-এর বদলে — প্রায়ই provider-এর নিজস্ব MPLS core-এর উপর দিয়েই, গ্রাহককে MPLS নিজে পরিচালনা করার দরকার ছাড়াই।
+
+<Definition term="MPLS">MultiProtocol Label Switching (MPLS) হলো একটা provider WAN প্রযুক্তি, যা প্রতিটা hop-এ পূর্ণ routing-table lookup-এর বদলে network edge-এ যুক্ত করা সংক্ষিপ্ত label ব্যবহার করে provider-এর নেটওয়ার্কের ভেতরে traffic forward করে, packet switching-এর খরচ-দক্ষতার অনেকটা আর circuit switching-এর অনুমানযোগ্যতার অনেকটা একসাথে মিলিয়ে। এটা সাধারণত Frame-Relay-প্রতিস্থাপনকারী WAN সেবা আর Metro Ethernet traffic দুটোই বহন করে।</Definition>
+
+## WAN encapsulation: HDLC বনাম PPP
+
+যে সংযোগের ধরনই bit বহন করুক না কেন, একটা serial WAN interface-এর তাদের frame করার জন্য একটা Data Link layer encapsulation দরকারই হয় — এটা topology বা connection type থেকে সত্যিই একটা আলাদা সিদ্ধান্ত, আর এখানেই Cisco router তাদের বেশিরভাগ WAN-নির্দিষ্ট configuration ব্যয় করে।
+
+| Aspect | HDLC | PPP |
+|---|---|---|
+| Standard | ISO bit-oriented standard, but Cisco's implementation is proprietary | Open, industry-standard (non-proprietary) |
+| Works between different router vendors | No — Cisco HDLC only talks to Cisco HDLC | Yes |
+| Authentication | None | Optional — PAP or CHAP |
+| Multiple Layer 3 protocols on one link | Only via each vendor's own proprietary extension | Yes, natively, via NCP |
+| Default on Cisco serial interfaces | Yes | No — must be explicitly configured |
+| Typical use | Cisco-to-Cisco leased-line links, where its simplicity is enough | Any multi-vendor link, or any link needing authentication, dynamic addressing, or compression |
+
+<Definition term="HDLC">High-Level Data-Link Control (HDLC) হলো একটা bit-oriented Data Link layer protocol, আর Cisco-র serial interface-এ ডিফল্ট encapsulation। Cisco-র HDLC implementation proprietary — কারণ generic HDLC স্ট্যান্ডার্ডে এমন কোনো field নেই যা বলে দেয় এটা কোন Layer 3 protocol বহন করছে, তাই প্রতিটা vendor সেটা সমাধান করতে নিজস্ব proprietary header যোগ করে, যার অর্থ Cisco HDLC অন্য কোনো vendor-এর HDLC-এর সাথে interoperate করবে না।</Definition>
+
+<Definition term="PPP">Point-to-Point Protocol (PPP) হলো point-to-point serial link-এর জন্য একটা open, non-proprietary Data Link layer protocol, যা তৈরি একটা Link Control Protocol (LCP) দিয়ে — যা link স্থাপন ও configure করে — আর একটা Network Control Protocol (NCP) দিয়ে, যা একাধিক Layer 3 protocol-কে সেটা ভাগাভাগি করতে দেয়। HDLC-এর বিপরীতে, PPP ঐচ্ছিক authentication (PAP বা CHAP), compression, আর multilink bundling সমর্থন করে।</Definition>
+
+PPP-এর ব্যবহারিক সুবিধা সরল: HDLC proprietary হওয়ার মানে হলো একটা Cisco router যখন অন্য vendor-এর router-এর সাথে একটা leased line-এর উপর কথা বলে, তখন সে HDLC ব্যবহারই করতে পারে না — link কখনোই চালু হবে না — তাই WAN link Cisco-থেকে-Cisco না হওয়া মাত্রই PPP প্রয়োজনীয় হয়ে ওঠে, আর প্রায়ই এটা সব-Cisco link-এও পছন্দ করা হয় শুধু authentication, dynamic addressing, আর multilink feature-এর জন্য, যা HDLC-তে একেবারেই নেই।
+
+### PAP বনাম CHAP
+
+PPP-এর ঐচ্ছিক authentication পর্বে দুইটা পদ্ধতির যে-কোনোটা ব্যবহার করা যায়, আর তাদের মধ্যেকার পার্থক্য একটা প্রিয় পরীক্ষার তুলনামূলক প্রশ্ন:
+
+| Aspect | PAP | CHAP |
+|---|---|---|
+| Full name | Password Authentication Protocol | Challenge Handshake Authentication Protocol |
+| How credentials travel | Username and password sent in clear text | A hashed (MD5) challenge/response — the password itself is never sent |
+| When authentication happens | Once, at initial link establishment only | At initial link establishment, and periodically afterward |
+| Relative security | Weak | Much stronger |
+| Exam-preferred choice | Rarely, unless required for compatibility | The default recommendation |
+
+CHAP-এর পর্যায়ক্রমিক পুনঃযাচাই একটা প্রকৃত নিরাপত্তা বৈশিষ্ট্য, নিছক আনুষ্ঠানিকতা নয়: কারণ CHAP সেশন চলাকালীনও, শুধু startup-এই নয়, বারবার link-কে চ্যালেঞ্জ করে, এটা একটা link-কে সেশনের মাঝপথে চুপচাপ দখল করে নেওয়া বা প্রতিস্থাপন করার বিরুদ্ধে সুরক্ষা দেয় — যা শুরুতে একবার হওয়া একটা PAP check কখনোই ধরতে পারত না।
+
+## Cisco router-এ PPP configure করা
+
+শুধু PPP চালু করতে প্রতিটা interface-এ, link-এর দুই প্রান্তেই, মাত্র একটা command দরকার:
+
+```text
+Router(config)#interface s0/0
+Router(config-if)#encapsulation ppp
+```
+
+Authentication করার আগে একটু setup দরকার — একটা hostname (যদি আগে থেকে সেট না থাকে) আর একটা স্থানীয়ভাবে সংরক্ষিত username/password জোড়া, যা *remote* router-এর hostname-এর সাথে মেলে, কারণ CHAP/PAP hostname দিয়ে authenticate করে, interface দিয়ে নয়:
+
+```text
+RouterA(config)#hostname RouterA
+RouterA(config)#username RouterB password Cisco123
+RouterA(config)#interface s0/0
+RouterA(config-if)#encapsulation ppp
+RouterA(config-if)#ppp authentication chap
+```
+
+`username RouterB password Cisco123`-তে configure করা password দুইটা router-েই অভিন্ন হতে হবে — RouterB-এর নিজের configuration `username RouterA password Cisco123` দিয়ে এটাকে প্রতিফলিত করবে — কারণ CHAP-এর hash তুলনা তখনই সফল হয় যখন দুই পাশই একই shared secret নিয়ে কাজ করছে। `debug ppp authentication` লাইভ বিনিময়টা দেখায়, আর এটাই নিশ্চিত করার সবচেয়ে দ্রুত উপায় যে CHAP আসলেই সম্পূর্ণ হচ্ছে, নিঃশব্দে ব্যর্থ হচ্ছে না:
+
+```text
+RouterA#debug ppp authentication
+Se0/0 CHAP: O CHALLENGE id 219 len 27 from "RouterA"
+Se0/0 CHAP: I CHALLENGE id 208 len 27 from "RouterB"
+Se0/0 CHAP: O RESPONSE id 208 len 27 from "RouterA"
+Se0/0 CHAP: I RESPONSE id 219 len 27 from "RouterB"
+Se0/0 CHAP: O SUCCESS id 219 len 4
+Se0/0 CHAP: I SUCCESS id 208 len 4
+```
+
+একটা খুবই সাধারণ বাস্তব-জগতের সমস্যা হলো একটা encapsulation mismatch — একটা serial link-এর এক প্রান্ত ডিফল্ট HDLC-তে রয়ে গেছে, অন্য প্রান্ত PPP-তে বদলে ফেলা হয়েছে। Physical layer চালু হয়ে যায় (cable আর clocking ঠিকঠাক আছে), কিন্তু Data Link layer কখনোই স্থাপিত হয় না, কারণ দুই প্রান্ত পারস্পরিক-দুর্বোধ্য framing বলছে; `show interface`-এ interface নিজে up দেখানো কিন্তু line protocol down দেখানো এই সমস্যার classic লক্ষণ, আর সমাধান শুধু নিশ্চিত করা যে `encapsulation ppp` (অথবা, ইচ্ছাকৃতভাবে HDLC-তে ফিরে যেতে `no encapsulation ppp`) দুই প্রান্তেই অভিন্নভাবে সেট আছে। <Bn>দুই পাশের সিরিয়াল ইন্টারফেসে ভিন্ন এনক্যাপসুলেশন (একদিকে HDLC, অন্যদিকে PPP) থাকলে ফিজিক্যাল লিংক আপ থাকলেও লাইন প্রোটোকল ডাউন দেখাবে — কারণ দুই পাশ একে অপরের ফ্রেম বুঝতেই পারছে না।</Bn>
+
+## কোর্সের সংযোগস্থল: একটা ছোট এন্টারপ্রাইজ WAN edge
+
+এই কোর্সের আগের প্রতিটা অধ্যায় একটা প্রকৃত নেটওয়ার্কে ঠিক একটা বিন্দুতে মিলিত হয়: সেই router, যেটা edge-এ বসে থাকে, যেখানে internal switched নেটওয়ার্ক শেষ হয় আর WAN link শুরু হয়।
+
+<Mermaid caption="A small enterprise network end to end: VLANs segment the internal switch, a Layer 3 device routes between them, the edge router applies NAT and an ACL before traffic leaves, and a WAN link — running PPP or HDLC — carries that traffic to the ISP. Every labeled stage was covered in an earlier chapter of this course." chart={`flowchart LR
+  H1["VLAN 10 hosts"] --> SW["Access switch\n(VLANs + trunking)"]
+  H2["VLAN 20 hosts"] --> SW
+  SW -->|"trunk"| L3["Layer 3 switch / router-on-a-stick\n(inter-VLAN routing)"]
+  L3 --> ER["Edge router\nNAT (PAT) + outbound ACL"]
+  ER -->|"WAN link: PPP/HDLC,\nleased line or MPLS"| ISP["ISP / Internet"]`} />
+
+এই diagram-টা বাঁ থেকে ডানে পড়লে পুরো কোর্সটাই আবার ফিরে দেখা যায়: host-গুলো VLAN-এ বসে থাকে, ঠিক যেভাবে [VLANs and Inter-VLAN Routing](/bn/subject/610203/vlans-and-intervlan-routing/) অধ্যায়ে configure করা হয়েছিল, একে অপরের সাথে VLAN জুড়ে পৌঁছায় সেই একই অধ্যায়ে কভার করা router-on-a-stick বা SVI inter-VLAN routing দিয়ে; edge router [Security and Access Control Lists](/bn/subject/610203/security-and-acl/) থেকে ACL logic প্রয়োগ করে ঠিক কোন traffic বের হতে (বা ঢুকতে) পারবে তা নিয়ন্ত্রণ করতে, আর [Network Address Translation (NAT)](/bn/subject/610203/nat/) থেকে NAT/PAT অনুবাদ করে, যাতে internal-এ ব্যবহৃত private RFC 1918 address-গুলো Internet-এ একটামাত্র public address ভাগাভাগি করতে পারে; আর সবশেষে, WAN link নিজেই — এই অধ্যায়ের বিষয় — সেই অনূদিত, filtered traffic PPP বা HDLC framing ব্যবহার করে একটা leased line বা provider নেটওয়ার্কের উপর দিয়ে বহন করে ISP পর্যন্ত পৌঁছে দেয়। একটা প্রকৃত deployment-এ এর কোনো টুকরোই ঐচ্ছিক নয়, আর কোনোটাই বিচ্ছিন্নভাবে কাজ করার জন্য ডিজাইন করা হয়নি — কোনো NAT ছাড়া একটা WAN link-এর প্রতিটা host-এর জন্য একটা public address দরকার হতো, আর কোনো ACL ছাড়া NAT আক্ষরিক অর্থেই একটা host যা-ইচ্ছা পাঠাক না কেন সেটা অনুবাদ করে forward করে দিত, filtered হোক বা না হোক।
+
+## বাস্তব উদাহরণ
+
+চট্টগ্রামের একটা ছোট ট্রেডিং কোম্পানির একটা head office আর দুইটা ছোট branch office আছে। যেহেতু branch-থেকে-branch traffic বিরল (বেশিরভাগ traffic হলো branch-গুলো head office-এ বিক্রয়-ডেটা রিপোর্ট করা), কোম্পানি head office-কে hub হিসেবে রেখে hub-and-spoke ডিজাইন বেছে নেয়, যার জন্য মাত্র দুইটা WAN leased line দরকার — তিনটা site-এর মধ্যে full mesh-এ যে তিনটা লাগত তার বদলে। প্রতিটা branch-এর internal নেটওয়ার্ক একটা Sales VLAN আর একটা Admin VLAN-এ ভাগ করা, একটা ছোট Layer 3 switch-এ inter-VLAN routing সহ; edge-এ, PAT একটামাত্র ISP-দেওয়া address প্রতিটা internal host-এর মধ্যে ভাগাভাগি করে, আর একটা extended ACL শুধু head office-এর প্রতিটা branch থেকে যে নির্দিষ্ট application traffic দরকার তাই অনুমতি দেয়, বাকি সবকিছু বাতিল করে। WAN link-গুলো নিজেরাই router-এর ডিফল্ট HDLC-এর বদলে CHAP authentication সহ PPP চালায় — দুইটা কারণে: একটা branch-এর router অন্য একটা vendor-এর সেকেন্ড-হ্যান্ড কেনা hardware, আর CHAP-এর পর্যায়ক্রমিক পুনঃ-authentication কোম্পানিকে প্রকৃত নিশ্চয়তা দেয় যে একটা link সেশনের মাঝপথে চুপচাপ দখল করে নেওয়া যাবে না — এমন একটা উদ্বেগ, যা কোম্পানির auditor-রা নির্দিষ্টভাবে তুলে ধরেছিলেন।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা WAN হলো leased provider অবকাঠামো, যা দূরবর্তী site বা একটা নেটওয়ার্ককে Internet-এর সাথে সংযুক্ত করে; একটা LAN হলো প্রতিষ্ঠানের একচেটিয়া মালিকানাধীন অবকাঠামো — দূরত্ব বা bandwidth নয়, ownership-ই নির্ভরযোগ্য পার্থক্যকারী বিষয়।
+- WAN topology: point-to-point (সহজ, scale করে না), hub-and-spoke (N spoke-এর জন্য N link, খরচ-সাশ্রয়ী, spoke-থেকে-spoke traffic hub দিয়ে যায়), full mesh (N(N−1)/2 link, সেরা redundancy ও latency, scale করা ব্যয়বহুল), partial mesh (একটা ইচ্ছাকৃত মাঝামাঝি অবস্থান)।
+- Leased line dedicated ও সবসময়-চালু (সবচেয়ে অনুমানযোগ্য, সবচেয়ে ব্যয়বহুল); circuit switching প্রতি "কল" অনুযায়ী টাকা নেয় (ISDN/dial-up); packet switching অবকাঠামো ভাগাভাগি করে ব্যবহার-ভিত্তিক বিল করে (Frame Relay, X.25); MPLS packet-switching-এর খরচ-দক্ষতা আর circuit-switching-এর অনুমানযোগ্যতা মেশায়।
+- HDLC হলো Cisco-র proprietary ডিফল্ট serial encapsulation, কোনো authentication ছাড়াই; PPP open, PAP/CHAP authentication সমর্থন করে, আর যখনই একটা link Cisco-থেকে-Cisco নয়, তখনই প্রয়োজনীয় হয়ে ওঠে।
+- PAP credential clear text-এ পাঠায়, একবারই, link শুরুর সময়; CHAP credential hash করে আর সেশন জুড়ে পর্যায়ক্রমিকভাবে পুনরায় challenge করে — CHAP শক্তিশালী, সাধারণত পছন্দনীয় পছন্দ।
+- `encapsulation ppp` আর `ppp authentication chap`, দুই router-েই মিলে যাওয়া `username [remote-hostname] password [secret]` সহ, হলো মূল PPP/CHAP configuration।
+- একটা serial link-এর দুই প্রান্তের মধ্যে mismatched encapsulation থাকলে Physical layer up হয়ে যায় কিন্তু line protocol down থেকে যায় — classic WAN troubleshooting লক্ষণ।
+- একটা প্রকৃত এন্টারপ্রাইজ WAN edge VLAN, inter-VLAN routing, ACL, আর NAT-কে WAN link নিজের সাথে একসাথে মেলায় — আগের অধ্যায়গুলোর এই কোনো টুকরোই network edge-এ বিচ্ছিন্নভাবে কাজ করে না।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- একটা WAN-কে শুধু দূরত্ব বা bandwidth দিয়ে সংজ্ঞায়িত করা, ownership দিয়ে নয় — আধুনিক wireless LAN সত্যিকারের দূরত্ব বিস্তৃত করতে পারে, আর কিছু leased WAN link খুবই দ্রুতগতির; "একটা provider থেকে leased" হলো নির্ভরযোগ্য পরীক্ষা।
+- Hub-and-spoke-এর link সংখ্যাকে (N spoke-এর জন্য N) full mesh-এর সাথে (N(N−1)/2) গুলিয়ে ফেলা — পরীক্ষার চাপে site সংখ্যা বাড়ার সাথে সাথে খুবই সাধারণ একটা গাণিতিক ভুল।
+- ধরে নেওয়া যে Cisco HDLC অন্য vendor-এর router-এর সাথে interoperate করবে — করবে না, কারণ Layer 3 protocol চিহ্নিত করার জন্য প্রতিটা vendor-এর নিজস্ব HDLC extension proprietary।
+- একটা serial link-এর শুধু এক প্রান্তে PPP encapsulation configure করা, আর তারপর কেন interface up কিন্তু line protocol down তা নিয়ে বিভ্রান্ত হওয়া।
+- বিশ্বাস করা যে PAP একটা production link-এর জন্য "যথেষ্ট ভালো" — এটা credential clear text-এ পাঠায় আর শুধু একবারই authenticate করে; CHAP-এর hashed, পর্যায়ক্রমিক পুনঃ-authentication নিরাপদ ডিফল্ট পছন্দ।
+- ভুলে যাওয়া যে CHAP-এর `username` command-টাকে *অন্য* router-এর hostname উল্লেখ করতে হবে, স্থানীয়টার নয়, আর shared password দুই প্রান্তেই হুবহু মিলতে হবে।
+- NAT, ACL, আর WAN encapsulation-কে অসম্পর্কিত বিষয় হিসেবে দেখা, বরং তিনটা টুকরো যে আসলে একটা প্রকৃত deployment-এ একই edge router-এ একসাথে বসে থাকে তা না বুঝে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- WAN বনাম LAN: leased বনাম owned অবকাঠামো — নির্ভরযোগ্য পার্থক্যকারী পরীক্ষা।
+- Topology: point-to-point, hub-and-spoke (N link), full mesh (N(N−1)/2 link), partial mesh।
+- Connection type: leased line (dedicated, সবসময়-চালু, সবচেয়ে দামি), circuit switching (প্রতি-কল-ভিত্তিক বিল, ISDN/dial-up), packet switching (shared, usage-billed, Frame Relay/X.25), MPLS (label-ভিত্তিক, দুটোই মেশায়)।
+- HDLC: Cisco ডিফল্ট, proprietary, কোনো authentication নেই। PPP: open standard, PAP/CHAP সমর্থন করে, multilink, compression।
+- PAP: clear-text, শুরুতে একবারই। CHAP: hashed, সেশন জুড়ে পুনরাবৃত্ত — পছন্দনীয় বাছাই।
+- Config: `encapsulation ppp` দুই প্রান্তেই; authentication-এর জন্য `username [remote hostname] password [secret]` + `ppp authentication chap`।
+- Mismatched encapsulation = interface up, line protocol down।
+- কোর্সের সংযোগস্থল: VLAN → inter-VLAN routing → edge router-এ ACL + NAT → WAN link (PPP/HDLC) → ISP।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+কোর্সের শেষ syllabus clause হিসেবে, WAN প্রশ্ন সাধারণত একটা সংজ্ঞা-স্তরের তুলনাকে (LAN বনাম WAN, অথবা HDLC বনাম PPP, অথবা PAP বনাম CHAP) একটা ছোট PPP/CHAP configuration লেখার সাথে মেশায় — link-এর দুই প্রান্তেই স্মৃতি থেকে পুরো `hostname` / `username` / `encapsulation ppp` / `ppp authentication chap` ক্রম লেখার অনুশীলন করো, কারণ একটা অসম্পূর্ণ উত্তর (শুধু একটা router-এর পাশ) নম্বর হারানোর একটা সাধারণ কারণ। যেহেতু এই অধ্যায় দিয়ে কোর্স শেষ হয়, একটা সংশ্লেষণ-ধাঁচের প্রশ্নের জন্যও প্রস্তুত থাকো, যা জিজ্ঞাসা করে VLAN, NAT, আর ACL একটা WAN edge-এ কীভাবে একসাথে মেলে — এই অধ্যায়ের সংযোগস্থল অংশের diagram-টা যুক্তি দিয়ে বুঝে নাও, একটা স্থির উত্তর হিসেবে মুখস্থ করার চেষ্টা না করে। যেহেতু এই বিষয়ের কোনো official past paper স্থানীয়ভাবে এখনও পাওয়া যায়নি, নিচের প্রশ্নটাকে একটা প্রকৃত পরীক্ষার প্রশ্নের প্রতিলিপি হিসেবে নয়, বরং যে ধরনের প্রশ্ন আশা করা উচিত তার অনুশীলন-নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+Two routers from different vendors must be connected over a leased line, and the company's auditors require that the link re-verify the identity of both routers periodically throughout the session, not only when it first comes up. Identify the correct WAN encapsulation and authentication method for this requirement, explain why the alternatives are unsuitable, and write the configuration for one side of the link (hostname RouterA connecting to RouterB, shared password `LinkSecret1`).
+
+**উত্তরের রূপরেখা:** HDLC-এর বদলে PPP দরকার, কারণ HDLC Cisco-proprietary আর ভিন্ন vendor-এর router-এর মধ্যে interoperate করবে না। PAP-এর বদলে CHAP দরকার, কারণ শুধু CHAP-ই সেশন জুড়ে পর্যায়ক্রমিকভাবে পুনরায় authenticate করে (বারবার hashed challenge দিয়ে) — PAP শুধু একবারই, clear text-এ, link স্থাপনের শুরুতে authenticate করে, যা auditor-দের প্রয়োজনীয়তা পূরণ করে না। RouterA-তে configuration: `hostname RouterA`, `username RouterB password LinkSecret1`, `interface s0/0`, `encapsulation ppp`, `ppp authentication chap` — RouterB নিজের পাশে এটা প্রতিফলিত করবে `username RouterA password LinkSecret1` দিয়ে।
+</QuestionCard>

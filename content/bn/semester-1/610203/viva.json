@@ -1,0 +1,158 @@
+[
+  {
+    "id": "610203-viva-001",
+    "question": "একটা Switch যখন এমন একটা Frame পায় যার Destination MAC Address তার MAC Address Table-এ নেই, তখন সে কী করে?",
+    "answer": "Switch সেই Frame-টা যে Port দিয়ে এসেছে সেটা বাদে বাকি সব Active Port দিয়ে Flood করে দেয়, কারণ তার Table-এ কোনো এন্ট্রি নেই যা বলে দেবে Destination কোন Port-এর পেছনে আছে। সেই Destination যখন Reply দেয়, তখন তার Source MAC Address শেখা হয়ে যায় আর পরবর্তী Frame-গুলো Flood না হয়ে সরাসরি সঠিক Port-এই Forward হয়।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-002",
+    "question": "প্রতিটা Router Interface কেন একটা নতুন Broadcast Domain তৈরি করে, কিন্তু একটা Switch Port করে না — এর কারণ কী?",
+    "answer": "Router ডিফল্টভাবে Broadcast Frame এক Interface থেকে আরেক Interface-এ Forward করে না, তাই একটা Broadcast কখনো Router পার হয় না — প্রতিটা Interface নিজেই একটা আলাদা, সীমাবদ্ধ Broadcast Domain। অন্যদিকে Switch ডিফল্টভাবে Broadcast সব Port দিয়ে পাঠিয়ে দেয়, তাই VLAN Configure না করলে পুরো Switched নেটওয়ার্কটাই একটা মাত্র Broadcast Domain থেকে যায়।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-003",
+    "question": "Routed Protocol আর Routing Protocol-এর মধ্যে পার্থক্য কী?",
+    "answer": "Routed Protocol (যেমন IP) হলো সেই Addressing স্কিম যেটা আসলে User Data বহন করে নেটওয়ার্ক জুড়ে। আর Routing Protocol (যেমন RIP, OSPF, বা EIGRP) Router-দের মধ্যে চলে তথ্য আদান-প্রদান করে Routing Table বানানোর জন্য, যা ঠিক করে সেই Routed Protocol-এর Traffic কীভাবে Forward হবে।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-004",
+    "question": "DHCPDISCOVER মেসেজ কেন সবসময় Broadcast হিসেবে পাঠানো হয়, Unicast হিসেবে না?",
+    "answer": "Client-এর তখনো কোনো IP Address-ই নেই, তাই সে জানেই না কোন Address-এ Unicast পাঠাবে — কোন Server-এর Address সে চেনেই না। Broadcast করলে সেই Segment-এর (বা একটা Relay Agent-এর মাধ্যমে পৌঁছানো) যেকোনো DHCP Server সেই Request শুনতে পারে আর Reply দিতে পারে।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-005",
+    "question": "একটা Ethernet Frame-এর FCS Field-এর কাজ কী?",
+    "answer": "Frame Check Sequence হলো একটা CRC হিসাব, যেটা Sender Frame-এর উপর গণনা করে বসিয়ে দেয় আর Receiver সেটা আবার হিসাব করে মিলিয়ে দেখে; না মিললে বোঝা যায় Frame-টা পথে Corrupt হয়ে গেছে, আর সেটা সরাসরি বাদ দেওয়া হয়। এটা শুধু Error Detect করে — Error Correct বা Retransmit করার কোনো ক্ষমতা এর নেই।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-006",
+    "question": "দুইটা OSPF Router-এর Area ID না মিললে তারা কেন Neighbor হতে পারে না?",
+    "answer": "OSPF Neighbor হতে হলে Hello Packet সফলভাবে আদান-প্রদান হওয়ার আগেই Area ID, Stub-Area Flag, Authentication, আর Hello/Dead Timer — সবকিছু হুবহু মিলতে হয়। Area ID না মিললে বুঝতে হবে দুইটা Router আসলে আলাদা Topological Database বর্ণনা করছে, তাই কোনো বৈধ Adjacency তৈরিই হতে পারে না।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-007",
+    "question": "একটা Router-এ CDP (Cisco Discovery Protocol) কী কাজে লাগে, আর ISP-মুখী Interface-এ এটা কেন সাধারণত বন্ধ রাখা হয়?",
+    "answer": "CDP সরাসরি সংযুক্ত Cisco ডিভাইসগুলোর মধ্যে Device Type, Platform, IOS Version, আর কোন Interface-এর সাথে কোনটা সংযুক্ত — এই তথ্য নিজে থেকে Advertise ও শেখায়, যা Troubleshooting আর Network Mapping-এ খুব কাজে লাগে। কিন্তু এই একই তথ্য একজন Attacker-এর হাতে গেলে নেটওয়ার্কের Internal Structure ফাঁস হয়ে যায়, তাই External বা Untrusted Interface-এ (যেমন ISP-মুখী Link) no cdp enable দিয়ে এটা বন্ধ রাখা একটা সাধারণ Best Practice।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-008",
+    "question": "Spanning Tree Protocol একটা Redundant Port পুরোপুরি বন্ধ না করে Block কেন করে?",
+    "answer": "একটা Blocked Port তবুও BPDU গ্রহণ করতে থাকে আর Topology সম্পর্কে সচেতন থাকে, তাই Active Path Fail করলেই সেটা সাথে সাথে নিজে থেকে Forwarding-এ চলে যেতে পারে। একটা পুরোপুরি Disabled Port আবার চালু করতে Manual হস্তক্ষেপ লাগত, যেটা Redundant Cabling-কে Standby Path হিসেবে রাখার আসল উদ্দেশ্যকেই ব্যর্থ করে দিত।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-009",
+    "question": "একটা Frame যখন একটা Access Port দিয়ে Switch থেকে বের হয়, তখন তার 802.1Q VLAN Tag-এর কী হয়?",
+    "answer": "Tag-টা Frame কানেক্টেড ডিভাইসে পৌঁছানোর আগেই সম্পূর্ণ খুলে ফেলা হয় — Tagging শুধু Trunk Link-এর সুবিধার জন্য, তাই একটা সাধারণ PC-র Network Card কখনো 802.1Q দেখেই না, বোঝারও দরকার নেই।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-010",
+    "question": "একটা Extended ACL-এর একদম শেষে প্রায়ই 'permit ip any any' লাইন কেন যোগ করা হয়?",
+    "answer": "এটা না থাকলে প্রতিটা ACL-এর শেষে থাকা Implicit Deny নিঃশব্দে সেই সব Traffic ব্লক করে দিত যেগুলো আগের কোনো Explicit লাইনের সাথে মেলেনি — শেষের এই Permit লাইনটা নিশ্চিত করে যে শুধু ইচ্ছাকৃতভাবে Deny করা Traffic-ই বাদ যাবে, বাকি সবকিছু স্বাভাবিকভাবে চলতে থাকবে।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-011",
+    "question": "কোনো Data পাঠানোর আগে TCP-র Three-Way Handshake-এর উদ্দেশ্য কী?",
+    "answer": "এটা দুই পক্ষকে একে অপরের Initial Sequence Number আদান-প্রদান আর Acknowledge করার সুযোগ দেয়, যা নিশ্চিত করে Connection-এর দুই দিকই জীবিত আর প্রস্তুত, Reliable আর Sequenced Data Transfer শুরু করার আগেই।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-012",
+    "question": "IPv4-এর মতো IPv6-এর আলাদা কোনো Broadcast Address কেন দরকার হয় না?",
+    "answer": "IPv4-এ Broadcast যে কাজগুলো করত, IPv6 তার প্রতিটার বদলে Targeted Multicast (FF00::/8) ব্যবহার করে, যাতে একটা Segment-এর প্রতিটা ডিভাইসকে অপ্রাসঙ্গিকভাবে বিরক্ত করতে না হয় — এটা IPv4-এর তুলনায় একটা ইচ্ছাকৃত Design উন্নতি।",
+    "category": "viva"
+  },
+  {
+    "id": "610203-viva-013",
+    "question": "192.168.1.0/24 মূল নেটওয়ার্ক দিয়ে, ১০০, ৫০, ২০ আর ২ জন Host দরকার এমন চারটা Subnet-এর জন্য একটা VLSM Addressing Scheme ডিজাইন করো।",
+    "answer": "সবচেয়ে বড়টা আগে সাজাও: ১০০ Host-এর জন্য /25 লাগবে (১২৬টা Usable, Block Size ১২৮); ৫০ Host-এর জন্য /26 (৬২টা Usable, Block Size ৬৪); ২০ Host-এর জন্য /27 (৩০টা Usable, Block Size ৩২); ২ Host-এর জন্য /30 (২টা Usable, Block Size ৪)। শূন্য থেকে শুরু করে সবচেয়ে বড়টা আগে বরাদ্দ করো: Subnet A = 192.168.1.0/25 (.1-.126, Broadcast .127); Subnet B = 192.168.1.128/26 (.129-.190, Broadcast .191); Subnet C = 192.168.1.192/27 (.193-.222, Broadcast .223); Subnet D = 192.168.1.224/30 (.225-.226, Broadcast .227)। প্রতিটা প্রয়োজন পূরণ হয় আর প্রতিটা Block নিজের সাইজের একটা বৈধ Boundary থেকেই শুরু হয়।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-014",
+    "question": "একটা সম্পূর্ণ Extended ACL লেখো যা শুধু Host 10.1.1.5 থেকে Server 10.1.1.100-তে SSH (TCP/22) Permit করবে, ওই Server-এ বাকি সব Traffic Deny করবে, কিন্তু নেটওয়ার্কের বাকি অংশ অপ্রভাবিত রাখবে। এটা কোথায় Apply করা উচিত তাও বলো।",
+    "answer": "access-list 120 permit tcp host 10.1.1.5 host 10.1.1.100 eq 22, তারপর access-list 120 deny ip any host 10.1.1.100, তারপর access-list 120 permit ip any any। Permit লাইনটা Deny-র আগে থাকতেই হবে, কারণ ACL Processing First-Match ভিত্তিতে চলে। যেহেতু এই Extended List একটা নির্দিষ্ট Source, Destination আর Port একসাথে মেলাতে পারে, তাই এটা Source-এর যত কাছাকাছি সম্ভব Apply করাই ভালো: interface fa0/0 তারপর ip access-group 120 in।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-015",
+    "question": "একটা Broadcast Multi-Access Segment-এ OSPF-এর DR/BDR Election প্রক্রিয়াটা বিস্তারিত বর্ণনা করো, আর প্রতিটা Role-এর কাজ কী তা বলো।",
+    "answer": "Segment-এর প্রতিটা Router প্রথমে OSPF Priority তুলনা করে (ডিফল্ট 1; 0 মানে কখনো Eligible না); সর্বোচ্চ Priority জেতে, সমান হলে সর্বোচ্চ Router ID দিয়ে Tie ভাঙা হয় (সর্বোচ্চ Loopback Address, নাহলে সর্বোচ্চ সক্রিয় Physical Interface Address)। জয়ী Router Designated Router (DR) হয়, আর দ্বিতীয় সর্বোচ্চটা হয় Backup Designated Router (BDR)। বাকি প্রতিটা Router শুধু DR আর BDR-এর সাথেই Full Adjacency বানায়, একে অপরের সাথে নয়, যা সেই Segment-এ Adjacency সংখ্যা আর ডুপ্লিকেট LSA Flooding তীব্রভাবে কমিয়ে দেয়। Point-to-Point Link-এ এই Election কখনোই হয় না।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-016",
+    "question": "Cisco IOS-এর Boot Sequence সম্পূর্ণ বিস্তারিতভাবে ব্যাখ্যা করো, প্রতিটা ধাপ Fail করলে কী হয় সেটাসহ।",
+    "answer": "প্রথমে POST (ROM-এ থাকে) Hardware চেক করে আর Interface-গুলোর ইনভেন্টরি নেয়; Hardware খারাপ হলে ডিভাইস থেমে যায়। তারপর Bootstrap Program (এটাও ROM-এ) IOS খুঁজে Load করে, সাধারণত Flash থেকে; Flash ব্যর্থ হলে এটা TFTP Server খোঁজে, আর শেষ পর্যন্ত ROM-এ রাখা একটা ছোট Mini-IOS-এ ফিরে যায়। IOS একবার RAM-এ চালু হয়ে গেলে, এটা NVRAM-এ Startup-Config খোঁজে; পাওয়া গেলে সেটা RAM-এ কপি হয়ে Running-Config হয়ে যায়। Startup-Config না থাকলে ডিভাইস নেটওয়ার্কে চেষ্টা করে, আর সেটাও ব্যর্থ হলে একটা Interactive Setup-Mode Dialogue-এ ঢুকে পড়ে, যাতে Administrator-এর হাতে অন্তত ঢোকার একটা পথ থাকে।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-017",
+    "question": "EIGRP-এর DUAL Algorithm আর Successor/Feasible Successor ধারণাটা একটা সংখ্যাভিত্তিক উদাহরণসহ ব্যাখ্যা করো।",
+    "answer": "DUAL সবচেয়ে ভালো Loop-Free পথ (Successor, যেটা Routing Table-এ বসে, যার মোট Metric-কে বলে Feasible Distance) হিসাব করে, আর একইসাথে চেক করে অন্য কোনো Neighbor-এর Route ব্যাকআপ হিসেবে রাখা নিরাপদ কিনা (Feasible Successor, শুধু Topology Table-এ রাখা হয়)। একটা Neighbor তখনই Feasible Successor হওয়ার যোগ্য হয়, যখন সেই Destination-এ তার নিজের Reported Distance, Successor-এর Feasible Distance-এর চেয়ে কড়াকড়িভাবে কম হয়। উদাহরণ: বর্তমান Successor-এর Feasible Distance যদি হয় 3072, আর একটা Neighbor তার নিজের Reported Distance হিসেবে 2816 Advertise করে, তাহলে 2816 < 3072 শর্তটা পূরণ হয়, তাই সেই Neighbor-এর Route Feasible Successor হিসেবে গ্রহণ করা হয় আর Successor Fail করলে সাথে সাথে সেটাই Promote হয়ে যেতে পারে।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-018",
+    "question": "NAT-এর পরিভাষা — Inside Local, Inside Global, Outside Local, Outside Global — একটা উদাহরণসহ ব্যাখ্যা করো।",
+    "answer": "Inside Local হলো একটা Host-এর নিজের Private Address, Translation হওয়ার আগে, যেমন 10.1.1.1। Inside Global হলো সেই Public Address, যেখানে সেই Host Translate হয়ে যায়, যেমন 170.168.2.2 — বাইরের দুনিয়া যেটাকে Packet-এর Source হিসেবে দেখে। Outside Local আর Outside Global দুটোই মূলত Destination Host-এর Address বোঝায়, যথাক্রমে ভেতর থেকে আর বাইরে থেকে দেখলে — প্রায় সবসময়ই দুটো অভিন্ন থাকে, যেমন 63.40.7.3। একটা Packet Private নেটওয়ার্ক থেকে বের হওয়ার সময় শুধু Source Address-ই বদলায়; বেশিরভাগ Configuration-এই Destination-এর Address NAT দ্বারা প্রভাবিত হয় না।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-019",
+    "question": "Classic STP আর RSTP-এর Port State তুলনা করো, আর RSTP-এর Alternate ও Backup Port Role বর্ণনা করো।",
+    "answer": "Classic STP (802.1d) পাঁচটা Port State ব্যবহার করে: Disabled, Blocking, Listening, Learning, Forwarding — Converge হতে মোটামুটি ৩০-৫০ সেকেন্ড লাগে। RSTP (802.1w) তিনটা Non-Forwarding State-কে একটাতে মিলিয়ে ফেলে, নাম Discarding, ফলে বাকি থাকে তিনটা State: Discarding, Learning, Forwarding — Converge হয় কয়েক সেকেন্ডেই। RSTP Root আর Designated ছাড়াও নতুন দুইটা Port Role যোগ করে: Alternate (Root Port-এর একটা আগে থেকে হিসাব করা ব্যাকআপ, Root Port Fail করলেই সাথে সাথে দায়িত্ব নিতে প্রস্তুত) আর Backup (একই Segment-এর একটা Designated Port-এর আগে থেকে হিসাব করা ব্যাকআপ)। এই আগে থেকে হিসাব করা Role-গুলোই RSTP-কে Classic STP-এর ধীর, শুধু Timer-নির্ভর ধাপগুলো এড়িয়ে যেতে দেয়।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-020",
+    "question": "VLAN 10, 20, আর 30-এর জন্য একটা মাত্র Router Interface Gi0/0-এ Router-on-a-Stick Inter-VLAN Routing চালু করার Configuration লেখো, Gateway যথাক্রমে 10.10.10.1/24, 10.10.20.1/24, আর 10.10.30.1/24।",
+    "answer": "interface gi0/0, তারপর no shutdown দিয়ে Physical Interface চালু করো (এতে নিজের কোনো IP Address লাগে না)। তারপর interface gi0/0.10, encapsulation dot1q 10, ip address 10.10.10.1 255.255.255.0। একইভাবে আবার interface gi0/0.20, encapsulation dot1q 20, ip address 10.10.20.1 255.255.255.0। আর interface gi0/0.30, encapsulation dot1q 30, ip address 10.10.30.1 255.255.255.0। Router-মুখী Switch Port-টাও অবশ্যই একটা Trunk হিসেবে Configure করতে হবে যাতে তিনটা VLAN-ই বহন করে।",
+    "category": "expected"
+  },
+  {
+    "id": "610203-viva-021",
+    "question": "একটা Job Interview-এ তোমাকে বলা হলো, Browser-এ একটা URL টাইপ করে Enter চাপার পর নেটওয়ার্কিং দৃষ্টিকোণ থেকে কী কী ঘটে তা ধাপে ধাপে বোঝাতে। উত্তরটা তুমি কীভাবে সাজাবে?",
+    "answer": "উপর থেকে নিচে নামো: প্রথমে DNS Domain Name-কে IP Address-এ Resolve করে (UDP/53, বড় Response হলে TCP); তারপর Transport Layer Three-Way Handshake দিয়ে Server-এর সাথে একটা TCP Connection খোলে, HTTPS-এর জন্য সাধারণত Port 443-এ; Network Layer Packet-এ Source আর Destination IP বসিয়ে দেয়, প্রতিটা Router নিজের Table অনুযায়ী Hop-বাই-Hop Route করে; Data Link Layer MAC Address দিয়ে Frame বানায়, যেটা স্থানীয়ভাবে ARP দিয়ে বের করা হয় আর প্রতিটা Router Hop-এ নতুন করে লেখা হয়; সবশেষে Physical Layer বিটগুলো তারে পাঠায়। Client যদি একটা Private নেটওয়ার্কের পেছনে থাকে তাহলে NAT-এর কথা, আর Server-এ উল্টো De-Encapsulation-এর কথা উল্লেখ করলে সেটা একটা সম্পূর্ণ, Layered বোঝাপড়া দেখায় — Interviewer-রা ঠিক এই ধরনের গোছানো উত্তরই শুনতে চান।",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-022",
+    "question": "একজন Interviewer তোমাকে হোয়াইটবোর্ডে একটা /24 নেটওয়ার্ককে তিনটা আলাদা Department-এর জন্য, যাদের Host-সংখ্যা আলাদা, Subnet করতে বললেন। আত্মবিশ্বাসের সাথে এই দক্ষতা দেখানোর সবচেয়ে দ্রুত উপায় কী?",
+    "answer": "Binary লিখে সময় নষ্ট না করে Block-Size শর্টকাট ব্যবহার করো: প্রতিটা Department-এর Host-সংখ্যা কভার করার জন্য সবচেয়ে ছোট Block Size বেছে নাও (Block Size বিয়োগ ২, দরকারের সমান বা তার বেশি হতে হবে), প্রয়োজনগুলো বড় থেকে ছোট সাজাও, আর প্রতিটা Block নিজের সাইজের একটা Multiple থেকে শুরু করে বরাদ্দ করো। চুপচাপ হিসাব না করে এই পদ্ধতিটা জোরে জোরে বলতে বলতে করলে Interviewer বুঝবে তুমি শুধু মুখস্থ উত্তর নয়, আসল যুক্তিটাই বোঝো — আর সময়ের চাপে এটা Binary Math-এর চেয়ে অনেক দ্রুতও।",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-023",
+    "question": "একজন Non-Technical Hiring Manager-কে VLAN-এর Business Value কীভাবে বোঝাবে?",
+    "answer": "Protocol-এর খুঁটিনাটির বদলে খরচ আর ঝুঁকির ভাষায় বোঝাও: VLAN একটা মাত্র Physical Switch-কে আলাদা আলাদা Hardware না কিনেই একাধিক আলাদা নেটওয়ার্কের মতো আচরণ করতে দেয়, যা অপ্রয়োজনীয় Broadcast Traffic আর Security ঝুঁকি দুটোই সীমাবদ্ধ রাখে — একটা Department-এর Laptop Compromise হলেও VLAN সেটাকে সরাসরি অন্য Department-এর Traffic-এ পৌঁছাতে বাধা দেয়। ব্যবসাটা তখন Segmentation আর সহজ পুনর্গঠন (একজন ব্যবহারকারীকে এক VLAN থেকে আরেক VLAN-এ সরানো একটা Configuration Change মাত্র, নতুন করে তার টানা না) পায়, একদম আলাদা Physical নেটওয়ার্কের তুলনায় অনেক কম খরচে।",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-024",
+    "question": "একজন Employer একটা Scenario বললেন — একটা কোম্পানির মাত্র একটা Public IP Address দিয়েই ২০০ জন কর্মী একসাথে Internet ব্যবহার করবে। এই সমাধানটা Interview-তে কীভাবে ব্যাখ্যা করবে?",
+    "answer": "বলো যে PAT (NAT Overload) এখানে স্ট্যান্ডার্ড সমাধান: যেহেতু Transport-Layer Port নাম্বার প্রতিটা Session আলাদা করে চেনায়, একটা মাত্র Public IP Address হাজার হাজার একইসাথে Translate হওয়া Session সাপোর্ট করতে পারে, প্রতি ব্যবহারকারীর জন্য আলাদা Address না লেগে শুধু Port দিয়েই আলাদা করা যায়। Static আর Dynamic NAT-এর সাথে সংক্ষেপে তুলনা করে দেখাও কেন এই দুইটা এখানে ব্যর্থ হতো (দুটোরই যতগুলো Public Address আছে তার চেয়ে অনেক বেশি লাগত) — এটা প্রমাণ করে তুমি শুধু উত্তরটাই জানো না, কেন বিকল্পগুলো মানানসই না সেটাও জানো।",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-025",
+    "question": "Interview-তে জিজ্ঞাসা করা হলো, একটা বাড়ন্ত কোম্পানির নেটওয়ার্কে RIP-এর বদলে OSPF কেন বেছে নেবে। এর টেকনিক্যাল উত্তরটা কীভাবে সাজাবে?",
+    "answer": "Scalability আর Convergence দিয়ে শুরু করো: RIP-এর ১৫-Hop সীমা আর ধীর, নিয়মিত Full-Table Update ছোট নেটওয়ার্কের বাইরে বাড়লে অচল হয়ে পড়ে, আর এর Distance-Vector ডিজাইনে নেটওয়ার্কের কোনো আসল মানচিত্র নেই বলে এটা Failure-এ ধীরে সাড়া দেয়। OSPF একটা আসল Topology মানচিত্র (Link-State Database) বানায় আর Dijkstra-র SPF Algorithm দিয়ে সেকেন্ডের মধ্যে Converge করে, আর কোম্পানি নতুন Site যোগ করলে একটা Hierarchical Area ডিজাইনের মাধ্যমে পরিষ্কারভাবে Scale করে — এই শেষের কথাটা বিশেষভাবে বলা উচিত, কারণ এতে বোঝা যায় তুমি জানো OSPF শুধু \"নতুন\" বলে না, Architectural কারণেই বেছে নেওয়া হয়।",
+    "category": "interview"
+  },
+  {
+    "id": "610203-viva-026",
+    "question": "একজন Employer তোমাকে একটা \"শাখা অফিসের সাথে WAN Link ডাউন\" Ticket দিলেন, কোনো বাড়তি তথ্য ছাড়াই। এটা কীভাবে Troubleshoot করবে তার Methodology বর্ণনা করো।",
+    "answer": "অনুমান না করে ছয় ধাপের Systematic পদ্ধতিটা বর্ণনা করো: সমস্যাটা সুনির্দিষ্টভাবে সংজ্ঞায়িত করো (কোন Host, কোন Destination, কখন থেকে, কী বদলেছে); কিছু পরিবর্তন করার আগে show ও ping/traceroute কমান্ড দিয়ে তথ্য জড়ো করো — যেমন WAN Interface-এ show interface Serial দিয়ে দেখা Line Protocol Down কিনা, বা Encapsulation (PPP/HDLC) দুই প্রান্তে মিলছে কিনা; সম্ভাব্য কারণের একটা নির্দিষ্ট Theory বানাও; সেই Theory ঠিক প্রমাণ বা ভুল প্রমাণ করবে এমন একটা কমান্ড দিয়ে পরীক্ষা করো; ন্যূনতম প্রয়োজনীয় Fix Apply করে শুধু মূল Symptom না, পুরো Functionality যাচাই করো; আর সবশেষে Root Cause আর Fix লিখে রাখো। \"পরিবর্তন করার আগে প্রমাণ জড়ো করো\" — এই জায়গাটায় জোর দিলে Interviewer বুঝবেন তোমার একটা Junior Network Engineer-এর জন্য দরকারি শৃঙ্খলা আছে।",
+    "category": "interview"
+  }
+]

@@ -1,0 +1,201 @@
+---
+title: সিসকো ইন্টারনেটওয়ার্ক ম্যানেজমেন্ট (Managing a Cisco Internetwork)
+slug: managing-a-cisco-internetwork
+order: 6
+description: The verification commands, administrative configuration (hostnames, passwords, banners), CDP, backup and restore procedures, and remote-access habits that turn a freshly booted Cisco device into a documented, secured, manageable part of your network.
+objectives:
+  - Use the core show commands to verify a device's configuration, version, and interfaces
+  - Configure hostnames, console/vty/enable passwords, and banners correctly
+  - Explain what Cisco Discovery Protocol reveals and when to disable it
+  - Back up and restore a router or switch configuration using NVRAM and TFTP
+  - Compare Telnet and SSH for remote access and justify why SSH is preferred
+  - Apply a verify-before-you-assume-broken troubleshooting mindset
+prerequisites:
+  - Cisco's Internetworking Operating System (IOS)
+tags: [show-commands, cdp, tftp, ssh, telnet, backup-restore, enable-secret, troubleshooting]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapter 7 (Managing a Cisco Internetwork)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610203 (Managing a Cisco Internetwork)
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content, CLI transcripts, and tables
+---
+
+আগের অধ্যায়ে শেখা Cisco CLI-তে কীভাবে চলাফেরা করতে হয় তা শুধু প্রথম ধাপ। যে ডিভাইসের কোনো Hostname নেই, কোনো Password নেই, আর কোনো Documented Backup নেই, সেটা On-Call থাকা যে কারো জন্য একটা খারাপ রাতের অপেক্ষায় বসে থাকা একটা ডিভাইস। এই অধ্যায় একটা Cisco নেটওয়ার্ক দৈনন্দিন চালানোর দক্ষতাগুলো নিয়ে — একটা ডিভাইস কী করছে তা যাচাই করা, সেটাকে Lock করা, সেটা কীসের সাথে যুক্ত তা আবিষ্কার করা, আর নিশ্চিত করা যে একটা মাত্র ভুল বা Power বিভ্রাট কখনো শূন্য থেকে শুরু করার মানে না দাঁড়ায়।
+
+## সহজ ভাষায়
+
+আগের অধ্যায় যদি তোমাকে শিখিয়ে থাকে একটা Router বা Switch-এর সাথে কীভাবে কথা বলতে হয়, এটা তোমাকে শেখায় কীভাবে দায়িত্বের সাথে একটা চালাতে হয়: কিছু স্পর্শ করার আগে এর বর্তমান অবস্থা যাচাই করো, এটাকে একটা পরিচয় আর একটা তালা দাও (Hostname আর Password), এটাকে স্বয়ংক্রিয়ভাবে প্রতিবেশীদের কাছে নিজের পরিচয় দিতে দাও (CDP), আর সবসময় এর Configuration-এর একটা বাড়তি কপি নিরাপদ রাখো (Backup)। যে অভ্যাসটা একজন শান্ত Administrator-কে একজন আতঙ্কিত Administrator থেকে আলাদা করে সেটা সহজ: আগে যাচাই করো, Command আসলে যা বলছে তা না দেখা পর্যন্ত কিছুই ভাঙা আছে বলে ধরে নিয়ো না। <Bn>একটা ডিভাইস ম্যানেজ করা মানে শুধু কনফিগার করা নয় — এর বর্তমান অবস্থা যাচাই করা, তাকে একটা নাম ও পাসওয়ার্ড দেওয়া, প্রতিবেশী ডিভাইসগুলো সম্পর্কে জানা, এবং কনফিগারেশনের একটা ব্যাকআপ রাখা।</Bn>
+
+## প্রতিটা Administrator-এর দরকারি Show কমান্ড
+
+কিছু বদলানোর আগে, একজন অভিজ্ঞ Administrator প্রথমে দেখেন। `show` পরিবারের Command-গুলোই হলো দেখার উপায়, আর এদের একটা মুষ্টিমেয় অংশ দৈনন্দিন প্রায় প্রতিটা প্রশ্নের উত্তর দেয়।
+
+| Command | What it tells you |
+|---|---|
+| `show running-config` (`sh run`) | Configuration active in RAM right now — every change made since the last reload, saved or not |
+| `show startup-config` (`sh start`) | Configuration saved in NVRAM — what loads on the next reload |
+| `show version` | IOS version, uptime, hardware/memory summary, and the configuration register value |
+| `show interfaces` (`sh int`) | Detailed per-interface status — up/down, line protocol, hardware address, MTU, bandwidth, error counters |
+| `show ip interface brief` (`sh ip int br`) | Compact one-line-per-interface summary of IP address and up/down status — the fastest whole-device glance |
+| `show cdp neighbors` (`sh cdp nei`) | Hostname, local port, capability, platform, and remote port of every directly connected Cisco neighbor |
+
+এগুলো তোমার বারবার জিজ্ঞাসা করা প্রশ্নগুলোর উত্তর দেয়: এখন কী চলছে, একটা Reload-এর পরে কী ফিরে আসবে, তুমি কোন Hardware/Software-এ আছো, আর কী Up আছে এবং শারীরিকভাবে সংযুক্ত। `show running-config` আর `show startup-config` যুক্তিসঙ্গতভাবেই আলাদা হতে পারে — সেই ফাঁকটাই ঠিক নিচের Backup অংশটা যে Unsaved-Changes সমস্যা প্রতিরোধ করে সেটা।
+
+## Hostname, Password আর Banner Configure করা
+
+এই অংশের কোনো Command নেটওয়ার্ককে দ্রুততর করে না — এগুলো একে নিরাপদ আর অনেক সহজে Troubleshoot-যোগ্য করে তোলে। একটা অবস্থান-ভিত্তিক Hostname, একটা Lock করা Console, আর একটা Warning Banner তোমাকে, আর যে কারো সেখানে থাকার কথা না, তাকে ঠিক জানিয়ে দেয় সে কোথায় দাঁড়িয়ে আছে।
+
+**Hostname।** `hostname` Command ডিভাইসের পরিচয় Set করে, যা সরাসরি Prompt-এ দেখা যায়। এর নেটওয়ার্ক আসলে কীভাবে Traffic Route বা Switch করে তার উপর কোনো প্রভাব নেই — এটা সম্পূর্ণভাবে Local আর Administrative — কিন্তু একটা ডিভাইসের শারীরিক অবস্থানের সাথে মিলে যাওয়া একটা নাম একটা পরিবর্তন করার আগে তুমি ঠিক ডিভাইসটাই Configure করছো কিনা নিশ্চিত করা অনেক সহজ করে তোলে।
+
+**Password।** একটা Cisco ডিভাইস বেশ কয়েকটা আলাদা Password চেনে, প্রতিটা একটা ভিন্ন দরজা রক্ষা করে: Local Access-এর জন্য একটা **Console Password**, Virtual Terminal Line দিয়ে Remote Access-এর জন্য একটা **VTY (Telnet/SSH) Password** (এটা ছাড়া, Remote Login সরাসরি প্রত্যাখ্যান করা হয়), আর User EXEC থেকে Privileged EXEC-এ লাফ দেওয়া রক্ষাকারী একটা **Enable Password / Enable Secret**। Enable Secret হলো নতুন, Encrypted রূপ, আর দুটোই Set করা থাকলে এটাই সবসময় পুরনো Enable Password-এর উপর অগ্রাধিকার পায়।
+
+শুধু একটা Console বা VTY Password Set করাই যথেষ্ট নয় — সেই Line-এ `login` Command-ও অবশ্যই প্রয়োগ করতে হবে, নাহলে ডিভাইসটা কখনোই সেটার জন্য জিজ্ঞাসা করবে না। এটা ইচ্ছাকৃত: IOS একটা Line-কে কোনো Password Configure ছাড়া Login দাবি করতে দেয় না, কারণ তাতে সবাই Lock হয়ে যেতে পারত।
+
+<Definition term="Enable Secret">Enable Secret হলো একটা Encrypted Password যা Privileged EXEC Mode-এর Access নিয়ন্ত্রণ করে। এটা ডিফল্টভাবে Encrypted (পুরনো Enable Password-এর মতো নয়), আর একই ডিভাইসে দুটোই Configure করা থাকলে এটাই সবসময় অগ্রাধিকার পায়।</Definition>
+
+**Banner।** একটা Banner সংযোগকারী যে কাউকে একটা Message দেখায় — সবচেয়ে সাধারণভাবে একটা আইনি সতর্কবার্তা যে অননুমোদিত Access নিষিদ্ধ। Message-of-the-Day (MOTD) Banner সংযোগের পদ্ধতি যাই হোক না কেন সবাইকে দেখানো হয়; একটা Login Banner MOTD-এর পরে কিন্তু Login Prompt-এর আগে দেখা যায়। দুটোই একটা Delimiting অক্ষর দিয়ে Set করা হয় যা Message কোথায় শেষ তা চিহ্নিত করে।
+
+এখানে Hostname, Banner, Console Password, VTY Password, আর Enable Secret — সবকিছু একটা Session-এ কভার করা একটা বাস্তবসম্মত Transcript:
+
+```text
+Switch>enable
+Switch#configure terminal
+Switch(config)#hostname DhakaCore1
+DhakaCore1(config)#banner motd #
+Enter TEXT message.  End with the character '#'.
+Unauthorized access is prohibited. Disconnect immediately.
+#
+DhakaCore1(config)#enable secret C1sc0Secr3t
+DhakaCore1(config)#line console 0
+DhakaCore1(config-line)#password C0ns0leP@ss
+DhakaCore1(config-line)#login
+DhakaCore1(config-line)#exit
+DhakaCore1(config)#line vty 0 15
+DhakaCore1(config-line)#password Vty#Pass1
+DhakaCore1(config-line)#login
+DhakaCore1(config-line)#end
+DhakaCore1#
+```
+
+Hostname সাথে সাথে বদলে যায় (Prompt `Switch` থেকে `DhakaCore1`-এ Update হয়), MOTD Banner Delimiting `#` অক্ষরগুলোর মাঝখানে বসে, Enable Secret তখন থেকে Privileged Mode রক্ষা করে, আর Console Line আর পুরো VTY Range (0–15) দুটোই নিজেদের Password পায় সাথে সেই `login` Command যা আসলে চেকটা সক্রিয় করে। সেই `login` লাইন ছাড়া, সেই Line-এ পৌঁছানো যে কেউ কোনো Password Prompt ছাড়াই সোজা ঢুকে পড়বে।
+
+<Bn>একটা সাধারণ ভুল: শুধু `password` কমান্ড দিলেই পাসওয়ার্ড কার্যকর হয় না — তার সাথে অবশ্যই `login` কমান্ড দিতে হবে, নাহলে ডিভাইসটি কখনোই পাসওয়ার্ড জিজ্ঞেস করবে না।</Bn>
+
+## Cisco Discovery Protocol (CDP)
+
+<Definition term="CDP">Cisco Discovery Protocol (CDP) হলো Cisco-র নিজস্ব (Proprietary) একটা Protocol, যা একটা ডিভাইসকে সরাসরি (Layer-2) সংযুক্ত প্রতিবেশী Cisco ডিভাইসগুলোর সাথে মৌলিক তথ্য — Hostname, Platform, Interface, আর Capability — স্বয়ংক্রিয়ভাবে আবিষ্কার আর শেয়ার করতে দেয়, কোনো IP Addressing আগে Configure না করেই।</Definition>
+
+CDP ডিফল্টভাবে সব Cisco ডিভাইসে চলে, প্রতিটা সক্রিয় Interface দিয়ে মোটামুটি প্রতি ৬০ সেকেন্ডে একটা Packet পাঠায় আর প্রতিবেশীদের কাছ থেকে যা শিখেছে তা প্রায় ১৮০ সেকেন্ড ধরে রাখে ফেলে দেওয়ার আগে — দুটো Timer-ই Tune করা যায়। `show cdp neighbors` যা শেখা হয়েছে তা সামনে আনে: প্রতিবেশীর Hostname (Device ID), তুমি যে Local Interface-এ তাদের শুনছো, বাকি থাকা Holdtime, Capability, Hardware Platform, আর তাদের দিকের Port ID। যেহেতু CDP Packet সরাসরি সংযুক্ত একটা ডিভাইসের বাইরে Forward হয় না, তুমি যা দেখো তা সবসময় ঠিক তোমার তাৎক্ষণিক প্রতিবেশী — এর বেশি কিছু না।
+
+সেই তাৎক্ষণিক-প্রতিবেশী দৃশ্যমানতাই CDP-র আসল মূল্য: একটা Undocumented নেটওয়ার্কে শুধু একটা Router-এ Console Access থাকলেও, `show running-config` (তোমার নিজের Interface/Address) আর `show cdp neighbors` (প্রতিটা লিংকের অন্য প্রান্তে কী আছে) মিলিয়ে, কোনো Original Documentation ছাড়াই একটা নির্ভুল Network Diagram পুনর্গঠন করা যায়।
+
+সেই একই সুবিধাটাই CDP-র নিরাপত্তার দুর্বলতা — এটা যেকোনো সংযুক্ত Port-এ থাকা যে কাউকে তোমার Hostname, IOS Version, আর Platform জানিয়ে দেয়, একজন Attacker-এর জন্য কাজে লাগার মতো Reconnaissance। কোনো অবিশ্বস্ত নেটওয়ার্কের মুখোমুখি Interface-এ, এটা Disable করো: গ্লোবালি `no cdp run` (আর `cdp run`), অথবা প্রতি-Interface `no cdp enable` / `cdp enable`, যা ভেতরে সুবিধাটা রেখে দেয় আর শুধু যেখানে এটা আসল ঝুঁকি সেখানেই বন্ধ করে।
+
+## Configuration Backup আর Restore করা
+
+Configuration Mode-এ তুমি যা টাইপ করো তার প্রতিটাই Running-Config-এ, RAM-এ গিয়ে পড়ে। তুমি Save করার আগেই ডিভাইসটা Reboot হলে, সেটা হারিয়ে যায় — ডিভাইসটা NVRAM-এ শেষ যা Save করা ছিল সেটা চালিয়ে ফিরে আসে। তাই Configuration Save আর Backup করা একটা অভ্যাস যা প্রতিটা গুরুত্বপূর্ণ পরিবর্তনের পরে করতে হয়, একবারের কাজ নয়।
+
+<Definition term="TFTP">Trivial File Transfer Protocol (TFTP) একটা সাধারণ, Unauthenticated File-Transfer Protocol, যা সাধারণত Cisco IOS Configuration ফাইল (আর IOS Image) নেটওয়ার্কের একটা Server-এ Copy করতে আর সেখান থেকে ফিরিয়ে আনতে ব্যবহৃত হয় — একটা Configuration-এর On-Device-বহির্ভূত Backup রাখার একটা হালকা উপায়।</Definition>
+
+<Steps>
+
+### Step 1 — প্রথমে বর্তমান Configuration যাচাই করো
+
+তুমি আসলে কী Backup করছো তা নিশ্চিত হও। Live RAM Configuration-এর জন্য `show running-config` চালাও, আর NVRAM-এ কী আছে তার জন্য `show startup-config`। দুটো আলাদা হলে, ইচ্ছাকৃতভাবে ঠিক করো তুমি কোনটা Save করতে চাও — ধরে নিয়ো না যে এরা মিলে যায়।
+
+### Step 2 — Running-Config-কে NVRAM-এ Save করো
+
+`copy running-config startup-config` (অথবা `copy run start`) চালাও। ডিভাইসটা Destination Filename নিশ্চিত করে (সাধারণত `startup-config`) আর ফাইলটা লেখে — এই দৈনন্দিন Save নিশ্চিত করে একটা Reload ডিভাইসটাকে ঠিক এখন যেভাবে চলছে সেভাবেই ফিরিয়ে আনবে।
+
+### Step 3 — একটা TFTP Server-এ দ্বিতীয়, On-Device-বহির্ভূত Backup তৈরি করো
+
+`copy running-config tftp` (অথবা `copy run tftp`) চালাও, TFTP Server-এর Address আর একটা Filename দিয়ে (ডিভাইসটা ডিফল্টভাবে Hostname আর `-confg` ব্যবহার করে)। এটা গুরুত্বপূর্ণ কারণ NVRAM ডিভাইসের ভেতরেই থাকে: Hardware সম্পূর্ণভাবে বিকল হয়ে গেলে, একটা On-Device Save কোনো কাজে আসে না, কিন্তু একটা TFTP Copy তাতেও টিকে থাকে।
+
+### Step 4 — দরকার পড়লে Restore করো
+
+`copy tftp running-config` (Live Configuration-এ Merge হয়) অথবা `copy tftp startup-config` (সরাসরি NVRAM-এ লেখে) ব্যবহার করো। যেহেতু ফাইলটা সাদামাটা ASCII Text, Restore করার আগে এটা সম্পাদনাও করা যায়। মনে রাখো: একটা তাজা Erase করা ডিভাইসে Interface-গুলো ডিফল্টভাবে Administratively Shut Down অবস্থায় ওঠে আর সেগুলো `no shutdown` দিয়ে Up করতে হয়।
+
+### Step 5 — কীভাবে Erase করে নতুন করে শুরু করতে হয় জেনে রাখো
+
+একটা ডিভাইসকে Factory-এর মতো অবস্থায় মুছে ফেলতে, `erase startup-config` NVRAM Clear করে; পরের একটা `reload` (Save Prompt-এ "no" উত্তর দিয়ে) ডিভাইসটাকে কোনো Save করা Configuration ছাড়াই Setup Mode-এ তুলে আনে। এটা ধ্বংসাত্মক আর শুধু ইচ্ছাকৃত ব্যবহারের জন্য।
+
+</Steps>
+
+## Remote Access: Telnet আর SSH
+
+একটা ডিভাইসের IP Address হয়ে গেলে, তাতে পৌঁছাতে আর Console Cable লাগবে না — তুমি In-Band, নেটওয়ার্কের মধ্য দিয়ে, Telnet বা SSH ব্যবহার করে সংযুক্ত হতে পারো। দুটোই ঠিক Console-এর মতো একটা Interactive CLI Session দেয়, কিন্তু একটা গুরুত্বপূর্ণ দিক থেকে এরা আলাদা।
+
+<Definition term="SSH">Secure Shell (SSH) একটা Remote-Access Protocol যা Client আর Cisco ডিভাইসের মধ্যে পুরো Session-টাই Encrypt করে, Username আর Password সহ। এটা Enable করার আগে একটা Hostname, একটা Domain Name, একটা Locally Configure করা Username/Password, আর একটা Generate করা RSA Key Pair দরকার হয়।</Definition>
+
+Telnet সবকিছুই — তোমার Password সহ — সাদামাটা, Unencrypted Text হিসেবে পাঠায়; Traffic পর্যবেক্ষণ করা যে কেউ সেটা পড়তে পারে। SSH Generate করা Key দিয়ে পুরো Session Encrypt করে, তাই একই ধরা Traffic অপাঠযোগ্য থেকে যায়। এই একটামাত্র পার্থক্যই কারণ কেন Production ডিভাইসের জন্য SSH-ই পছন্দনীয়, আর Telnet শুধু Isolated Lab পরিবেশের জন্য রাখা হয়।
+
+SSH Set আপ করা একটা ছোট, ফিক্সড ক্রম: একটা Hostname আর একটা Domain Name Set করা (`ip domain-name`, Key Generation-এর জন্য দুটোই দরকার), একটা Local Username আর Password তৈরি করা, `crypto key generate rsa` দিয়ে RSA Key Pair তৈরি করা, ঐচ্ছিকভাবে SSH Version 2 বাধ্যতামূলক করা, আর VTY Line-গুলোকে `transport input ssh`-এ সীমাবদ্ধ রাখা (`transport input telnet` বা বিপজ্জনকভাবে অনুমতিসম্পন্ন `transport input all`-এর বদলে)।
+
+যে Protocol দিয়েই ডিভাইসে পৌঁছানো হোক না কেন, VTY Password শুধু User EXEC Access-ই রক্ষা করে — Privileged EXEC-এর জন্য তখনও Enable Password বা Enable Secret লাগে। একটা VTY Password থাকা কিন্তু কোনো Enable Secret না থাকা ডিভাইস একজন Remote User-কে Login করতে দেয়, তারপর "no password set" বলে `enable`-কে স্পষ্টভাবে প্রত্যাখ্যান করে — একটা ইচ্ছাকৃত দ্বিতীয় স্তর, যা একটা ফাঁস হওয়া Telnet বা SSH Password-কে স্বয়ংক্রিয়ভাবে একটা পূর্ণাঙ্গ Compromise হতে বাধা দেয়।
+
+## Verification আর Troubleshooting-এর মানসিকতা
+
+এই অধ্যায়ের সবচেয়ে মূল্যবান অভ্যাসটা কোনো একটা নির্দিষ্ট Command নয় — এটা হলো কিছু ভাঙা আছে ধরে নেওয়ার আগে যাচাই করা। যখন "নেটওয়ার্ক ডাউন" রিপোর্ট আসে, সবচেয়ে কার্যকর প্রথম পদক্ষেপ কখনোই Reconfigure করা নয়; সেটা হলো উপরের Show Command-গুলো চালিয়ে আসলেই দেখা। `show ip interface brief` এক স্ক্রিনে দেখায় কোন Interface Up আছে। `show cdp neighbors` নিশ্চিত করে Documentation যা দাবি করে তার বিপরীতে আসলে কী Plug করা আছে। `show running-config` নিশ্চিত করে যে Configuration সত্যিই যা Apply করা হয়েছিল তার সাথে মেলে, একটা Reload-এ হারিয়ে যাওয়া কোনো Unsaved পরিবর্তনের সাথে নয়। যাচাই সমস্যাটা কোথায় আছে তা সংকুচিত করার পরেই কিছু বদলানো যুক্তিসঙ্গত হয় — একটা অনুমানের উপর ভিত্তি করে Configuration বদলানোই একটা ছোট সমস্যাকে দুইটা করে তোলার উপায়।
+
+## বাস্তব উদাহরণ
+
+একটা শাখা অফিস রিপোর্ট করে "Switch-টা কাজ করছে না"। Hardware বদলানোর বদলে, On-Call Engineer ক্রমান্বয়ে যাচাই করেন। `show ip interface brief` দেখায় Router-এর দিকের Uplink বাদে প্রতিটা Port Up আছে — একটা লাইনই খোঁজার পরিসর সংকুচিত করে দেয়। `show cdp neighbors` নিশ্চিত করে Router-টা এখনও একটা প্রতিবেশী হিসেবে দেখা যাচ্ছে, তাই Physical Link ঠিক আছে — সমস্যাটা Cable-এর চেয়ে Configuration-এর সম্ভাবনাই বেশি। `show running-config` প্রকাশ করে আগের রাতের Maintenance-এর পরে Uplink-টা ভুলবশত `shutdown` অবস্থায় রয়ে গেছে; `show startup-config` নিশ্চিত করে এটা কখনো Save করা হয়নি, মানে এটা একটা Live, Unsaved ভুল ছিল। একটা মাত্র `no shutdown` সেবা ফিরিয়ে আনে। এরপর Engineer `copy running-config startup-config` চালান যাতে ফিক্সটা একটা Reload-এ টিকে থাকে, আর On-Device-বহির্ভূত Backup রিফ্রেশ করতে `copy running-config tftp` চালান।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- কিছু ভাঙা ধরে নেওয়ার আগে যাচাই করো: `show running-config`, `show startup-config`, `show version`, `show interfaces`, `show ip interface brief`, `show cdp neighbors` দৈনন্দিন প্রায় প্রতিটা প্রশ্ন কভার করে।
+- `show running-config` আর `show startup-config` যুক্তিসঙ্গতভাবেই আলাদা হতে পারে — সেই ফাঁকটাই ঠিক Unsaved পরিবর্তন কেমন দেখতে হয় তা দেখায়।
+- Hostname, Password, আর Banner নেটওয়ার্ককে দ্রুততর করে না, কিন্তু একে অনেক নিরাপদ আর Troubleshoot করা সহজ করে তোলে।
+- একটা Line-এ একটা Password সেই একই Line-এ মিলে যাওয়া `login` Command ছাড়া কিছুই করে না।
+- Enable Secret ডিফল্টভাবে Encrypted আর দুটোই Configure করা থাকলে সবসময় Enable Password-এর উপর অগ্রাধিকার পায়।
+- CDP কোনো IP Configuration ছাড়াই সরাসরি সংযুক্ত Cisco প্রতিবেশী (Hostname, Interface, Capability, Platform, Port ID) স্বয়ংক্রিয়ভাবে আবিষ্কার করে, কিন্তু ডিভাইসের তথ্যও ফাঁস করে — অবিশ্বস্ত-মুখী Interface-এ এটা Disable করো।
+- `copy running-config startup-config` NVRAM-এ Save করে; একটা দ্বিতীয় `copy running-config tftp` Backup ডিভাইসটা নিজেই বিকল হওয়ার বিরুদ্ধে সুরক্ষা দেয়।
+- SSH পুরো Remote Session Encrypt করে (Credential সহ); Telnet করে না। SSH-এর জন্য একটা Hostname, Domain Name, Local Username, আর Generate করা RSA Key দরকার।
+- VTY Password শুধু Remotely User EXEC Access আটকায় — Privileged EXEC-এর জন্য তখনও Enable Password/Secret দরকার, একটা ইচ্ছাকৃত দ্বিতীয় স্তর।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- একটা Console বা VTY Password Set করা কিন্তু `login` Command ভুলে যাওয়া — ডিভাইসটা কখনোই আসলে সেটার জন্য জিজ্ঞাসা করে না।
+- ধরে নেওয়া `show running-config` আর `show startup-config` সবসময় একই — সেই পার্থক্যটাই ঠিক একটা Unsaved পরিবর্তন কেমন দেখতে হয়।
+- একটা Fix-এর পরে Save করতে ভুলে যাওয়া; `copy running-config startup-config` না চালানো পর্যন্ত একটা পরিবর্তন Reload-এ টিকে থাকে না।
+- শুধু NVRAM-এর উপর Backup-এর জন্য নির্ভর করা আর কখনো একটা On-Device-বহির্ভূত TFTP Copy না নেওয়া — একটা মৃত ডিভাইস তার NVRAM-ও সাথে নিয়ে যায়।
+- Internet-মুখী বা অবিশ্বস্ত Interface-এ CDP Enable রেখে দেওয়া, একজন Attacker-কে বিনামূল্যে Reconnaissance দেওয়া।
+- বিশ্বাস করা শুধু একটা VTY Password-ই একটা ডিভাইসকে সুরক্ষিত করে, অথবা Production-এ "শুধু এই একবার" Telnet ঠিক আছে — দুটোই একটা আসল সুরক্ষার স্তর বাদ দেয়।
+- সমস্যাটা আসলে কোথায় তা যাচাই করতে একটা Show Command চালানোর আগেই সরাসরি Reconfigure করতে বা Hardware বদলাতে চলে যাওয়া।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **Show কমান্ড**: running-config (RAM, Live) • startup-config (NVRAM, Save করা) • version (IOS/Uptime/Config Register) • interfaces (বিস্তারিত প্রতি-Port) • ip interface brief (দ্রুত অবস্থার টেবিল) • cdp neighbors (সরাসরি সংযুক্ত ডিভাইস)।
+- **Password**: Console, VTY, Enable Password/Enable Secret — একটা Password আসলে সক্রিয় হতে সেই Line-এ `login` দরকার।
+- **Enable Secret** > Enable Password (Encrypted, দুটোই থাকলে সবসময় জেতে)।
+- **Banner**: MOTD (প্রথমে, সবাইকে) তারপর Login Banner (Login Prompt-এর আগে)।
+- **CDP**: Proprietary, শুধু সরাসরি সংযুক্ত প্রতিবেশী, ডিফল্টভাবে On, Timer ~60s/180s, অবিশ্বস্ত লিংকে Disable করো (গ্লোবালি `no cdp run`, প্রতি-Interface `no cdp enable`)।
+- **Backup**: `copy running-config startup-config` (NVRAM) তারপর `copy running-config tftp` (On-Device-বহির্ভূত)। `copy tftp running-config` / `copy tftp startup-config` দিয়ে Restore করো।
+- **Telnet বনাম SSH**: Telnet = Plain Text, শুধু Lab-এর জন্য। SSH = Encrypted, Hostname + Domain Name + Username + RSA Key দরকার; `transport input ssh` দিয়ে VTY সীমাবদ্ধ করো।
+- **মানসিকতা**: প্রথমে Show Command দিয়ে যাচাই করো — কখনো অনুমানের উপর Reconfigure কোরো না।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই বিষয়ের জন্য এখনও স্থানীয়ভাবে কোনো Official Past Paper পাওয়া যায়নি, তাই নিচের দুইটা প্রশ্নকে পরীক্ষকরা সাধারণত যা জিজ্ঞাসা করেন তার অনুশীলনের নির্দেশনা হিসেবে দেখো — কোনো নির্দিষ্ট Paper-এর প্রতিলিপি নয়। Verification Command-এর তালিকা আর প্রতিটা কী প্রকাশ করে তা জিজ্ঞাসা করা একটা প্রশ্ন প্রত্যাশা করো, আর Configuration স্পর্শ করার আগে কী চেক করতে হবে আর কোন ক্রমে তার একটা Scenario প্রশ্ন — এই অধ্যায়ের আগে-যাচাই মানসিকতা দিয়ে উত্তর দাও, সরাসরি একটা Fix-এ লাফ দিয়ে নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of MCSE 610203">
+Explain Cisco Discovery Protocol: what it discovers, how to view that information, and why an administrator might disable it.
+
+**উত্তরের রূপরেখা:** CDP একটা Cisco-নিজস্ব Protocol, ডিফল্টভাবে Enabled, যা সরাসরি সংযুক্ত Cisco ডিভাইসগুলোকে কোনো IP Addressing ছাড়াই Hostname, Platform, Capability, আর Interface তথ্য বিনিময় করতে দেয়। `show cdp neighbors` প্রতিটা প্রতিবেশীর জন্য Device ID, Local Interface, Holdtime, Capability, Platform, আর Port ID দেখায়; এটা শুধু সরাসরি সংযুক্ত ডিভাইসই প্রকাশ করে। অবিশ্বস্ত নেটওয়ার্কের মুখোমুখি Interface-এ এটা Disable করা হয় (গ্লোবালি `no cdp run` বা প্রতি-Interface `no cdp enable`) কারণ এটা Hostname, Platform, আর IOS-এর বিস্তারিত প্রকাশ করে যা একজন Attacker-এর কাজে লাগে।
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6} source="Practice question in the style of MCSE 610203">
+Describe the steps to back up a router's configuration to NVRAM and to a TFTP server, and explain why both are recommended.
+
+**উত্তরের রূপরেখা:** `copy running-config startup-config` Live RAM Configuration-কে NVRAM-এ Save করে যাতে এটা একটা Reload-এ টিকে থাকে। `copy running-config tftp` একটা TFTP Server-এ দ্বিতীয় একটা Copy পাঠায়, Server-এর Address আর একটা Filename চেয়ে। দুটোই গুরুত্বপূর্ণ কারণ NVRAM ডিভাইসের ভেতরেই থাকে — Hardware সম্পূর্ণভাবে বিকল হয়ে গেলে, শুধু একটা External TFTP Backup-ই Replacement Hardware-এ Configuration Restore করতে পারে।
+</QuestionCard>

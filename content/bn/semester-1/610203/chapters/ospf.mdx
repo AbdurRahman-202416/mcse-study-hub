@@ -1,0 +1,261 @@
+---
+title: ওপেন শর্টেস্ট পাথ ফার্স্ট (OSPF)
+slug: ospf
+order: 8
+description: OSPF-এর Link-State ডিজাইন কীভাবে প্রতিবেশীর গুজবের বদলে একটা পূর্ণাঙ্গ Topology মানচিত্র বানায়, DR/BDR Election আর Cost কীভাবে কাজ করে, আর OSPF কেন এবং কীভাবে এক Area থেকে একটা Hierarchical Multi-Area ডিজাইনে Scale করে।
+objectives:
+  - OSPF, একটা Link-State Protocol, কেন Distance-Vector Protocol থেকে মৌলিকভাবে ভিন্নভাবে কাজ করে তা ব্যাখ্যা করতে পারা
+  - মূল OSPF পরিভাষা সংজ্ঞায়িত করতে এবং একটা Multi-Access নেটওয়ার্কে DR/BDR Election কীভাবে কাজ করে তা বর্ণনা করতে পারা
+  - Interface Bandwidth থেকে OSPF Cost হিসাব করতে পারা
+  - Wildcard Mask গণিতসহ Single-Area OSPF Configure করতে পারা
+  - OSPF কেন এবং কীভাবে একাধিক Area-তে Scale করে তা ব্যাখ্যা করতে পারা
+  - Multi-Area OSPF Configure করতে এবং OSPF Neighbor State-গুলো সঠিক ক্রমে বলতে পারা
+prerequisites:
+  - IP Routing (অধ্যায় ৭)
+tags: [ospf, link-state, dr-bdr, lsa, spf, dijkstra, multi-area-ospf, area-border-router]
+sources:
+  - type: reference-book
+    citation: Todd Lammle — CCNA Routing and Switching Study Guide, Chapters 9 (Open Shortest Path First) and 20 (Multi-Area OSPF)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610203 — this chapter covers both the "OSPF" and "Multi-Area OSPF" clauses of the syllabus
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+এই Syllabus-এ OSPF সবচেয়ে গুরুত্বপূর্ণ Routing Protocol — একটা Open Standard, প্রায় প্রতিটা Vendor-এর যন্ত্রপাতিতে চলে, আর এমন একটা Protocol যা বাস্তবের বেশিরভাগ Enterprise নেটওয়ার্ক সত্যিই তাদের Core-এ ব্যবহার করে। RIP-এর পর এটাই Routing নিয়ে চিন্তা করার প্রথম সত্যিকারের ভিন্ন উপায়, কারণ একটা Link-State Protocol শুধু Hop গোনে না — এটা একটা আসল মানচিত্র বানায়। এই অধ্যায় Single-Area-এর মূল বিষয় এবং OSPF কেন/কীভাবে একটা Multi-Area ডিজাইনে বেড়ে ওঠে দুটোই কভার করে, একসাথে মিলিয়ে Syllabus-এর দুইটা পুরো ধারার উত্তর দেয়।
+
+## সহজ ভাষায়
+
+একটা অচেনা শহরে পথ খুঁজে বের করার দুইটা উপায় কল্পনা করো। Distance-Vector উপায় হলো তুমি যাকে দেখো তাকেই জিজ্ঞাসা করা, "বাস স্টেশন পর্যন্ত কয়টা রাস্তা?" আর নিজে কিছু না দেখেই তার উত্তর বিশ্বাস করা। Link-State উপায় হলো তোমাকে একটা সম্পূর্ণ রাস্তার মানচিত্র দেওয়া হয়েছে, যেটাতে শহরের সবাই স্বাধীনভাবে একমত হয়েছে, তারপর নিজেই সবচেয়ে ছোট Route হিসাব করা। OSPF হলো মানচিত্রের পদ্ধতি: প্রতিটা Router *পুরো* Area-এর Topology-র নিজের একটা কপি বানায় আর গাণিতিকভাবে সেরা পথ হিসাব করে, প্রতিবেশীর সারসংক্ষিপ্ত মতামত বিশ্বাস করার বদলে। এটা CPU আর Memory-তে ভারী, কিন্তু একবার সঠিকভাবে সাজানো হলে এটা দ্রুত Converge করে আর ভালো Scale করে। <Bn>OSPF-কে একটা সম্পূর্ণ শহরের মানচিত্রের মতো ভাবো — প্রতিটি রাউটার নিজে পুরো এলাকার টপোলজি জানে এবং নিজে হিসাব করে সবচেয়ে ভালো পথ বের করে।</Bn>
+
+## Link-State বনাম Distance-Vector: OSPF কীভাবে ভিন্নভাবে চিন্তা করে
+
+একটা Distance-Vector Router (RIP) তার সরাসরি প্রতিবেশীদের বাইরে নেটওয়ার্ক কখনো দেখে না — এটা নিয়মিত বিরতিতে তার *পুরো* Table Broadcast করে আর প্রতিবেশী যা রিপোর্ট করে তা বিশ্বাস করে। একটা Link-State Router আলাদাভাবে কাজ করে: প্রতিটা OSPF Router তার নিজের সরাসরি সংযুক্ত Link-এর একটা বর্ণনা (একটা LSA) তার Area-এর প্রতিটা অন্য Router-এর কাছে Flood করে, আর প্রতিটা Router সেই Flood হওয়া LSA ব্যবহার করে একটা অভিন্ন **Link-State Database (LSDB)** বানায় — একটা পূর্ণ Topology মানচিত্র। তারপর প্রতিটা Router স্বাধীনভাবে সেই মানচিত্রের উপর **Dijkstra Shortest-Path-First (SPF) Algorithm** চালায়, প্রতিটা নেটওয়ার্কে যাওয়ার সবচেয়ে কম-Cost পথ হিসাব করে, আর শুধু জেতা পথগুলোই Routing Table-এ পৌঁছায়।
+
+<Definition term="Link-State Protocol">একটা Link-State Protocol হলো এমন একটা Dynamic Routing Protocol, যেখানে প্রতিটা Router Flood হওয়া Link-State Advertisement থেকে তার Area-এর Topology-র একটা সম্পূর্ণ, অভিন্ন মানচিত্র বানায়, তারপর SPF Algorithm ব্যবহার করে প্রতিটা Destination-এ সেরা পথ স্বাধীনভাবে হিসাব করে — একটা Distance-Vector Protocol-এর মতো প্রতিবেশীর সারসংক্ষিপ্ত তথ্যের উপর নির্ভর না করে।</Definition>
+
+<Definition term="SPF Algorithm">Shortest Path First (SPF) Algorithm, যাকে Dijkstra-র Algorithm-ও বলা হয়, হলো সেই হিসাব যা প্রতিটা OSPF Router তার Link-State Database-এর উপর চালিয়ে নিজেকে Root ধরে একটা Shortest-Path Tree বানায়, যা থেকে প্রতিটা জানা নেটওয়ার্কের সেরা Route Routing Table-এ বসানো হয়।</Definition>
+
+| বৈশিষ্ট্য | OSPF | RIPv2 |
+|---|---|---|
+| Protocol-এর ধরন | Link-State | Distance-Vector |
+| Path Metric | Cost (Bandwidth থেকে) | Hop Count |
+| Hop Count সীমা | নেই | 15 |
+| Update Trigger | Event-Triggered | নিয়মিত, প্রতি ৩০ সেকেন্ডে |
+| Convergence | দ্রুত | ধীর |
+| Hierarchical ডিজাইন | হ্যাঁ — Area-এর মাধ্যমে | না — শুধু Flat |
+| Route হিসাব | Dijkstra / SPF | Bellman-Ford |
+
+প্রতিটা Protocol কীভাবে "চিন্তা করে" তার এই পার্থক্যই এই অধ্যায়ের প্রায় বাকি সবকিছুর মূল কারণ — কেন Router-দের একে অপরের Data বিশ্বাস করার আগে Full Neighbor হতে হয়, থেকে শুরু করে কেন OSPF শুধু দ্রুত চালানোর বদলে Area-এর মাধ্যমে Scale করে, সবকিছুরই।
+
+## OSPF পরিভাষা
+
+- **Link** — একটা Router Interface যা OSPF Process-এ যোগ করা হয়েছে; এটা Up/Down State আর এক বা একাধিক IP অ্যাড্রেস বহন করে।
+- **Cost** — OSPF-এর Metric, Interface Bandwidth থেকে (নিচে দেখো); একটা পথের মোট Cost হলো তার Outgoing Interface Cost-গুলোর যোগফল।
+- **Neighbor** — দুইটা Router যারা একটা সাধারণ নেটওয়ার্ক ভাগ করে এবং Hello Packet-এর মাধ্যমে একে অপরকে আবিষ্কার করেছে। Neighbor হতে হলে Area ID, Stub-Area Flag, Authentication আর Hello/Dead Timer সবকিছু হুবহু মিলতে হবে।
+- **Adjacency** — "Neighbor"-এর চেয়ে গভীর একটা সম্পর্ক: সম্পূর্ণ LSA আদান-প্রদান। Point-to-Point Link-এ প্রতিটা Neighbor জোড়াই Adjacent হয়ে যায়; Broadcast Multi-Access নেটওয়ার্কে সাধারণ Router শুধু DR আর BDR-এর সাথেই Adjacent হয়।
+- **Hello Packet** — ছোট Multicast Packet (224.0.0.5) যা Neighbor আবিষ্কার করে আর সম্পর্ক জীবিত রাখে; Broadcast/Point-to-Point Link-এ প্রতি ১০ সেকেন্ডে, Non-Broadcast Link-এ প্রতি ৩০ সেকেন্ডে।
+- **Link-State Advertisement (LSA)** — সেই Packet যা Adjacent Router-দের মধ্যে Link-State ও Routing তথ্য বহন করে, LSDB বানায় ও বজায় রাখে।
+- **Link-State Database (LSDB)** — প্রাপ্ত LSA থেকে বানানো Topological মানচিত্র, যা SPF/Dijkstra হিসাবে ব্যবহৃত হয়; একটা Area-এর প্রতিটা Router সেই Area-এর জন্য একটা অভিন্ন LSDB রাখে।
+
+<Definition term="LSA">একটা Link-State Advertisement (LSA) হলো একটা OSPF Data Packet, যা শুধু Adjacent Router-দের মধ্যে আদান-প্রদান হয়, আর একটা Router-এর Link-এর অবস্থা বর্ণনা করে (অথবা, অন্যান্য LSA Type-এর জন্য, Inter-Area Route-এর সারসংক্ষেপ দেয়)। Flood হওয়া LSA-ই প্রতিটা Router তার Link-State Database বানাতে ব্যবহার করে।</Definition>
+
+### Designated Router এবং Backup Designated Router
+
+Ethernet-এর মতো একটা **Broadcast Multi-Access** নেটওয়ার্কে, প্রতিটা Router যদি প্রতিটা অন্য Router-এর সাথে একটা Full Adjacency বানায়, তাহলে সামলানো অসম্ভব সংখ্যক সম্পর্ক আর ডুপ্লিকেট LSA Traffic তৈরি হবে। OSPF সেই Segment-কে প্রতিনিধিত্ব করার জন্য একটা Router-কে **Designated Router (DR)** হিসেবে Elect করে: বাকি প্রতিটা Router শুধু DR-এর সাথে আর একটা Standby **Backup Designated Router (BDR)**-এর সাথে Full Adjacency বানায়, যা DR ব্যর্থ হলেই সাথে সাথে দায়িত্ব নিতে প্রস্তুত থাকে।
+
+Election ঠিক হয় **OSPF Priority** দিয়ে (ডিফল্ট 1, Configurable, 0 মানে "কখনো DR/BDR হবে না"); সর্বোচ্চ Priority জেতে, সমান হলে সর্বোচ্চ **Router ID (RID)** দিয়ে Tie ভাঙা হয় — সর্বোচ্চ Loopback অ্যাড্রেস, অথবা সেটা না থাকলে সর্বোচ্চ সক্রিয় Physical Interface অ্যাড্রেস। Point-to-Point Link (যেমন Serial WAN সংযোগ) কখনো Election করে না, কারণ প্রতিনিধিত্ব করার মতো কোনো Multi-Router Segment নেই।
+
+<Definition term="Designated Router">একটা Designated Router (DR) হলো একটা Broadcast Multi-Access OSPF নেটওয়ার্কে সেই Segment-কে প্রতিনিধিত্ব করার জন্য Elect হওয়া একটা Router: বাকি প্রতিটা Router প্রতিটা অন্য Router-এর সাথে নয়, শুধু DR-এর (এবং Backup DR-এর) সাথে একটা Full Adjacency বানায়, যা Adjacency সংখ্যা আর ডুপ্লিকেট LSA Flooding তীব্রভাবে কমিয়ে দেয়।</Definition>
+
+<Mermaid caption="DR/BDR election on a shared Ethernet segment. RouterB wins on priority and becomes DR; RouterA becomes standby BDR; RouterC, priority 0, can never win and only forms adjacencies with the DR and BDR — never directly with RouterA or RouterB." chart={`flowchart TD
+  subgraph LAN["Broadcast multi-access segment (Ethernet)"]
+    RA["Router A<br/>Priority 1"]
+    RB["Router B<br/>Priority 1, highest RID"]
+    RC["Router C<br/>Priority 0 — never DR/BDR"]
+  end
+  RB ==>|elected| DR["Designated Router (DR)"]
+  RA ==>|elected as standby| BDR["Backup Designated Router (BDR)"]
+  RC -.->|adjacency only| DR
+  RC -.->|adjacency only| BDR
+  RA -.->|adjacency| DR`} />
+
+ডায়াগ্রামে দেখো: RouterB Priority-তে জিতে DR হয়ে যায়; RouterA Standby BDR হয়ে যায়; RouterC, যার Priority 0, কখনোই জিততে পারবে না আর শুধু DR ও BDR-এর সাথেই Adjacency বানায় — কখনো সরাসরি RouterA বা RouterB-এর সাথে নয়।
+
+## OSPF Cost হিসাব
+
+<Definition term="OSPF Area">একটা OSPF Area হলো Contiguous Router ও নেটওয়ার্কের একটা যৌক্তিক গ্রুপিং, যারা একটা অভিন্ন Link-State Database ভাগ করে। একটা Area-এর ভেতরের Router তার সঠিক Topology জানে কিন্তু তার বাইরের নেটওয়ার্কের শুধু একটা সারসংক্ষেপ জানে — এটাই OSPF-কে Scale করতে দেয় (নিচে দেখো)।</Definition>
+
+OSPF-এর Metric, **Cost**, Interface Bandwidth থেকে স্বয়ংক্রিয়ভাবে পাওয়া যায়:
+
+```text
+Cost = reference bandwidth ÷ interface bandwidth
+```
+
+Cisco-র ডিফল্ট Reference Bandwidth হলো 10^8, অর্থাৎ 100 Mbps:
+
+| Interface-এর ধরন | Bandwidth | ডিফল্ট OSPF Cost |
+|---|---|---|
+| 64 kbps Serial Link | 64 kbps | 1,562 |
+| T1 Serial Link | 1,544 kbps | 64 |
+| 10 Mbps Ethernet | 10 Mbps | 10 |
+| 100 Mbps Fast Ethernet | 100 Mbps | 1 |
+| 1,000 Mbps Gigabit Ethernet | 1,000 Mbps | 1 (রাউন্ড করে নিচে নেমে যায়) |
+
+একটা পথের মোট Cost হলো তার সাথে থাকা প্রতিটা Outgoing Interface Cost-এর যোগফল, আর OSPF সবচেয়ে কম মোট Cost-কে প্রাধান্য দেয়। Gigabit সারিটা লক্ষ্য করো: ডিফল্ট 100 Mbps Reference Bandwidth দিয়ে, Fast Ethernet আর Gigabit Ethernet দুটোই Cost 1-এ রাউন্ড হয়ে যায়, তাই Administrator যদি Reference Bandwidth না বাড়ান (`auto-cost reference-bandwidth`, সব জায়গায় একইভাবে প্রয়োগ করতে হয়) অথবা সরাসরি `ip ospf cost` (1–65,535) দিয়ে একটা Interface-এর Cost Override না করেন, তাহলে OSPF স্বাভাবিকভাবে একটা 100 Mbps Link আর একটা 1,000 Mbps Link-এর মধ্যে পার্থক্য করতে পারে না। এটা একটা সুপরিচিত বাস্তব সমস্যা এবং একটা যুক্তিসঙ্গত পরীক্ষার প্রশ্ন।
+
+## মৌলিক Single-Area OSPF Configuration
+
+```text
+Router(config)#router ospf <process-id>
+Router(config-router)#network <network> <wildcard-mask> area <area-id>
+```
+
+**Process ID** (1–65,535) শুধু স্থানীয়ভাবে গুরুত্বপূর্ণ — এটা Router-দের মধ্যে মেলার দরকার নেই। **Network আর Wildcard Mask** ঠিক করে দেয় কোন Interface-এ OSPF সক্রিয় করতে হবে। OSPF Wildcard পরে Access List-এ ব্যবহৃত হওয়ার মতোই কাজ করে: একটা Octet-এ `0` মানে "হুবহু মিলতেই হবে," `255` মানে "যেকোনো মান চলবে।" একটা Wildcard Mask সবসময় সংশ্লিষ্ট Subnet Mask-এর **Block Size-এর ঠিক এক কম**।
+
+**Worked উদাহরণ।** 192.168.5.16/28 ঠিকানার একটা Interface-এর Mask 255.255.255.240, Block Size 16, তাই Wildcard = 16 − 1 = 15:
+
+```text
+network 192.168.5.16 0.0.0.15 area 0
+```
+
+10.0.12.1/30-এর মতো একটা /30 Point-to-Point Link-এর জন্য, Block Size 4, Wildcard = 4 − 1 = 3:
+
+```text
+network 10.0.12.0 0.0.0.3 area 0
+```
+
+সবচেয়ে সহজ Wildcard হলো `0.0.0.0` সঠিক Interface অ্যাড্রেসের সাথে — এটা শুধু সেই একটা Interface-এর সাথে মেলে, একটু বেশি লম্বা Configuration-এর বিনিময়ে।
+
+একটা LAN আর দুইটা WAN Link নিয়ে ঢাকার একটা Head-Office Router (HQ)-এর জন্য Single-Area Configuration:
+
+```text
+HQ#show ip int brief
+Interface        IP-Address       OK? Method Status  Protocol
+FastEthernet0/0  192.168.5.1      YES manual up      up
+Serial0/0        10.0.12.1        YES manual up      up
+Serial0/1        10.0.13.1        YES manual up      up
+
+HQ(config)#router ospf 1
+HQ(config-router)#network 192.168.5.1 0.0.0.0 area 0
+HQ(config-router)#network 10.0.12.1 0.0.0.0 area 0
+HQ(config-router)#network 10.0.13.1 0.0.0.0 area 0
+```
+
+দুইটা WAN লাইন একইভাবে `network 10.0.12.0 0.0.1.255 area 0` দিয়েও সারাংশ করা যেত — OSPF দুইভাবেই একইরকম কাজ করে, যতক্ষণ সঠিক Interface সঠিক Area-তে পড়ে। Typo এড়াতে সবসময় প্রথমে `show ip int brief` চালাও।
+
+## OSPF কেন এবং কীভাবে একাধিক Area-তে Scale করে
+
+একটা ছোট নেটওয়ার্কে একটা মাত্র OSPF Area ঠিকঠাক কাজ করে কিন্তু Scale করে না। একটা Flat Area-এর প্রতিটা Router সেই *পুরো* Topology-র LSDB রাখে আর সেই Area-এর *যেকোনো* Link বদলালেই তার SPF Tree আবার হিসাব করতে হয় — বাড়তে থাকা CPU লোড, বাড়তে থাকা LSDB Memory, আর নেটওয়ার্কের এক অংশের Instability সব জায়গায় ছড়িয়ে পড়া।
+
+OSPF-এর সমাধান: একটা বড় Topology-কে **Area**-এ ভাগ করা। প্রতিটা OSPF নেটওয়ার্কে হুবহু একটা **Area 0**, অর্থাৎ **Backbone**, থাকতেই হবে, আর বাকি প্রতিটা Area-কে একটা **Area Border Router (ABR)**-এর মাধ্যমে সরাসরি এর সাথে সংযুক্ত থাকতে হবে, যার সবসময় অন্তত একটা Interface Area 0-তে থাকতেই হবে। এটা তিনটা সুবিধা দেয়:
+
+- **ছোট LSDB** — Area 1-এর ভেতরের একটা Router শুধু Area 1-এর পূর্ণ Topology জানলেই চলে, পুরো Autonomous System নয়।
+- **দ্রুত Convergence** — Area 1-এর ভেতরের একটা পরিবর্তন শুধু Area 1-এর ভেতরেই SPF পুনর্গণনা করায়; Area 2 শুধু একটা সারসংক্ষিপ্ত Update পায়।
+- **সীমাবদ্ধ Instability** — এক Area-তে একটা Flapping Link সব জায়গায় ক্রমাগত পুনর্গণনা ট্রিগার করতে পারে না, কারণ Area সীমানা Full LSA Flooding-কে পার হতে বাধা দেয়।
+
+<Definition term="Area Border Router">একটা Area Border Router (ABR) হলো একটা OSPF Router, যার অন্তত একটা Interface Area 0-তে আর অন্তত একটা Interface অন্য একটা Area-তে থাকে। এটা তার স্পর্শ করা প্রতিটা Area-এর জন্য একটা আলাদা Link-State Database রাখে, Area-গুলোর মধ্যে পূর্ণ Topology বিবরণ Flood করে না, বরং সারসংক্ষিপ্ত Routing তথ্য Forward করে — যা একে Route Summarization-এর স্বাভাবিক জায়গা বানায়।</Definition>
+
+<Mermaid caption="A 3-area OSPF design: HQ sits entirely inside Area 0; Branch1 and Branch2 are Area Border Routers, each with one interface in Area 0 and one in their own outlying area." chart={`flowchart LR
+  HQ(("HQ<br/>Area 0 internal router")) ---|Area 0| B1(("Branch1<br/>ABR"))
+  HQ ---|Area 0| B2(("Branch2<br/>ABR"))
+  B1 ---|Area 1| A1["Area 1 LAN<br/>(Chattogram)"]
+  B2 ---|Area 2| A2["Area 2 LAN<br/>(Sylhet)"]`} />
+
+HQ, যার সব Interface Area 0-তে, একটা **Internal (Backbone) Router**; Branch1 আর Branch2, প্রতিটার এক পা Area 0-তে আর এক পা নিজেদের Area-তে, হলো **Area Border Router**। একটা Router যদি অতিরিক্তভাবে একটা ভিন্ন Autonomous System-এর সাথেও সংযুক্ত হয় (ধরো, একটা আলাদা EIGRP নেটওয়ার্ক), তাকে একটা **Autonomous System Boundary Router (ASBR)**-ও বলা হবে।
+
+## Multi-Area OSPF Configuration
+
+Multi-Area Configuration Single-Area-এর চেয়ে সামান্যই বেশি কাজ — শুধু প্রতিটা `network` Statement-এর `area` Argument-ই আলাদা হয়, আর `router-id` দিয়ে প্রতিটা Router-এর Router ID সরাসরি ঠিক করে দেওয়া ভালো অভ্যাস।
+
+```text
+! HQ — backbone router, all interfaces in Area 0
+HQ(config)#router ospf 1
+HQ(config-router)#router-id 1.1.1.1
+HQ(config-router)#network 192.168.5.0 0.0.0.255 area 0
+HQ(config-router)#network 10.0.12.0 0.0.0.3 area 0
+HQ(config-router)#network 10.0.13.0 0.0.0.3 area 0
+
+! Branch1 — ABR: WAN link in Area 0, local LAN in Area 1
+Branch1(config)#router ospf 1
+Branch1(config-router)#network 10.0.12.0 0.0.0.3 area 0
+Branch1(config-router)#network 192.168.11.0 0.0.0.255 area 1
+
+! Branch2 — ABR: WAN link in Area 0, local LAN in Area 2
+Branch2(config)#router ospf 1
+Branch2(config-router)#network 10.0.13.0 0.0.0.3 area 0
+Branch2(config-router)#network 192.168.12.0 0.0.0.255 area 2
+```
+
+Branch1 আর Branch2 প্রতিটাই একটা Network Statement Area 0-তে (তাদের WAN Link-এর ঘর) আর একটা তাদের নিজের Area-তে (তাদের LAN) বসায় — এই জোড়াটাই স্বয়ংক্রিয়ভাবে প্রতিটাকে একটা ABR বানিয়ে দেয়; আলাদা কোনো "এই Router-কে ABR বানাও" Command নেই। `show ip ospf neighbor` Adjacency নিশ্চিত করে (Point-to-Point Link-এ `FULL/-` দেখায়, সেখানে কোনো DR/BDR Election নেই), আর Branch1 বা Branch2-এ `show ip ospf` স্পষ্টভাবে "It is an area border router" রিপোর্ট করে, প্রতি-Area ভাঙন সহ।
+
+## OSPF Neighbor State
+
+দুইটা OSPF Router একে অপরকে আবিষ্কার করা, দরকার হলে একটা DR/BDR Elect করা, আর তাদের Link-State Database সম্পূর্ণভাবে Synchronize করার সময় একটা নির্দিষ্ট State-এর ক্রম পার হয়:
+
+| State | কী ঘটছে |
+|---|---|
+| **Down** | এখনো কোনো Hello Packet পাওয়া যায়নি (এর মানে অগত্যা Interface Physically Down নয়)। |
+| **Init** | একটা Hello পাওয়া গেছে, কিন্তু এতে এই Router-এর নিজের ID এখনো ফেরত তালিকাভুক্ত হয়নি — দুই-দিকের যোগাযোগ এখনো নিশ্চিত হয়নি। |
+| **2-Way** | প্রতিটা Router অন্যটার Hello-তে নিজের Router ID দেখেছে — দ্বিমুখী যোগাযোগ নিশ্চিত। Broadcast নেটওয়ার্কে DR/BDR Election এখানেই ঘটে। |
+| **ExStart** | Exchange-এর ক্রম নিয়ন্ত্রণ করতে একটা Master/Slave সম্পর্ক তৈরি হয় (বেশি RID Master হয়)। |
+| **Exchange** | Database Description (DBD) Packet আদান-প্রদান হয়, প্রতিটা Router তার LSDB-এর সারসংক্ষেপ দেয়। |
+| **Loading** | Link-State Request (LSR) Packet মিস হওয়া LSA চেয়ে পাঠায়; Link-State Update (LSU) Packet দিয়ে উত্তর দেওয়া হয়, প্রতিটা একটা LSAck দিয়ে স্বীকৃত হয়। |
+| **Full** | Database সম্পূর্ণভাবে Synchronized আর Adjacency সম্পূর্ণ — OSPF Routing শুরু হতে পারে। |
+
+শুধু **2-Way** আর **Full**-ই স্থিতিশীল State হিসেবে ধরা হয় — একটা Broadcast Segment-এ Non-DR/BDR Router একে অপরের সাথে 2-Way-তে থিতু হয়, আর DR, BDR, ও Point-to-Point Neighbor Full-এ থিতু হয়। ExStart, Exchange বা Loading-এ আটকে থাকা একটা Router একটা আসল সমস্যার সংকেত দেয় — সাধারণত অমিলযুক্ত MTU, Timer, Area ID, বা Authentication। <Bn>Down থেকে Full পর্যন্ত মনে রাখার সহজ উপায়: Down (কিছু শোনেনি) → Init (একতরফা শুনেছে) → 2-Way (দুই পক্ষই একে অপরকে চিনেছে, এখানে DR/BDR নির্বাচন হয়) → ExStart/Exchange/Loading (ডেটাবেস আদান-প্রদান চলছে) → Full (সম্পূর্ণ সিঙ্ক্রোনাইজড)।</Bn>
+
+## বাস্তব উদাহরণ
+
+ঢাকায় সদর দপ্তরের একটা আঞ্চলিক ব্যাংক তার নেটওয়ার্ক নতুন করে ডিজাইন করছে যখন এটা চট্টগ্রাম আর সিলেটে Processing Center খুলছে। শুধু Head Office নিয়ে সবকিছু একটা Flat OSPF Area হিসেবে চালানো ঠিকঠাক ছিল, কিন্তু দুইটা নতুন Site যোগ হওয়ার পর নেটওয়ার্ক টিম দেখে যে একটা মাত্র Branch Link Flap করলেই পুরো কোম্পানি জুড়ে SPF পুনর্গণনা ট্রিগার হচ্ছে — এই অধ্যায়ে বর্ণিত ঠিক সেই Scalability সমস্যা। সমাধান উপরের 3-Area ডিজাইনের মতোই: ঢাকার Core Area 0-তেই থাকে, চট্টগ্রাম একটা ABR-এর পেছনে Area 1 হয়ে যায়, সিলেট নিজের ABR-এর পেছনে Area 2 হয়ে যায়। এরপর, চট্টগ্রামের ভেতরে একটা Flapping Link শুধু চট্টগ্রামের নিজের Router-দের মধ্যেই SPF পুনর্গণনা ট্রিগার করে; ঢাকা আর সিলেট অপরিবর্তিত, সারসংক্ষিপ্ত তথ্যের উপর চলতে থাকে, আর Core LSDB একটা Flat Area-এর তুলনায় অনেক ছোট থাকে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- OSPF একটা Link-State Protocol: প্রতিটা Router Flood হওয়া LSA থেকে একটা অভিন্ন Link-State Database (LSDB) বানায় আর স্বাধীনভাবে Dijkstra-র SPF Algorithm চালায়, প্রতিবেশীর সারসংক্ষেপ বিশ্বাস করার বদলে।
+- মূল পরিভাষা: Link, Cost, Neighbor, Adjacency, Hello Packet (224.0.0.5), LSA, LSDB — Neighbor হতে Area ID, Timer আর Authentication মিলতে হবে; Adjacency মানে সম্পূর্ণ LSA আদান-প্রদান।
+- Broadcast Multi-Access Segment-এ একটা DR আর BDR Elect হয় (সর্বোচ্চ Priority, Tie-তে সর্বোচ্চ RID) যাতে বাকি Router শুধু তাদের সাথে Adjacency বানায়; Point-to-Point Link-এ কখনো Election হয় না।
+- OSPF Cost = Reference Bandwidth ÷ Interface Bandwidth (ডিফল্ট 100 Mbps); Path Cost = Outgoing Interface Cost-গুলোর যোগফল।
+- সর্বনিম্ন Configuration: `router ospf <id>` তারপর `network <net> <wildcard> area <id>` — Wildcard = Block Size বিয়োগ 1।
+- OSPF-এ হুবহু একটা Area 0 (Backbone) থাকতেই হবে; বাকি Area একটা ABR-এর মাধ্যমে সংযুক্ত হয় (Area 0-তে আর বাইরের Area-তে একটা করে Interface)।
+- একাধিক Area ছোট LSDB, দ্রুত Convergence, আর একটা মাত্র Area-তে সীমাবদ্ধ Instability দেয়।
+- Neighbor State ক্রমানুসারে: Down → Init → 2-Way → ExStart → Exchange → Loading → Full; শুধু 2-Way আর Full-ই স্থিতিশীল শেষ State।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- OSPF-কে "ভিন্ন Metric-এর RIP" বলে বর্ণনা করা — আসল পার্থক্যটা Architectural: OSPF একটা পূর্ণ Topology মানচিত্র বানায় আর SPF চালায়, RIP সারসংক্ষিপ্ত প্রতিবেশী রিপোর্ট বিশ্বাস করে।
+- ভুলে যাওয়া যে DR/BDR Election শুধু Broadcast Multi-Access নেটওয়ার্কেই হয় — Point-to-Point Serial Link `FULL/-` দেখায় আর কখনো Elect করে না।
+- Cost Formula উল্টে ফেলা — এটা Reference Bandwidth ÷ Interface Bandwidth, তাই একটা *দ্রুত* Interface একটা *কম* Cost পায়।
+- ভুলে যাওয়া যে Fast Ethernet আর Gigabit Ethernet ডিফল্ট 100 Mbps Reference Bandwidth-এর অধীনে একই ডিফল্ট Cost 1 ভাগ করে, যদি না `auto-cost reference-bandwidth` সমন্বয় করা হয়।
+- একটা Wildcard Mask ভুল হিসাব করা — এটা সবসময় (Block Size − 1), প্রতিটা ক্ষেত্রে শুধু Subnet Mask-এর উল্টো নয়।
+- ধরে নেওয়া যে প্রতিটা Area-এর নিজের OSPF Process দরকার — Multi-Area OSPF তবুও প্রতি Router একটাই Process হিসেবে চলে; শুধু `area` Argument বদলায়।
+- ভুলে যাওয়া যে একটা Non-Zero Area-কে একটা ABR-এর মাধ্যমে Backbone-এর সাথে সংযুক্ত হতেই হবে — Area 0-তে কোনো পথ ছাড়া একটা বিচ্ছিন্ন Area একটা ভাঙা ডিজাইন।
+- ExStart, Exchange বা Loading-কে গ্রহণযোগ্য স্থিতিশীল State হিসেবে ধরা — সেখানে আটকে থাকা একটা Neighbor-এর দরকার Troubleshooting (MTU Mismatch একটা ক্লাসিক কারণ), ধৈর্য নয়।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **Link-State** = পূর্ণ Topology মানচিত্র (LSDB) + Dijkstra/SPF, Distance-Vector-এর প্রতিবেশী-বিশ্বাস মডেলের বিপরীতে।
+- পরিভাষা: Link, Cost, Neighbor, Adjacency, Hello (224.0.0.5, Broadcast/P2P-তে প্রতি ১০ সেকেন্ডে), LSA, LSDB।
+- **DR/BDR**: শুধু Broadcast Multi-Access নেটওয়ার্কে Elect হয়; সর্বোচ্চ Priority জেতে, Tie হলে → সর্বোচ্চ RID; Point-to-Point Link কখনো Elect করে না।
+- **Cost = Reference Bandwidth ÷ Interface Bandwidth** (ডিফল্ট 100 Mbps); Path Cost = Outgoing Interface Cost-গুলোর যোগফল।
+- ন্যূনতম Configuration: `router ospf <id>` + `network <net> <wildcard> area <id>`; Wildcard = Block Size − 1।
+- **Area 0 = বাধ্যতামূলক Backbone**; বাকি প্রতিটা Area একটা **ABR**-এর মাধ্যমে সংযুক্ত হয় (Area 0-তে + অন্য Area-তে একটা করে Interface)।
+- Multi-Area সুবিধা: ছোট LSDB, দ্রুত Convergence, একটা মাত্র Area-তে সীমাবদ্ধ Instability।
+- **Neighbor State**: Down → Init → 2-Way → ExStart → Exchange → Loading → Full। স্থিতিশীল State: 2-Way আর Full।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই Syllabus-এ OSPF সবচেয়ে বেশি নম্বর দেওয়া Routing বিষয়, কারণ এটা দুইটা ধারা জুড়ে থাকে — "OSPF" আর "Multi-Area OSPF" — তাই Single-Area কোণ থেকে (পরিভাষা, DR/BDR Election, Cost হিসাব, Wildcard Mask, মৌলিক Configuration) এবং Scaling কোণ থেকে (কেন Area থাকে, ABR-এর ভূমিকা, Multi-Area Configuration, Neighbor State) দুই ধরনের প্রশ্নই আশা করো। Neighbor-State ক্রম সঠিকভাবে পুনরুৎপাদন করতে, একটা Worked উদাহরণ দিয়ে Cost Formula ব্যাখ্যা করতে, আর একটা দেওয়া Subnet Mask থেকে একটা Wildcard Mask হিসাব করতে প্রস্তুত থাকো। যেহেতু এই বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং কী ধরনের প্রশ্ন আসতে পারে তার একটা Practice নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU CCNA-based papers">
+একটা Link-State Routing Protocol কী, আর OSPF কীভাবে RIP-এর মতো একটা Distance-Vector Protocol থেকে আলাদা? OSPF কেন একাধিক Area ব্যবহার করে Scale করার জন্য ডিজাইন করা হয়েছে তা ব্যাখ্যা করো, আর Area Border Router-এর ভূমিকা বর্ণনা করো।
+
+**উত্তরের রূপরেখা:** Link-State (প্রতিটা Router Flood হওয়া LSA থেকে একটা পূর্ণ Topology মানচিত্র/LSDB বানায় আর Dijkstra/SPF চালায়) বনাম Distance-Vector (নিয়মিত, সারসংক্ষিপ্ত প্রতিবেশী Update বিশ্বাস করে; RIP Hop Count ব্যবহার করে) সংজ্ঞায়িত করো। একটা Single Flat Area-এর Scalability সমস্যা ব্যাখ্যা করো — প্রতিটা Router পুরো LSDB রাখে আর যেকোনো জায়গায় যেকোনো পরিবর্তনে SPF আবার চালায় — তারপর সমাধান: একটা বাধ্যতামূলক Area 0 Backbone, বাইরের Area ABR-এর মাধ্যমে সংযুক্ত, যা ছোট LSDB, দ্রুত Convergence, আর একটা মাত্র Area-তে সীমাবদ্ধ Instability দেয়। ABR-কে একটা Router হিসেবে সংজ্ঞায়িত করো, যার একটা Interface Area 0-তে আর একটা অন্য একটা Area-তে থাকে, যা এদের মধ্যে Routing তথ্য সারসংক্ষেপ ও Forward করার দায়িত্বে থাকে।
+</QuestionCard>
