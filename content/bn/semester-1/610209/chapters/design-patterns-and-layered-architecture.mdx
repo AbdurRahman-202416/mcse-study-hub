@@ -1,0 +1,307 @@
+---
+title: ডিজাইন প্যাটার্ন ও লেয়ার্ড ওয়েব আর্কিটেকচার
+slug: design-patterns-and-layered-architecture
+order: 6
+description: বাস্তব ওয়েব অ্যাপ্লিকেশন কীভাবে Presentation, Business আর Data — এই তিনটা Layer-এ ভাগ হয়, MVC প্যাটার্ন কীভাবে সেই ভাগকে সংগঠিত করে, আর Command, Service Locator ও DAO ডিজাইন প্যাটার্ন কীভাবে প্রতিটা Layer-কে রক্ষণাবেক্ষণযোগ্য রাখে।
+objectives:
+  - Layered Architecture কেন একটা ওয়েব অ্যাপ্লিকেশনকে Presentation, Business আর Data Layer-এ ভাগ করে তা ব্যাখ্যা করতে পারা
+  - Presentation Layer-এ কী থাকে — আর Business Layer-এর তুলনায় কী থাকে না — তা বর্ণনা করতে পারা
+  - MVC প্যাটার্ন ব্যাখ্যা করতে এবং Controller, Model ও View-এর মধ্য দিয়ে একটা Request-এর পথ অনুসরণ করতে পারা
+  - Command, Service Locator ও DAO ডিজাইন প্যাটার্ন এবং প্রতিটা কোন সমস্যা সমাধান করে তা বর্ণনা করতে পারা
+  - Web Tier ধারণা এবং Persistent Communication কীভাবে DAO প্যাটার্নের সাথে সম্পর্কিত তা ব্যাখ্যা করতে পারা
+prerequisites:
+  - Server-side Programming-এর বুনিয়াদি ধারণা
+  - Relational Database ও SQL
+tags: [design-patterns, layered-architecture, mvc, command-pattern, service-locator, dao, web-tier, presentation-layer, business-layer, persistent-communication]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard design-patterns and web-architecture references (Gang of Four patterns; J2EE architecture conventions) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content and code examples
+---
+
+খেলনার মতো ছোট উদাহরণ ছাড়িয়ে যেকোনো ওয়েব অ্যাপ্লিকেশন শেষমেশ একই মূল সমস্যার মুখোমুখি হয়: পেজ রেন্ডার করা কোড, Business Rule প্রয়োগ করা কোড, আর ডেটাবেজের সাথে কথা বলা কোড — এই তিনটাকে কীভাবে একটা জট পাকানো জঞ্জাল হয়ে যাওয়া থেকে আটকানো যায়। Layered Architecture আর কয়েকটা বারবার ফিরে আসা ডিজাইন প্যাটার্ন — MVC, Command, Service Locator, DAO — এর প্রমাণিত উত্তর, আর এগুলো এই Syllabus-এ নাম ধরে আসার কারণ হলো, এরপর তুমি যেসব সিরিয়াস Framework-এর মুখোমুখি হবে (Spring MVC, Laravel, Django, একটা Service Layer-সহ Express) তার প্রায় প্রতিটাই ঠিক এই ধারণাগুলোরই একটা রূপভেদ। এই অধ্যায় সেই Vocabulary আর Diagram তৈরি করে দেয়, যা দিয়ে "কেন Layer" ধরনের ধারণাগত প্রশ্ন আর প্যাটার্ন-ধরে-ধরে সংজ্ঞা জিজ্ঞাসা করা প্রশ্ন — দুটোরই উত্তর দেওয়া যায়, যা পরীক্ষায় বেশি আসে।
+
+## সহজ ভাষায়
+
+একটা রেস্টুরেন্টের কথা ভাবো। ওয়েটার তোমার Order নেয় আর খাবার নিয়ে আসে, কিন্তু নিজে রান্না করে না — এটাই Presentation Layer। রান্নাঘর ঠিক করে একটা Dish আসলে কীভাবে বানানো হবে, কোনো Ingredient স্টকে আছে কিনা যাচাই করে, আর রেস্টুরেন্টের নিজস্ব নিয়ম প্রয়োগ করে ("রাত ৯টার পর কোনো Substitution নয়") — এটাই Business Layer। স্টোররুমে কাঁচা Ingredient থাকে, আর রান্নাঘরের কর্মী ছাড়া কাউকে ভেতরে গিয়ে সরাসরি কিছু নেওয়ার অনুমতি নেই — এটাই Data Layer। রেস্টুরেন্ট যদি তার ডাইনিং রুম নতুন করে সাজায়, রান্নাঘরের কিছু বদলানোর দরকার নেই। রান্নাঘর যদি তার Recipe বদলায়, স্টোররুমের তাক-সাজানোর কিছু বদলানোর দরকার নেই। প্রতিটা অংশ নিজে নিজেই বদলানো বা আপগ্রেড করা যায়, যতক্ষণ তাদের মধ্যেকার Interface — অর্ডার স্লিপ, খাবার পাস করার জানালা — একই থাকে। এটাই Layered Architecture-এর পুরো বিষয়, আর এই অধ্যায়ের প্রতিটা প্যাটার্ন আসলে সেই Interface-গুলোকে পরিষ্কার রাখার একটা সুশৃঙ্খল উপায় মাত্র। <Bn>লেয়ার্ড আর্কিটেকচার মানে হলো ওয়েব অ্যাপ্লিকেশনকে কয়েকটি আলাদা স্তরে ভাগ করা — প্রেজেন্টেশন (UI), বিজনেস (নিয়মকানুন), আর ডেটা (ডেটাবেজ) — যাতে একটি স্তর পরিবর্তন করলে বাকি স্তরগুলো অক্ষুণ্ণ থাকে।</Bn>
+
+## কেন Layered Architecture গুরুত্বপূর্ণ
+
+<Definition term="Layered Architecture">Layered Architecture হলো একটা অ্যাপ্লিকেশনের কোডকে অনুভূমিক Layer-এ সাজানোর একটা পদ্ধতি — সাধারণত Presentation, Business ও Data — যেখানে প্রতিটা Layer-এর একটাই স্পষ্টভাবে সীমাবদ্ধ দায়িত্ব থাকে, শুধু তার নিচের Layer(গুলো)-এর উপর নির্ভর করে, আর উপরে বা নিচের Layer-এ পরিবর্তন বাধ্য না করেই নিজে বদলানো বা প্রতিস্থাপন করা যায়।</Definition>
+
+একটা ওয়েব অ্যাপ্লিকেশন যেখানে সবকিছু মিশিয়ে ফেলা হয় — যেমন একটা Page Template যা HTML-এর ভেতরে সরাসরি SQL Query চালায়, অথবা একটা Servlet যা একইসাথে একটা Discount Rule যাচাই করে আর Receipt-ও Format করে — একটা পাঁচ-পেজের Demo-র জন্য লেখা সহজ, কিন্তু বাস্তব কিছুর জন্য কষ্টদায়ক। অ্যাপ্লিকেশন সেই Demo-স্তর ছাড়িয়ে বড় হতে শুরু করলেই তিনটা বাস্তব সমস্যা দেখা দেয়, আর Layering প্রতিটার সরাসরি উত্তর:
+
+- **Separation of Concerns।** একটা পেজ Render করা, একটা Business Rule প্রয়োগ করা, আর ডেটাবেজ থেকে একটা Row পড়া — এই তিনটা একেবারে ভিন্ন ধরনের কাজ, বদলানোর কারণও ভিন্ন। এগুলো মিশিয়ে ফেললে একটার পরিবর্তন — ধরো, Checkout পেজ নতুন করে ডিজাইন করা — অন্যটাকে, যেমন Discount হিসাবকে, দুর্ঘটনাক্রমে ভেঙে ফেলার ঝুঁকি তৈরি করে।
+- **Maintainability।** একটা Bug Report যখন বলে "Total Price ভুল আসছে," তখন একটা Layered Codebase সাথে সাথে বলে দেয় কোথায় দেখতে হবে: Business Layer-এ, HTML Template-এ নয়, SQL-এও নয়। একটা Flat, Layer-হীন Codebase এমন কোনো ইঙ্গিতই দেয় না।
+- **Independent Evolution।** ডেটাবেজ MySQL থেকে PostgreSQL-এ Migrate করা যায়, অথবা UI-কে Server-Rendered HTML থেকে একটা JavaScript Front End-এ নতুন করে ডিজাইন করা যায়, পরিবর্তনের লক্ষ্য নয় এমন Layer স্পর্শ না করেই — যদি Layer-গুলো একে অপরের সাথে শুধু স্থিতিশীল Interface দিয়ে কথা বলে, ভাগাভাগি করা Internal Detail দিয়ে নয়।
+
+প্রায় প্রতিটা Web-Engineering কোর্সে শেখানো Classic সাজানো হলো **Three-Tier Web Architecture**: Presentation, Business (কখনো "Application" বা "Domain" বলা হয়), আর Data।
+
+<Mermaid caption="Classic ৩-Tier Web Architecture। একটা Browser Request Presentation Layer-এ ঢোকে, যা সব Business Logic Business Layer-কে দিয়ে দেয়, যেটা আবার সব Persistence Data Layer-কে দিয়ে দেয়। প্রতিটা Layer শুধু তার ঠিক পাশের Layer-এর সাথেই কথা বলে।" chart={`flowchart TD
+  U["Browser / Client"] -->|"HTTP request"| P["Presentation Layer\n(UI rendering, input handling)"]
+  P -->|"delegates business logic"| B["Business Layer\n(business rules, validation, orchestration)"]
+  B -->|"delegates persistence"| D["Data Layer\n(database, files, external services)"]
+  D -->|"data back"| B
+  B -->|"result back"| P
+  P -->|"HTTP response"| U`} />
+
+Diagram-এ উপরে ফিরে যাওয়া তীরগুলো নিচে যাওয়া তীরগুলোর মতোই গুরুত্বপূর্ণ: একটা Layer কখনো তার ঠিক পাশের Layer পেরিয়ে যায় না। Presentation Layer কখনো সরাসরি Data Layer-এর সাথে কথা বলে না, আর Data Layer জানেই না Business Layer বলে কিছু আছে — এটা শুধু Query-র উত্তর দেয়। এই "Layer টপকানো নিষেধ" নিয়মটাই একটা Architecture-কে সত্যিকারের Layered রাখে, শুধু নামে Layered বলা নয়।
+
+## Presentation Layer ডিজাইন
+
+Presentation Layer-এর দায়িত্ব হলো User Interface Render করা, User Input ধরা (Form Submission, URL Parameter, Upload করা File), আর HTTP-র জগৎ ও Business Layer যা আশা করে তার মাঝে অনুবাদ করা। *কেন* একটা সিদ্ধান্ত নেওয়া হচ্ছে, তার কিছুই এখানে থাকে না — শুধু *কীভাবে সেটা দেখানো হচ্ছে* থাকে।
+
+Presentation Layer-এ যা থাকে:
+
+- HTML/JSP/PHP Markup তৈরি করা, একটা দাম Currency আকারে Format করা, একটা ফলাফলের জন্য কোন Template Render করতে হবে তা বেছে নেওয়া।
+- কাঁচা Request Parameter পড়া (`request.getParameter("qty")`) আর সাধারণ Input শেপিং করা — Whitespace ছেঁটে ফেলা, একটা String-কে Integer-এ রূপান্তর করা — মান পরের ধাপে পাঠানোর আগে।
+- Business Layer আগেই হিসাব করা একটা ফলাফলের উপর ভিত্তি করে পরের কোন পেজ বা View দেখাতে হবে তা ঠিক করা (একটা Success পেজ নাকি একটা Error পেজ)।
+
+Presentation Layer-এ যা **থাকে না**:
+
+- একটা Discount অনুমোদিত কিনা, Stock যথেষ্ট আছে কিনা, অথবা একজন User Order দেওয়ার অনুমতি রাখেন কিনা তা ঠিক করা — এগুলো Business Rule, Display Rule নয়।
+- একটা JSP বা PHP Template থেকে সরাসরি SQL চালানো বা ডেটাবেজ Connection খোলা।
+- Business Layer-এর হিসাবের থেকে স্বাধীনভাবে একটা Total Price আবার হিসাব করা (একটা Classic Bug-এর উৎস: পেজে এক Total দেখায়, Business Layer অন্য Total চার্জ করে)।
+
+একটা ছোট উদাহরণ দিয়ে এই সীমারেখাটা স্পষ্ট করা যাক। ধরো একটা Checkout পেজে দেখাতে হবে একটা Order Free Shipping-এর যোগ্য কিনা। Presentation Layer-এর কাজ শেষ হয়ে যায় Business Layer-কে জিজ্ঞাসা করে "এই Order কি যোগ্য?" আর উত্তরটা Render করে — একটা Badge, একটা Highlight করা Button। এটা কখনো নিজে "২০০০ টাকার বেশি Order-এ Free Shipping" নিয়মটা রাখবে না; সেই নিয়ম এক Layer নিচে থাকে, নাহলে এটা যেখানেই দরকার হবে (একটা Order Email, একটা Mobile App, একটা Admin Report) সেখানেই Duplicate হবে, আর কপিগুলো একসময় একে অপরের থেকে সরে যাবে।
+
+## Business Layer ডিজাইন
+
+Business Layer অ্যাপ্লিকেশনের আসল নিয়মগুলো রাখে: Validation, হিসাব, Workflow পরিচালনা, আর *কী ঘটার অনুমতি আছে* সেই সিদ্ধান্ত। এটা এমন একটা Layer যা অ্যাপ্লিকেশনের কোনো Web Interface না থাকলেও থাকত — Order যদি একটা Browser থেকে আসে, একটা Mobile App থেকে আসে, বা একটা Batch Import Script থেকে আসে, একই নিয়ম প্রযোজ্য।
+
+Business Layer-এর সাধারণ দায়িত্ব:
+
+- **সাধারণ Type-চেকিং-এর বাইরে Validation** — যেমন, "একটা Order-এ অন্তত একটা Item থাকতেই হবে," "একটা Discount Code দুইবার প্রয়োগ করা যাবে না," "একটা Username Unique হতে হবে।"
+- **Business Rule ও হিসাব** — Tax আর Discount-সহ একটা Total হিসাব করা, Loyalty-Point জমা ঠিক করা, একটা Shipping-Cost নীতি প্রয়োগ করা।
+- **Orchestration** — একসাথে ঘটতে হবে এমন একাধিক ধাপ সমন্বয় করা, যেমন "Stock Reserve করো, Payment চার্জ করো, তারপর Order Record বানাও," এর মধ্যে কোনো ধাপ মাঝপথে ব্যর্থ হলে কী করতে হবে তা-সহ।
+
+Free-Shipping উদাহরণটা চালিয়ে যাই: Business Layer ধারণাগতভাবে `qualifiesForFreeShipping(order)`-এর মতো একটা Method রাখে, যা Order-এর Total আর সক্রিয় যেকোনো Promotion দেখে, আর HTML, HTTP, বা উত্তরটা শেষমেশ কীভাবে দেখানো হবে তার কোনো জ্ঞান ছাড়াই একটা সরল হ্যাঁ/না উত্তর ফেরত দেয়। ঠিক সেই একই Method Web Checkout পেজ থেকে, একটা Abandoned-Cart Reminder পাঠানো Scheduled Job থেকে, অথবা একটা Internal Admin Tool থেকে ডাকা যেতে পারে — কারণ এটা *কীভাবে* ডাকা হয়েছে তার উপর কিছুই নির্ভর করে না।
+
+## MVC প্যাটার্ন
+
+<Definition term="MVC">Model-View-Controller (MVC) হলো একটা ডিজাইন প্যাটার্ন, যা একটা অ্যাপ্লিকেশনকে তিনটা পারস্পরিক-সহযোগী অংশে ভাগ করে: Model, যা অ্যাপ্লিকেশনের Data ও Business Logic রাখে; View, যা সেই Data ব্যবহারকারীর জন্য Render করে; আর Controller, যা Input গ্রহণ করে, উপযুক্ত Model Operation চালায়, আর ফলাফল দেখানোর জন্য View বেছে নেয়। একটা মাত্র Request-হ্যান্ডলিং Framework-এর ভেতরে Layered Architecture বাস্তবে কীভাবে প্রয়োগ করা হয়, তার সবচেয়ে সাধারণ উপায় এটাই।</Definition>
+
+MVC উপরের Three-Tier Layering থেকে আলাদা কোনো ধারণা নয় — এটাই সেই Concrete প্যাটার্ন, যা দিয়ে বেশিরভাগ Web Framework একটা Request Cycle-এর ভেতরে সেই Layering *প্রয়োগ* করে:
+
+- **Model** — অ্যাপ্লিকেশনের Data আর তার উপর কাজ করা Business Logic প্রতিনিধিত্ব করে। একটা J2EE- বা PHP-স্টাইল অ্যাপ্লিকেশনে Model সাধারণত Business-Layer অবজেক্ট (Service, Business Rule) আর Data-Layer অবজেক্ট (DAO, অবজেক্টে Map করা ডেটাবেজ Row)-এর মিশ্রণ। Model-এর কোনো ধারণাই নেই যে একটা Web Request আদৌ ঘটছে কিনা।
+- **View** — সেই Template যা Model-এর Data-কে Client-এর জন্য HTML (অথবা JSON, বা XML) আকারে Render করে। JSP-ভিত্তিক অ্যাপ্লিকেশনে View সাধারণত একটা `.jsp` File; PHP-তে এটা হতে পারে Controller Script-এর Include করা একটা Template File। View-তে শুধু Display Logic থাকা উচিত — Data-র উপর Loop চালানো আর সাধারণ Formatting — কখনো Business Rule নয়।
+- **Controller** — আসা Request গ্রহণ করে, একটা প্রাথমিক স্তরে Request Parameter বের করে ও যাচাই করে, উপযুক্ত Model Operation(গুলো) ডাকে, আর ফলাফল দিয়ে কোন View Render করতে হবে তা ঠিক করে। Controller হলো সমন্বয়কারী; এটা ইচ্ছাকৃতভাবে নিজে যতটা সম্ভব কম Logic রাখে।
+
+<Mermaid caption="MVC-র মধ্য দিয়ে Request-এর প্রবাহ: একটা আসা Request একটা Controller-এ রুট হয়, যা Business Logic চালাতে ও Data আনতে/আপডেট করতে Model ডাকে, তারপর Response Client-এ ফিরে যাওয়ার আগে ফলাফল Render করার জন্য একটা View-কে দিয়ে দেয়।" chart={`flowchart LR
+  Req["Incoming HTTP request"] --> C["Controller"]
+  C -->|"invoke business logic"| M["Model\n(business + data layer)"]
+  M -->|"result data"| C
+  C -->|"select + populate"| V["View\n(template)"]
+  V -->|"rendered HTML"| Resp["HTTP response"]`} />
+
+লক্ষ্য করো, Controller প্রবাহের মাঝখানে দুইবার বসে — একবার Model-এ যাওয়ার পথে, একবার View-তে যাওয়ার পথে — আর এটাই কারণ এটাকে *Processor* না বলে *Controller* বলা হয়: এটা নিজে Business-এর কাজ বা Rendering-এর কাজ করে না, এটা দুইয়ের মধ্যে ট্রাফিক পরিচালনা করে।
+
+একটা "View Product" Request সামলানো একটা Controller-এর ছোট Pseudocode স্কেচ প্যাটার্নটা ছোট আকারে দেখায়:
+
+```typescript filename="ProductController.pseudocode.ts"
+class ProductController {
+  handleRequest(request: HttpRequest): HttpResponse {
+    // 1. Extract and lightly validate input — presentation-layer concern
+    const productId = request.getParameter("id");
+    if (!productId) {
+      return this.render("error-view", { message: "Missing product id" });
+    }
+
+    // 2. Delegate to the Model (business layer) — no business logic here
+    const product = ProductService.getProductById(productId);
+    if (product === null) {
+      return this.render("not-found-view", {});
+    }
+
+    // 3. Choose and populate the View, then hand off rendering
+    return this.render("product-detail-view", { product });
+  }
+}
+```
+
+ঐ Controller-এর প্রতিটা লাইন হয় Input বের করছে, Model ডাকছে, অথবা একটা View বেছে নিচ্ছে — কোনোটাই একটা দাম হিসাব করছে না, Stock চেক করছে না, ডেটাবেজ স্পর্শও করছে না। এই শৃঙ্খলাই MVC-র পুরো মূল্য: `ProductController` খোলা যেকোনো Developer বিশ্বাস করতে পারেন যে "এই Product পাওয়া যাচ্ছে কিনা" তার *আসল* Business Rule `ProductService`-এ থাকে, Controller-জুড়ে ছড়িয়ে থাকে না।
+
+## Web Tier
+
+<Definition term="Web Tier">একটা Java/J2EE-স্টাইল Layered Architecture-এ, Web Tier (বা Web Container) হলো সেই Component-গুলোর সমষ্টি — Servlet, JSP, আর সেগুলোকে জুড়ে দেওয়া Controller Logic — যা সরাসরি HTTP স্পর্শ করা প্রতিটা কাজের দায়িত্বে থাকে: Request Parse করা, Session পরিচালনা করা, আর HTTP Response তৈরি করা। এটা Layer Stack-এর একদম উপরে বসে, Browser-এর ঠিক পেছনে, আর সব Business ও Data-সম্পর্কিত কাজ নিচের Layer-গুলোকে দিয়ে দেয়।</Definition>
+
+Presentation Layer যখন বিশেষভাবে একটা Servlet Container-এর (যেমন Apache Tomcat) ভেতরে চলা HTTP-মুখী Java Component হিসেবে বাস্তবায়িত হয়, তখন "Web Tier" আসলে সেই Presentation Layer-এরই আরেকটা নাম। এটা সেই সবকিছু একসাথে গোছায়, যার কাজ মূলগতভাবে Web Protocol নিয়েই — Query Parameter পড়া, একটা HTTP Session পরিচালনা করা, Response Header ও Status Code বসানো — যা তার নিচের *Business Tier* (Business Layer) আর *EIS Tier* (Enterprise Information System — Classic J2EE পরিভাষায় Data Layer) থেকে আলাদা। পরের অধ্যায় দেখে ঠিক কোন Technology — Servlet আর JSP — বাস্তবে Web Tier-কে ভরিয়ে তোলে।
+
+## Command ডিজাইন প্যাটার্ন
+
+<Definition term="Command Pattern">Command প্যাটার্ন একটা Request-কে — একটা Action আর তার দরকারি Data-কে — একটা স্বাধীন Object হিসেবে Encapsulate করে, যা একটা সাধারণ Interface প্রয়োগ করে, সাধারণত একটামাত্র execute() Method সহ। এতে Request-কে Object হিসেবে ইচ্ছেমতো পাস করা, Queue করা, Log করা বা Undo করা যায়, আর একটা Controller একটা লম্বা if/else চেইনের বদলে একটা অভিন্ন Interface দিয়ে অনেকগুলো ভিন্ন Operation Trigger করতে পারে।</Definition>
+
+Command প্যাটার্ন ছাড়া বানানো একটা ওয়েব অ্যাপ্লিকেশনে, একটা Controller প্রায়ই একটা বড় Conditional Block-এ শেষ হয়: "Action Parameter যদি `add` হয়, এটা করো; যদি `remove` হয়, ওটা করো।" Command প্যাটার্ন সেই Conditional-এর জঞ্জাল সরিয়ে একটা Lookup বসায়: প্রতিটা সম্ভাব্য Action তার নিজের Class হয়ে যায়, একটা ভাগাভাগি করা `Command` Interface প্রয়োগ করে, আর Controller শুধু সঠিক Command Object খুঁজে বের করে তার উপর `execute()` ডাকে।
+
+```typescript filename="commands.pseudocode.ts"
+interface Command {
+  execute(request: HttpRequest): HttpResponse;
+}
+
+class AddToCartCommand implements Command {
+  execute(request: HttpRequest): HttpResponse {
+    const productId = request.getParameter("productId");
+    const qty = parseInt(request.getParameter("qty"));
+    CartService.addItem(request.getSession(), productId, qty);
+    return Response.redirectTo("/cart");
+  }
+}
+
+class RemoveFromCartCommand implements Command {
+  execute(request: HttpRequest): HttpResponse {
+    const productId = request.getParameter("productId");
+    CartService.removeItem(request.getSession(), productId);
+    return Response.redirectTo("/cart");
+  }
+}
+
+// The Controller becomes a simple, uniform dispatcher:
+class CartController {
+  private commands: Map<string, Command> = new Map([
+    ["add", new AddToCartCommand()],
+    ["remove", new RemoveFromCartCommand()],
+  ]);
+
+  handleRequest(request: HttpRequest): HttpResponse {
+    const action = request.getParameter("action");
+    const command = this.commands.get(action);
+    return command ? command.execute(request) : Response.notFound();
+  }
+}
+```
+
+প্রতিটা Command স্বাধীনভাবে Testable, স্বাধীনভাবে পুনর্ব্যবহারযোগ্য (একই `AddToCartCommand` একটা REST Endpoint থেকেও Trigger করা যেত, একটা Form Submission থেকেও), আর একটা নতুন Action যোগ করা মানে ক্রমবর্ধমান একটা Conditional এডিট করা নয়, বরং একটা নতুন Class যোগ করা। ঠিক এই কারণেই Command প্যাটার্ন MVC-র Controller-এর সাথে এত স্বাভাবিকভাবে মেলে: অনেক বাস্তব-জীবনের Framework তাদের Controller Layer-কেই ঠিক উপরের স্কেচের মতো একটা Command Dispatcher হিসেবে বাস্তবায়ন করে। <Bn>Command প্যাটার্নে প্রতিটি অ্যাকশন (যেমন "add", "remove") একটি আলাদা ক্লাস হিসেবে execute() মেথডসহ লেখা হয়, আর Controller শুধু সঠিক কমান্ড অবজেক্টটি খুঁজে বের করে চালায় — ফলে বড় if/else চেইনের বদলে একটি পরিষ্কার লুকআপ টেবিল তৈরি হয়।</Bn>
+
+## Service Locator প্যাটার্ন
+
+<Definition term="Service Locator Pattern">Service Locator প্যাটার্ন Service ও Resource (যেমন একটা Database Connection Factory, একটা Mail Service, বা একটা Remote Business Object) খোঁজার কাজ একটা একক Registry Object-এর পেছনে কেন্দ্রীভূত করে, যাতে Client কোড নিজে সেই Service বানানো বা খোঁজার বদলে নাম ধরে Locator-কে চাইতে পারে।</Definition>
+
+Classic J2EE অ্যাপ্লিকেশনে, একটা EJB বা একটা JNDI-Registered `DataSource`-এর মতো একটা Resource খোঁজা মানেই বিরক্তিকর, বারবার একইরকম Lookup কোড, যা দরকার এমন প্রতিটা Class-এ ছড়িয়ে থাকত। Service Locator প্যাটার্ন সেই Lookup Logic এক জায়গায় কেন্দ্রীভূত করে, আর যেহেতু Lookup তুলনামূলক ব্যয়বহুল হতে পারে, সাধারণত ফলাফল Cache করে রাখে:
+
+```typescript filename="ServiceLocator.pseudocode.ts"
+class ServiceLocator {
+  private static cache: Map<string, any> = new Map();
+
+  static getService(serviceName: string): any {
+    if (this.cache.has(serviceName)) {
+      return this.cache.get(serviceName);   // cached lookup — fast path
+    }
+    const service = JndiContext.lookup(serviceName); // expensive lookup — slow path
+    this.cache.set(serviceName, service);
+    return service;
+  }
+}
+
+// Usage anywhere in the application:
+const mailService = ServiceLocator.getService("MailService");
+mailService.send(order.customerEmail, "Order confirmed");
+```
+
+**এর আধুনিক সুনাম নিয়ে সৎভাবে একটা কথা:** Service Locator প্যাটার্ন J2EE যুগে সত্যিই কাজের ছিল, যখন Resource Lookup ধীর আর বিরক্তিকরভাবে বিস্তারিত ছিল, আর পরীক্ষার জন্য আর পুরনো Codebase পড়ার জন্য এটা এখনো জানা দরকার। কিন্তু এর একটা আসল, ব্যাপকভাবে আলোচিত দুর্বলতা আছে — `ServiceLocator.getService(...)` ডাকা কোড তার Dependency Method Body-র ভেতরে লুকিয়ে রাখে, খোলাখুলি ঘোষণা করে না, যার ফলে কোড Test করা কঠিন হয়ে যায় (Locator পার না হয়ে একটা নকল `MailService` দিয়ে সহজে বদলানো যায় না) আর এক নজরে বোঝাও কঠিন হয়ে যায়। এই কারণেই বেশিরভাগ আধুনিক Framework (Spring, ASP.NET Core, আর অন্যান্য) এর বদলে **Dependency Injection** পছন্দ করে — যেখানে একটা Class তার দরকারি Service ঘোষণা করে (সাধারণত Constructor Parameter হিসেবে) আর একটা Framework স্বয়ংক্রিয়ভাবে সেগুলো "Inject" করে দেয়, যা Dependency-কে দৃশ্যমান আর বদলানোর যোগ্য রাখে। Service Locator ভুল নয়, আর পুরনো Codebase-এ এবং নতুনগুলোর কিছু কোণেও এটার সাথে দেখা হবেই, কিন্তু আজকের দিনে একটা নতুন প্রজেক্ট প্রথমে যে প্যাটার্নের কাছে যাবে তা হিসেবে Dependency Injection-কেই ধরে নাও। <Bn>Service Locator পুরনো J2EE যুগে খুবই দরকারি ছিল, কিন্তু এটি ডিপেন্ডেন্সি লুকিয়ে রাখে বলে টেস্ট করা কঠিন হয়ে যায় — তাই আধুনিক ফ্রেমওয়ার্কগুলো (যেমন Spring) সাধারণত Dependency Injection ব্যবহার করে, যেখানে একটি ক্লাস তার প্রয়োজনীয় সার্ভিসগুলো সরাসরি ঘোষণা করে।</Bn>
+
+## Data Access Object (DAO) প্যাটার্ন
+
+<Definition term="DAO Pattern">Data Access Object (DAO) প্যাটার্ন সব Persistence Logic — SQL Statement, Connection পরিচালনা, Result-Set Mapping — একটা Interface-এর পেছনে আলাদা করে রাখে, যাতে Business Layer শুধু সেই Interface-এর Method-এর (যেমন findById, save) উপর নির্ভর করে, নিচের ডেটাবেজ Technology, Query Syntax, বা Connection Detail-এর উপর কখনো নয়।</Definition>
+
+এই অধ্যায়ের আগের অংশে দেখানো Three-Tier Diagram-এর Data Layer-কে শুধু একটা লেবেল নয়, একটা আসল Interface বানিয়ে দেয় DAO প্যাটার্নই। Business Layer একটা DAO-র Method ডাকে; এর কোনো ধারণাই নেই সেই DAO MySQL, PostgreSQL, নাকি একটা সাধারণ File-এর পেছনে চলছে — আর সেই না-জানাটাই আসল বিষয়, কারণ এর মানে ডেটাবেজ বদলাতে পারে Business Layer একবিন্দুও না বদলে।
+
+```typescript filename="UserDAO.pseudocode.ts"
+// The interface the Business Layer depends on:
+interface UserDAO {
+  findById(id: number): User | null;
+  findByEmail(email: string): User | null;
+  save(user: User): void;
+  delete(id: number): void;
+}
+
+// One concrete implementation, backed by JDBC-style access:
+class JdbcUserDAO implements UserDAO {
+  findById(id: number): User | null {
+    const conn = ConnectionPool.getConnection();
+    const stmt = conn.prepareStatement("SELECT * FROM users WHERE id = ?");
+    stmt.setInt(1, id);
+    const rs = stmt.executeQuery();
+    return rs.next() ? User.fromResultSet(rs) : null;
+  }
+
+  save(user: User): void {
+    const conn = ConnectionPool.getConnection();
+    const stmt = conn.prepareStatement(
+      "INSERT INTO users (name, email) VALUES (?, ?)"
+    );
+    stmt.setString(1, user.name);
+    stmt.setString(2, user.email);
+    stmt.executeUpdate();
+  }
+  // findByEmail, delete follow the same shape …
+}
+```
+
+অ্যাপ্লিকেশন পরে যদি একটা Relational ডেটাবেজ থেকে, ধরো, একটা NoSQL Store-এ বদলাতে চায়, শুধু `UserDAO` প্রয়োগ করা একটা নতুন Class লিখলেই চলবে — যেসব Business-Layer Class `userDAO.findById(...)` ডাকে সেগুলো Compile ও চলা অব্যাহত রাখে অপরিবর্তিতভাবে, কারণ এগুলো শুধু Interface-এর উপর নির্ভর করেছিল, কখনো নয়। এটাই DAO প্যাটার্নের মূল লাভ, আর এই কারণেই Syllabus এটাকে একটা ডেটাবেজ-নির্দিষ্ট ফুটনোট না বানিয়ে MVC আর Layered Architecture-এর ঠিক পাশেই রাখে।
+
+## Persistent Communication
+
+একটা সাধারণ HTTP Request-Response Cycle, নকশা অনুযায়ীই, **Stateless**: এক Request থেকে পরের Request পর্যন্ত Server স্বয়ংক্রিয়ভাবে একজন Client সম্পর্কে কিছুই মনে রাখে না — প্রতিটা Request-কে যেন সেটাই প্রথম, এভাবে সামলানো হয়। একটা Web-Architecture Context-এ "Persistent Communication"-এর আওতায় সাধারণত দুইটা ভিন্ন ধারণা একসাথে বলা হয়, আর এদের আলাদা রাখাই ভালো:
+
+- **Web Tier-এ Session Persistence** — Server অল্প কিছু State (একটা Shopping Cart, একটা Login করা User-এর পরিচয়) একটা Session ID-র সাথে জুড়ে রাখে, সাধারণত একটা Cookie-তে সংরক্ষিত, যাতে নিচের HTTP Protocol Stateless হলেও *অ্যাপ্লিকেশনটা* User-এর কাছে ধারাবাহিক মনে হয়।
+- **Data Tier-এ Connection Persistence** — প্রতিটা মাত্র Request-এর জন্য একটা নতুন ডেটাবেজ Connection খোলা ধীর, কারণ একটা Connection তৈরি করতে একটা Network Handshake আর Authentication জড়িত। বাস্তব অ্যাপ্লিকেশন এর বদলে ইতিমধ্যে-খোলা ডেটাবেজ Connection-এর একটা Pool প্রস্তুত রাখে পুনর্ব্যবহারের জন্য, যেকোনো DAO Call-এর দরকার হলে একটা দিয়ে দেয় আর পরে Pool-এ ফিরিয়ে নেয়, প্রতিবার একটা Connection খুলে বন্ধ করার বদলে (উপরের DAO উদাহরণে `ConnectionPool.getConnection()` ঠিক এটাই প্রতিনিধিত্ব করে)।
+
+এই Connection Persistence পরিচালনার স্বাভাবিক জায়গা DAO প্যাটার্নই: যেহেতু সব ডেটাবেজ Access আগে থেকেই DAO Implementation-এর মধ্য দিয়ে চ্যানেল হয়ে যায়, Connection Pooling এক জায়গায় — DAO Layer-এর ভেতরে — যোগ করা বা টিউন করা যায়, Business Layer বা Presentation Layer-কে Pooling আছে বলে কিছু জানার প্রয়োজন ছাড়াই। এটা একটা ছোট কিন্তু পরীক্ষার জন্য প্রাসঙ্গিক উদাহরণ, কেন Layering লাভজনক — একটা নিখুঁতভাবে Performance-সম্পর্কিত পরিবর্তন (প্রতি Request-এ একটা Connection খোলার বদলে Connection Pooling করা) ঠিক একটা মাত্র Layer এডিট করেই সম্ভব হয়েছে।
+
+## বাস্তব উদাহরণ
+
+একটা বাংলাদেশি কলেজে ব্যবহৃত একটা University Result-Publishing Portal এই সবকিছুকে একসাথে দেখায়। একজন Student-এর Browser `/results?studentId=1042` Request করে। Web Tier-এর একটা **Controller** (Servlet দিয়ে তৈরি, যা পরের অধ্যায়ে কভার হয়) `studentId` Parameter পড়ে আর **Model**-এ `ResultService.getResultsFor(studentId)` ডাকে — একটা Business-Layer Service, যা "এখনো Review-এর অধীনে থাকা একটা Semester-এর ফলাফল লুকাও"-এর মতো নিয়ম প্রয়োগ করে। সেই Service `ResultDAO.findByStudentId(studentId)` ডাকে, যার JDBC Implementation একটা Pooled Connection-এর মাধ্যমে Result Table Query করে। Controller ইতিমধ্যে-নিয়ম-যাচাই-করা Data একটা **View**-তে (একটা JSP পেজ) Forward করে, যা শুধু ফলাফলের উপর Loop চালিয়ে একটা Table Render করে — এটা কখনো ঠিক করে না কোন ফলাফল দেখা যাবে, শুধু যা দেওয়া হয়েছে তা কীভাবে দেখাতে হবে তা ঠিক করে। কলেজ পরে যদি MySQL থেকে PostgreSQL-এ Migrate করে, শুধু `ResultDAO`-র Implementation বদলাবে; Controller, Business Rule, আর JSP Template অপরিবর্তিত থাকবে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Layered Architecture একটা অ্যাপ্লিকেশনকে Presentation, Business আর Data Layer-এ ভাগ করে, প্রতিটার একটাই দায়িত্ব, শুধু তার পাশের Layer-এর উপর নির্ভর করে — এটা Independent Maintenance আর Evolution সম্ভব করে।
+- Presentation Layer UI Render করে আর Input সামলায়; এতে কখনো Business Rule বা সরাসরি ডেটাবেজ Access থাকা উচিত নয়।
+- Business Layer Validation, হিসাব, আর Orchestration-এর মালিক; কী এটাকে Trigger করেছে (Web, Mobile, Batch Job) তা যাই হোক, এটা একইভাবে কাজ করে।
+- MVC একটা Request Cycle-এর ভেতরে Layering প্রয়োগ করে: Controller Input গ্রহণ করে ও সমন্বয় করে, Model Data/Business Logic রাখে, View Output Render করে।
+- Web Tier হলো Presentation Layer-এর HTTP-মুখী Component-গুলোর — Servlet, JSP, আর Controller-এর — J2EE-স্টাইল নাম।
+- Command প্যাটার্ন প্রতিটা Action-কে একটা execute() Method-সহ একটা Object বানিয়ে দেয়, Controller-এ লম্বা Conditional Dispatch প্রতিস্থাপন করে।
+- Service Locator প্যাটার্ন Service/Resource Lookup কেন্দ্রীভূত করে; এটা ঐতিহাসিকভাবে গুরুত্বপূর্ণ কিন্তু আধুনিক Framework-এ মূলত Dependency Injection দিয়ে প্রতিস্থাপিত হয়েছে।
+- DAO প্যাটার্ন Persistence Detail একটা Interface-এর পেছনে লুকিয়ে রাখে, যাতে Business Layer কখনো ডেটাবেজ-নির্দিষ্ট কিছুর উপর নির্ভর না করে।
+- Connection Pooling (Data Tier-এ "Persistent Communication") স্বাভাবিকভাবেই DAO Layer-এর ভেতরে পরিচালিত হয়, Web Tier-এর HTTP Session Persistence থেকে আলাদা।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Business Rule (Discount Logic, Validation) সরাসরি একটা JSP/PHP Template-এ বা একটা Controller-এ লেখা, Business Layer-এর বদলে।
+- একটা Controller-কে সরাসরি SQL চালাতে দেওয়া, "শুধু এইবারের জন্য" DAO Layer পুরোপুরি বাদ দিয়ে।
+- MVC-র Model-কে একটা ডেটাবেজ Table বলে গুলিয়ে ফেলা — Model হলো Business Logic যোগ Data, শুধু একটা Row নয়।
+- Command প্যাটার্নকে শুধু GUI "Undo" Feature-এর জন্যই কাজের ভাবা — ওয়েব অ্যাপ্লিকেশনে এর মূল মূল্য হলো Controller-এ বড় Action-Dispatch Conditional প্রতিস্থাপন করা।
+- ধরে নেওয়া যে Service Locator আর Dependency Injection একই জিনিস — এরা একই রকম সমস্যা সমাধান করে কিন্তু Service Locator Dependency লুকিয়ে রাখে, DI সেগুলো স্পষ্ট করে।
+- বিশ্বাস করা যে DAO প্যাটার্ন "শুধুই JDBC" — DAO-র মূল বিষয় হলো সেই Interface, যা Business Logic-কে যেকোনো নির্দিষ্ট Persistence Technology থেকে আলাদা করে, JDBC হোক বা অন্য কিছু।
+- ভুলে যাওয়া যে HTTP নিজেই Stateless — Session Persistence (Cookie/Session ID) আর Connection Persistence (Pooling) দুইটা আলাদা প্রক্রিয়া, দুইটা আলাদা সমস্যা সমাধান করে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- Three-Tier Architecture: Presentation → Business → Data, প্রতিটা Layer শুধু তার ঠিক পাশের Layer-এর সাথে কথা বলে।
+- Presentation Layer: UI + Input হ্যান্ডলিং, কোনো Business Logic নেই। Business Layer: নিয়ম, Validation, Orchestration।
+- MVC: Controller (সমন্বয় করে) → Model (Business + Data Logic) → View (Render করে); Controller View বেছে নেয়।
+- Web Tier = HTTP-মুখী Presentation Layer-এর (Servlet + JSP + Controller) J2EE নাম।
+- Command প্যাটার্ন: `interface Command { execute() }`, প্রতি Action একটা Class, Controller if/else-এর বদলে Lookup দিয়ে Dispatch করে।
+- Service Locator: Service Lookup কেন্দ্রীভূত ও Cache করে; আজকাল মূলত Dependency Injection দিয়ে প্রতিস্থাপিত, তবে পুরনো J2EE কোডে এখনো দেখা যায়।
+- DAO প্যাটার্ন: Interface (যেমন `UserDAO`) + Implementation (যেমন `JdbcUserDAO`) Persistence আলাদা করে, যাতে Business Layer কখনো SQL/Connection Detail স্পর্শ না করে।
+- Persistent Communication: HTTP স্বাভাবিকভাবে Stateless; Session Web Tier-এ State রাখে, Connection Pooling (DAO-র ভেতরে পরিচালিত) ডেটাবেজ Connection ধরে রাখে।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই পুরো Syllabus Outline-এর মধ্যে এটাই সবচেয়ে ঘনবসতিপূর্ণ বিষয়গুচ্ছ — Design Pattern, Presentation Layer Design, Business Layer Design, MVC, Web Tier, Command Pattern, Service Locator Pattern, আর DAO Pattern প্রতিটাই আলাদা নাম ধরে আসে, যা জোরালোভাবে ইঙ্গিত দেয় যে একই বসায় এদের কয়েকটা কভার করা "সংজ্ঞা দাও এবং উদাহরণ দাও" ধরনের Short-Answer প্রশ্ন আসবে, সাথে থাকবে একটা বড় প্রশ্ন যেখানে MVC-র মধ্য দিয়ে একটা Request-এর পথ অনুসরণ করতে বলা হবে বা Three-Tier Diagram আঁকতে বলা হবে। এই বিষয়ের জন্য এখনো কোনো Official Past Paper বা স্থানীয় Suggestion Sheet পাওয়া যায়নি, তাই এই অধ্যায় আর নিচের Practice প্রশ্নটা Standard Design-Patterns সাহিত্য আর J2EE Architecture Convention থেকে Syllabus-এর ভাষার সাথে মিলিয়ে তৈরি করা হয়েছে — এগুলোকে কী ধরনের প্রশ্ন আসতে পারে তার একটা নির্ভরযোগ্য গাইড হিসেবে ধরো, কোনো আসল প্রশ্নপত্রের প্রতিলিপি হিসেবে নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU MCSE design-pattern papers">
+একটা Diagram-এর সাহায্যে MVC ডিজাইন প্যাটার্ন ব্যাখ্যা করো, আর বর্ণনা করো কীভাবে Command প্যাটার্ন একটা MVC-ভিত্তিক ওয়েব অ্যাপ্লিকেশনের Controller-এর ভেতরে ব্যবহার করা যায়।
+
+**উত্তরের রূপরেখা:** MVC একটা অ্যাপ্লিকেশনকে Model (Business Logic ও Data), View (Rendering/Output), আর Controller (Request গ্রহণ করে, Model ডাকে, আর একটা View বেছে নেয়)-এ ভাগ করে — Request → Controller → Model → Controller → View → Response এই প্রবাহ এঁকে দেখাও। Controller-এর ভেতরে, Command প্যাটার্ন একটা বড় if/else Action-Dispatch Block-কে প্রতিস্থাপন করে প্রতি Action-এ একটা Class দিয়ে, প্রতিটা একটা সাধারণ `Command` Interface প্রয়োগ করে একটা `execute()` Method-সহ; Controller একটা Action নাম (যেমন "add", "remove") দিয়ে সঠিক Command Object খুঁজে বের করে তার উপর `execute()` ডাকে, ফলে বিদ্যমান Controller কোড এডিট না করেই নতুন Action যোগ করা সহজ হয়ে যায়।
+</QuestionCard>
