@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 
 import { useProgressMap } from "@/hooks/use-reading-progress";
+import type { Locale } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import type { ChapterSummary, SubjectMeta } from "@/types/content";
 
@@ -12,6 +13,7 @@ interface ChapterSidebarProps {
   chapters: ChapterSummary[];
   currentSlug: string;
   onNavigate?: () => void;
+  locale?: Locale;
 }
 
 export function ChapterSidebar({
@@ -19,13 +21,15 @@ export function ChapterSidebar({
   chapters,
   currentSlug,
   onNavigate,
+  locale = "en",
 }: ChapterSidebarProps) {
   const [progress] = useProgressMap();
+  const base = locale === "bn" ? "/bn/subject" : "/subject";
 
   return (
     <nav aria-label="Chapters" className="text-sm">
       <Link
-        href={`/subject/${subject.code}/`}
+        href={`${base}/${subject.code}/`}
         className="code-plate text-primary hover:underline"
         onClick={onNavigate}
       >
@@ -39,7 +43,7 @@ export function ChapterSidebar({
           return (
             <li key={c.slug}>
               <Link
-                href={`/subject/${subject.code}/${c.slug}/`}
+                href={`${base}/${subject.code}/${c.slug}/`}
                 aria-current={active ? "page" : undefined}
                 onClick={onNavigate}
                 className={cn(

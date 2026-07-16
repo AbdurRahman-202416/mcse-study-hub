@@ -1,19 +1,27 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import type { Locale } from "@/lib/content";
 import type { SubjectMeta } from "@/types/content";
 
 interface ToolPageHeaderProps {
   subject: SubjectMeta;
   title: string;
   blurb: string;
+  locale?: Locale;
 }
 
-export function ToolPageHeader({ subject, title, blurb }: ToolPageHeaderProps) {
+export function ToolPageHeader({
+  subject,
+  title,
+  blurb,
+  locale = "en",
+}: ToolPageHeaderProps) {
+  const base = locale === "bn" ? "/bn/subject" : "/subject";
   return (
     <header className="mb-8">
       <Link
-        href={`/subject/${subject.code}/`}
+        href={`${base}/${subject.code}/`}
         className="text-muted-foreground hover:text-primary flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-3.5" aria-hidden />

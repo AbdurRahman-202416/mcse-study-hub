@@ -1,0 +1,656 @@
+[
+  {
+    "id": "610211-q-001",
+    "text": "Information system-এর বিভিন্ন ধরন লেখো। DSS-এর সাথে কোন ধরনের information system সবচেয়ে বেশি সম্পর্কিত এবং কেন?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q1(a)",
+    "year": 2023,
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "লেকচার নোট অনুযায়ী পাঁচটা ধরন লেখো: (১) Transaction Processing System — operational level-এ transaction রেকর্ড করে; (২) Management Information System — mid-level ম্যানেজারদের জন্য রিপোর্ট তৈরি করে; (৩) Executive Information System — top management-এর জন্য critical তথ্য দেয়; (৪) Decision Support System — senior level-এ লক্ষ্য অর্জনে interactive সহায়তা করে; (৫) Expert System — top management-এর ব্যবহারের জন্য knowledge-based সিস্টেম।\nএরপর যুক্তি দাও যে MIS (information reporting) DSS-এর সাথে সবচেয়ে বেশি সম্পর্কিত: DSS আসলে MIS-এরই একটা প্রধান category, এবং এর data আসে MIS/TPS-এর output থেকে।\nব্যাখ্যা করো: DSS, MIS-এর রিপোর্টিংকে আরও এগিয়ে নিয়ে গিয়ে analytical model, বিশেষায়িত database, decision maker-এর নিজস্ব insight ও judgement, এবং একটা interactive modeling process যোগ করে — ফলে semi-structured ও unstructured decision-ও সাপোর্ট করা যায়।\nএক লাইনের diagram (IS -> Operations IS / Management IS -> DSS, EIS, IRS) আঁকলে presentation নম্বর পাওয়া যায়।"
+  },
+  {
+    "id": "610211-q-002",
+    "text": "উদ্দেশ্যের ভিত্তিতে management information system আর decision support system-এর মধ্যে পার্থক্য করো।",
+    "provenance": "official",
+    "marks": 4,
+    "source": "NU MCSE First Semester Examination 2023, Q1(b)",
+    "year": 2023,
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "একটা তুলনামূলক টেবিল দাও।\nউদ্দেশ্য: MIS পূর্বনির্ধারিত, নির্ধারিত সময়ের রিপোর্ট তৈরি করে যাতে ম্যানেজাররা structured, রুটিন কার্যক্রম নজরে রাখতে পারেন; DSS interactive, ad-hoc সহায়তা দেয় যাতে ম্যানেজাররা semi-structured ও unstructured সমস্যা সমাধান করতে পারেন।\nDecision-এর ধরন: MIS operational/tactical level-এ structured decision সাপোর্ট করে; DSS senior level-এ judgement-নির্ভর decision সাপোর্ট করে।\nকাজের ধরন: MIS ঐতিহাসিক, internal, বিস্তারিত তথ্য push করে; DSS analytical model, বিশেষায়িত database, আর ম্যানেজারের নিজস্ব insight একটা what-if dialogue-এ একত্র করে।\nউপসংহার: MIS ব্যবসার উপর রিপোর্ট করে, DSS alternative-এর মধ্যে বেছে নিতে সাহায্য করে।"
+  },
+  {
+    "id": "610211-q-003",
+    "text": "Decision tree কী? Decision making-এ decision tree কীভাবে ব্যবহার করা যায়?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q1(c)",
+    "year": 2023,
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "সংজ্ঞা: একটা decision tree হলো এমন একটা tree-আকৃতির diagram, যা একটা decision-কে decision node (choice), chance node (অনিশ্চিত outcome) আর leaf node (চূড়ান্ত ফলাফল/payoff)-এ ভাগ করে দেখায়, প্রতিটা alternative-এর জন্য একটা করে branch থাকে।\nDecision making-এ ব্যবহার: (১) DSS model-এর alternative-1..N funnel-এর মতোই সব alternative স্পষ্টভাবে সাজানো; (২) প্রতিটা branch-এ cost, probability বা payoff যুক্ত করা; (৩) leaf থেকে root পর্যন্ত branch মূল্যায়ন করা (যেমন expected value বা minimum cost দিয়ে); (৪) সবচেয়ে ভালো value-র branch বেছে নেওয়া — study, implication, তুলনা করে একটা বেছে নেওয়া।\nউদাহরণ দাও, যেমন bank loan DSS-এ approve/reject branch আর repayment outcome, অথবা Dhaka–Chittagong টিকিট অপশনে প্রতিটা কেনার পরিকল্পনা একেকটা branch, আর সবচেয়ে সস্তা মোট খরচ ($1600) বেছে নেওয়া হয়।\nসুবিধা: assumption দৃশ্যমান করে, multi-stage decision সামলায়, ম্যানেজমেন্টকে বোঝানো সহজ হয়।"
+  },
+  {
+    "id": "610211-q-004",
+    "text": "উদাহরণসহ spreadsheet-ভিত্তিক decision support system ব্যাখ্যা করো।",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q2(a)",
+    "year": 2023,
+    "topic": "decision-support-systems",
+    "answerOutline": "সংজ্ঞা: spreadsheet-ভিত্তিক DSS হলো এমন একটা DSS, যা spreadsheet environment-এ (যেমন Microsoft Excel) তৈরি হয় এবং একটা programming language দিয়ে উন্নত করা হয়, যা user-কে সহজ GUI-এর মাধ্যমে data source, modeling technique আর সংরক্ষিত domain knowledge-এ প্রবেশাধিকার দেয়।\nSchematic আঁকো: Database + Model base + Knowledge base একটা GUI-এর মাধ্যমে user-এর সাথে যুক্ত।\nDevelopment guideline (Lec-24): (১) application overview আর model development — input থেকে calculation হয়ে output পর্যন্ত layout ও flow; (২) input/calculation/output-এর জন্য worksheet ঠিক করা; (৩) user interface ডিজাইন করা; (৪) procedure/macro; (৫) user option সমাধান করা; (৬) testing আর চূড়ান্ত packaging।\nউদাহরণ: calculator-factory সমস্যার একটা Excel sheet, যেখানে Factory A/B-র দিন বদলালে production constraint-এর অধীনে cost 60000A+45000B পুনর্গণনা হয় — তাৎক্ষণিক what-if analysis।\nসুবিধা: সহজ ও unique, performance monitor করা সহজ, কার্যক্রম তুলনা করা সহজ।"
+  },
+  {
+    "id": "610211-q-005",
+    "text": "Knowledge management-এর প্রধান কার্যক্রমগুলো ব্যাখ্যা করো।",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q2(b)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "প্রথমে KM-এর সংজ্ঞা দাও: knowledge management হলো enterprise collaboration-এর একটা tool, যা groupware package ব্যবহার করে বিভিন্ন রকম ব্যবসায়িক তথ্য সংগঠিত, পরিচালনা ও শেয়ার করে।\nপ্রধান কার্যক্রম: (১) knowledge acquisition/creation — মানুষ, document আর অভিজ্ঞতা থেকে expertise সংগ্রহ করা; (২) organization ও storage — repository/knowledge base-এ knowledge সাজানো; (৩) sharing ও dissemination — groupware, intranet, collaboration tool দিয়ে knowledge বিতরণ করা; (৪) application — decision-এ (যেমন expert system, DSS) সংরক্ষিত knowledge ব্যবহার করা; (৫) evaluation ও updating — knowledge base হালনাগাদ রাখা।\nপরীক্ষার প্রসঙ্গে যুক্ত করো: KMS প্রতিটা management level-এ (operational cash management থেকে strategic new-business planning পর্যন্ত) semi-structured ও unstructured decision সাপোর্ট করে।\nএকটা সুবিধা দিয়ে শেষ করো: শেয়ার করা knowledge decision-এর মান উন্নত করে আর staff চলে গেলেও expertise ধরে রাখে।"
+  },
+  {
+    "id": "610211-q-006",
+    "text": "Strategic information system কী? এর কিছু মূল কার্যাবলি ও লক্ষ্য বর্ণনা করো।",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q2(c)",
+    "year": 2023,
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "সংজ্ঞা (Lec-39): একটা strategic information system IT ব্যবহার করে এমন product, service ও capability তৈরি করে, যা কোম্পানিকে প্রতিদ্বন্দ্বী শক্তির (competitive forces) বিপরীতে strategic advantage দেয়; এটা যেকোনো ধরনের IS (TPS, MIS, DSS) হতে পারে, যা enterprise-এর প্রতিযোগিতামূলক অবস্থান সাপোর্ট বা গঠন করে।\nমূল কার্যাবলি: information service প্রদানের policy, objective ও strategy তৈরি করা; IS resource বণ্টন করা; প্রতিযোগিতামূলক strategy — cost leadership, differentiation, innovation, growth ও alliance — সাপোর্ট করা।\nলক্ষ্য: পাঁচটা প্রতিদ্বন্দ্বী শক্তির (rivalry, নতুন entrant, substitute, supplier power, customer power) বিপরীতে প্রতিযোগিতামূলক সুবিধা পাওয়া; IS-কে organizational goal আর business plan-এর সাথে align করা; top management-এর জন্য strategic planning ও resource allocation সাপোর্ট করা।\nএকটা উদাহরণ দাও: এমন একটা e-commerce platform, যা customer আর supplier-কে লক-ইন করে রাখে।"
+  },
+  {
+    "id": "610211-q-007",
+    "text": "Information system কীভাবে supply chain-এ value যোগ করতে পারে?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q3(a)",
+    "year": 2023,
+    "topic": "supply-chain-and-resource-management",
+    "answerOutline": "Supply chain value-র সংজ্ঞা দাও: চূড়ান্ত product গ্রাহকের কাছে যতটা মূল্যবান, আর সেই request পূরণ করতে supply chain যে effort ব্যয় করে — এই দুইয়ের পার্থক্যই value; value supply chain-এর profitability-র সাথে সম্পর্কিত।\nIS যেভাবে value যোগ করে: (১) supplier–manufacturer–wholesaler–retailer–customer জুড়ে দুই দিকে তথ্য, product আর তহবিল সরিয়ে demand ও supply একীভূত করে; (২) visibility বাড়ায় যাতে প্রতিটা ধাপ real demand দেখতে পায়, ফলে inventory কমে; (৩) volatility পরিচালনা করে — demand পরিবর্তনে সাড়া দেয়; (৪) ordering, tracking ও warehousing স্বয়ংক্রিয় করে functional cost কমায়; (৫) supply chain analytics চেইনটাকে আরও স্মার্ট, শক্তিশালী ও দক্ষ করে তোলে (data-driven DSS); (৬) তিনটা decision phase — strategy/design, planning, operation — সাপোর্ট করে।\nউদাহরণ: একটা বাংলাদেশি গার্মেন্টস exporter fabric supplier-দের সাথে real-time order data শেয়ার করে lead time কমাচ্ছে।"
+  },
+  {
+    "id": "610211-q-008",
+    "text": "একটা industry বাংলাদেশের গাজীপুরে দুটি ভিন্ন factory-তে (A ও B) দুই মডেলের calculator তৈরি করে। Factory A প্রতিদিন ১৪০টি scientific calculator আর ২৫টি graphing calculator তৈরি করতে পারে। Factory B প্রতিদিন ৬টি scientific calculator আর ৯০টি graphing calculator তৈরি করতে পারে। Factory A চালাতে প্রতিদিন খরচ হয় ৬০,০০০ টাকা, আর Factory B চালাতে ৪৫,০০০ টাকা। কোম্পানির একটা বড় অর্ডারের জন্য ৪০০টি scientific আর ৩৪০টি graphing calculator তৈরি করা দরকার। এই অর্ডার সর্বনিম্ন খরচে তৈরি করার decision নিতে সাহায্য করার জন্য যেকোনো high-level language ব্যবহার করে plan, design ও develop করো একটা program।",
+    "provenance": "official",
+    "marks": 10,
+    "source": "NU MCSE First Semester Examination 2023, Q3(b)",
+    "year": 2023,
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "Plan — linear programming model তৈরি করো।\nDecision variable: A = Factory A কতদিন চলবে, B = Factory B কতদিন চলবে।\nConstraint: 140A + 6B >= 400 (scientific), 25A + 90B >= 340 (graphing), A >= 0, B >= 0।\nObjective function: cost কমাও f(A,B) = 60000A + 45000B।\nDesign: constraint পড়ো, সম্ভাব্য (A,B) দিনের combination iterate করো, শুধু feasible গুলো রাখো, সর্বনিম্ন cost track করো — DSS development-এর ধাপ হলো system study, model design, optimize, hardware/software বাছাই, program, test, finalize।\nDevelop: A আর B-র উপর nested loop সহ একটা Java (বা C) program (integer দিন, যেমন 0..30), দুটো production constraint-এর জন্য if-test, আর minCost/bestA/bestB variable যা প্রতিবার 60000*A+45000*B কম পেলে update হয়।\nOutput: প্রতিটা factory-র optimal দিনসংখ্যা আর সর্বনিম্ন মোট cost print করো, যাতে ম্যানেজার decision নিতে পারেন।\nউল্লেখ করো যে feasible region graph করে corner point চেক করাই হলো এই program-এর ম্যানুয়াল LP বিকল্প।"
+  },
+  {
+    "id": "610211-q-009",
+    "text": "ERP system-এর সংজ্ঞা দাও। ERP system-এর সুবিধা ও চ্যালেঞ্জগুলো উল্লেখ করো।",
+    "provenance": "official",
+    "marks": 8,
+    "source": "NU MCSE First Semester Examination 2023, Q4(a)",
+    "year": 2023,
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "সংজ্ঞা (Lec-33): ERP হলো একগুচ্ছ integrated program, যা একটা multisite, global organization-এর গোটা প্রতিষ্ঠানের গুরুত্বপূর্ণ business operation পরিচালনা করে; এটা ১৯৭০-এর দশকের MRP system থেকে বিবর্তিত হয়েছে।\nসুবিধা: operational decision making-এর জন্য data-তে উন্নত প্রবেশাধিকার; ব্যয়বহুল, অনমনীয় legacy system বাদ দেওয়া; best practice-এর ভিত্তিতে কাজের প্রক্রিয়া উন্নত করা; technology infrastructure আপগ্রেড করা; highly integrated system থেকে ব্যবসায়িক সুবিধা পাওয়া।\nচ্যালেঞ্জ: implementation-এর খরচ ও সময়; পরিবর্তন বাস্তবায়নের কঠিনতা; অন্য system-এর সাথে integrate করার কঠিনতা; একটামাত্র vendor-এর উপর নির্ভরতার ঝুঁকি; implementation ব্যর্থ হওয়ার ঝুঁকি।\nভারসাম্য দিয়ে শেষ করো: ERP তখনই লাভজনক হয়, যখন organization পরিবর্তন প্রক্রিয়াটা ভালোভাবে সামলাতে পারে।"
+  },
+  {
+    "id": "610211-q-010",
+    "text": "Transaction processing system আর ERP system-এ এর life cycle ব্যাখ্যা করো।",
+    "provenance": "official",
+    "marks": 8,
+    "source": "NU MCSE First Semester Examination 2023, Q4(b)",
+    "year": 2023,
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "TPS-এর সংজ্ঞা দাও: এটা ERP-র এমন একটা module, যা মৌলিক business operation — order entry, inventory control, payroll, accounts payable/receivable, general ledger — সম্পর্কিত রেকর্ড হালনাগাদ করার জন্য প্রয়োজনীয় বিস্তারিত data প্রসেস করে, এবং MIS ও DSS-কে data সরবরাহ করে।\nTPS-এর কার্যক্রম: transaction data ক্যাপচার ও প্রসেস করা, database হালনাগাদ করা, বিভিন্ন রিপোর্ট তৈরি করা।\nLife cycle (Lec-34 diagram): Original data -> Data collection -> Data editing -> (খারাপ data -> Data correction, ফিরে লুপ করে) / ভালো data -> Data manipulation -> Data storage -> TPS report ও Document production।\nপ্রতিটা ধাপ এক লাইনে ব্যাখ্যা করো: collection সোর্স data সংগ্রহ করে; editing সেটা validate করে; correction reject হওয়া data ঠিক করে; manipulation হিসাব করে; storage database হালনাগাদ করে; reporting invoice আর ledger-এর মতো document তৈরি করে।\nউল্লেখ করো যে ERP-এর মধ্যে এই ধাপগুলো integrated থাকে, ফলে প্রতিটা module একই হালনাগাদ database শেয়ার করে।"
+  },
+  {
+    "id": "610211-q-011",
+    "text": "Expert system-এর সংজ্ঞা দাও। Decision support system ব্যবসায় supply chain management development-কে কীভাবে উপকৃত করতে পারে?",
+    "provenance": "official",
+    "marks": 7,
+    "source": "NU MCSE First Semester Examination 2023, Q5(a)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "সংজ্ঞা: expert system হলো একটা knowledge-based information system, যা human expert-দের কাছ থেকে knowledge সংগ্রহ করে end user-দের knowledge-based expert পরামর্শ দেয়; এটা AI-এর একটা ব্যবহারিক application এবং DSS-এর একটা result-oriented রূপ।\nSCM-এ DSS-এর সুবিধা: (১) SCM decision তিনটা vertical-এ চলে — strategic, tactical ও execution — DSS প্রতিটাকেই সাপোর্ট করে; (২) data-driven DSS-সহ supply chain analytics visibility বাড়ায়, volatility পরিচালনা করে, আর functional cost কমায়; (৩) DSS sourcing, making, delivery ও return (SCM-এর পাঁচটা ধাপ) optimize করে; (৪) network/transport model সবচেয়ে কম খরচের route আর factory schedule খুঁজে বের করে (যেমন calculator LP সমস্যা); (৫) what-if analysis ম্যানেজারদের টাকা খরচের আগেই demand scenario যাচাই করতে দেয়।\nউপসংহার: DSS supply chain-এর data flow-কে লাভজনক decision-এ রূপান্তর করে, supply chain value বাড়ায়।"
+  },
+  {
+    "id": "610211-q-012",
+    "text": "একটা executive information system-এর বৈশিষ্ট্যগুলো বর্ণনা করো।",
+    "provenance": "official",
+    "marks": 4,
+    "source": "NU MCSE First Semester Examination 2023, Q5(b)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "EIS-এর সংজ্ঞা দাও: এমন একটা information system, যা top management-কে (strategic level) critical তথ্য দেয়।\nবৈশিষ্ট্য, decision pyramid-এর strategic-level তথ্যের বৈশিষ্ট্যের সাথে যুক্ত: ad-hoc, unstructured query; বিস্তারিতের বদলে সারসংক্ষেপ data; ভবিষ্যৎমুখী প্রক্ষেপণ; internal-এর পাশাপাশি external উৎস; পুরো enterprise জুড়ে বিস্তৃত scope।\nব্যবহারযোগ্যতার বৈশিষ্ট্য যোগ করো: সহজ graphical dashboard, সারসংক্ষেপ থেকে বিস্তারিতে drill-down, exception highlight, trend analysis।\nউদ্দেশ্য: executive-দের strategic planning, resource allocation, আর critical success factor নজরদারিতে সাহায্য করা।"
+  },
+  {
+    "id": "610211-q-013",
+    "text": "Information system planning model-এর ধাপগুলো ব্যাখ্যা করো।",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q5(c)",
+    "year": 2023,
+    "topic": "information-system-planning",
+    "answerOutline": "সংজ্ঞা দিয়ে শুরু করো: ISP হলো একটা কাঠামোবদ্ধ পদ্ধতি (IBM কর্তৃক তৈরি), যা স্বল্প ও দীর্ঘমেয়াদি information প্রয়োজন পূরণ করার একটা plan প্রতিষ্ঠা করে।\nধাপ: (১) Strategic planning — organizational goal, strategy, business plan; এগুলোর সাথে সামঞ্জস্যপূর্ণ IS goal প্রতিষ্ঠা করা; (২) Requirements/information analysis — বর্তমান ও প্রত্যাশিত information প্রয়োজন যাচাই করা, IS project-এর requirement সংগ্রহ ও অগ্রাধিকার দেওয়া; (৩) Resource allocation — IS resource (hardware, software, network, মানুষ, budget) মূল্যায়ন ও বণ্টন করা; (৪) Project/operational planning — annual operating budget এবং individual system development-এর plan ও schedule।\nদুই দিকের output উল্লেখ করো: business structure (organization, HR, capital, control) আর IT structure (application portfolio, data architecture, network architecture, hardware/software platform)।\nউপসংহার: ধাপগুলো সম্ভাব্য system-কে যাচাই করে, ফলে development effort সেই project-এ যায়, যা stakeholder-দের প্রত্যাশা পূরণ করে।"
+  },
+  {
+    "id": "610211-q-014",
+    "text": "জটিল পরিস্থিতিতে decision making process-এ কোন কোন বিষয় বিবেচনা করতে হয়?",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q6(a)",
+    "year": 2023,
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Lec-28 থেকে ছয়টা বিষয় তালিকাভুক্ত করে ব্যাখ্যা করো: (১) laying the groundwork — decision-এর ফলাফল কী হবে তা আন্দাজ করাই anticipation; (২) জটিল পরিস্থিতিটা বোঝা ও অনুসন্ধান করা; (৩) human additive factor — judgement, bias, অভিজ্ঞতা; (৪) decision process প্রস্তুত করা; (৫) জটিল পরিস্থিতি প্রভাবিত করার mechanism; (৬) challenge।\nMechanism-গুলো বিস্তারিত করো: structural adaptation, boundary management (সীমা নিয়ন্ত্রণ/প্রভাবিত করা), absorption (দুটো organization একীভূত করা), optimum complexity, simplification, sense-and-response (পর্যবেক্ষণ ও পরীক্ষা), amplification (কোনটা সফল হয় দেখার জন্য একাধিক পদক্ষেপ চেষ্টা করা), seeding (emergent, culture-নির্ভর আচরণ লালন করা)।\nউদাহরণ: economic uncertainty-র মধ্যে একটা বড় loan portfolio-র decision নেওয়ার আগে ব্যাংক পুরো rollout-এর আগে sense-and-response pilot ব্যবহার করে।"
+  },
+  {
+    "id": "610211-q-015",
+    "text": "Neural Network architecture ব্যাখ্যা করো, আর executive-এর জন্য decision support system তৈরিতে এর ভূমিকা ব্যাখ্যা করো।",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q6(b)",
+    "year": 2023,
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "ANN-এর সংজ্ঞা দাও (Lec-25): একটা neural network হলো একটা massively parallel distributed processor, যা সাধারণ processing unit (PE) দিয়ে গঠিত, যার experimental knowledge সংরক্ষণ করে ব্যবহারের জন্য প্রস্তুত রাখার স্বাভাবিক প্রবণতা আছে।\nArchitecture: input layer (যেমন ৩টা neuron) -> hidden layer 1 (যেমন ৪টা PE) -> hidden layer 2 (যেমন ৩টা PE) -> output layer (যেমন ২টা neuron); প্রতিটা connection-এর একটা weight থাকে, আর training data থেকে learning সেই weight adjust করে। Layered diagram আঁকো।\nExecutive DSS-এ ভূমিকা: sales, demand, credit risk আর market trend forecast করতে historical business data থেকে pattern শেখে; unstructured, non-linear সমস্যা সামলায় যেখানে কোনো explicit model নেই; executive-দের প্রয়োজনীয় forward-looking, সারসংক্ষেপ তথ্য সাপোর্ট করে; নতুন data এলে ক্রমাগত উন্নত হয়।\nউদাহরণ: একটা ANN-ভিত্তিক DSS, যা loan default-এর probability predict করে, যাতে একজন executive credit policy ঠিক করতে পারেন।"
+  },
+  {
+    "id": "610211-q-016",
+    "text": "সঠিক decision নিতে business information system-এর উপযোগিতা বর্ণনা করো।",
+    "provenance": "official",
+    "marks": 4,
+    "source": "NU MCSE First Semester Examination 2023, Q6(c)",
+    "year": 2023,
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "BIS-এর সংজ্ঞা দাও: একটা ব্যবসার production/operations, marketing, finance, accounting আর human resource management-কে কভার করা integrated information system।\nউপযোগিতা: forecast, অনুমান আর ভাগ্যের বদলে ('information fog') প্রতিটা functional ম্যানেজারকে সঠিক সময়ে সঠিক তথ্য দেয়; ছয়টা strategic objective — operational excellence, নতুন product/service, customer ও supplier intimacy, উন্নত decision making, competitive advantage, survival — সাপোর্ট করে।\nReal-time market data over/under-production আর resource-এর ভুল বণ্টন রোধ করে।\nউদাহরণ: marketing subsystem-এর sales forecasting production-কে বলে দেয় কতটা schedule করতে হবে, ফলে কোম্পানি না অতিরিক্ত stock করে, না order হারায়।"
+  },
+  {
+    "id": "610211-q-017",
+    "text": "Knowledge acquisition কী? এর বৈশিষ্ট্যগুলো লেখো।",
+    "provenance": "official",
+    "marks": 6,
+    "source": "NU MCSE First Semester Examination 2023, Q7(a)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "সংজ্ঞা: knowledge acquisition হলো human expert, document আর data থেকে knowledge বের করা, structure করা ও সংগঠিত করার প্রক্রিয়া, যাতে সেটা একটা knowledge base-এ সংরক্ষণ করা যায় (knowledge management-এর প্রথম প্রধান কার্যক্রম আর একটা expert system-এর ভিত্তি)।\nবৈশিষ্ট্য: (১) expert-driven — domain expert-দের interview ও পর্যবেক্ষণ; (২) iterative — বারবার session-এ knowledge পরিমার্জিত হয়; (৩) structured representation — rule (if-then), frame বা case; (৪) validation — সংগৃহীত knowledge real decision-এর বিপরীতে যাচাই করতে হয়; (৫) continuous — domain বদলালে knowledge base হালনাগাদ করতে হয়; (৬) এটা expert system development-এর পরিচিত bottleneck, কারণ expert-দের সময় সীমিত আর knowledge প্রায়ই tacit (অব্যক্ত)।\nউদাহরণ: একজন senior bank credit officer-এর loan-approval rule একটা rule-oriented DSS-এ সংগ্রহ করা।"
+  },
+  {
+    "id": "610211-q-018",
+    "text": "Intelligent agent-এর সংজ্ঞা দাও। Intelligent agent-এর প্রধান বৈশিষ্ট্যগুলো কী কী?",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q7(b)",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "সংজ্ঞা: একটা intelligent agent হলো এমন একটা software entity, যা তার environment উপলব্ধি করে, একজন user-এর হয়ে স্বায়ত্তশাসিতভাবে (autonomously) কাজ করে অর্পিত লক্ষ্য পূরণে, এবং built-in বা শেখা knowledge ব্যবহার করে — expert system-এর সাথে ঘনিষ্ঠভাবে সম্পর্কিত একটা AI application।\nপ্রধান বৈশিষ্ট্য: (১) autonomy — ধাপে ধাপে মানুষের নিয়ন্ত্রণ ছাড়াই কাজ করে; (২) reactivity — environment-এর পরিবর্তন উপলব্ধি করে ও সাড়া দেয়; (৩) proactiveness/goal-direction — লক্ষ্য অর্জনে নিজে থেকে উদ্যোগ নেয়; (৪) learning/adaptivity — অভিজ্ঞতা থেকে উন্নত হয়; (৫) user ও অন্য agent-এর সাথে communication/cooperation; (৬) persistence — background-এ ক্রমাগত চলে।\nউদাহরণ: একটা email spam-filter agent, price-monitoring shopping bot, অথবা EIS-এর একটা agent যা KPI নজরে রাখে আর exception হলে executive-কে alert করে।"
+  },
+  {
+    "id": "610211-q-019",
+    "text": "Stakeholder-দের প্রত্যাশা পূরণে strategic information system কীভাবে develop করা হয়?",
+    "provenance": "official",
+    "marks": 5,
+    "source": "NU MCSE First Semester Examination 2023, Q7(c)",
+    "year": 2023,
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "সংজ্ঞা দিয়ে শুরু করো: system planning and development হলো এমন একটা গুরুত্বপূর্ণ প্রক্রিয়া, যা stakeholder-দের প্রয়োজন ও প্রত্যাশা পূরণ করে এমন একটা system define, design, test আর deploy করে।\nStrategic IS planning-এর ধাপ (Lec-37/38): (ক) organizational goal, strategy আর business plan থেকে information system goal প্রতিষ্ঠা করা; (খ) stakeholder-দের সাথে interact করে IS project-এর requirement সংগ্রহ ও অগ্রাধিকার দেওয়া; (গ) IS resource মূল্যায়ন করা।\nএরপর দুটো structure align করো: business structure (organizational structure ও policy, human resource, capital, control system) আর IT structure (application portfolio, data architecture, network architecture, hardware/software platform)।\nEnvironmental analysis প্রয়োজন — প্রতিদ্বন্দ্বী শক্তি আর বাজার পরিস্থিতি strategy গঠন করে।\nDevelopment investigation, analysis, design, implementation ও maintenance-এর মধ্য দিয়ে এগোয়, প্রতিটা ধাপে stakeholder review-সহ, যাতে প্রত্যাশা পূরণ হতে থাকে।"
+  },
+  {
+    "id": "610211-q-020",
+    "text": "যেকোনো চারটির উপর সংক্ষিপ্ত নোট লেখো: (i) Knowledge Management System (KMS); (ii) Resource Management; (iii) Competitive Forces in Business Management; (iv) Optimization Model; (v) Decision Variables; (vi) Groupware and Groupwork।",
+    "provenance": "official",
+    "marks": 16,
+    "source": "NU MCSE First Semester Examination 2023, Q8",
+    "year": 2023,
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "KMS: enterprise collaboration-এর একটা tool, যা groupware-এর সাথে বিভিন্ন business তথ্য সংগঠিত, পরিচালনা ও শেয়ার করে; কার্যক্রম হলো acquisition, storage, sharing, application, updating; প্রতিটা management level-এ unstructured decision সাপোর্ট করে।\nResource Management: organization-এর resource — মানুষ, capital, hardware/software, data — এমনভাবে planning, allocating আর controlling করা, যাতে IS project ও operation দক্ষভাবে লক্ষ্য পূরণ করে; ISP-এর resource-allocation ধাপ আর ERP-এর integrated resource view-এর সাথে যুক্ত।\nCompetitive Forces: Porter-এর পাঁচটা — প্রতিদ্বন্দ্বীদের মধ্যে rivalry, নতুন firm-এর threat, বিকল্প product/service-এর threat, supplier-দের organizing (bargaining) power, customer-দের organizing power; cost leadership, differentiation, innovation, growth ও alliance strategy দিয়ে মোকাবিলা করা হয়।\nOptimization Model: maxima/minima খুঁজে বের করার mathematical model — constraint-এর অধীনে সবচেয়ে ভালো সমাধান (সর্বনিম্ন cost বা সর্বোচ্চ profit); রূপ হলো linear/non-linear function, network আর scheduling সমস্যা; model-driven DSS-এর মূল অংশ।\nDecision Variables: যে variable-এর উপর decision/information system নির্ভর করে (যেমন calculator সমস্যায় A ও B দিন, rectangle-এর জন্য l ও w); constraint দিয়ে সীমাবদ্ধ, আর objective function-এ একত্রিত।\nGroupware and Groupwork: groupware হলো এমন software, যা groupwork সাপোর্ট করে — মানুষ একসাথে একটা shared কাজ করে communication (email, chat), collaboration (shared document, whiteboard) আর coordination (workflow, scheduling)-এর মাধ্যমে; সুবিধা হলো দ্রুত communication, শেয়ার করা knowledge, আর ভালো group decision (GDSS)।"
+  },
+  {
+    "id": "610211-q-021",
+    "text": "Information System-এর সংজ্ঞা দাও এবং এর গুরুত্ব ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "সংজ্ঞা (O'Brien): একটা information system হলো মানুষ, procedure ও resource-এর একটা সমষ্টি, যা information সংগ্রহ, রূপান্তর ও বিতরণ করে; একটা computer-based IS hardware, software, telecommunication আর অন্যান্য IT ব্যবহার করে data resource-কে information product-এ রূপান্তর করে।\nগুরুত্ব: ছয়টা strategic objective সাপোর্ট করে — operational excellence; নতুন product, service ও business model; customer ও supplier intimacy; উন্নত decision making; competitive advantage; survival (আইনগত record-keeping)।\nএটা decision maker আর technical staff-এর মাঝখানে সেতু হিসেবে কাজ করে এবং MIS, DSS, EIS ও expert system-এর ভিত্তি তৈরি করে।\nউদাহরণ: Facebook, Google, Amazon সম্পূর্ণভাবে information system-এর উপর গড়ে ওঠা ব্যবসা।"
+  },
+  {
+    "id": "610211-q-022",
+    "text": "ERP system-এর সুবিধাগুলো কী কী?",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "ERP-কে এক লাইনে সংজ্ঞায়িত করো: একটা multisite, global organization-এর গুরুত্বপূর্ণ operation পরিচালনা করা integrated program-এর সমষ্টি।\nসুবিধা: operational decision making-এর জন্য data-তে উন্নত প্রবেশাধিকার; ব্যয়বহুল, অনমনীয় legacy system বাদ দেওয়া; best practice-এর মাধ্যমে কাজের প্রক্রিয়া উন্নত করা; technology infrastructure আপগ্রেড করা।\nIntegration-এর সুবিধা যোগ করো: order entry, inventory, payroll, accounting জুড়ে একটাই shared database; MIS/DSS-এর জন্য consistent real-time তথ্য।\nপ্রতিটা সুবিধা শুধু তালিকা না করে এক বাক্যে ব্যাখ্যা করো।"
+  },
+  {
+    "id": "610211-q-023",
+    "text": "ERP system implement করার চ্যালেঞ্জগুলো কী কী?",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "চ্যালেঞ্জ: (১) implementation-এর খরচ ও সময় — ERP project বছরের পর বছর চলে আর প্রচুর খরচ হয়; (২) পরিবর্তন বাস্তবায়নের কঠিনতা — staff নতুন best-practice প্রক্রিয়ার বিরুদ্ধে বাধা দেয়; (৩) ইতিমধ্যে ব্যবহৃত অন্য system-এর সাথে integrate করার কঠিনতা; (৪) একটামাত্র vendor ব্যবহারের ঝুঁকি — lock-in; (৫) implementation ব্যর্থ হওয়ার ঝুঁকি — একটা ব্যর্থ ERP পুরো ব্যবসা থামিয়ে দিতে পারে।\nবাস্তব বিষয় যোগ করো: legacy system থেকে data migration, training-এর প্রয়োজন, customization বনাম standardization-এর টানাপোড়েন।\nউপসংহার: শক্তিশালী project management আর top-management-এর commitment এগুলো প্রশমিত করে।"
+  },
+  {
+    "id": "610211-q-024",
+    "text": "Information System-এর ধরনগুলো তালিকাভুক্ত করে ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "Focus-সহ পাঁচটা ধরন: (১) Transaction Processing System — business operation থেকে data, operational level; (২) Management Information System / Information Reporting System — managerial end user-দের জন্য রিপোর্ট, mid level; (৩) Decision Support System — senior level-এর জন্য interactive decision সহায়তা; (৪) Executive Information System — top management-এর জন্য critical তথ্য; (৫) Expert System — expert-দের কাছ থেকে knowledge, knowledge-based পরামর্শ।\nচাইলে hierarchy diagram যোগ করো: IS ভাগ হয় Operations IS (TPS, process control, office automation) আর Management IS (IRS, DSS, EIS)-এ।\nপ্রতিটা ধরনের একটা উদাহরণ দাও (যেমন ATM transaction log = TPS, loan-approval assistant = DSS)।"
+  },
+  {
+    "id": "610211-q-025",
+    "text": "একটা Decision Support System-এর মৌলিক গঠন আর এর উপাদানগুলো বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "Schematic আঁকো (Lec-24): Database, Model base আর Knowledge base — সবগুলো একটা GUI-তে যুক্ত, যা user ব্যবহার করে।\nউপাদান (Lec-4): hardware resource; software resource; data resource (বিশেষায়িত database); model resource — mathematical model আর analytical technique-এর একটা library, program আকারে সংরক্ষিত; people resource — ম্যানেজার, staff আর specialist, যারা decision alternative অনুসন্ধান করেন।\nFlow ব্যাখ্যা করো: input -> process (data-তে model প্রয়োগ) -> output alternative; ম্যানেজার implication study করে, তুলনা করে, একটা বেছে নেয়।\nউদাহরণ: bank loan DSS — client form-এর data input, model repayment ক্ষমতা মূল্যায়ন করে, ম্যানেজার decision নেয়।"
+  },
+  {
+    "id": "610211-q-026",
+    "text": "Decision Support System কী, আর এটা Information System থেকে কীভাবে আলাদা?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "সংজ্ঞা: একটা DSS এমন একটা system, যা decision নিতে সাহায্য করে — এটা alternative 1..N, তাদের implication study করে, তুলনা করতে ও একটা বেছে নিতে সাহায্য করে; এটা analytical model, বিশেষায়িত database, decision maker-এর insight, আর একটা interactive modeling process ব্যবহার করে।\nপার্থক্য: সাধারণভাবে একটা IS information সংগ্রহ, রূপান্তর ও বিতরণ করে (operation-এর উপর রিপোর্ট করে); একটা DSS নির্দিষ্টভাবে semi-structured ও unstructured সমস্যার জন্য alternative বেছে নিতে সাহায্য করে।\nIS-এর output information product; DSS-এর output একটা সুপারিশকৃত decision বা র‍্যাংক করা alternative।\nDSS interactive ও model-driven; সাধারণ IS/MIS পূর্বনির্ধারিত format-সহ report-driven।"
+  },
+  {
+    "id": "610211-q-027",
+    "text": "Decision Support System-এর সুবিধাগুলো বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "সুবিধা: (১) semi-structured ও unstructured decision সাপোর্ট করে, যা MIS পারে না; (২) interactive what-if analysis দিয়ে decision making দ্রুত করে; (৩) অনেক alternative objectively মূল্যায়ন করে decision-এর মান বাড়ায় (যেমন সর্বনিম্ন-cost plan); (৪) data, model আর ম্যানেজারের নিজস্ব judgement একত্র করে; (৫) ভুল decision-এর খরচ — over/under-production, ভুল বণ্টন — কমায়; (৬) communication বাড়ায় কারণ assumption আর model স্পষ্ট থাকে।\nএকটা উদাহরণ: টিকিট-কেনার DSS ৫ সপ্তাহের travel cost $2000 থেকে $1600-এ নামিয়েছে।"
+  },
+  {
+    "id": "610211-q-028",
+    "text": "উদাহরণসহ Structured, Semi-structured আর Unstructured Decision-এর সংজ্ঞা দাও।",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Structured: রুটিন, বারবার হওয়া decision, যার একটা জানা প্রক্রিয়া আছে — সব ধাপ পূর্বনির্ধারিত; operational level-এ নেওয়া হয়; উদাহরণ: stock একটা threshold-এ পৌঁছালে inventory control/reordering।\nSemi-structured: আংশিক প্রক্রিয়াগত, আংশিক judgement-নির্ভর; উদাহরণ: credit management, production scheduling, employee performance appraisal, capital budgeting।\nUnstructured: নতুন, কোনো সম্মত প্রক্রিয়া নেই, judgement ও insight-এর উপর নির্ভর করে; strategic level-এ নেওয়া হয়; উদাহরণ: new business planning, merger ও acquisition, cash management strategy।\nPyramid-এর সাথে যুক্ত করো: structured -> operational management, semi-structured -> tactical, unstructured -> strategic; DSS মূলত উপরের দুটোকে লক্ষ্য করে।"
+  },
+  {
+    "id": "610211-q-029",
+    "text": "একটা organization-এর information system-এর মৌলিক বৈশিষ্ট্যগুলো বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-systems-fundamentals",
+    "answerOutline": "উপাদান: মানুষ, procedure ও resource (hardware, software, data, telecommunication), যা information সংগ্রহ, রূপান্তর ও বিতরণ করে।\nLevel অনুযায়ী বৈশিষ্ট্য: operational system পূর্বনির্ধারিত, নির্ধারিত সময়ের, বিস্তারিত, ঘন ঘন, ঐতিহাসিক, internal, সংকীর্ণ-scope তথ্য দেয়; strategic system ad-hoc, unstructured, সারসংক্ষেপ, ভবিষ্যৎমুখী, external, বিস্তৃত-scope তথ্য দেয়।\nFunctional coverage: marketing, manufacturing, logistics, personnel, finance ও accounting, information processing, top management — প্রতিটার সাধারণ ব্যবহার (sales forecasting, production planning, inventory control, salary administration, financial analysis, strategic planning)।\nManagement reporting-এর বিকল্প: periodic scheduled report, exception report, demand report/query, push reporting।\nউপসংহার: একটা ভালো organizational IS প্রতিটা level-কে সঠিক তথ্যের বৈশিষ্ট্য দিয়ে সেবা দেয়।"
+  },
+  {
+    "id": "610211-q-030",
+    "text": "Computer কীভাবে semi-structured আর unstructured decision-এ সহায়তা করতে পারে?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "DSS-ই উত্তর: computer এই decision-গুলোতে সহায়তা করে (১) analytical model — optimization, simulation, what-if; (২) বিশেষায়িত database ও data warehouse; (৩) interactive computer-based modeling, যেখানে ম্যানেজারের নিজস্ব insight ও judgement বিশ্লেষণ পরিচালনা করে; (৪) knowledge-based tool — expert system, rule-oriented DSS (if-then), ANN, যা কোনো model না থাকলেও pattern শেখে; (৫) group judgement-এর জন্য groupware/multi-participant DSS।\nতুলনা: structured decision সরাসরি automate করা হয় (MIS/TPS), কিন্তু semi/unstructured-এর জন্য মানুষকে loop-এ রাখতে হয় — computer alternative মূল্যায়ন করে, ম্যানেজার বেছে নেয়।\nউদাহরণ: loan approval — DSS application স্কোর করে, bank manager শেষ decision নেয়।"
+  },
+  {
+    "id": "610211-q-031",
+    "text": "সঠিক decision নিতে business information system-এর উপযোগিতা ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "NU 2023 Q6(c)-এর মতোই একই থিম।\nBIS production/operations, marketing, finance, accounting আর HRM subsystem জুড়ে বিস্তৃত, যা প্রতিটা ম্যানেজারকে সময়মতো, সঠিক functional তথ্য দেয়।\nএটা না থাকলে ম্যানেজাররা forecast আর ভাগ্যের উপর নির্ভর করা 'information fog'-এ কাজ করেন, যার ফলে over/under-production আর ভুল বণ্টন হয়; real-time market data দিয়ে decision উন্নত হয়।\nছয়টা strategic objective-এর (operational excellence, নতুন product, intimacy, উন্নত decision, competitive advantage, survival) সাথে যুক্ত করো।\nএকটা functional উদাহরণ দাও: finance subsystem-এর budget আর cash-management data একটা investment decision-কে গাইড করছে।"
+  },
+  {
+    "id": "610211-q-032",
+    "text": "Transaction processing system কী? ERP system-এর মৌলিক উপাদানগুলো বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "TPS: মৌলিক business operation (order entry, inventory control, payroll, accounts payable/receivable, general ledger) সম্পর্কিত রেকর্ড হালনাগাদের জন্য বিস্তারিত data প্রসেস করে; কার্যক্রম হলো capture/process, database হালনাগাদ, রিপোর্ট তৈরি; এটা MIS ও DSS-কে data সরবরাহ করে।\nERP উপাদান/module: (১) TPS নিজেই; (২) order processing system; (৩) purchasing system; (৪) accounting system; (৫) production ও supply chain management; (৬) customer relationship management — marketing, sales, after-sale service, loyalty program; (৭) sales ও ordering — item, price, quantity, total cost, credit check রেকর্ড করা।\nIntegration জোর দাও: সব module একটাই database শেয়ার করে, ফলে একটা sale একই সাথে inventory, accounting আর production হালনাগাদ করে।\nআন্তর্জাতিক বিষয় উল্লেখ করো: ভাষা/সংস্কৃতি, infrastructure-এর ভিন্নতা, বিভিন্ন আইন ও রীতি।"
+  },
+  {
+    "id": "610211-q-033",
+    "text": "Information System Planning-এর ধরনগুলো কী কী? উদাহরণসহ ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "চারটা ধরন (Lec-29, business system planning): (১) Strategic planning — দীর্ঘমেয়াদি policy, objective ও IS strategy, organizational goal-এর সাথে align করা; উদাহরণ: পাঁচ বছরে একটা ERP গড়ে তোলার decision; (২) Tactical planning — strategy-কে project ও budget-এ রূপান্তরকারী mid-level plan; উদাহরণ: এই বছরের application portfolio; (৩) Operational planning — annual operating budget আর individual system development-এর budget/schedule; উদাহরণ: এই quarter-এ একটা payroll module rollout করা; (৪) Contingency planning — দুর্যোগ ও বিঘ্নের জন্য plan; উদাহরণ: backup data centre আর recovery procedure।\nBSP-এর সংজ্ঞা দাও: organization-এর information architecture বিশ্লেষণ, define ও design করার একটা পদ্ধতি।\nউপসংহার: চারটা সময়সীমা স্বল্পমেয়াদি কাজকে দীর্ঘমেয়াদি information প্রয়োজনের সাথে সামঞ্জস্যপূর্ণ রাখে।"
+  },
+  {
+    "id": "610211-q-034",
+    "text": "Strategic decision support system-এর মৌলিক বৈশিষ্ট্যগুলো বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "একটা strategic DSS top-management-এর (strategic-level) decision সাপোর্ট করে: new business planning, merger ও acquisition, site location, company reorganization।\nবৈশিষ্ট্য: unstructured decision সামলায়; সারসংক্ষেপ, ভবিষ্যৎমুখী, external, বিস্তৃত-scope তথ্য ব্যবহার করে; strategic planning-এর input (organizational goal, strategy, business plan)-এর উপর গড়ে ওঠে; business structure-কে IT structure-এর (application portfolio, data architecture, network architecture, platform) সাথে align করে।\nপাঁচটা প্রতিদ্বন্দ্বী শক্তির বিপরীতে প্রতিযোগিতামূলক strategy — cost leadership, differentiation, innovation, growth, alliance — সাপোর্ট করে।\nউদাহরণ: একটা DSS, যা cost model আর market forecast ব্যবহার করে নতুন factory site খোলার decision যাচাই করে।"
+  },
+  {
+    "id": "610211-q-035",
+    "text": "একটা Information System develop করার ক্ষেত্রে planning আর design কেন এত গুরুত্বপূর্ণ?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Planning (ISP) সম্ভাব্য system-কে যাচাই করে, ফলে resource সেই system-এ যায়, যা স্বল্প ও দীর্ঘমেয়াদি information প্রয়োজন পূরণ করে; system planning and development হলো stakeholder-দের প্রয়োজন ও প্রত্যাশা পূরণ করে এমন একটা system define, design, test আর deploy করার একটা গুরুত্বপূর্ণ প্রক্রিয়া।\nPlanning ছাড়া: ভুল project, budget overrun, organizational goal মিস করা system।\nDesign নির্ধারণ করে system কীভাবে user-দের information প্রয়োজন পূরণ করবে — user interface design, data design ও process design।\nDesign ছাড়া: rework, integration ব্যর্থতা, খারাপ usability।\nMetric দিয়ে যুক্তি দাও: project efficiency, customer impact, team impact, business results, ভবিষ্যতের জন্য প্রস্তুতি।"
+  },
+  {
+    "id": "610211-q-036",
+    "text": "Management Information System আর Business Information System-এর মধ্যে পার্থক্য কী?",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "MIS: mid-level ম্যানেজারদের monitoring আর structured decision making সাপোর্ট করতে রিপোর্ট তৈরি করে; focus হলো management reporting (periodic, exception, demand, push report)।\nBIS: ব্যবসাটাই চালানো functional system-এর ছাতা — production/operations, marketing, finance, accounting, HRM।\nScope: BIS তিনটা level-এই (operating, tactical, strategic) সব business function কভার করে; MIS হলো management-reporting layer, যা BIS/TPS data-র উপর বসে।\nউদ্দেশ্য: BIS business activity সম্পাদন ও রেকর্ড করে; MIS ম্যানেজারদের সেই সম্পর্কে জানায়।\nUser, purpose, level, output-এর সারি সহ একটা টেবিল দিলে পূর্ণ নম্বর পাওয়া যায়।"
+  },
+  {
+    "id": "610211-q-037",
+    "text": "ERP-এর প্রধান কঠিনতাগুলো কী কী?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "কঠিনতা: implementation-এর খরচ ও দীর্ঘ সময়; organizational পরিবর্তনের বিরুদ্ধে বাধা; বিদ্যমান/অন্য system-এর সাথে integration-এর কঠিনতা; একটামাত্র vendor-এর উপর নির্ভরতার ঝুঁকি; implementation পুরোপুরি ব্যর্থ হওয়ার ঝুঁকি।\nদুই-তিনটা কারণসহ বিস্তারিত করো: পরিবর্তন কঠিন কারণ ERP এমন best-practice প্রক্রিয়া চাপায়, যা বর্তমান অভ্যাস থেকে আলাদা; vendor lock-in ভবিষ্যৎ খরচ অনিশ্চিত করে তোলে।\nবাস্তব কঠিনতা হিসেবে data migration আর training উল্লেখ করো।\nএটা সুবিধা থেকে আলাদা রাখো — পরীক্ষক শুধু সমস্যা চান।"
+  },
+  {
+    "id": "610211-q-038",
+    "text": "Expert system কী?",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "একটা expert system হলো knowledge-based information system: AI-এর একটা ব্যবহারিক application, যা human expert-দের কাছ থেকে knowledge সংগ্রহ করে end user-দের knowledge-based expert পরামর্শ দেয়।\nউপাদান: knowledge base (fact + if-then rule), inference engine, user interface।\nএটা top management-এর ব্যবহৃত DSS-এর একটা result-oriented রূপ।\nউদাহরণ: একটা medical diagnosis assistant, অথবা একজন senior banker-এর rule encode করা একটা credit-approval adviser।"
+  },
+  {
+    "id": "610211-q-039",
+    "text": "Strategic Information System Planning কী? Stakeholder-দের প্রত্যাশা পূরণে এটা কীভাবে develop করা হয়?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "SISP-এর সংজ্ঞা দাও: এটা information service প্রদান আর IS resource বণ্টনের policy, objective ও strategy তৈরি করে; এটা study করে IS function organization-এর strategic plan-এর লক্ষ্যে কীভাবে অবদান রাখে, আর এর জন্য environmental analysis দরকার।\nDevelopment ধাপ: IS goal প্রতিষ্ঠা করা; stakeholder-দের সাথে IS project-এর requirement সংগ্রহ ও অগ্রাধিকার দেওয়া; IS resource মূল্যায়ন করা।\nAlignment: strategic planning (goal, strategy, business plan) business structure (organization, policy, HR, capital, control) আর IT structure (application portfolio, data architecture, network architecture, hardware/software platform) — দুটোই চালায়।\nStakeholder-দের প্রত্যাশা পূরণ হয় তাদের অগ্রাধিকৃত requirement থেকে শুরু করে, প্রতিটা ধাপে review করে, আর project efficiency, customer impact ও business results মেপে।"
+  },
+  {
+    "id": "610211-q-040",
+    "text": "একটা organization-এ executive-এর কার্যাবলি কী কী? একটা executive information system-এর বৈশিষ্ট্যগুলো বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "Executive কার্যাবলি (top/strategic management — CEO, CIO, CFO, COO, BOD): strategic planning ও resource allocation; organizational goal, strategy ও business plan ঠিক করা; new business planning, merger ও acquisition, site location; company reorganization; সামগ্রিক performance ও প্রতিযোগিতামূলক environment নজরে রাখা।\nEIS বৈশিষ্ট্য: top management-এর জন্য critical তথ্য; ad-hoc unstructured query; drill-down-সহ সারসংক্ষেপ data; ভবিষ্যৎমুখী ও trend analysis; external প্লাস internal উৎস; বিস্তৃত scope; সহজ graphical dashboard আর exception/push reporting।\nদুই অংশ যুক্ত করো: প্রতিটা executive function একটা EIS বৈশিষ্ট্যের সাথে মেলে, যা সেটা সেবা দেয় (যেমন strategic planning-এর জন্য দরকার forward-looking, external, বিস্তৃত-scope তথ্য)।"
+  },
+  {
+    "id": "610211-q-041",
+    "text": "একটা Information System-এর implementation কার্যক্রমের ধাপগুলো বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "Implementation কার্যক্রম (Lec-38 diagram): (১) hardware, software ও service acquisition; (২) software development বা modification; (৩) end-user training; (৪) system documentation; (৫) নতুন system-এ conversion।\nConversion strategy: parallel (পুরনো ও নতুন একসাথে চলে), pilot (প্রথমে এক জায়গায়), phased (module ধরে ধরে), plunge/direct cutover (একবারে বদলে ফেলা) — ঝুঁকির trade-off উল্লেখ করো: parallel সবচেয়ে নিরাপদ কিন্তু সবচেয়ে ব্যয়বহুল, plunge সবচেয়ে সস্তা কিন্তু সবচেয়ে ঝুঁকিপূর্ণ।\nWider development cycle-এর মধ্যে implementation-কে বসাও: investigation, analysis, design, implementation, maintenance ও review।"
+  },
+  {
+    "id": "610211-q-042",
+    "text": "Information system একটা industry-তে production plan করতে কীভাবে সাহায্য করে?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "MIS-এর manufacturing functional subsystem: production planning ও scheduling, cost control analysis; logistics subsystem: purchasing, inventory, distribution।\nERP-এর শিকড়: MRP production planning, inventory control আর purchasing-কে একসাথে যুক্ত করেছিল; ERP এগুলোকে enterprise-জুড়ে integrate করে, sales order production-কে চালায়।\nDSS/optimization: LP model ঠিক করে দেয় প্রতিটা factory কত দিন/unit চালাতে হবে সর্বনিম্ন খরচে (calculator সমস্যা) বা সর্বোচ্চ profit-এ (carpenter, RMC chemical সমস্যা)।\nComputer-aided engineering/manufacturing আর material requirement planning shop floor-কে সাপোর্ট করে।\nফলাফল: production real demand-এর সাথে মিলে যায় — over/under-production নেই, inventory কম, সময়মতো delivery।"
+  },
+  {
+    "id": "610211-q-043",
+    "text": "Information System Planning-এর উপাদানগুলো কী কী? উদাহরণসহ ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "উপাদান: (১) organizational goal, strategy ও business plan থেকে পাওয়া IS goal; (২) বর্তমান ও প্রত্যাশিত information প্রয়োজনের মূল্যায়ন; (৩) IS project-এর অগ্রাধিকৃত portfolio (stakeholder-দের কাছ থেকে সংগৃহীত); (৪) resource মূল্যায়ন ও বণ্টন — hardware, software, network, মানুষ, budget; (৫) budget ও schedule — annual operating budget প্লাস individual development budget; (৬) দুই ধরনের output: business structure আর IT structure (application portfolio, data architecture, network architecture, platform)।\nউদাহরণ: student-information system planning করা একটা university goal ঠিক করে (record digitize করা), registrar আর student-দের কাছ থেকে requirement সংগ্রহ করে, module-গুলো অগ্রাধিকার দেয়, server ও staff বরাদ্দ করে, আর একটা ধাপে ধাপে rollout budget করে।"
+  },
+  {
+    "id": "610211-q-044",
+    "text": "একটা Business Information System-এর প্রধান কার্যকারিতাগুলো কী কী? ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "পাঁচটা functional স্তম্ভ (Lec-26): (১) Production/operations — computer-aided engineering ও manufacturing, material requirement planning; (২) Marketing — advertising, market research, sales forecasting, sales management; (৩) Finance — budgeting, cash management, financial requirement analysis; (৪) Accounting — accounts payable/receivable, payroll, tax; (৫) Human resource management — personnel record, employee skills inventory, training ও development analysis।\nসবগুলো তিনটা level-এ চলে: operating, tactical, strategic।\nপ্রতিটা স্তম্ভ একটা concrete কাজসহ ব্যাখ্যা করো; উল্লেখ করো এরা DBMS-এর মাধ্যমে data শেয়ার করে, ফলে এক function-এর decision অন্যদের data দেখতে পায়।"
+  },
+  {
+    "id": "610211-q-045",
+    "text": "Decision Support System ব্যবসায় Supply Chain Management development-কে কীভাবে উপকৃত করতে পারে?",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "supply-chain-and-resource-management",
+    "answerOutline": "NU 2023 Q5(a)-এর দ্বিতীয় অংশের মতোই একই থিম।\nDSS SCM-এর তিনটা vertical-এ কাজ করে — strategic, tactical, execution — আর এর তিনটা decision phase-এ — supply chain strategy/design, planning, operation।\nData-driven DSS (supply chain analytics) visibility বাড়ায়, volatility পরিচালনা করে (demand-এর সাড়া), functional cost কমায়, আর চেইনকে শক্তিশালী ও স্মার্ট করে তোলে।\nOptimization model সর্বনিম্ন খরচে sourcing, making, delivery ও return schedule করে; network/transport model route বেছে নেয় (shortest-route dynamic programming উদাহরণ, Lec-22)।\nফলাফল: বেশি supply chain value — গ্রাহকের মূল্য আর চেইনের effort-এর মধ্যে বড় ব্যবধান — অতএব বেশি profitability।"
+  },
+  {
+    "id": "610211-q-046",
+    "text": "একটা Information System কীভাবে develop করা হয়?",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "System development ধাপ (Lec-27): (১) system investigation — feasibility ও সমস্যা নির্ধারণ; (২) system analysis — বিদ্যমান system ও requirement study করা; (৩) system design — user interface design, data design, process design; (৪) system implementation — hardware/software acquisition, development, training, documentation, conversion (parallel/pilot/phased/plunge); (৫) system maintenance ও review।\nপ্রতিটা ধাপ ২-৩ বাক্যে এর deliverable-সহ বর্ণনা করো।\nচলমান উদ্বেগ হিসেবে security, privacy ও ethical issue প্লাস control measure যোগ করো।\nEvaluation metric দিয়ে শেষ করো: project efficiency, customer impact, team impact, business results, ভবিষ্যতের প্রস্তুতি।"
+  },
+  {
+    "id": "610211-q-047",
+    "text": "Decision variable কী? ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "Decision variable হলো সেই variable, যার উপর decision/information system নির্ভর করে — decision maker যেসব পরিমাণ নিয়ন্ত্রণ করেন।\nএগুলো constraint (variable-এর সীমা) আর objective function (কী maximize/minimize করতে হবে)-এর সাথে দেখা দেয়।\nলেকচারের উদাহরণ: rectangle area-র জন্য l ও w (max A = l*w, 0<=l,w<=6); carpenter-এর জন্য l, s (profit 50l+20s, 6l+2s<=24, l>=2, s>=3); calculator factory-র জন্য A ও B দিন (cost 60000A+45000B)।\nসঠিক decision variable বেছে নেওয়াই যেকোনো optimization-ভিত্তিক DSS তৈরির প্রথম ধাপ।"
+  },
+  {
+    "id": "610211-q-048",
+    "text": "একটা Neural Network-ভিত্তিক Decision Support System কী, ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "ANN-এর সংজ্ঞা দাও: সাধারণ processing element-এর একটা massively parallel distributed processor, যা experimental knowledge সংরক্ষণ করে ব্যবহারের জন্য প্রস্তুত রাখে।\nArchitecture: input layer -> PE-র hidden layer -> output layer; historical data-তে train করা weighted connection (Lec-25-এর 3-4-3-2 diagram আঁকো)।\nএকটা ANN-ভিত্তিক DSS model base-কে প্রতিস্থাপন বা সম্পূরক করে: explicit mathematical model-এর বদলে network অতীত decision থেকে input-output সম্পর্ক শেখে।\nUnstructured সমস্যার জন্য উপযুক্ত — forecasting, credit risk, pattern recognition — যেখানে rule লেখা সম্ভব নয়।\nDevelopment: বিদ্যমান system বিশ্লেষণ করা, model design/train করা, optimize করা, platform বাছাই করা, program করা, test করা, চূড়ান্ত করা।\nশক্তি: শেখে ও adapt করে; সীমাবদ্ধতা: প্রচুর data দরকার আর reasoning অস্বচ্ছ।"
+  },
+  {
+    "id": "610211-q-049",
+    "text": "একটা industry বাংলাদেশের গাজীপুরে দুটি ভিন্ন factory-তে (A ও B) দুই মডেলের calculator তৈরি করে। Factory A প্রতিদিন ১৪০টি scientific calculator আর ২৫টি graphing calculator তৈরি করতে পারে। Factory B প্রতিদিন ৬টি scientific calculator আর ৯০টি graphing calculator তৈরি করতে পারে। Factory A চালাতে প্রতিদিন খরচ হয় ৬০,০০০ টাকা, আর Factory B চালাতে ৪৫,০০০ টাকা। কোম্পানির একটা বড় অর্ডারের জন্য ৪০০টি scientific আর ৩৪০টি graphing calculator তৈরি করা দরকার। এই অর্ডার সর্বনিম্ন খরচে তৈরি করার decision নিতে সাহায্য করার জন্য যেকোনো high-level language ব্যবহার করে plan, design ও develop করো একটা program।",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "NU 2023 Q3(b)-এর অনুরূপ — পুরো pipeline অনুশীলন করো।\nFormulate: variable A, B (দিন); constraint 140A+6B>=400, 25A+90B>=340, A,B>=0; objective min 60000A+45000B।\nProgram design: সম্ভাব্য integer দিনের range-এর উপর nested loop, feasibility test, চলমান minimum।\nপরিষ্কার Java/C code লেখো আর sample output দেখাও (optimal A, B, সর্বনিম্ন cost)।\nব্যাখ্যা করো program-টা কীভাবে একটা model-driven DSS: ম্যানেজার demand বা cost বদলে what-if analysis-এর জন্য আবার চালাতে পারেন।"
+  },
+  {
+    "id": "610211-q-050",
+    "text": "Decision Support System develop করতে ব্যবহৃত ৩টা environment উল্লেখ করো।",
+    "provenance": "suggestion",
+    "marks": 3,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "একটা DSS এমন environment-এ develop করা যায়, যা data storage, data analysis, solution-method development আর একটা GUI সাপোর্ট করে।\nতিনটা environment: (১) spreadsheet environment — যেমন macro-সহ Microsoft Excel; (২) relational database environment — SQL/MySQL/Oracle, বিস্তৃত query, data mining ও warehousing সুবিধাসহ; (৩) programming-language environment — যেমন custom optimization program-এর জন্য Java।\nবোনাস হিসেবে knowledge-based environment হিসেবে expert-system shell আর ANN framework উল্লেখ করো।"
+  },
+  {
+    "id": "610211-q-051",
+    "text": "Information System ব্যবসার performance-কে কীভাবে প্রভাবিত করে?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "ছয়টা strategic business objective দিয়ে frame করো, যার জন্য firm IS-এ বিনিয়োগ করে: operational excellence (efficiency -> profitability); নতুন product, service ও business model (Apple-এর iPod/iTunes রূপান্তর); customer ও supplier intimacy (ফিরে আসা customer, ভালো supplier input); উন্নত decision making (real-time data অনুমানের বদলে, over/under-production রোধ করে); competitive advantage (প্রতিদ্বন্দ্বীদের চেয়ে ভালো কাজ করা); survival (আইনগত record-keeping দায়িত্ব)।\nOrganization-গুলো যেসব performance metric track করে তা যোগ করো: project efficiency, customer impact, business results (ROI, market share), future readiness।\nউপসংহার: IS এখন ব্যবসার performance-এর platform — Amazon, Google-এর মতো firm IS-driven ব্যবসা।"
+  },
+  {
+    "id": "610211-q-052",
+    "text": "Optimization model কী? একটা Decision Support System planning, developing করতে এর ব্যবহার ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "সংজ্ঞা: optimization হলো optimal point খুঁজে বের করার theory — একটা প্রদত্ত সমস্যার সবচেয়ে ভালো সমাধান (maxima বা minima): সর্বনিম্ন cost বা সর্বোচ্চ profit, constraint সাপেক্ষে।\nModel পরিবার: mathematical model (linear function, যেমন opt f(x)=x1+x2, constraint সহ; non-linear, local/global maxima-minima সহ, যেমন f(x)=3x^2-6x-9-এর critical point); network model (transport-destination, shortest route); analytical model; multi-stage decision-এর জন্য dynamic programming।\nDSS-এ ব্যবহার: optimization model হলো model base-এর হৃদয় — decision variable + constraint + objective function; DSS model চালিয়ে alternative-কে র‍্যাংক করে।\nউদাহরণ: টিকিট-কেনার অপশন ($2000 বনাম $1880 বনাম $1600), carpenter-এর max profit, calculator factory-র min cost।"
+  },
+  {
+    "id": "610211-q-053",
+    "text": "Decision Support System develop করার সময় কোন কোন ধরনের Decision বিবেচনা করা হয়? উদাহরণসহ ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "গঠন অনুযায়ী ধরন: structured (প্রক্রিয়াগত, operational — inventory control), semi-structured (মিশ্র — credit management, production scheduling, capital budgeting), unstructured (judgement-নির্ভর, strategic — new business planning, merger)।\nLevel অনুযায়ী ধরন: operational, tactical ও strategic management decision (pyramid)।\nDSS মূলত semi-structured ও unstructured decision-কে লক্ষ্য করে; structured গুলো MIS/TPS দিয়ে automate করা হয়।\nউদাহরণ: একটা DSS একজন bank manager-কে (semi-structured loan decision) সাহায্য করে, কিন্তু একটা reorder point সম্পূর্ণ automate করা (structured)।\nMid-term MCQ থেকে programmed বনাম non-programmed decision-ও উল্লেখ করো: programmed = রুটিন ও অ-জটিল; non-programmed = top management কর্তৃক নেওয়া।"
+  },
+  {
+    "id": "610211-q-054",
+    "text": "ব্যবসার growth আর Information System-এর মধ্যে সম্পর্ক কী? ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Growth strategy পাঁচটা প্রতিযোগিতামূলক strategy-র একটা: কোম্পানির capability বাড়ানো — আর IS এর প্রধান enabler।\nIS ছয়টা strategic objective-এর মাধ্যমে growth চালায়: efficiency capital মুক্ত করে, নতুন IT-ভিত্তিক product নতুন বাজার খোলে (Apple/iTunes model), customer intimacy repeat business বাড়ায়, ভালো decision অপচয় রোধ করে।\nBusiness development planning (Lec-30) — ভবিষ্যৎ growth-এর জন্য সচেতন planning, scalability-র ভিত্তি স্থাপন — situation analysis data-র জন্য IS-এর উপর নির্ভর করে (SWOT, KPI, CPA, customer history)।\nবিপরীতে, growth বড় IS দাবি করে: বেশি transaction firm-গুলোকে manual system থেকে TPS হয়ে ERP-এর দিকে ঠেলে দেয়।\nউপসংহার: growth আর IS একে অপরকে শক্তিশালী করে — IS scale সম্ভব করে, আর scale IS-এ বিনিয়োগকে যুক্তিসঙ্গত করে।"
+  },
+  {
+    "id": "610211-q-055",
+    "text": "Information system কীভাবে Supply Chain-এ value যোগ করতে পারে?",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "supply-chain-and-resource-management",
+    "answerOutline": "NU 2023 Q3(a)-এর মতোই — পুরোপুরি প্রস্তুত করো।\nSupply chain আর supply chain value-র সংজ্ঞা দাও (গ্রাহকের মূল্য বিয়োগ চেইনের effort; profitability-র সাথে সম্পর্কিত)।\nIS-এর অবদান: supplier-manufacturer-wholesaler-retailer-customer জুড়ে দুই দিকে তথ্য, product ও তহবিলের প্রবাহ; visibility; volatility management; functional cost reduction; supply chain analytics ও data-driven DSS।\nতিনটা decision phase কভার করো: strategy/design, planning, operation।\nঅতিরিক্ত নম্বরের জন্য তথ্য/product/তহবিলের তীরচিহ্নসহ চেইনের একটা diagram ব্যবহার করো।"
+  },
+  {
+    "id": "610211-q-056",
+    "text": "Business development planning কী? আর situation analysis-এ কোন কোন factor বিবেচনা করতে হয়?",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "Business development planning (Lec-30): ভবিষ্যৎ growth ও expansion-এর জন্য সচেতন planning; scalability-র ভিত্তি স্থাপন; business goal-এর আনুষ্ঠানিক নির্ধারণ; সুযোগ চিহ্নিত করা; goal কীভাবে অর্জিত হবে define করা; এখন কোথায় আছো, কোথায় যেতে চাও, আর কীভাবে যাবে তার একটা স্পষ্ট ছবি পাওয়া।\nSituation analysis: plan-এর জন্য external ও internal তথ্য সংগ্রহ করা।\nExternal factor: environment, economy, industry, competitor।\nInternal factor: employee, turnover, profit, cost per acquisition (CPA), longevity, satisfaction, customer (কারা তারা, কতদিন ধরে, কী কিনেছে, repeat level), বর্তমান সুবিধা ও সমস্যা।\nTool: SWOT, KPI, process mapping।"
+  },
+  {
+    "id": "610211-q-057",
+    "text": "জটিল পরিস্থিতিতে decision making process-এ কোন কোন বিষয় বিবেচনা করতে হয়?",
+    "provenance": "suggestion",
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decisions-and-decision-making",
+    "answerOutline": "NU 2023 Q6(a)-এর মতোই — একটা বারবার আসা প্রিয় প্রশ্ন।\nছয়টা বিষয়: laying the groundwork (anticipation = outcome সম্পর্কে একটা অনুমান); জটিল পরিস্থিতি বোঝা ও অনুসন্ধান করা; human additive factor; decision process প্রস্তুত করা; জটিল পরিস্থিতি প্রভাবিত করার mechanism; challenge।\nMechanism বিস্তারিত: structural adaptation, boundary management, absorption (merger), optimum complexity, simplification, sense-and-response, amplification, seeding।\nএকটা প্রয়োগকৃত উদাহরণ একটা list-উত্তরকে ব্যাখ্যাকৃত উত্তরে পরিণত করে।"
+  },
+  {
+    "id": "610211-q-058",
+    "text": "Neural Network architecture ব্যাখ্যা করো, আর Executive-এর জন্য decision support system তৈরিতে এর ভূমিকা ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "optimization-and-neural-network-dss",
+    "answerOutline": "NU 2023 Q6(b)-এর মতোই।\nসংজ্ঞা: সাধারণ unit-এর একটা massively parallel distributed processor, যা experimental knowledge সংরক্ষণ করে।\nArchitecture: input layer, PE-র hidden layer, output layer; weighted, trainable connection — 3-4-3-2 figure আঁকো।\nExecutive ভূমিকা: unstructured, forward-looking strategic decision-এর জন্য forecast ও pattern recognition; historical enterprise data থেকে শেখে; prediction দিয়ে EIS dashboard-কে সম্পূরক করে।\nউদাহরণ: policy ঠিক করার জন্য market demand বা credit default predict করা।"
+  },
+  {
+    "id": "610211-q-059",
+    "text": "Decision Support System develop করার ক্ষেত্রে Information System-এর গুরুত্ব লেখো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "DSS organization-এর IS-এর উপর তৈরি হয়: TPS/ERP transaction data সরবরাহ করে, MIS structured report সরবরাহ করে, database বিশেষায়িত data resource সরবরাহ করে।\nIS pyramid নির্ভরতার chain দেখায়: data -> information -> report -> shared information -> future environment -> executive-এর জন্য DSS (Lec-3)।\nIS উপাদান (hardware, software, data, telecom, people) হলো ঠিক সেই resource, যা একটা DSS-এর দরকার, প্লাস একটা model base।\nনির্ভরযোগ্য IS ছাড়া DSS-এর input ভুল হবে — garbage in, garbage out — ফলে decision-এর মান ভেঙে পড়ে।\nউদাহরণ: একটা loan DSS ততটাই ভালো, যতটা ভালো bank-এর IS customer transaction history সংরক্ষণ করে।"
+  },
+  {
+    "id": "610211-q-060",
+    "text": "উদাহরণসহ spreadsheet-ভিত্তিক Decision Support System ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 9,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "decision-support-systems",
+    "answerOutline": "NU 2023 Q2(a)-এর মতোই।\nসংজ্ঞা: spreadsheet environment-এ তৈরি DSS, যা একটা programming-language দিয়ে উন্নত করা; user সহজ GUI-এর মাধ্যমে data source, model ও domain knowledge-এ পৌঁছান।\nSchematic: database + model base + knowledge base -> GUI -> user।\nছয়টা development guideline: application overview/model development, worksheet, user interface, procedure, option সমাধান, testing ও packaging।\nDatabase-oriented DSS-এর তুলনায় সুবিধা: সহজ ও unique, performance monitor ও তুলনা করা সহজ, কিন্তু query facility সীমিত।\nExcel what-if উদাহরণ (যেমন calculator-cost sheet) নম্বর নিশ্চিত করে।"
+  },
+  {
+    "id": "610211-q-061",
+    "text": "ERP System-এর সংজ্ঞা দাও। ERP system-এর সুবিধা ও চ্যালেঞ্জগুলো উল্লেখ করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "NU 2023 Q4(a)-এর মতোই — suggestion sheet-এও প্রায় একই ভাষায় জিজ্ঞাসা করা হয়েছে।\nসংজ্ঞা: multisite, global organization-এর গুরুত্বপূর্ণ operation পরিচালনা করা integrated program-এর সমষ্টি; MRP থেকে বিবর্তিত, Y2K upgrade-এর মাধ্যমে চাঙ্গা হয়েছে।\nসুবিধা: decision-এর জন্য data access, legacy বাদ দেওয়া, best-practice প্রক্রিয়া, technology upgrade।\nচ্যালেঞ্জ: cost/time, change management, integration-এর কঠিনতা, single-vendor ঝুঁকি, failure ঝুঁকি।\nএক লাইনের ইতিহাস আর একটা vendor উদাহরণ (SAP/Oracle) উত্তরকে পরিপূর্ণ করে।"
+  },
+  {
+    "id": "610211-q-062",
+    "text": "Transaction Processing System আর ERP System-এ এর Life Cycle ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "erp-and-transaction-processing",
+    "answerOutline": "NU 2023 Q4(b)-এর মতোই।\nTPS সংজ্ঞা, উদাহরণ (order entry, inventory, payroll, ledger) আর তিনটা কার্যক্রম (capture/process, database হালনাগাদ, রিপোর্ট)।\nLife cycle diagram: original data -> data collection -> data editing -> খারাপ data হলে data correction (লুপ) / ভালো data হলে -> data manipulation -> data storage -> TPS report ও document production।\nপ্রতিটা ধাপ সংক্ষেপে ব্যাখ্যা করো, আর ERP integration-এর উপর জোর দাও: একটা shared database, যা প্রতিটা transaction হালনাগাদ করে।"
+  },
+  {
+    "id": "610211-q-063",
+    "text": "Information System Planning Model-এর ধাপগুলো সংজ্ঞায়িত করো।",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "NU 2023 Q5(c)-এর মতোই।\nধাপ: strategic planning (goal, strategy, business plan -> IS goal); information requirements analysis (বর্তমান ও প্রত্যাশিত প্রয়োজন, অগ্রাধিকৃত project); resource allocation (hardware, software, মানুষ, budget); project planning (annual operating budget, individual development budget ও schedule)।\nISP-এর উৎপত্তি উল্লেখ করো (IBM-এর কাঠামোবদ্ধ পদ্ধতি) আর এর উদ্দেশ্য: স্বল্প ও দীর্ঘমেয়াদি information প্রয়োজন পূরণ করা।\nএকটা সহজ stage diagram presentation নম্বর এনে দেয়।"
+  },
+  {
+    "id": "610211-q-064",
+    "text": "Business Information System ও এর বৈশিষ্ট্যগুলো সংজ্ঞায়িত করো।",
+    "provenance": "suggestion",
+    "marks": 8,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "business-and-strategic-information-systems",
+    "answerOutline": "সংজ্ঞা: BIS হলো একটা ব্যবসার functional area-কে সাপোর্ট করা information system-এর সমষ্টি — production/operations, marketing, finance, accounting আর human resource management।\nবৈশিষ্ট্য: তিনটা level-এ চলে (operating, tactical, strategic); রুটিন দৈনন্দিন কার্যক্রম সাপোর্ট করে আর product ও service-এ মূল্য যোগ করে (মৌলিক নীতি, Lec-33); shared DBMS-এর মাধ্যমে function-গুলো integrate করে; e-commerce ও mobile commerce transaction পর্যন্ত বিস্তৃত; MIS reporting আর DSS analysis-কে data সরবরাহ করে।\nউদাহরণ: sales forecasting (marketing) shared data-র মাধ্যমে production planning (manufacturing)-কে চালাচ্ছে।"
+  },
+  {
+    "id": "610211-q-065",
+    "text": "উদাহরণসহ বর্ণনা করো একটা information system কীভাবে management-এর জন্য develop করা হয়।",
+    "provenance": "suggestion",
+    "marks": 10,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "information-system-planning",
+    "answerOutline": "একটা management উদাহরণ দিয়ে development cycle অতিক্রম করো (যেমন একটা health care clinic-এর MIS, যা patient record central database-এ স্বয়ংক্রিয় করে — BRAC clinic উদাহরণ, Lec-35)।\nধাপ: investigation (ম্যানেজারদের কী রিপোর্ট দরকার?), analysis (বর্তমান manual প্রক্রিয়া), design (UI, data, process design), implementation (hardware/software সংগ্রহ, development, training, documentation, conversion — প্রথমে একটা clinic-এ pilot), maintenance ও review।\nManagement layer দেখাও যাদের সেবা দেওয়া হয়: procedure-ভিত্তিক কাজের জন্য procedural system, knowledge-ভিত্তিক কাজের জন্য support system; CIO/CEO/CFO oversight।\nপাঁচটা metric দিয়ে মূল্যায়ন করো: efficiency, customer impact, team impact, business results, ভবিষ্যতের প্রস্তুতি।"
+  },
+  {
+    "id": "610211-q-066",
+    "text": "যেকোনো চারটির উপর সংক্ষিপ্ত নোট লেখো: (i) Knowledge Management System (KMS); (ii) Expert System; (iii) Artificial Neural Network (ANN) in making decision; (iv) Competitive forces in Business Management; (v) Resource Management; (vi) Supply Chain Management (SCM)।",
+    "provenance": "suggestion",
+    "marks": 16,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "executive-information-and-knowledge-systems",
+    "answerOutline": "KMS: groupware-ভিত্তিক একটা tool, যা business তথ্য সংগঠিত, পরিচালনা ও শেয়ার করে; কার্যক্রম: acquire, store, share, apply, update।\nExpert System: knowledge-based IS, ব্যবহারিক AI application; knowledge base + inference engine + UI; end user-দের জন্য expert পরামর্শ; result-oriented DSS।\nDecision making-এ ANN: PE-র একটা parallel distributed processor, যা experimental knowledge সংরক্ষণ করে; layered architecture; forecasting/classification-এর জন্য pattern শেখে, যেখানে explicit model ব্যর্থ হয়।\nCompetitive forces: rivalry, নতুন entrant, substitute, supplier power, customer power; cost leadership, differentiation, innovation, growth, alliance strategy দিয়ে মোকাবিলা করা হয়।\nResource Management: মানুষ, capital, IT ও data resource planning, allocating, controlling করা; ISP-এর resource-allocation ধাপ; ERP এটাকে integrate করে।\nSCM: পাঁচটা ধাপ পরিচালনা করা — planning/operational, sourcing, making, delivery, return; demand ও supply integrate করে; দুই দিকে তথ্য, product ও তহবিলের প্রবাহ।"
+  },
+  {
+    "id": "610211-q-067",
+    "text": "Groupware আর group work বর্ণনা করো।",
+    "provenance": "suggestion",
+    "marks": 12,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "Groupwork: দুই বা তার বেশি মানুষ একটা common goal-এর দিকে একসাথে একটা কাজ করছেন — ক্রমশ স্থান ও সময় অঞ্চল জুড়ে বিতরণ হচ্ছে।\nGroupware: groupwork সাপোর্ট করার জন্য ডিজাইন করা software — group সদস্যদের মধ্যে communication, collaboration ও coordination।\nতিনটা C উদাহরণসহ কভার করো: communication (email, messaging, video conferencing), collaboration (shared document, whiteboard, wiki), coordination (workflow, group calendar, project management)।\nকোর্সের সাথে যুক্ত করো: multi-participant/compound DSS আর GDSS group decision making সাপোর্ট করে; KM groupware-এর উপর চলে।\nসুবিধা: দ্রুত communication, শেয়ার করা knowledge, দূরবর্তী সদস্যদের অংশগ্রহণ, ভালো ও বেশি গৃহীত group decision।"
+  },
+  {
+    "id": "610211-q-068",
+    "text": "Groupware কী? উদাহরণ দাও।",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "সংজ্ঞা: groupware হলো এমন software, যা একটা common কাজে একসাথে কাজ করা মানুষের group-কে communication, collaboration ও coordination সুবিধা দিয়ে সাপোর্ট করে।\nউদাহরণ: email ও messaging (Outlook, WhatsApp group), video conferencing (Zoom, Teams, Google Meet), shared document (Google Docs, SharePoint), workflow ও scheduling tool (Trello, group calendar), classic উদাহরণ হিসেবে Lotus Notes।\nএক লাইনে কেন: এটা groupwork-এর জন্য সময় ও স্থানের বাধা দূর করে।"
+  },
+  {
+    "id": "610211-q-069",
+    "text": "Groupware-এর ধরনগুলো কী কী? উদাহরণসহ ব্যাখ্যা করো।",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "সময়/স্থান matrix দিয়ে শ্রেণীবদ্ধ করো: (১) same time, same place — electronic meeting room, GDSS decision room; (২) same time, different place (synchronous) — video conferencing, chat, shared whiteboard; (৩) different time, same place — shared office kiosk, shift-handover system; (৪) different time, different place (asynchronous) — email, discussion forum, workflow system, wiki।\nবিকল্প functional শ্রেণীবিভাগ: communication tool, collaboration tool, coordination tool।\nপ্রতিটা cell-এর জন্য একটা concrete product দাও; GDSS-কে decision-focused ধরন হিসেবে উল্লেখ করো।"
+  },
+  {
+    "id": "610211-q-070",
+    "text": "Groupware-এর application-গুলো কী কী?",
+    "provenance": "suggestion",
+    "marks": 6,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "Application: (১) electronic communication — email, instant messaging, video conferencing; (২) document sharing ও co-authoring; (৩) group scheduling ও calendaring; (৪) workflow management — form ও approval routing; (৫) knowledge management — enterprise জুড়ে business তথ্য সংগঠিত ও শেয়ার করা; (৬) group decision support (GDSS) — meeting-এ brainstorming, voting, alternative র‍্যাংক করা; (৭) বিতরণকৃত team-এর জন্য project management ও task coordination।\nপ্রতিটার জন্য business value নিয়ে এক বাক্য (speed, participation, audit trail)।"
+  },
+  {
+    "id": "610211-q-071",
+    "text": "Groupware কেন গুরুত্বপূর্ণ? Groupware-এর সুবিধাগুলো কী কী?",
+    "provenance": "suggestion",
+    "marks": 4,
+    "source": "DSS final exam suggestions 2025",
+    "topic": "groupware-and-collaboration",
+    "answerOutline": "সুবিধা: (১) সময় অঞ্চল ও স্থান জুড়ে groupwork সক্ষম করে — travel-এর প্রয়োজন নেই; (২) দ্রুত, রেকর্ড করা communication; (৩) শেয়ার করা knowledge base — knowledge management সাপোর্ট করে; (৪) ভালো group decision — বেশি alternative তৈরি হয়, anonymous input dominance কমায় (GDSS); (৫) workflow-এর coordination delay ও error কমায়; (৬) meeting ও কাগজপত্রে খরচ সাশ্রয়।\nউপসংহার: আধুনিক organization বিতরণকৃত, তাই groupware collaboration-এর infrastructure।"
+  }
+]

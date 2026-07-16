@@ -1,0 +1,282 @@
+---
+title: সিদ্ধান্ত ও সিদ্ধান্ত গ্রহণ
+slug: decisions-and-decision-making
+order: 2
+description: Decision আসলে কী, তিনটি ম্যানেজমেন্ট লেভেল কীভাবে ভিন্ন ধরনের সিদ্ধান্ত নেয়, structured বনাম semi-structured বনাম unstructured decision, Herbert Simon-এর সিদ্ধান্ত গ্রহণ প্রক্রিয়া, এবং decision tree।
+objectives:
+  - Decision-এর সংজ্ঞা দিতে পারা এবং প্রতিটা ম্যানেজমেন্ট লেভেলের বাস্তব উদাহরণ দিতে পারা
+  - Decision structure pyramid এঁকে ম্যানেজমেন্ট লেভেলের সাথে information-এর বৈশিষ্ট্যের সম্পর্ক ব্যাখ্যা করতে পারা
+  - Structured, semi-structured ও unstructured decision-কে একটা করে উদাহরণসহ আলাদা করতে পারা
+  - কম্পিউটার কীভাবে semi-structured ও unstructured decision-এ সহায়তা করে তা ব্যাখ্যা করতে পারা
+  - Simon-এর intelligence-design-choice-implementation মডেল বর্ণনা করতে পারা
+  - Decision tree কীভাবে সিদ্ধান্ত গ্রহণে ব্যবহৃত হয় এবং decision variable কী তা ব্যাখ্যা করতে পারা
+prerequisites:
+  - ইনফরমেশন সিস্টেমের বুনিয়াদি ধারণা (Information System-এর ধরনসমূহ)
+tags: [decisions, decision-making, decision-levels, structured-decisions, semi-structured-decisions, unstructured-decisions, decision-tree, simons-model, decision-variables]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-1, Lec-4, Lec-7, Lec-23, Lec-28), MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211
+  - type: ai-generated
+    citation: Sections on Simon's model and decision trees compiled from standard DSS references
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content and structure
+---
+
+কোনো সিস্টেম কোনো decision-কে "support" করতে পারার আগে জানা দরকার যে decision আসলে কী জিনিস, কে কোন ধরনেরটা নেয়, আর কেন কিছু decision সহজেই কম্পিউটারের হাতে ছেড়ে দেওয়া যায় অথচ কিছু decision-এ কম্পিউটার একদমই অসহায়। এই অধ্যায়টা পুরো কোর্সের ভিত্তি — এখানকার pyramid ডায়াগ্রামটা সম্ভবত গোটা সিলেবাসের সবচেয়ে পরিচিত ছবি, আর structured/semi-structured/unstructured decision প্রায় প্রতিটা প্রশ্নপত্রে কোনো না কোনোভাবে ফিরে ফিরে আসে।
+
+## সহজ ভাষায়
+
+Decision মানে সহজ কথায়, একটা লক্ষ্য অর্জনের জন্য সচেতনভাবে বেছে নেওয়া একটা পথ — কী বানাবো, কাকে নিয়োগ দেবো, লোন অনুমোদন করবো কিনা। কিছু decision এত রুটিন যে একটা নিয়মবই (বা একটা কম্পিউটার প্রোগ্রাম) একাই সেটা নিয়ে নিতে পারে; কিছু decision আবার এতটাই নতুন যে সেখানে শুধু মানুষের বিচার-বুদ্ধিই কাজ করে; আর বেশিরভাগ বাস্তব decision এই দুই প্রান্তের মাঝামাঝি কোথাও থাকে। প্রতিষ্ঠানগুলো এই decision-গুলোকে একটা pyramid আকারে সাজিয়ে দেখে: একদম নিচে থাকে রুটিন, খুঁটিনাটি ও ঘনঘন হওয়া decision — যেগুলো নেয় operational staff; আর একদম উপরে থাকে বিরল, বড়-ছবি দেখা এবং বিচার-নির্ভর decision — যেগুলো নেয় top management। <Bn>সহজ কথায়, decision মানে একটা লক্ষ্য অর্জনের জন্য সচেতনভাবে একটা পথ বেছে নেওয়া। কিছু সিদ্ধান্ত রুটিন কাজ বলে কম্পিউটার একাই নিতে পারে, আবার কিছু সিদ্ধান্ত এত নতুন ও জটিল যে শুধু মানুষের বিচার-বুদ্ধিই কাজে লাগে।</Bn>
+
+## Decision আসলে কী
+
+লেকচার নোট এক লাইনেই এটা সংজ্ঞায়িত করেছে: **decision হলো একটা course of action সম্পর্কে বেছে নেওয়া একটা choice, যা একটা কাঙ্ক্ষিত লক্ষ্যের দিকে নিয়ে যায়।**
+
+<Definition term="Decision">একটা course of action সম্পর্কিত এমন একটা choice যা একটা কাঙ্ক্ষিত লক্ষ্যের দিকে নিয়ে যায় — বেশ কয়েকটা সম্ভাব্য বিকল্পের মধ্যে থেকে তাদের পরিণতি বিচার করে একটাকে বেছে নেওয়া।</Definition>
+
+প্রতিটা decision-এর একটা অভিন্ন কাঠামো থাকে: বেশ কিছু alternative, সেগুলোর প্রভাব যাচাই করার একটা উপায়, আর শেষে একটা চূড়ান্ত choice।
+
+```
+Alternative-1
+Alternative-2
+Alternative-3
+Alternative-4 ---- Study ---- Implication ---- Compare and pick one (Decision)
+.
+.
+Alternative-N
+```
+
+দৈনন্দিন জীবন ও ব্যবসা থেকে কিছু উদাহরণ:
+- একজন ছাত্র ঠিক করে কোন elective course-এ ভর্তি হবে (কয়েকটা সেকশনের মধ্যে একটা alternative বেছে নেওয়া)।
+- একজন bank manager ঠিক করেন একজন client-এর loan application অনুমোদন করবেন কিনা (approve, reject, বা শর্তসাপেক্ষে approve)।
+- একটা telecom operator ঠিক করে নতুন একটা জেলায় নতুন সেবা চালু করবে কিনা (এখনই expand করা, পরে করা, বা একেবারেই না)।
+
+## Decision-এর লেভেল ও গঠন
+
+প্রতিষ্ঠানের প্রতিটা decision একই মানুষ নেন না, এবং প্রতিটা decision-এ একই ধরনের information ব্যবহার হয় না। এই কোর্সের সবচেয়ে পরিচিত ডায়াগ্রামটা — যা লেকচার নোটে দুইবার আঁকা হয়েছে (Lecture 1-এ এবং আবার Lecture 36-এ) — তিনটা ধারণাকে একটার উপর আরেকটা সাজায়: **decision structure** (decision-টা কতটা রুটিন), **management level** (কে সেটা নেয়), আর **information characteristics** (সেই লেভেলের জন্য কী ধরনের information দরকার)।
+
+<Figure caption="Decision structure, management level এবং information characteristics — pyramid আকারে সাজানো (কোর্স নোটের Lecture 1 থেকে পুনরায় আঁকা)">
+<svg viewBox="0 0 960 480" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pyramid diagram showing decision structure, management level and information characteristics from unstructured strategic decisions at the top to structured operational decisions at the bottom">
+  <text x="480" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">Decision structure vs management level vs information characteristics</text>
+
+  <polygon points="500,40 417.5,190 582.5,190" fill="#c2410c" stroke="#ffffff" strokeWidth="1.5" />
+  <polygon points="417.5,190 582.5,190 654,320 346,320" fill="#7e22ce" stroke="#ffffff" strokeWidth="1.5" />
+  <polygon points="346,320 654,320 720,440 280,440" fill="#1d4ed8" stroke="#ffffff" strokeWidth="1.5" />
+
+  <text x="500" y="150" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">STRATEGIC</text>
+  <text x="500" y="172" textAnchor="middle" fontSize="10" fill="#ffffff">(Top Management)</text>
+
+  <text x="500" y="245" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">TACTICAL</text>
+  <text x="500" y="265" textAnchor="middle" fontSize="10" fill="#ffffff">(Unit Managers /</text>
+  <text x="500" y="280" textAnchor="middle" fontSize="10" fill="#ffffff">Self-Directed Teams)</text>
+
+  <text x="500" y="375" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">OPERATIONAL</text>
+  <text x="500" y="395" textAnchor="middle" fontSize="10" fill="#ffffff">(Operating Managers /</text>
+  <text x="500" y="410" textAnchor="middle" fontSize="10" fill="#ffffff">Self-Directed Teams)</text>
+
+  <text x="25" y="240" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" transform="rotate(-90 25 240)">DECISION STRUCTURE</text>
+
+  <text x="250" y="112" textAnchor="end" fontSize="13" fontWeight="700" fill="currentColor">UNSTRUCTURED</text>
+  <line x1="255" y1="115" x2="458" y2="115" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+
+  <text x="250" y="252" textAnchor="end" fontSize="13" fontWeight="700" fill="currentColor">SEMI-STRUCTURED</text>
+  <line x1="255" y1="255" x2="382" y2="255" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+
+  <text x="250" y="377" textAnchor="end" fontSize="13" fontWeight="700" fill="currentColor">STRUCTURED</text>
+  <line x1="255" y1="380" x2="313" y2="380" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+
+  <text x="935" y="240" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor" transform="rotate(90 935 240)">INFORMATION CHARACTERISTICS</text>
+
+  <line x1="540" y1="113" x2="740" y2="113" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+  <text x="745" y="72" fontSize="12" fill="currentColor">Ad hoc</text>
+  <text x="745" y="90" fontSize="12" fill="currentColor">Unstructured</text>
+  <text x="745" y="108" fontSize="12" fill="currentColor">Summarized</text>
+  <text x="745" y="126" fontSize="12" fill="currentColor">Forward-looking</text>
+  <text x="745" y="144" fontSize="12" fill="currentColor">External</text>
+  <text x="745" y="162" fontSize="12" fill="currentColor">Wide scope</text>
+
+  <line x1="690" y1="386" x2="740" y2="386" stroke="currentColor" strokeWidth="1" strokeDasharray="3,3" />
+  <text x="745" y="336" fontSize="12" fill="currentColor">Prespecified</text>
+  <text x="745" y="354" fontSize="12" fill="currentColor">Scheduled</text>
+  <text x="745" y="372" fontSize="12" fill="currentColor">Detailed</text>
+  <text x="745" y="390" fontSize="12" fill="currentColor">Frequent</text>
+  <text x="745" y="408" fontSize="12" fill="currentColor">Historical</text>
+  <text x="745" y="426" fontSize="12" fill="currentColor">Internal</text>
+  <text x="745" y="444" fontSize="12" fill="currentColor">Narrow focus</text>
+</svg>
+</Figure>
+
+Pyramid-টা উপর থেকে নিচে পড়া যাক:
+
+- **Strategic management (সবার উপরে), top management নেয়** — এখানকার decision **unstructured**। এই লেভেলের decision-কে যে information সাপোর্ট দেয় সেটা ad hoc (নির্দিষ্ট সময়সূচি ছাড়াই দরকারমতো চাওয়া হয়), সংক্ষিপ্ত (summarized), ভবিষ্যৎমুখী (forward-looking), যতটা internal ততটাই external উৎস থেকে আসা, আর ব্যাপ্তিতে বিশাল (পুরো industry, পুরো company)।
+- **Tactical management (মাঝখানে), unit manager বা self-directed team নেয়** — এখানকার decision **semi-structured**, যেখানে নিয়ম আর বিচার-বুদ্ধি মিলেমিশে থাকে, আর information-ও দুই প্রান্তের মিশ্রণ।
+- **Operational management (সবার নিচে), operating manager বা self-directed team নেয়** — এখানকার decision **structured**। Information আগে থেকেই নির্ধারিত (prespecified — আগে থেকে ঠিক করা format-এর report), নির্দিষ্ট সময়সূচির (scheduled), বিস্তারিত (detailed), ঘনঘন (frequent), অতীতমুখী (historical), internal, আর ব্যাপ্তিতে সংকীর্ণ (narrow scope — একটা মেশিন, একটা শিফট, একটা প্রোডাক্ট লাইন)।
+
+একটা প্যাটার্ন লক্ষ্য করো: pyramid-এ যত উপরে ওঠো, decision তত কম রুটিন হয় আর information তত কম বিস্তারিত অথচ তত বেশি ভবিষ্যৎমুখী হয়; যত নিচে নামো, decision তত বেশি রুটিন হয় আর information তত বেশি বিস্তারিত অথচ তত বেশি অতীতমুখী হয়। এই একটামাত্র ধারণা দিয়েই decision level, প্রতিটা লেভেলের information requirement, আর কেন একটা Decision Support System (DSS) pyramid-এর মাঝখানে ও উপরের অংশে সবচেয়ে বেশি কাজে লাগে — এই গোটা প্রশ্ন-পরিবারের উত্তর দেওয়া যায়।
+
+## Structured, semi-structured ও unstructured decision
+
+২০২৫ সালের সাজেশন শিটে (Q8, ৬ নম্বর) এই তিনটার সংজ্ঞা ও একটা করে উদাহরণ চাওয়া হয়েছে — এটা পুরো কোর্সের সবচেয়ে নিশ্চিত প্রশ্নগুলোর একটা।
+
+<Definition term="Structured Decision">এমন একটা রুটিন, বারবার হওয়া decision যার জন্য একটা স্পষ্ট procedure বা rule আগে থেকেই আছে, ফলে decision-এর তিনটা ধাপই — সমস্যা চিহ্নিত করা, alternative যাচাই করা, এবং choice বাস্তবায়ন করা — automate করা যায় বা ইতিমধ্যেই করা আছে। Herbert Simon এদের বলেন programmed decision।</Definition>
+
+<Definition term="Semi-structured Decision">এমন একটা decision যার কিছু ধাপ ভালোভাবে সংজ্ঞায়িত ও rule-based (তাই কম্পিউটার সাহায্য করতে পারে), আবার কিছু ধাপ নির্ভর করে ম্যানেজারের নিজের বিচার-বুদ্ধি ও অভিজ্ঞতার উপর (তাই কম্পিউটার একা সিদ্ধান্ত নিতে পারে না)। এটাই সেই এলাকা, যার জন্য একটা DSS তৈরি করা হয়।</Definition>
+
+<Definition term="Unstructured Decision">এমন একটা নতুন, অ-রুটিন decision, যার কোনো প্রতিষ্ঠিত procedure নেই, alternative-গুলো স্পষ্ট নয়, আর ফলাফল নিশ্চিতভাবে আগে থেকে বলা যায় না। Herbert Simon এদের বলেন non-programmed decision।</Definition>
+
+| Structure | উদাহরণ | সাধারণত কে সিদ্ধান্ত নেয় |
+|---|---|---|
+| Structured | নির্দিষ্ট reorder point-এর নিচে নেমে গেলে স্টক আবার অর্ডার করা (inventory control) | Operating manager-রা, operational level-এ |
+| Semi-structured | একজন গ্রাহকের credit limit ঠিক করা — কোম্পানির policy একটা formula দেয়, কিন্তু borderline case-এ officer সেটা সমন্বয় করতে পারেন (credit management) | Unit manager-রা, tactical level-এ |
+| Unstructured | নতুন কোনো দেশের বাজারে প্রবেশ করা, অন্য কোনো কোম্পানির সাথে merge হওয়া, বা কারখানার site স্থানান্তর করার মতো decision নেওয়া (new business planning, merger, site location) | Top management, strategic level-এ |
+
+<Bn>Structured decision মানে নিয়ম মেনে হিসাব করলেই চলে; unstructured decision মানে কোনো বাঁধা নিয়ম নেই, পুরোটাই মানুষের বিচার-বুদ্ধির উপর নির্ভরশীল; আর semi-structured মাঝামাঝি — কিছুটা নিয়ম, কিছুটা বিচার।</Bn>
+
+লেকচার নোটের নিজস্ব টেবিল (Lecture 35) এই তিনটাকে হুবহু তিনটা management level-এর সাথে মিলিয়ে দেয়: unstructured decision-এর মধ্যে আছে cash management (operational surprise), business process reengineering ও new business planning (tactical/strategic); semi-structured decision-এর মধ্যে আছে credit management, production scheduling ও daily work assignment (tactical) এবং product planning, merger/acquisition ও site location (strategic); structured decision-এর মধ্যে আছে inventory control ও program control (operational)। এই একই তিন-ভাগ বিভাজনকে ক্লাসের মিড-টার্মে **programmed বনাম non-programmed decision** নামেও ডাকা হয়েছে: একটা programmed (structured) decision-কে বলা হয় "routine and non-complex", আর একটা non-programmed (unstructured) decision — মিড-টার্মের উদাহরণ হলো একটা investment decision — সাধারণত top management-ই নেয়।
+
+<QuestionCard provenance="practice" marks={10} source="DSS class mid-term exam (MCQ, Lec-23)">মিড-টার্মের MCQ প্রশ্নগুলো এই vocabulary সরাসরি পরীক্ষা করে: একটা programmed decision হয় routine এবং non-complex; শুধু অভিজ্ঞতা, অনুভূতি ও বিচার-বুদ্ধির উপর ভিত্তি করে decision নেওয়াকে বলে intuitive decision making; একটা investment decision হলো non-programmed (unstructured), যা সাধারণত top management-ই নেয়। Rational decision making ধরে নেয় যে preference স্পষ্ট, সমস্যাটা দ্ব্যর্থহীন, এবং শেষ choice-টা payoff-কে সর্বোচ্চ করে — অর্থাৎ উত্তর হলো "all of the above"।</QuestionCard>
+
+## কম্পিউটার কীভাবে semi-structured ও unstructured decision-এ সহায়তা করে
+
+একটা pure structured decision পুরোপুরি automate করা যায় — নিয়মটা একবার কোড হয়ে গেলে আর কোনো ম্যানেজার লাগে না। আবার একটা pure unstructured decision একদমই automate করা যায় না — শুরু থেকে শেষ পর্যন্ত মানুষের বিচার-বুদ্ধি লাগবেই। আসল আকর্ষণীয় ও পরীক্ষায়-গুরুত্বপূর্ণ প্রশ্নটা হলো (সাজেশন Q10, ৬ নম্বর) — pyramid-এর মাঝের ও উপরের এই এলোমেলো অংশে, যেখানে একটা DSS বাস করে, কম্পিউটার তখনো কী করতে পারে:
+
+- **Data দ্রুত organize ও retrieve করা।** Data management subsystem সেকেন্ডের মধ্যে internal (TPS/MIS) আর external (market, economic) data টেনে আনে, ফলে ম্যানেজার স্মৃতি নয়, বরং তথ্য থেকে শুরু করেন।
+- **Structured অংশে analytical model চালানো।** একটা unstructured সমস্যার ভেতরেও সাধারণত একটা structured core থাকে — একটা model সেই অংশটা নির্ভুলভাবে হিসাব করতে পারে (যেমন লোন decision-এর ভেতরের debt-burden ratio), আর বাকি বিচারটুকু ম্যানেজারের হাতে থাকে।
+- **What-if ও scenario analysis সাপোর্ট করা।** "সুদের হার ২% বাড়লে কী হবে?" — এর তাৎক্ষণিক উত্তর পাওয়া যায়, যা একটা unstructured সমস্যাকে অল্প কয়েকটা তুলনাযোগ্য alternative-এ সংকুচিত করে দেয়।
+- **সঞ্চিত knowledge ও rule প্রয়োগ করা।** Knowledge-based subsystem বিশেষজ্ঞের rule ধরে রাখে ("debt-burden ratio ৪০% পার হলে high risk হিসেবে flag করো") — ফলে সিস্টেমটা শুধু সংখ্যা নয়, expertise-ও যোগ করে।
+- **উপস্থাপন করা, decision না নেওয়া।** User-interface subsystem alternative ও ফলাফলগুলো স্পষ্টভাবে সাজিয়ে দেখায়, কিন্তু insight ও accountability-নির্ভর শেষ choice-টা মানুষের হাতেই থাকে।
+- **Group decision-এ সহায়তা করা।** সবচেয়ে unstructured strategic সমস্যাগুলোর জন্য, কম্পিউটার একাধিক decision maker-কে shared model ও groupware-এর মাধ্যমে ঐকমত্যে পৌঁছাতে সাহায্য করে (দেখো groupware-সংক্রান্ত অধ্যায়)।
+
+সংক্ষেপে বলতে গেলে: কম্পিউটার একটা decision-এর unstructured অংশটা নিজে নিতে পারে না, কিন্তু সেটা একটা কঠিন সমস্যাকে অল্প কয়েকটা ভালোভাবে বিশ্লেষিত alternative-এ সংকুচিত করে দিতে পারে — এটাই ঠিক সেই কাজ, যা [decision support system](/bn/subject/610211/decision-support-systems/) অধ্যায়ে পুরোপুরি বিস্তৃত করা হয়েছে।
+
+## সিদ্ধান্ত গ্রহণ প্রক্রিয়া: Simon-এর মডেল
+
+Herbert Simon — যার vocabulary (programmed/non-programmed decision) উপরেই এসেছে — একইসাথে একটা classic চার-ধাপের মডেলও দিয়েছেন, যা বর্ণনা করে যেকোনো decision — structured হোক বা না হোক — আসলে কীভাবে নেওয়া হয়।
+
+<Steps>
+
+### ধাপ ১ — Intelligence
+
+Decision maker চারপাশের পরিবেশে খোঁজেন এমন পরিস্থিতি যা একটা decision দাবি করে: একটা সমস্যা, একটা সুযোগ, অথবা "যা আছে" আর "যা থাকা উচিত"-এর মধ্যে একটা ফারাক। এই ধাপেই কাঁচা data একটা চিহ্নিত decision situation-এ পরিণত হয় — মিড-টার্মের ভাষায়, লক্ষ্য সাজানো আর যে ফাঁকটা পূরণ করতে হবে সেটা চিহ্নিত করা।
+
+### ধাপ ২ — Design
+
+এই ধাপে বিকল্প course of action তৈরি, বিকশিত এবং বিশ্লেষণ করা হয়। প্রতিটা alternative-এর ফলাফল আন্দাজ করা — মিড-টার্ম যাকে বলে "making prediction" — এখানেই হয়। এই ধাপেই একটা DSS সবচেয়ে বেশি কাজে লাগে, কারণ এটা ম্যানুয়াল বিশ্লেষণের চেয়ে দ্রুত alternative তৈরি ও যাচাই করতে পারে।
+
+### ধাপ ৩ — Choice
+
+এই ধাপে সত্যিকারভাবে একটা alternative বেছে নেওয়া হয়। একটা structured decision-এর জন্য এটা একটা সাধারণ নিয়ম হতে পারে ("সবচেয়ে কম খরচের অপশনটা বেছে নাও"); কিন্তু একটা unstructured decision-এর জন্য এখানে বিচার-বুদ্ধি লাগে, এমন সব trade-off মেপে দেখতে হয় যা model পুরোপুরি ধরতে পারে না।
+
+### ধাপ ৪ — Implementation
+
+বেছে নেওয়া alternative-টা বাস্তবায়ন করা হয়, যারা সেটা কার্যকর করবেন তাদের জানানো হয়, এবং সেটার উপর নজর রাখা হয়। অনেক textbook এখানে পঞ্চম একটা feedback ধাপ যোগ করে — লক্ষ্যের বিপরীতে performance যাচাই করা — যা পরের decision cycle-এর জন্য আবার Intelligence-এ ফিরে গিয়ে loop-টা বন্ধ করে।
+
+</Steps>
+
+<Bn>Simon-এর মডেল অনুযায়ী প্রতিটা decision চারটা ধাপে হয়: প্রথমে সমস্যাটা চেনা (Intelligence), তারপর alternative বানানো ও বিশ্লেষণ করা (Design), তারপর একটা alternative বেছে নেওয়া (Choice), এবং শেষে সেটা বাস্তবায়ন করা (Implementation)।</Bn>
+
+## জটিল পরিস্থিতিতে সিদ্ধান্ত গ্রহণে বিবেচ্য বিষয়
+
+NU 2023 (Q6a, ৬ নম্বর)-এ জিজ্ঞাসা করা হয়েছে — একটা সত্যিকারের জটিল পরিস্থিতিতে, যেখানে অনেকগুলো factor পরস্পরের সাথে জড়িয়ে আছে, তথ্য অসম্পূর্ণ, আর কোনো একক সঠিক উত্তর নেই — decision নেওয়ার সময় কী কী বিবেচনা করতে হয়। লেকচার নোট (Lecture 28) ছয়টা বিষয় তালিকাভুক্ত করেছে:
+
+1. **Groundwork তৈরি করা।** একটা decision-এর ফলাফল আগে থেকে অনুমান করা মানে সেটার পরিণতি কী হবে সেটা আন্দাজ করা — কাজ শুরুর আগেই এই groundwork তৈরি করে রাখতে হয়।
+2. **জটিল পরিস্থিতি বোঝা ও অনুসন্ধান করা** — alternative তালিকা করার আগেই পরিস্থিতির অংশগুলো এবং সেগুলো কীভাবে পরস্পরের সাথে সম্পর্কিত তা মানচিত্রের মতো বুঝে নেওয়া।
+3. **মানুষ/সংযোজিত factor** — মানুষের আচরণ, প্রণোদনা ও প্রতিক্রিয়া এমন জটিলতা যোগ করে যা শুধু data দিয়ে ধরা যায় না।
+4. **Decision process-টাই তৈরি করা** — কার সাথে পরামর্শ করা হবে, কী তথ্য সংগ্রহ করা হবে, আর কোন timeline অনুসরণ করা হবে তা ঠিক করা।
+5. **জটিল পরিস্থিতিকে প্রভাবিত করার mechanism** (নিচে দেখো)।
+6. **Challenge** — সেরা সম্ভাব্য বিশ্লেষণের পরও যে কিছু risk ও uncertainty থেকেই যায়, সেটা মেনে নেওয়া।
+
+নোট জটিল পরিস্থিতিকে প্রভাবিত করার (পয়েন্ট ৫) আটটা concrete mechanism দেয়, যা একটা আলাদা short note হিসেবেও কাজে লাগে:
+
+- **Structural adaptation** — পরিস্থিতির সাথে মানানসই করে প্রতিষ্ঠানের গঠন পুনর্বিন্যাস করা।
+- **Boundary management** — পরিস্থিতির সীমারেখা নিয়ন্ত্রণ বা সমন্বয় করা।
+- **Absorption** — জটিলতার উৎসটাকে নিজের নিয়ন্ত্রণে আনতে দুইটা প্রতিষ্ঠানকে একত্রিত করা।
+- **Optimum complexity** — সিস্টেমকে যতটা দরকার ঠিক ততটাই জটিল রাখা, তার বেশি নয়।
+- **Simplification** — পরিস্থিতিকে তার মূল factor-গুলোতে সংক্ষিপ্ত করা।
+- **Sense and response** — আগে পরিস্থিতি পর্যবেক্ষণ করো, তারপর যা দেখলে তার ভিত্তিতে প্রতিক্রিয়া দাও।
+- **Amplification** — বিভিন্ন ধরনের পদক্ষেপ try করে দেখা, তারপর যেটা সফল হয় সেটাকে বড় করে প্রয়োগ করা।
+- **Seeding** — কোনো কিছু চাপিয়ে না দিয়ে বরং একটা সংস্কৃতি-নির্ভর সমাধান নিজে থেকে গড়ে উঠতে দেওয়া ও লালন করা।
+
+## Decision Tree
+
+<Definition term="Decision Tree">একটা branching, tree-আকৃতির ডায়াগ্রাম যা একটার পর একটা decision এবং তার পরে আসা chance event-গুলো সাজিয়ে দেখায়, আর প্রতিটা branch-এর শেষে একটা payoff বা outcome থাকে — যখন একটা decision ধাপে ধাপে ঘটে এবং তাতে uncertainty জড়িয়ে থাকে, তখন alternative তুলনা করতে এটা ব্যবহৃত হয়।</Definition>
+
+NU 2023 (Q1c, ৬ নম্বর)-এ জিজ্ঞাসা করা হয়েছে decision tree আসলে কী আর এটা কীভাবে ব্যবহৃত হয়। একটা decision tree-তে দুই ধরনের node থাকে: **decision node** (বেশিরভাগ textbook-এ square দিয়ে আঁকা হয়, এখানে diamond দিয়ে দেখানো হয়েছে), যেখানে decision maker একটা branch বেছে নেন, আর **chance/outcome node**, যেখানে ফলাফল decision maker-এর নিয়ন্ত্রণের বাইরের কিছুর উপর নির্ভর করে (একজন গ্রাহকের creditworthiness, একটা বাজারের প্রতিক্রিয়া)। Tree-টা বামদিক থেকে ডানদিকে পড়লে একটা decision যত পথে যেতে পারে তার সবগুলোই দেখা যায়; আর ডানদিক থেকে বামদিকে পড়লে (প্রতিটা leaf-এর payoff থেকে পেছনের দিকে হিসাব করে) decision maker গড়ে কোন branch সবচেয়ে ভালো outcome দেয় সেটা হিসাব করতে পারেন — এটাই সেই ভিত্তি, যাকে অনেক textbook tree "rolling back" করা বলে।
+
+<Mermaid caption="একটা ব্যাংকের loan-approval decision-এর জন্য ছোট একটা decision tree, DSS অধ্যায়ের loan উদাহরণ অনুসরণ করে" chart={`flowchart LR
+  A{"Applicant income above threshold?"} -->|Yes| B{"Credit history clean?"}
+  A -->|No| C["Reject application"]
+  B -->|Yes| D["Approve loan"]
+  B -->|No| E{"Collateral available?"}
+  E -->|Yes| F["Approve with higher interest"]
+  E -->|No| G["Reject application"]`} />
+
+Decision tree কেন decision making-এর জন্য গুরুত্বপূর্ণ:
+
+- এটা একটা multi-stage decision-কে **দৃশ্যমান** করে তোলে — প্রতিটা alternative আর প্রতিটা পরিণতি কারো মাথার ভেতরে লুকিয়ে না থেকে কাগজে চোখের সামনে থাকে।
+- এটা decision maker-এর নিয়ন্ত্রণে থাকা অংশ (decision node-এর branch) আর অনিশ্চিত অংশ (chance node-এর branch)-কে আলাদা করে দেখায় — একটা semi-structured decision-এর জন্য ঠিক এই সীমারেখাটাই স্পষ্ট করা দরকার।
+- প্রতিটা branch-এ probability ও payoff জুড়ে দিলে tree-টা সংখ্যাগতভাবে যাচাই করা যায় (প্রতিটা node-এ expected value বের করে), ফলে "আমার কী করা উচিত?" প্রশ্নটা এমন একটা হিসাবে পরিণত হয় যা একটা spreadsheet বা ছোট প্রোগ্রাম করে ফেলতে পারে — যা একটা DSS-এর model base-এর জন্য একদম উপযুক্ত।
+- এটা sequential decision-এও কাজ করে — এখন একটা decision, তারপর প্রথমটার ফলাফলের উপর নির্ভর করে পরে ভিন্ন একটা decision — যা একটা সাধারণ table বা একবারের what-if হিসাব দিয়ে দেখানো যায় না।
+
+## Decision Variable
+
+<Definition term="Decision Variable">এমন একটা পরিমাণ যা decision maker-এর নিয়ন্ত্রণে থাকে এবং যার মান decision process-কেই ঠিক করতে হয় — একটা decision problem-এর "unknown", যেমন কতগুলো unit উৎপাদন করা হবে বা কারখানা কত দিন চালানো হবে।</Definition>
+
+লেকচার নোট carpenter (কাঠমিস্ত্রি)-এর উদাহরণ দিয়ে decision variable পরিচয় করিয়ে দেয়: একজন কাঠমিস্ত্রিকে যদি এই সপ্তাহে কয়টা বড় (`l`) আর কয়টা ছোট (`s`) bookcase বানাবেন সেটা ঠিক করতে হয়, তাহলে `l` আর `s`-ই হলো decision variable — বাকি সবকিছু (কতঘণ্টা সময় আছে, প্রতি unit-এ মুনাফা) হলো fixed constraint বা objective coefficient, যা নিয়ে decision নেওয়া হচ্ছে না। একটা বাস্তব decision-কে DSS-এর হিসাব করার মতো কিছুতে রূপান্তর করার সবসময়কার প্রথম ধাপ হলো decision variable চিহ্নিত করা; এর সম্পূর্ণ worked treatment — objective function, constraint, আর ছোট linear programming সমস্যা সমাধান করা — [optimization models](/bn/subject/610211/optimization-and-neural-network-dss/) অধ্যায়ে বিস্তারিতভাবে দেখানো হয়েছে।
+
+## বাস্তব উদাহরণ
+
+রংপুরের একটা microfinance NGO branch এক বিকেলেই তিনটা decision level-ই দেখিয়ে দেয়। **Operational** level-এ, branch accountant ঠিক করেন আজকের cash-in-hand fixed float-এর নিচে নেমে গেছে কিনা আর সেটা আবার পূরণ করতে হবে কিনা — এটা একটা structured, rule-based decision, যা প্রতিদিন একই নিয়মে নেওয়া হয়। **Tactical** level-এ, branch manager ছোট loan application review করেন; policy একটা formula দেয় savings history-র বিপরীতে সর্বোচ্চ loan-এর জন্য, কিন্তু একজন thin-credit-history borrower-এর ক্ষেত্রে বিচার-বুদ্ধি লাগে — এটা একটা semi-structured decision, ঠিক সেই এলাকা যার জন্য একটা loan-appraisal DSS বানানো হয়। **Strategic** level-এ, ঢাকার head office ঠিক করছে পরের বছর পাশের একটা জেলায় দশটা নতুন branch খুলবে কিনা — এটা unstructured, forward-looking ও external information-এর বিপরীতে ওজন করা হয়: স্থানীয় অর্থনীতি, প্রতিদ্বন্দ্বী NGO, আর সরকারের microfinance policy। একই প্রতিষ্ঠান, তিনটা decision, pyramid-এর তিনটা ভিন্ন বিন্দু।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+
+- একটা decision হলো একটা course of action সম্পর্কে বেছে নেওয়া choice, যা একটা কাঙ্ক্ষিত লক্ষ্যের দিকে নিয়ে যায়; প্রতিটা decision-এ থাকে কিছু alternative, তাদের প্রভাব যাচাই করা, আর একটা চূড়ান্ত choice।
+- Pyramid তিনটা ধারণাকে জুড়ে দেয়: decision structure (unstructured/semi-structured/structured), management level (strategic/tactical/operational), আর information characteristics (উপরে ad hoc, summarized, forward-looking, external, wide scope; নিচে prespecified, scheduled, detailed, frequent, historical, internal, narrow focus)।
+- Structured = programmed, রুটিন, rule-based (inventory control)। Semi-structured = অংশত rule, অংশত বিচার-বুদ্ধি (credit management)। Unstructured = non-programmed, নতুন, বিচার-বুদ্ধি-নির্ভর (new business planning, merger, investment decision)।
+- কম্পিউটার একটা সমস্যার unstructured অংশ নিজে নিতে পারে না, কিন্তু data organize করতে, structured core-এ model চালাতে, what-if analysis সাপোর্ট করতে, সঞ্চিত rule প্রয়োগ করতে, আর alternative স্পষ্টভাবে উপস্থাপন করতে পারে — একটা কঠিন সমস্যাকে সামলানো-যায়-এমন সমস্যায় সংকুচিত করে দেয়।
+- Simon-এর decision-making প্রক্রিয়ায় চারটা ধাপ: Intelligence (সমস্যা চেনা) → Design (alternative তৈরি ও পূর্বাভাস) → Choice (একটা বেছে নেওয়া) → Implementation (কাজে লাগানো ও নজর রাখা)।
+- জটিল পরিস্থিতিতে decision making-এ বিবেচনা করতে হয়: groundwork তৈরি, পরিস্থিতি বোঝা, মানুষ-সংক্রান্ত factor, process তৈরি করা, প্রভাবিত করার mechanism (structural adaptation, boundary management, absorption, optimum complexity, simplification, sense-and-response, amplification, seeding), আর অবশিষ্ট uncertainty-র challenge মেনে নেওয়া।
+- একটা decision tree-তে decision node ও chance node থাকে, প্রতিটা leaf-এ payoff থাকে; পেছনের দিকে পড়লে (rolling back) সবচেয়ে ভালো expected-value branch পাওয়া যায়।
+- একটা decision variable হলো এমন একটা পরিমাণ যা decision maker নিয়ন্ত্রণ করেন এবং যার মান ঠিক করতে হয় — প্রতিটা optimization model-এর শুরুর বিন্দু।
+
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+
+- Pyramid-এর label ভুল ক্রমে আঁকা — unstructured/strategic/ad hoc information সবসময় উপরে থাকে; structured/operational/detailed information সবসময় নিচে থাকে। এটা গুলিয়ে ফেললে পুরো ডায়াগ্রামের নম্বর কাটা যায়।
+- বলা যে DSS "তিন ধরনের decision-ই" সমানভাবে সামলায়। DSS-এর নিজস্ব এলাকা হলো semi-structured ও unstructured; structured decision সরাসরি MIS/TPS-এর rule দিয়ে সামলানো হয়।
+- "Semi-structured"-কে "৫০% automated, ৫০% manual" ভেবে গুলিয়ে ফেলা — এর আসল অর্থ হলো একই decision-এর কিছু ধাপ rule-based, আর কিছু ধাপে বিচার-বুদ্ধি লাগে, decision-টা মাঝখান দিয়ে দুই ভাগ হয়ে যাওয়া নয়।
+- ভুলে যাওয়া যে "programmed" আর "non-programmed" আসলে Simon-এরই দেওয়া নাম structured আর unstructured decision-এর জন্য — পরীক্ষক মাঝে মাঝে এই vocabulary দিয়েই প্রশ্ন করেন।
+- Simon-এর ধাপগুলো ভুল ক্রমে লেখা, বা তিনটা ধাপেই থেমে যাওয়া — standard মডেল হলো Intelligence, Design, Choice, Implementation (চারটা ধাপ, মাঝে মাঝে পঞ্চম একটা feedback ধাপসহ)।
+- "জটিল পরিস্থিতিতে decision making-এর issue" প্রশ্নের উত্তরে DSS-এর সাধারণ সুবিধার তালিকা লিখে ফেলা, নোটের ছয়টা নির্দিষ্ট issue (groundwork, understanding, human factors, preparing the process, mechanisms of influence, challenge) না লেখা।
+- একটা decision tree শুধু decision node দিয়ে আঁকা, chance node ছাড়াই — একটা আসল decision tree-তে দুটোই লাগে, নাহলে সেটা নিছক একটা flowchart হয়ে যায়।
+
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+
+- **Decision** = একটা course of action সম্পর্কে বেছে নেওয়া choice, যা কাঙ্ক্ষিত লক্ষ্যের দিকে নিয়ে যায়।
+- **Pyramid**: Strategic/Top mgmt/Unstructured/ad hoc, summarized, forward-looking, external, wide scope — Tactical/Unit mgr/Semi-structured — Operational/Operating mgr/Structured/prespecified, scheduled, detailed, frequent, historical, internal, narrow focus।
+- **Structured** = programmed, rule-based (inventory control)। **Semi-structured** = অংশত rule + অংশত বিচার-বুদ্ধি (credit management)। **Unstructured** = non-programmed, নতুন (merger, new business planning, investment decision)।
+- **Computer semi/unstructured decision-এ সাহায্য করে** এভাবে: data organize করে, structured core model করে, what-if analysis করে, সঞ্চিত rule প্রয়োগ করে, alternative উপস্থাপন করে — কখনোই বিচার-বুদ্ধির অংশটা নিজে decide করে না।
+- **Simon-এর মডেল**: Intelligence → Design → Choice → Implementation (+ feedback)।
+- **জটিল পরিস্থিতির issue**: groundwork, পরিস্থিতি বোঝা, human factors, process তৈরি, প্রভাবিত করার mechanism, challenge।
+- **৮টা mechanism**: structural adaptation, boundary management, absorption, optimum complexity, simplification, sense-and-response, amplification, seeding।
+- **Decision tree** = decision node + chance node + payoff; leaf থেকে পেছনে গিয়ে (roll back) সবচেয়ে ভালো branch খুঁজে বের করো।
+- **Decision variable** = decision maker যেটা নিয়ন্ত্রণ করেন সেই unknown, যেমন carpenter সমস্যায় `l` আর `s`।
+
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় সরাসরি উত্তর দেয়: **NU 2023** Q1(c) (decision tree কী আর কীভাবে ব্যবহৃত হয়, ৬ নম্বর) এবং Q6(a) (জটিল পরিস্থিতিতে decision making-এ বিবেচ্য বিষয়, ৬ নম্বর)। **২০২৫ সাজেশন শিট** থেকে: Q8 (structured, semi-structured ও unstructured decision-এর সংজ্ঞা ও একটা করে উদাহরণ, ৬ নম্বর), Q10 (কম্পিউটার কীভাবে semi-/unstructured decision-এ সাহায্য করে, ৬ নম্বর), আর Q27 (decision variable কী, ৪ নম্বর)। ক্লাসের মিড-টার্মেও (শিক্ষকের নোটে যা transcribe করা আছে) ঠিক এই অধ্যায় থেকেই প্রচুর MCQ আছে — programmed বনাম non-programmed decision, intuitive decision making, আর rational decision making-এর assumption — তাই "কম্পিউটার কীভাবে সাহায্য করে" আর "Structured/semi/unstructured" অংশ দুটো ভালোভাবে আবার পড়ো; এখন পর্যন্ত দেখা প্রশ্নপত্রগুলো মিলিয়ে এই অংশ থেকেই প্রায় ২০+ নম্বর আসে। Pyramid-টা স্মৃতি থেকে দুই মিনিটের কমে আবার আঁকার অনুশীলন করো — এটা এই অধ্যায় আর DSS structure অধ্যায় দুটোরই ভিত্তি।
+</ExamTip>

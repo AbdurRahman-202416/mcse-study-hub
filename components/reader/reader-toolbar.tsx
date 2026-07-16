@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -130,6 +131,8 @@ export function ReaderToolbar({
           </TooltipTrigger>
           <TooltipContent>Reading mode (r)</TooltipContent>
         </Tooltip>
+
+        <LanguageSwitcher className="mx-1" />
 
         <Tooltip>
           <TooltipTrigger asChild>

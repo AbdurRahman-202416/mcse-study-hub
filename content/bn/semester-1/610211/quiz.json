@@ -1,0 +1,549 @@
+[
+  {
+    "id": "610211-quiz-001",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "নিচের কোনটি কোর্সে বর্ণিত পাঁচ ধরনের Information System-এর একটি নয়?",
+    "options": ["Transaction Processing System", "Decision Support System", "Expert System", "Customer Relationship Management System"],
+    "answerIndex": 3,
+    "answerText": "Customer Relationship Management System",
+    "explanation": "কোর্সের মূল পাঁচ ধরনের IS হলো TPS, MIS, EIS, DSS ও Expert System। CRM মূলত ERP/TPS-এর উপর গড়ে ওঠা একটা ব্যবসায়িক অ্যাপ্লিকেশন, মূল পাঁচ ধরনের একটা নয়।",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-002",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "মিড-লেভেল ম্যানেজমেন্টের জন্য পূর্বনির্ধারিত রিপোর্ট তৈরি করাই যে সিস্টেমের প্রধান কাজ, সেটা কোনটি?",
+    "options": ["Transaction Processing System", "Management Information System", "Executive Information System", "Expert System"],
+    "answerIndex": 1,
+    "answerText": "Management Information System (MIS)",
+    "explanation": "MIS মিড-লেভেল ম্যানেজারদের জন্য নিয়মিত, পূর্বনির্ধারিত রিপোর্ট তৈরি করে; TPS অপারেশনাল লেভেলে আর EIS টপ ম্যানেজমেন্টের জন্য কাজ করে।",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-003",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: একটা Executive Information System (EIS) মূলত এই কাজে ডিজাইন করা হয় যে, প্রতিটা লেনদেন আসলে হয়েছে কি না তা রেকর্ড করা।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "লেনদেন রেকর্ড করা TPS-এর কাজ। EIS বরং টপ ম্যানেজমেন্টের জন্য সংক্ষিপ্ত ও ভবিষ্যৎমুখী গুরুত্বপূর্ণ তথ্য সরবরাহ করে।",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-004",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "অপারেশনাল লেভেলে প্রতিদিনের লেনদেন (যেমন কোনো বিক্রয় সম্পন্ন হয়েছে কি না) রেকর্ড করে যে সিস্টেম, তাকে ____ সিস্টেম বলে।",
+    "answerText": "Transaction Processing System (TPS)",
+    "explanation": "TPS অপারেশনাল লেভেলে লেনদেনের রেকর্ড রাখে, আর এই ডেটার উপরই MIS, DSS ও EIS দাঁড়িয়ে থাকে।",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-005",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "ব্যবসায় Information System-এর ইতিহাসের পাঁচটি যুগ আনুমানিক দশকসহ লেখো।",
+    "answerText": "১) Data Processing (১৯৫০-১৯৬০); ২) Management Reporting (১৯৬০-১৯৭০); ৩) Decision Support (১৯৭০-১৯৮০); ৪) Strategic and End-User Support (১৯৮০-১৯৯০); ৫) Electronic Business and Commerce (১৯৯০-২০০০ ও পরবর্তী)।",
+    "explanation": "প্রতিটা যুগ আগেরটার উপর নতুন সক্ষমতা যোগ করেছে — ইলেকট্রনিক রেকর্ড রাখা থেকে শুরু করে পূর্বনির্ধারিত রিপোর্ট, তারপর ইন্টারঅ্যাক্টিভ ডিসিশন সাপোর্ট, তারপর এন্ড-ইউজার কম্পিউটিং, EIS, Expert System ও কৌশলগত IS, শেষে নেটওয়ার্কড e-business।",
+    "chapterSlug": "information-systems-fundamentals"
+  },
+  {
+    "id": "610211-quiz-006",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "সিদ্ধান্ত-গ্রহণ পিরামিডে কোন স্তরের ম্যানেজমেন্ট মূলত Unstructured সিদ্ধান্ত নিয়ে কাজ করে?",
+    "options": ["Operational management", "Tactical management", "Strategic management", "Supervisory management"],
+    "answerIndex": 2,
+    "answerText": "Strategic management",
+    "explanation": "পিরামিডের শীর্ষে থাকে Strategic (টপ) ম্যানেজমেন্ট, যারা Unstructured, Ad-hoc, ভবিষ্যৎমুখী, বিস্তৃত-পরিসরের সিদ্ধান্ত নেয়; নিচে Operational ম্যানেজমেন্ট Structured, রুটিন সিদ্ধান্ত নেয়।",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-007",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "অভিজ্ঞতা, অনুভূতি ও সঞ্চিত বিচারবুদ্ধির ভিত্তিতে সিদ্ধান্ত নেওয়াকে বলা হয়:",
+    "options": ["Programmed decision making", "Intuitive decision making", "Structured problem solving", "Linear prediction"],
+    "answerIndex": 1,
+    "answerText": "Intuitive decision making",
+    "explanation": "Intuitive decision making হলো অভিজ্ঞতা, অনুভূতি ও সঞ্চিত বিচারবুদ্ধি দিয়ে সিদ্ধান্ত নেওয়া — Unstructured, টপ-ম্যানেজমেন্ট সিদ্ধান্তে এটা সাধারণ।",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-008",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: Structured সিদ্ধান্ত রুটিন, পুনরাবৃত্তিমূলক এবং একটা পরিচিত, কম-ঝুঁকির পদ্ধতি অনুসরণ করে।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "Structured সিদ্ধান্তের জন্য আগে থেকেই নির্দিষ্ট পদ্ধতি থাকে; এগুলো রুটিন ও জটিলতাহীন, মূলত অপারেশনাল লেভেলে নেওয়া হয়।",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-009",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "Non-programmed (Unstructured) সিদ্ধান্ত সাধারণত ____ ম্যানেজমেন্ট নিয়ে থাকে।",
+    "answerText": "top (শীর্ষ)",
+    "explanation": "Non-programmed সিদ্ধান্তে বিচারবুদ্ধি ও নতুনত্ব জড়িত থাকে বলে এগুলো সাধারণত টপ/স্ট্র্যাটেজিক ম্যানেজমেন্ট নিয়ে থাকে, সুপারভাইজরি বা নিচের স্তরের ম্যানেজমেন্ট নয়।",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-010",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Structured ও Unstructured সিদ্ধান্তের মধ্যে পার্থক্য করো, প্রতিটার একটা করে উদাহরণসহ।",
+    "answerText": "Structured সিদ্ধান্ত রুটিন, পুনরাবৃত্তিমূলক, একটা পরিচিত পদ্ধতি অনুসরণ করে এবং অপারেশনাল লেভেলে নেওয়া হয় — যেমন স্টক একটা নির্দিষ্ট মাত্রায় নামলে ইনভেন্টরি রিঅর্ডার করা। Unstructured সিদ্ধান্ত নতুন, বিচারবুদ্ধি ও অন্তর্দৃষ্টির উপর নির্ভর করে এবং স্ট্র্যাটেজিক লেভেলে নেওয়া হয় — যেমন নতুন একটা ব্যবসায়িক লাইন চালু করা উচিত কি না তা ঠিক করা।",
+    "explanation": "এই পার্থক্যটাই ঠিক করে কোন ধরনের Information System কাজে লাগবে — Structured সিদ্ধান্ত MIS/TPS দিয়ে স্বয়ংক্রিয় করা যায়, আর Unstructured সিদ্ধান্তে DSS ও EIS প্রয়োজন হয়।",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-011",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "বাজার হারাতে থাকা একটা মোবাইল অপারেটর নতুন একটা ডেটা-প্যাকেজ সারাদেশে চালুর আগে তিনটা ভিন্ন জেলায় তিন রকম অফার পরীক্ষামূলকভাবে চালু করে দেখতে চায় কোনটা সবচেয়ে ভালো কাজ করে। জটিল পরিস্থিতিতে প্রভাব ফেলার যে মেকানিজমগুলোর কথা আলোচনা হয়েছে, তার মধ্যে এটা কোনটার সবচেয়ে ভালো উদাহরণ?",
+    "answerText": "Amplification — কোনটা সফল হয় তা যাচাই করার জন্য বিভিন্ন রকম কার্যক্রম চেষ্টা করে দেখা।",
+    "explanation": "Amplification মেকানিজমে বিভিন্ন কার্যক্রম চেষ্টা করে দেখা হয় কোনটা সফল হয়, যা কেবল পর্যবেক্ষণ করা (Sense-and-Response) বা জটিলতা কমানো (Simplification) থেকে আলাদা।",
+    "chapterSlug": "decisions-and-decision-making"
+  },
+  {
+    "id": "610211-quiz-012",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "DSS-এর মূল উপাদানগুলোর (Database, Model Base, Knowledge Base, GUI, User) মধ্যে নিচের কোনটি নেই?",
+    "options": ["Model base", "Knowledge base", "Database", "Payroll processing module"],
+    "answerIndex": 3,
+    "answerText": "Payroll processing module",
+    "explanation": "Payroll processing একটা TPS/ERP ফাংশন। DSS-এর গঠনে থাকে Database, Model Base, Knowledge Base, একটা GUI, আর User যে GUI-এর মাধ্যমে ইন্টারঅ্যাক্ট করে।",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-013",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "MIS-এর তুলনায় একটা DSS মূলত কোন ধরনের সিদ্ধান্তে সহায়তা করার জন্য তৈরি?",
+    "options": ["শুধু Structured সিদ্ধান্ত", "Semi-Structured ও Unstructured সিদ্ধান্ত", "শুধু স্ট্র্যাটেজিক-লেভেল রিপোর্টিং", "শুধু পে-রোল লেনদেন"],
+    "answerIndex": 1,
+    "answerText": "Semi-Structured ও Unstructured সিদ্ধান্ত",
+    "explanation": "DSS মূলত Unstructured বা Semi-Structured সিদ্ধান্ত নিয়ে কাজ করে, আর MIS কাজ করে Structured সিদ্ধান্ত নিয়ে — DSS analytical model, বিশেষ ডেটাবেস আর ম্যানেজারের নিজস্ব বিচারবুদ্ধি ব্যবহার করে।",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-014",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: স্প্রেডশিট-ভিত্তিক একটা DSS-এ ডেটাবেস, মডেল বেস ও নলেজ বেস — সবই ব্যবহারকারীর কাছে একটা মাত্র GUI-এর মাধ্যমে পৌঁছায়।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "DSS-এর কাঠামোতে ডেটাবেস, মডেল বেস ও নলেজ বেস — সবকিছু একটা GUI-তে এসে মেশে, আর ব্যবহারকারী সেই GUI-এর মাধ্যমেই পুরো DSS-এর সাথে ইন্টারঅ্যাক্ট করে।",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-015",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "একটা DSS গঠনকারী পাঁচটি রিসোর্স ক্যাটাগরির নাম লেখো।",
+    "answerText": "Hardware রিসোর্স, Software রিসোর্স, Data রিসোর্স, Model রিসোর্স (প্রোগ্রাম আকারে সংরক্ষিত গাণিতিক/বিশ্লেষণী মডেলের একটা লাইব্রেরি), এবং People রিসোর্স (ম্যানেজার, স্টাফ ও বিশেষজ্ঞ)।",
+    "explanation": "এই পাঁচটা রিসোর্স একটা সাধারণ Information System-এর উপাদানগুলোরই প্রতিচ্ছবি, তবে অতিরিক্ত একটা Model Base যোগ হওয়াই DSS-কে সাধারণ রিপোর্টিং সিস্টেম থেকে আলাদা করে।",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-016",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "DSS-এর Input-Process-Output মডেল ব্যবহার করে বর্ণনা করো, একটা ব্যাংক-লোন-অনুমোদন DSS কীভাবে কাজ করবে — গ্রাহকের আবেদন থেকে ম্যানেজারের সিদ্ধান্ত পর্যন্ত।",
+    "answerText": "Input: গ্রাহকের লোন আবেদনের ডেটা (আয়, ক্রেডিট হিস্ট্রি, চাওয়া পরিমাণ) DSS-এ ইনপুট দেওয়া হয়। Process: DSS তার Model Base (যেমন একটা ক্রেডিট-স্কোরিং বা ঝুঁকি মডেল) আর ম্যানেজারের নিজস্ব বিচারবুদ্ধি প্রয়োগ করে বিকল্পগুলো (অনুমোদন, বাতিল, শর্তসাপেক্ষ অনুমোদন) মূল্যায়ন করে। Output: DSS বিকল্পগুলোর একটা বিশ্লেষণ ও তাদের ফলাফল উপস্থাপন করে, আর ব্যাংক ম্যানেজার তুলনা করে একটা বেছে নেন — লোন অনুমোদন অথবা বাতিল।",
+    "explanation": "এটা DSS-এর নিজস্ব উদাহরণকে অনুসরণ করে: ফর্মের তথ্য DSS-এ ইনপুট হয়, DSS ম্যানেজারকে সিদ্ধান্ত নিতে সহায়তা করে, Input → Process(System) → Output ধারা মেনে।",
+    "chapterSlug": "decision-support-systems"
+  },
+  {
+    "id": "610211-quiz-017",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Information System Planning (ISP) মূলত কোন কোম্পানি একটা স্ট্রাকচার্ড অ্যাপ্রোচ হিসেবে তৈরি করেছিল?",
+    "options": ["Microsoft", "IBM", "Oracle", "SAP"],
+    "answerIndex": 1,
+    "answerText": "IBM",
+    "explanation": "ISP হলো IBM-এর তৈরি একটা স্ট্রাকচার্ড অ্যাপ্রোচ, যা প্রতিষ্ঠানগুলোকে তাদের স্বল্প ও দীর্ঘমেয়াদি তথ্যের চাহিদা পূরণের পরিকল্পনা করতে সাহায্য করে।",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-018",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "সিস্টেম বাস্তবায়নের কোন Conversion কৌশলে পুরনো ও নতুন সিস্টেম একসাথে, পাশাপাশি চালানো হয়, তারপর সম্পূর্ণভাবে নতুনটাতে স্থানান্তর করা হয়?",
+    "options": ["Plunge (Direct Cutover)", "Pilot", "Parallel", "Phased"],
+    "answerIndex": 2,
+    "answerText": "Parallel conversion",
+    "explanation": "Parallel conversion-এ পুরনো ও নতুন সিস্টেম একসাথে চালানো হয় — সবচেয়ে নিরাপদ কিন্তু সবচেয়ে ব্যয়বহুল। Pilot প্রথমে একটা সাইটে পরীক্ষা করে, Phased ধাপে ধাপে মডিউল অনুযায়ী রোলআউট করে, আর Plunge সবকিছু একসাথে বদলে ফেলে।",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-019",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: System Development Life Cycle-এ System Investigation হলো শেষ ধাপ।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "System Investigation আসলে প্রথম ধাপ। পাঁচটা ধাপ হলো: System Investigation, System Analysis, System Design, System Implementation, এবং System Maintenance and Review।",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-020",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "ব্যবহারকারীর তথ্যের চাহিদা মেটাতে User Interface, Data Design ও Process Design নির্দিষ্ট করে দেয় যে সিস্টেম-ডেভেলপমেন্ট ধাপ, তাকে System ____ বলে।",
+    "answerText": "Design",
+    "explanation": "System Design নির্দিষ্ট করে দেয় সিস্টেম কীভাবে ব্যবহারকারীর তথ্যের চাহিদা পূরণের লক্ষ্য অর্জন করবে — এতে User Interface Design, Data Design ও Process Design অন্তর্ভুক্ত।",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-021",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "System Development Life Cycle (SDLC)-এর পাঁচটি ধাপ যথাক্রমে লেখো।",
+    "answerText": "১) System Investigation, ২) System Analysis, ৩) System Design, ৪) System Implementation, ৫) System Maintenance and Review।",
+    "explanation": "প্রতিটা ধাপ পরেরটাকে খাদ্য যোগায়: Investigation সম্ভাব্যতা যাচাই করে, Analysis চাহিদা বিশ্লেষণ করে, Design UI/Data/Process নির্দিষ্ট করে, Implementation সিস্টেম সংগ্রহ ও চালু করে (Conversion কৌশলসহ), আর Maintenance সিস্টেম সচল রাখে এবং লক্ষ্যের বিপরীতে পারফরম্যান্স পর্যালোচনা করে।",
+    "chapterSlug": "information-system-planning"
+  },
+  {
+    "id": "610211-quiz-022",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Porter-এর প্রতিযোগিতামূলক শক্তিগুলোর মধ্যে কোনটা এমন বিকল্প পণ্য বা সেবার কথা বলে যা একটা কোম্পানির অফার প্রতিস্থাপন করতে পারে?",
+    "options": ["বিদ্যমান প্রতিদ্বন্দ্বীদের মধ্যে রেষারেষি", "বিকল্প পণ্য ও সেবার হুমকি", "সাপ্লায়ারদের দর কষাকষির ক্ষমতা", "নতুন প্রতিষ্ঠানের প্রবেশের হুমকি"],
+    "answerIndex": 1,
+    "answerText": "বিকল্প পণ্য ও সেবার হুমকি (Threat of substitute products and services)",
+    "explanation": "Porter-এর পাঁচটা প্রতিযোগিতামূলক শক্তি হলো প্রতিদ্বন্দ্বীদের রেষারেষি, নতুন প্রতিষ্ঠানের হুমকি, বিকল্প পণ্য/সেবার হুমকি, সাপ্লায়ারদের দর কষাকষির ক্ষমতা, আর ক্রেতাদের দর কষাকষির ক্ষমতা।",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-023",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "যে কোম্পানি মূলত তার শিল্পে সবচেয়ে কম খরচে উৎপাদক হয়ে প্রতিযোগিতা করে, সে কোন কৌশল অনুসরণ করছে?",
+    "options": ["Differentiation strategy", "Cost leadership strategy", "Innovation strategy", "Alliance strategy"],
+    "answerIndex": 1,
+    "answerText": "Cost leadership strategy",
+    "explanation": "Cost leadership হলো সর্বনিম্ন খরচের প্রোডাক্ট প্রডিউসার হয়ে ওঠা — Differentiation, Innovation, Growth ও Alliance-এর পাশাপাশি এটাও একটা প্রতিযোগিতামূলক কৌশল।",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-024",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: একটা Strategic Information System (SIS) TPS, MIS বা DSS — যেকোনো ধরনের IS-ই হতে পারে, যদি সেটা প্রতিষ্ঠানকে প্রতিযোগিতামূলক সুবিধা অর্জনে সাহায্য করে।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "একটা Strategic IS আসলে কোনো নির্দিষ্ট প্রযুক্তি নয়, বরং যেকোনো IS (TPS, MIS, DSS ইত্যাদি) যা প্রতিষ্ঠানকে প্রতিযোগিতামূলক সুবিধা বা অন্য কৌশলগত লক্ষ্য অর্জনে সাহায্য করে, তাকেই স্ট্র্যাটেজিক বলা হয়।",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-025",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "প্রতিষ্ঠানগুলো Information System-এ প্রচুর বিনিয়োগ করে যে ছয়টা কৌশলগত ব্যবসায়িক লক্ষ্য অর্জনের জন্য, সেগুলো লেখো।",
+    "answerText": "১) Operational Excellence, ২) নতুন পণ্য, সেবা ও বিজনেস মডেল, ৩) কাস্টমার ও সাপ্লায়ার ইনটিমেসি, ৪) উন্নত সিদ্ধান্ত গ্রহণ, ৫) Competitive Advantage, ৬) Survival।",
+    "explanation": "এই ছয়টা লক্ষ্য দেখায় IS বিনিয়োগ শুধু খরচ কমানোর বাইরেও কাজ করে — দক্ষতা, উদ্ভাবন, সম্পর্ক, সিদ্ধান্ত, প্রতিযোগিতা ও আইনগত টিকে থাকা সবটাই এর আওতায় আসে।",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-026",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Apple-এর মিউজিক ডিস্ট্রিবিউশন রূপান্তরের উদাহরণ দিয়ে ব্যাখ্যা করো, কীভাবে Information System 'নতুন পণ্য, সেবা ও বিজনেস মডেল' কৌশলগত লক্ষ্যটা অর্জন করতে সাহায্য করে।",
+    "answerText": "Apple তার iPod প্রযুক্তি প্ল্যাটফর্ম আর iTunes অনলাইন ডিস্ট্রিবিউশন মডেল ব্যবহার করে ভিনাইল, টেপ ও সিডিতে বিক্রি হওয়া পুরনো মিউজিক-বিক্রির মডেলকে প্রতিস্থাপন করে। এর ফলে Apple একটা IT প্ল্যাটফর্মের উপর দাঁড়িয়ে ক্রমাগত নতুন উদ্ভাবনের ধারা (iTunes মিউজিক সেবা, iPad, iPhone) তৈরি করতে পারে, একটা ক্রমহ্রাসমান ভৌত-ডিস্ট্রিবিউশন ব্যবসাকে একটা সমৃদ্ধ ডিজিটাল ব্যবসায় রূপান্তরিত করে।",
+    "explanation": "'নতুন পণ্য, সেবা ও বিজনেস মডেল' লক্ষ্যের অধীনে এটাই ব্যবহৃত উদাহরণ — একটা বিজনেস মডেলকে ছোটখাটো প্রোডাক্ট পরিবর্তনের বদলে একটা ইনফরমেশন টেকনোলজি প্ল্যাটফর্মের মাধ্যমে সম্পূর্ণ নতুন করে গড়ে তোলা।",
+    "chapterSlug": "business-and-strategic-information-systems"
+  },
+  {
+    "id": "610211-quiz-027",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "১৯৭০-এর দশকে ERP সিস্টেম কোন আগের ধরনের সিস্টেম থেকে বিবর্তিত হয়েছিল?",
+    "options": ["Customer Relationship Management (CRM) সিস্টেম", "Materials Requirement Planning (MRP) সিস্টেম", "Expert সিস্টেম", "Groupware সিস্টেম"],
+    "answerIndex": 1,
+    "answerText": "Materials Requirement Planning (MRP) সিস্টেম",
+    "explanation": "১৯৭০-এর দশকে ERP সিস্টেম Materials Requirement Planning (MRP) সিস্টেম থেকে বিবর্তিত হয়, যা উৎপাদনকারীদের জন্য প্রোডাকশন পরিকল্পনা, ইনভেন্টরি নিয়ন্ত্রণ ও ক্রয়কে একসাথে যুক্ত করত।",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-028",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "নিচের কোনটি ERP বাস্তবায়নের একটা চ্যালেঞ্জ/অসুবিধা হিসেবে গণ্য হয়?",
+    "options": ["সিদ্ধান্ত গ্রহণের জন্য ডেটায় উন্নত প্রবেশাধিকার", "ব্যয়বহুল লিগ্যাসি সিস্টেম বাদ দেওয়া", "বাস্তবায়ন ব্যর্থ হওয়ার ঝুঁকি", "প্রযুক্তি অবকাঠামোর আপগ্রেড"],
+    "answerIndex": 2,
+    "answerText": "বাস্তবায়ন ব্যর্থ হওয়ার ঝুঁকি",
+    "explanation": "ERP-এর অসুবিধার মধ্যে আছে বাস্তবায়নে খরচ ও সময় বেশি লাগা, পরিবর্তন বাস্তবায়ন কঠিন হওয়া, অন্য সিস্টেমের সাথে ইন্টিগ্রেশনের জটিলতা, একটা ভেন্ডরের উপর নির্ভরতার ঝুঁকি, আর বাস্তবায়ন ব্যর্থ হওয়ার ঝুঁকি। বাকি তিনটা অপশন বরং ERP-এর সুবিধা হিসেবে তালিকাভুক্ত।",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-029",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: TPS-এর কার্যক্রমের মধ্যে লেনদেনের ডেটা সংগ্রহ ও প্রসেস করা, ডেটাবেস আপডেট করা, আর বিভিন্ন রিপোর্ট তৈরি করা অন্তর্ভুক্ত।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "TPS ঠিক এই তিনটা কাজ করে: মৌলিক ব্যবসায়িক লেনদেন বর্ণনাকারী ডেটা সংগ্রহ ও প্রসেস করা, ডেটাবেস আপডেট করা, এবং বিভিন্ন ধরনের রিপোর্ট তৈরি করা।",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-030",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "TPS Life Cycle ডায়াগ্রামে, Data Editing চেক ব্যর্থ হওয়া ('Bad Data') ডেটাকে চক্রে আবার ফিরিয়ে দেওয়ার আগে Data ____-এ পাঠানো হয়।",
+    "answerText": "Correction",
+    "explanation": "TPS Life Cycle প্রবাহিত হয়: Original Data -> Data Collection -> Data Editing -> খারাপ ডেটা যায় Data Correction-এ (আবার চক্রে ফিরে আসে) আর ভালো ডেটা যায় Data Manipulation -> Data Storage -> TPS Reports/Document Production-এ।",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-031",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Transaction Processing System (TPS)-এর Life Cycle-এর ধাপগুলো, Original Data থেকে Report পর্যন্ত, যথাক্রমে লেখো।",
+    "answerText": "Original Data -> Data Collection -> Data Editing -> (খারাপ ডেটা যায় Data Correction-এ, আবার চক্রে ফিরে আসে; ভালো ডেটা যায়) Data Manipulation -> Data Storage -> TPS Reports এবং Document Production।",
+    "explanation": "এই Life Cycle নিশ্চিত করে যে শুধু যাচাইকৃত ডেটাই শেয়ার্ড ERP ডেটাবেস আপডেট করে, ফলে পরবর্তী প্রতিটা রিপোর্ট ও ডকুমেন্ট 'ভালো ডেটা'-র উপর তৈরি হয়।",
+    "chapterSlug": "erp-and-transaction-processing"
+  },
+  {
+    "id": "610211-quiz-032",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Supply Chain Management-এর পাঁচটি ধাপের মধ্যে নিচের কোনটি নেই?",
+    "options": ["Sourcing", "Making", "Delivery", "Advertising"],
+    "answerIndex": 3,
+    "answerText": "Advertising",
+    "explanation": "SCM-এর পাঁচটা ধাপ হলো Operational (Planning), Sourcing, Making, Delivery, এবং Returns/Warehousing। Advertising মার্কেটিং ফাংশনাল সাবসিস্টেমের অংশ, SCM-এর পাঁচটা ধাপের মধ্যে পড়ে না।",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-033",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Supply Chain Value-কে সবচেয়ে ভালোভাবে কীভাবে সংজ্ঞায়িত করা যায়?",
+    "options": ["শুধু উৎপাদনকারীর মোট আয়", "গ্রাহকের কাছে চূড়ান্ত পণ্যের মূল্য এবং সেই চাহিদা পূরণে সাপ্লাই চেইনের ব্যয় করা প্রচেষ্টার মধ্যকার পার্থক্য", "শুধু কাঁচামালের খরচ", "সাপ্লাই চেইনে জড়িত সাপ্লায়ারের সংখ্যা"],
+    "answerIndex": 1,
+    "answerText": "গ্রাহকের কাছে চূড়ান্ত পণ্যের মূল্য এবং সাপ্লাই চেইনের প্রচেষ্টার ব্যয়ের মধ্যকার পার্থক্য",
+    "explanation": "Supply Chain Value হলো গ্রাহকের অর্ডার পূরণে সাপ্লাই চেইন যে প্রচেষ্টা ব্যয় করে আর গ্রাহকের কাছে চূড়ান্ত পণ্যের মূল্যের মধ্যকার পার্থক্য — এই ভ্যালু সরাসরি সাপ্লাই চেইনের লাভজনকতার সাথে সম্পর্কিত।",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-034",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: Supply Chain Management-এ DSS সাপোর্ট তিনটা ভার্টিক্যাল জুড়ে কাজ করে — Strategic, Tactical এবং Execution।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "DSS-এর তিনটা ভার্টিক্যাল আছে: Strategic, Tactical ও Execution — যা সাপ্লাই চেইনের তিনটা সিদ্ধান্ত পর্যায় (Strategy/Design, Planning, Operation)-এর সাথে মিলে যায়।",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-035",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "শুধু ভৌত পণ্য ছাড়াও, একটা সাপ্লাই চেইনে দুই দিকেই প্রবাহিত হয় এমন আর কী দুটো জিনিস আছে?",
+    "answerText": "Information (তথ্য) এবং Funds (অর্থ)।",
+    "explanation": "সাপ্লাই চেইন ডায়াগ্রামে তথ্য, পণ্য ও অর্থ — সবই সাপ্লায়ার আর গ্রাহকের মধ্যে দুই দিকেই প্রবাহিত হয়, শুধু একমুখী পণ্য চলাচল হয় না।",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-036",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Supply Chain Management-এর তিনটা সিদ্ধান্ত পর্যায় (Strategy/Design, Planning, Operation) প্রতিটার একটা করে উদাহরণ কার্যক্রমসহ ব্যাখ্যা করো।",
+    "answerText": "১) Supply Chain Strategy/Design — দীর্ঘমেয়াদি সিদ্ধান্ত, যেমন সাপ্লায়ারের অবস্থান বা উৎপাদন কেন্দ্র বাছাই করা (যেমন গাজীপুরে কোন কারখানা নির্মাণ করা হবে)। ২) Supply Chain Planning — মধ্যমেয়াদি সিদ্ধান্ত, যেমন পূর্বাভাসিত চাহিদা মেটাতে উৎপাদন ও ইনভেন্টরি শিডিউল করা। ৩) Supply Chain Operation — দৈনন্দিন বাস্তবায়ন, যেমন একটা নির্দিষ্ট গ্রাহক অর্ডার প্রসেস করে তার ডেলিভারি রুট ঠিক করা।",
+    "explanation": "নোটে তিনটা সিদ্ধান্ত পর্যায়ের নাম দেওয়া আছে — Supply Chain Strategy/Design, Supply Chain Planning, Supply Chain Operation — যা যথাক্রমে Strategic, Tactical ও Operational ম্যানেজমেন্টের সাথে মেলে, প্রতিটার আলাদা ধরনের DSS সাপোর্ট দরকার।",
+    "chapterSlug": "supply-chain-and-resource-management"
+  },
+  {
+    "id": "610211-quiz-037",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "একটা Expert System-কে সবচেয়ে ভালোভাবে কীভাবে বর্ণনা করা যায়?",
+    "options": ["মিড-লেভেল ম্যানেজারদের জন্য একটা রিপোর্ট-তৈরির টুল", "একটা নলেজ-বেজড ইনফরমেশন সিস্টেম যা শেষ ব্যবহারকারীকে বিশেষজ্ঞের পরামর্শ দেয়", "একটা নেটওয়ার্ক ট্রান্সপোর্ট অপ্টিমাইজেশন মডেল", "বাজেটের জন্য একটা স্প্রেডশিট টেমপ্লেট"],
+    "answerIndex": 1,
+    "answerText": "একটা নলেজ-বেজড ইনফরমেশন সিস্টেম যা শেষ ব্যবহারকারীকে বিশেষজ্ঞের পরামর্শ দেয়",
+    "explanation": "Expert System টপ ম্যানেজমেন্টের ব্যবহৃত একটা 'Knowledge Base System', আর একে বলা হয় AI-এর সবচেয়ে বাস্তবসম্মত ব্যবসায়িক প্রয়োগ — অর্থাৎ একটা নলেজ-বেজড ইনফরমেশন সিস্টেম।",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-038",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "সিদ্ধান্ত পিরামিড অনুযায়ী, একটা Executive Information System (EIS) যে ধরনের তথ্য সরবরাহ করে তার বৈশিষ্ট্যগুলো কোন সেটের সাথে সবচেয়ে বেশি মেলে?",
+    "options": ["বিস্তারিত, ঐতিহাসিক, অভ্যন্তরীণ, সংকীর্ণ ফোকাস", "সংক্ষিপ্ত, ভবিষ্যৎমুখী, বাহ্যিক, বিস্তৃত পরিসর", "শুধু নিয়মিত, পূর্বনির্ধারিত, শিডিউল করা রিপোর্ট", "শুধু Structured ও রুটিন"],
+    "answerIndex": 1,
+    "answerText": "সংক্ষিপ্ত, ভবিষ্যৎমুখী, বাহ্যিক, বিস্তৃত পরিসর",
+    "explanation": "পিরামিড অনুযায়ী স্ট্র্যাটেজিক/টপ ম্যানেজমেন্টের (EIS দিয়ে সেবা পাওয়া) তথ্য হয় Ad-hoc, Unstructured, সংক্ষিপ্ত, ভবিষ্যৎমুখী, বাহ্যিক, বিস্তৃত-পরিসরের; অপারেশনাল ম্যানেজমেন্ট পায় পূর্বনির্ধারিত, শিডিউল করা, বিস্তারিত, ঘন ঘন, ঐতিহাসিক, অভ্যন্তরীণ, সংকীর্ণ-ফোকাসের তথ্য।",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-039",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: Expert System তৈরির ক্ষেত্রে Knowledge Acquisition-কে একটা Bottleneck মনে করা হয়, কারণ বিশেষজ্ঞের সময় সীমিত এবং তাদের জ্ঞানের অনেকটাই Tacit (অব্যক্ত)।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "Knowledge Acquisition নির্ভর করে ব্যস্ত মানুষ বিশেষজ্ঞদের সাক্ষাৎকার নেওয়া ও পর্যবেক্ষণ করার উপর, আর প্রায়ই-অব্যক্ত দক্ষতাকে নিয়মে অনুবাদ করার উপর — তাই এটা Expert System তৈরির সবচেয়ে ধীর ও কঠিন ধাপ হিসেবে বিবেচিত।",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-040",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "একটা Intelligent Agent-এর যে বৈশিষ্ট্য একে ধাপে ধাপে মানুষের নিয়ন্ত্রণ ছাড়াই কাজ করতে দেয়, তাকে বলা হয় ____।",
+    "answerText": "Autonomy",
+    "explanation": "Autonomy একটা Intelligent Agent-এর সংজ্ঞায়িত বৈশিষ্ট্য, সাথে থাকে Reactivity, Proactiveness, Learning/Adaptivity, এবং ব্যবহারকারী ও অন্যান্য এজেন্টের সাথে যোগাযোগ বা সহযোগিতার ক্ষমতা।",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-041",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "Knowledge Management-এর পাঁচটি প্রধান কার্যক্রম যৌক্তিক ক্রমে লেখো।",
+    "answerText": "১) Knowledge Acquisition/Creation, ২) Organization and Storage, ৩) Sharing and Dissemination, ৪) Application (সিদ্ধান্তে ব্যবহার করা), ৫) Evaluation and Updating।",
+    "explanation": "এই প্রবাহ দেখায় কীভাবে KM ছড়িয়ে-ছিটিয়ে থাকা দক্ষতাকে ব্যবহারযোগ্য কিছুতে রূপান্তরিত করে: প্রথমে ধরে রাখা, তারপর একটা রিপোজিটরিতে গঠন করা, তারপর Groupware-এর মাধ্যমে ভাগাভাগি করা, তারপর DSS/Expert System-এর মতো সিদ্ধান্তে প্রয়োগ করা, শেষে সেটাকে হালনাগাদ রাখা।",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-042",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "উদ্দেশ্য এবং ব্যবহারকারীর নিজস্ব বিচারবুদ্ধির ভূমিকার দিক থেকে একটা Expert System আর একটা Decision Support System-এর তুলনা করো।",
+    "answerText": "একটা Expert System ফলাফল-কেন্দ্রিক (Result-oriented) — এটা একজন বিশেষজ্ঞের নিয়ম/জ্ঞান কোড করে সরাসরি একটা সুপারিশ বা নির্ণয় দিয়ে দেয়, শেষ ব্যবহারকারীর নিজস্ব বিচারবুদ্ধির প্রয়োজন কম থাকে। একটা DSS বরং ম্যানেজারের নিজের বিশ্লেষণকে সহায়তা করে — এটা মডেল, ডেটা ও বিকল্প সরবরাহ করে, কিন্তু চূড়ান্ত সিদ্ধান্ত নেওয়ার জন্য ম্যানেজার নিজের অন্তর্দৃষ্টি ও বিচারবুদ্ধি প্রয়োগ করেন। দুটোই নলেজ বেস ব্যবহার করতে পারে, কিন্তু একটা DSS সুস্পষ্টভাবে ইন্টারঅ্যাক্টিভ ও সিদ্ধান্ত-গ্রহণকারী-কেন্দ্রিক, আর একটা Expert System বিশেষজ্ঞের বিকল্প হতে চায়।",
+    "explanation": "Expert System-কে বর্ণনা করা হয় 'Result Oriented DSS' এবং নলেজ-বেজড হিসেবে, আর একটা DSS নির্ভর করে 'সিদ্ধান্ত গ্রহণকারীর নিজস্ব অন্তর্দৃষ্টি ও বিচারবুদ্ধি'-র উপর, যা এর চারটা সংজ্ঞায়িত উপাদানের একটা।",
+    "chapterSlug": "executive-information-and-knowledge-systems"
+  },
+  {
+    "id": "610211-quiz-043",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "ক্যালকুলেটর-ফ্যাক্টরি অপ্টিমাইজেশন সমস্যায় Decision Variable কোনগুলো?",
+    "options": ["Scientific আর Graphing ক্যালকুলেটরের দাম", "ফ্যাক্টরি A আর ফ্যাক্টরি B কয় দিন চলবে", "গাজীপুরে কয়টা ফ্যাক্টরি আছে", "প্রতিটা ক্যালকুলেটরে অর্জিত মুনাফা"],
+    "answerIndex": 1,
+    "answerText": "x = ফ্যাক্টরি A কয় দিন চলবে; y = ফ্যাক্টরি B কয় দিন চলবে",
+    "explanation": "সমস্যায় Decision Variable সুস্পষ্টভাবে বলা আছে: ফ্যাক্টরি A ও ফ্যাক্টরি B কয় দিন চালানো হবে তা-ই এই সমস্যার নিয়ন্ত্রণযোগ্য চলক, বাকি সবকিছু (দাম, উৎপাদন হার, খরচ) স্থির প্যারামিটার।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-044",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একটা Artificial Neural Network (ANN)-এর গঠনে, Input আর Output Layer-এর মাঝে বসা প্রসেসিং এলিমেন্ট (PE)-এর Layer-কে কী বলা হয়?",
+    "options": ["Input layer", "Hidden layer(s)", "Output layer", "Knowledge layer"],
+    "answerIndex": 1,
+    "answerText": "Hidden layer(s)",
+    "explanation": "ANN আর্কিটেকচারে একটা Input Layer একটা বা একাধিক Hidden Layer-কে ডেটা দেয়, যা পরে Output Layer-এ যায় — Hidden Layer-গুলোতেই নেটওয়ার্ক বেশিরভাগ অভ্যন্তরীণ প্যাটার্ন শেখে।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-045",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "ক্যালকুলেটর সমস্যায় (ফ্যাক্টরি A: দিনে ১৪০টা Scientific ও ২৫টা Graphing, খরচ ৳৬০,০০০/দিন; ফ্যাক্টরি B: দিনে ৬টা Scientific ও ৯০টা Graphing, খরচ ৳৪৫,০০০/দিন; অর্ডার: ৪০০টা Scientific, ৩৪০টা Graphing), x ও y দিনের ভিত্তিতে Scientific-ক্যালকুলেটরের চাহিদা প্রকাশ করে এমন সঠিক Inequality কোনটি?",
+    "options": ["25x + 90y ≥ 400", "140x + 6y ≥ 400", "6x + 140y ≥ 400", "60000x + 45000y ≥ 400"],
+    "answerIndex": 1,
+    "answerText": "140x + 6y ≥ 400",
+    "explanation": "ফ্যাক্টরি A প্রতিদিন ১৪০টা এবং ফ্যাক্টরি B প্রতিদিন ৬টা Scientific ক্যালকুলেটর তৈরি করে, তাই x ও y দিনে মোট উৎপাদন 140x + 6y, যা অর্ডার ৪০০-র সমান বা বেশি হতে হবে। Graphing Constraint হলো 25x + 90y ≥ 340, আর Objective (কোনো Constraint নয়) হলো 60000x + 45000y সর্বনিম্ন করা।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-046",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: Global Maximum হলো একটা ফাংশনের পুরো Domain-এ পাওয়া একমাত্র সর্বোচ্চ মান, আর Local Maximum হতে পারে অন্য কোথাও একটা চূড়া যা সামগ্রিকভাবে সর্বোচ্চ নয়।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "Global Maxima/Minima হলো সর্বোচ্চ/সর্বনিম্ন ধনাত্মক/ঋণাত্মক মান, আর Local Maxima/Minima হলো Global ছাড়া অন্য চূড়া/খাদ; যদি মাত্র একটাই চূড়া বা খাদ থাকে, তাকে বলে Absolute Maxima/Minima।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-047",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "একটা Optimization Model-এ, যে Function সর্বোচ্চ বা সর্বনিম্ন করতে চাওয়া হয় (যেমন খরচ বা মুনাফা) তাকে ____ function বলে।",
+    "answerText": "Objective",
+    "explanation": "Objective Function, Decision Variable ও Constraint-এর সাথে মিলে, প্রতিটা Optimization মডেলের তিনটা মূল উপাদানের একটা (যেমন খরচ সর্বনিম্ন করা f(x,y) = 60000x + 45000y)।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-048",
+    "type": "broad",
+    "difficulty": "medium",
+    "prompt": "Dynamic Programming কী? Fibonacci সিরিজের উদাহরণ ব্যবহার করে ব্যাখ্যা করো কীভাবে Memoization বারবার একই হিসাব করা এড়াতে সাহায্য করে।",
+    "answerText": "Dynamic Programming হলো একটা মাল্টি-স্টেজ সিদ্ধান্ত-গ্রহণ প্রক্রিয়া, যা একটা সমস্যাকে ওভারল্যাপিং সাব-প্রবলেমে ভেঙে, Optimal Substructure ব্যবহার করে সমাধান করে। সাধারণ রিকার্সিভ Fibonacci হিসাবে f(n) = f(n-1) + f(n-2)-এ, রিকার্সন ট্রি শাখা-প্রশাখায় ছড়ানোর কারণে একই সাব-ভ্যালু (যেমন f(2), f(1)) বারবার হিসাব হতে থাকে। Memoization প্রতিটা হিসাব হওয়া f(n)-কে প্রথমবার গণনার সময় একটা array-তে (প্রাথমিকভাবে -1 দিয়ে ভরা) সংরক্ষণ করে, ফলে পরের কলগুলো শুধু সংরক্ষিত মান দেখেই কাজ সারে, পুনরায় হিসাব করে না — এভাবে একটা এক্সপোনেনশিয়াল রিকার্সিভ ট্রি লিনিয়ার-টাইম হিসাবে রূপান্তরিত হয়।",
+    "explanation": "Fibonacci উদাহরণে রিকার্সিভ টপ-ডাউন কল ট্রি বারবার একই সাব-কল করে বিস্ফোরিত হয়, তারপর n=0 থেকে শুরু করে একই মান একটা memo array-তে সংরক্ষিত হয় — এটাই শর্টেস্ট-রুট সেলসম্যান সমস্যার মতো সব Dynamic-Programming DSS মডেলের মূল ধারণা।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-049",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "একজন কাঠমিস্ত্রি বড় বুকশেলফ (তৈরিতে ৬ ঘণ্টা, মুনাফা $৫০) আর ছোট বুকশেলফ (তৈরিতে ২ ঘণ্টা, মুনাফা $২০) বানান। তার হাতে সপ্তাহে মাত্র ২৪ ঘণ্টা আছে, এবং প্রতি সপ্তাহে অন্তত ২টা বড় ও ৩টা ছোট বুকশেলফ বানাতেই হবে। সাপ্তাহিক মুনাফা সর্বোচ্চ করার জন্য Decision Variable, Constraint ও Objective Function সাজাও।",
+    "answerText": "Decision Variables: l = বড় বুকশেলফের সংখ্যা, s = ছোট বুকশেলফের সংখ্যা। Constraints: l ≥ 2, s ≥ 3, 6l + 2s ≤ 24, l ≥ 0, s ≥ 0। Objective Function: মুনাফা সর্বোচ্চ করা f(l,s) = 50l + 20s।",
+    "explanation": "এটা কাঠমিস্ত্রির সমস্যা: সময়ের Constraint (6l + 2s ≤ 24) মোট ঘণ্টা সীমিত করে, ন্যূনতম-অর্ডার Constraint (l≥2, s≥3) প্রয়োজনীয় মিশ্রণ নিশ্চিত করে, আর Objective Function দুই পণ্যের মুনাফা যোগ করে।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-050",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "ফ্যাক্টরি A ও ফ্যাক্টরি B-র কার্যদিবস (০ থেকে ১০ পর্যন্ত) নিয়ে একটা Brute-Force সার্চের Pseudocode (বা Java-ধাঁচের কোড) লেখো, যা ক্যালকুলেটর অর্ডারের Constraint (140x + 6y ≥ 400 এবং 25x + 90y ≥ 340) মেনে সর্বনিম্ন-খরচের সমন্বয় খুঁজে বের করে।",
+    "answerText": "int minCost = Integer.MAX_VALUE, bestX = -1, bestY = -1;\nfor (int x = 0; x <= 10; x++) {\n  for (int y = 0; y <= 10; y++) {\n    if (140*x + 6*y >= 400 && 25*x + 90*y >= 340) {\n      int cost = 60000*x + 45000*y;\n      if (cost < minCost) {\n        minCost = cost; bestX = x; bestY = y;\n      }\n    }\n  }\n}\nSystem.out.println(\"Min cost = \" + minCost + \" at x=\" + bestX + \", y=\" + bestY);",
+    "explanation": "এটা নোটের DSS ডেভেলপমেন্টের ধাপগুলো (Study, Design, Optimize, হার্ডওয়্যার/সফটওয়্যার নির্বাচন, Program, Test, Finalize) স্বয়ংক্রিয় করে: Nested Loop প্রতিটা সম্ভাব্য পূর্ণ-সংখ্যা দিনের সমন্বয় যাচাই করে সর্বনিম্ন মোট খরচেরটা রাখে — ঠিক এটাই পরীক্ষার প্রশ্নে চাওয়া প্রোগ্রাম-সহায়ক সিদ্ধান্ত।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-051",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "RMC Inc. সমস্যায় (Fuel Additive-এ প্রতি টনে ২/৫ টন Material-1 ও ৩/৫ টন Material-3 লাগে; Solvent Additive-এ প্রতি টনে ১/২ টন Material-1, ১/৫ টন Material-2 ও ৩/১০ টন Material-3 লাগে; উপলব্ধ কাঁচামাল: ২০, ৫, ২১ টন; মুনাফা প্রতি টন Fuel Additive-এ $৪০, Solvent Additive-এ $৩০), একটা Linear-Programming Solver-এর জন্য Objective Function ও Constraint সেট লেখো।",
+    "answerText": "Maximize Z = 40*x1 + 30*x2\nSubject to:\n  0.4*x1 + 0.5*x2 <= 20   (Material-1)\n  0.2*x2 <= 5             (Material-2)\n  0.6*x1 + 0.3*x2 <= 21   (Material-3)\n  x1 >= 0, x2 >= 0\nযেখানে x1 = Fuel Additive-এর টন, x2 = Solvent Additive-এর টন।",
+    "explanation": "এটা RMC Inc. সমস্যা: x1 আর x2 হলো Decision Variable, প্রতিটা কাঁচামালের সারি একটা করে Constraint হয়ে যায় প্রতি-টন প্রয়োজনীয়তার ভগ্নাংশ ব্যবহার করে (২/৫=0.4, ১/২=0.5, ১/৫=0.2, ৩/৫=0.6, ৩/১০=0.3), আর Objective দুই পণ্যের প্রতি-টন মুনাফা যোগ করে একটা LP Simplex-জাতীয় Solver-এর জন্য প্রস্তুত করে।",
+    "chapterSlug": "optimization-and-neural-network-dss"
+  },
+  {
+    "id": "610211-quiz-052",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Groupware-কে সবচেয়ে ভালো সংজ্ঞায়িত করা হয় কীভাবে?",
+    "options": ["আলাদা আলাদা অফিসকে নেটওয়ার্কে যুক্ত করার হার্ডওয়্যার", "এমন সফটওয়্যার যা একটা সাধারণ কাজে থাকা মানুষদের মধ্যে যোগাযোগ, সহযোগিতা ও সমন্বয়ে সহায়তা করে", "গ্রুপ সাইকোলজির জন্য একটা Expert System", "HR রেকর্ডের জন্য একটা ডেটাবেস ম্যানেজমেন্ট সিস্টেম"],
+    "answerIndex": 1,
+    "answerText": "এমন সফটওয়্যার যা একটা সাধারণ কাজে থাকা মানুষদের মধ্যে যোগাযোগ, সহযোগিতা ও সমন্বয়ে সহায়তা করে",
+    "explanation": "Groupware ঠিক এভাবেই সংজ্ঞায়িত — গ্রুপ-কাজকে যোগাযোগ, সহযোগিতা ও সমন্বয়ের সুবিধা দিয়ে সহায়তা করা সফটওয়্যার, যেমন ইমেইল, শেয়ারড ডকুমেন্ট আর ওয়ার্কফ্লো টুল।",
+    "chapterSlug": "groupware-and-collaboration"
+  },
+  {
+    "id": "610211-quiz-053",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "ইমেইল ও ডিসকাশন ফোরামের মতো টুল Groupware-এর কোন Time/Place ক্যাটাগরিতে পড়ে?",
+    "options": ["একই সময়, একই স্থান", "একই সময়, ভিন্ন স্থান", "ভিন্ন সময়, একই স্থান", "ভিন্ন সময়, ভিন্ন স্থান"],
+    "answerIndex": 3,
+    "answerText": "ভিন্ন সময়, ভিন্ন স্থান (Asynchronous)",
+    "explanation": "ইমেইল, ডিসকাশন ফোরাম, ওয়ার্কফ্লো সিস্টেম আর উইকি মানুষকে একইসময়ে অনলাইনে থাকা বা একই স্থানে থাকা ছাড়াই সহযোগিতা করতে দেয় — ভিডিও কনফারেন্সিং (একই সময়, ভিন্ন স্থান) বা একটা মিটিং রুম (একই সময়, একই স্থান)-এর বিপরীতে।",
+    "chapterSlug": "groupware-and-collaboration"
+  },
+  {
+    "id": "610211-quiz-054",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: একটা Group Decision Support System (GDSS) হলো Groupware-এর একটা বিশেষ ধরন, যা মিটিংয়ে ব্রেইনস্টর্মিং ও ভোটদানের মতো গ্রুপ সিদ্ধান্ত-গ্রহণে সহায়তার জন্য তৈরি করা হয়।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "GDSS হলো Groupware/Multi-Participant DSS-এর সিদ্ধান্ত-কেন্দ্রিক শাখা, যা বিকল্প তৈরি করা, অপশন র‍্যাঙ্ক করা আর একসাথে অনেক সিদ্ধান্ত-গ্রহণকারী থাকলে ভোটদানের মতো কার্যক্রমে সহায়তা করে।",
+    "chapterSlug": "groupware-and-collaboration"
+  },
+  {
+    "id": "610211-quiz-055",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "Groupware একটা গ্রুপের সদস্যদের মধ্যে যে তিনটা ফাংশন ('তিন C') সমর্থন করে, তার নাম লেখো।",
+    "answerText": "Communication (যোগাযোগ), Collaboration (সহযোগিতা), এবং Coordination (সমন্বয়)।",
+    "explanation": "Groupware টুলগুলো সাধারণত এই তিনটা ফাংশনে ভাগ করা হয়: Communication (ইমেইল, চ্যাট, ভিডিও কল), Collaboration (শেয়ারড ডকুমেন্ট, হোয়াইটবোর্ড), এবং Coordination (ওয়ার্কফ্লো রাউটিং, শেয়ারড ক্যালেন্ডার, প্রজেক্ট ট্র্যাকিং)।",
+    "chapterSlug": "groupware-and-collaboration"
+  }
+]

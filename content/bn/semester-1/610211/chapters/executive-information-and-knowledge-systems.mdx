@@ -1,0 +1,200 @@
+---
+title: এক্সিকিউটিভ ইনফরমেশন ও নলেজ সিস্টেম
+slug: executive-information-and-knowledge-systems
+order: 8
+description: একজন Executive আসলে কী কাজ করেন, একটা Executive Information System তাকে কী দেয়, এবং Expert System, Knowledge Management System ও Intelligent Agent কীভাবে টপ-লেভেল সিদ্ধান্তের পেছনের জ্ঞান সরবরাহ করে।
+objectives:
+  - একজন Executive-এর কার্যাবলি এবং Executive Information System-এর বৈশিষ্ট্য ব্যাখ্যা করতে পারা
+  - Expert System-এর সংজ্ঞা দিতে এবং এর উপাদানসমূহ বর্ণনা করতে পারা
+  - Knowledge Management System-এর সংজ্ঞা দিতে এবং Knowledge Management-এর প্রধান কার্যক্রম ব্যাখ্যা করতে পারা
+  - Knowledge Acquisition এবং এর বৈশিষ্ট্য বর্ণনা করতে পারা
+  - Intelligent Agent-এর সংজ্ঞা দিতে এবং এর প্রধান বৈশিষ্ট্যগুলো তালিকাভুক্ত করতে পারা
+prerequisites:
+  - ইনফরমেশন সিস্টেমের ধরন (অধ্যায় ১)
+tags: [eis, expert-system, knowledge-management, intelligent-agents, knowledge-acquisition]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes, MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610211
+  - type: ai-generated
+    citation: Expert-system component detail compiled from standard AI/IS references
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+প্রতিটা প্রতিষ্ঠানের চূড়ায় বসে থাকেন একজন Executive, যাকে অসম্পূর্ণ তথ্য নিয়েই Unstructured, ভবিষ্যৎমুখী সিদ্ধান্ত নিতে হয় — আর তাকে সাহায্য করার জন্য দাঁড়িয়ে আছে একটা গোটা সিস্টেম-পরিবার। Executive Information System (EIS) টপ ম্যানেজমেন্টের জন্য জরুরি তথ্য সংক্ষিপ্ত করে দেয়; Expert System একজন বিশেষজ্ঞের জ্ঞান ধারণ করে রাখে; Knowledge Management System সেই জ্ঞানকে পুরো প্রতিষ্ঠানে ছড়িয়ে দেয়; আর Intelligent Agent পেছনে থেকে নিজে নিজে কাজ করে যায়। NU 2023-এর প্রশ্নপত্রে এই পাঁচটা টপিক থেকেই প্রশ্ন এসেছিল — তাই এই অধ্যায়টা একাধিকবার নম্বর এনে দেয়।
+
+## সহজ ভাষায়
+
+ঢাকার একজন কোম্পানি চেয়ারম্যানের কথা ভাবো। তিনি প্রতিটা রিপোর্ট পড়ার সময় পান না, তাই একটা **EIS** তাকে শুধু জরুরি সংখ্যাগুলোর একটা ড্যাশবোর্ড দেখায়, আর কিছু গোলমেলে লাগলে সেখান থেকে বিস্তারিত দেখার (drill-down) সুযোগ দেয়। যখন কোনো সিদ্ধান্তে বিরল বিশেষজ্ঞতা দরকার হয় — ধরো, একটা ঝুঁকিপূর্ণ ঋণ অনুমোদনের সিদ্ধান্ত — তখন একটা **Expert System** মানুষ বিশেষজ্ঞদের সংরক্ষিত নিয়ম প্রয়োগ করে। একটা **Knowledge Management System** নিশ্চিত করে যে একজন কর্মী যা শিখেছে, পুরো কোম্পানি যেন সেটা আবার ব্যবহার করতে পারে। আর **Intelligent Agent** হলো ছোট ছোট সফটওয়্যার কর্মী, যারা প্রতিটা ধাপে নির্দেশ না দিলেও নিজে থেকে পর্যবেক্ষণ করে, ছেঁকে নেয় এবং তার পক্ষে কাজ করে। <Bn>সহজভাবে বললে: EIS শীর্ষ কর্মকর্তাকে শুধু গুরুত্বপূর্ণ তথ্য দেখায়, Expert System বিশেষজ্ঞের জ্ঞান দিয়ে পরামর্শ দেয়, আর Knowledge Management System সবার জ্ঞান সবার কাছে পৌঁছে দেয়।</Bn>
+
+## Executive এবং Executive Information System
+
+### প্রতিষ্ঠানে একজন Executive-এর কার্যাবলি
+
+একজন Executive থাকেন **Strategic Management** স্তরে — লেকচার ১-এর সিদ্ধান্ত-পিরামিডের সবচেয়ে উপরে, যেখানে সিদ্ধান্তগুলো **Unstructured**, আর তথ্য হয় Ad-hoc, সংক্ষিপ্ত, ভবিষ্যৎমুখী, বাহ্যিক ও বিস্তৃত পরিসরের। একজন Executive-এর চিরায়ত কাজগুলো হলো:
+
+1. **Planning** — প্রাতিষ্ঠানিক লক্ষ্য, কৌশল ও ব্যবসায়িক পরিকল্পনা ঠিক করা; নতুন ব্যবসার পরিকল্পনা ও Strategic Planning লেকচারের MIS টেবিলে টপ-ম্যানেজমেন্টের কাজ হিসেবেই দেখানো আছে।
+2. **Organizing** — প্রাতিষ্ঠানিক কাঠামো ও নীতি এমনভাবে সাজানো যাতে কাজ ও কর্তৃত্ব সঠিকভাবে ভাগ হয়।
+3. **Staffing** — সঠিক মানুষকে গুরুত্বপূর্ণ পদে বসানো এবং ভবিষ্যতের নেতৃত্ব তৈরি করা।
+4. **Directing and leading** — ম্যানেজারদের অনুপ্রাণিত করা এবং লক্ষ্য নিচের দিকে জানিয়ে দেওয়া, যাতে পুরো প্রতিষ্ঠান একই দিকে এগোয়।
+5. **Controlling** — বাস্তব পারফরম্যান্সকে লক্ষ্যের সাথে তুলনা করে পথ ঠিক করা; Executive-রা দৈনন্দিন খুঁটিনাটির বদলে মূল Key Performance Indicator নজরে রাখেন।
+6. **Resource allocation** — পুঁজি, মানুষ ও প্রযুক্তি কোথায় যাবে সেই সিদ্ধান্ত নেওয়া; নোটে স্পষ্টভাবে "strategic planning and resource allocation"-কে টপ ম্যানেজমেন্টের কাজ বলা হয়েছে।
+7. **Representing the organization** — বাহ্যিক পরিবেশের সাথে লেনদেন: সরকার, বিনিয়োগকারী, বড় গ্রাহক ও পার্টনার, মার্জার ও অ্যাকুইজিশন, সাইট নির্বাচন।
+
+এই কাজগুলো যেহেতু কৌশলগত ও বাহ্যমুখী, তাই একজন Executive-এর দরকার হয় একটা বিশেষ ধরনের Information System।
+
+### Executive Information System-এর বৈশিষ্ট্য
+
+<Definition term="Executive Information System">একটা Executive Information System (EIS) হলো এমন একটা Information System যা টপ ম্যানেজমেন্টকে প্রতিষ্ঠানের কৌশলগত লক্ষ্য পূরণের জন্য প্রয়োজনীয় জরুরি তথ্যে তাৎক্ষণিক ও সহজ প্রবেশাধিকার দেয়, যা অত্যন্ত সংক্ষিপ্ত ও সহজে-ব্যবহারযোগ্য ফরম্যাটে উপস্থাপিত হয় এবং যেখান থেকে বিস্তারিত দেখার (drill-down) সুযোগও থাকে।</Definition>
+
+লেকচার নোট EIS-কে সহজভাবে সংজ্ঞায়িত করে: *টপ ম্যানেজমেন্টের জন্য জরুরি তথ্য*। একজন পরীক্ষক যে বৈশিষ্ট্যগুলো আশা করেন (NU 2023 Q5b, ৪ নম্বর — ৫-৬টা ঝরঝরে পয়েন্ট লক্ষ্য রাখো):
+
+- **জরুরি, সংক্ষিপ্ত তথ্য** — Key Performance Indicator ও Critical Success Factor, কাঁচা লেনদেনের খুঁটিনাটি নয়।
+- **Drill-down ক্ষমতা** — কোম্পানি-ব্যাপী একটা সংখ্যা থেকে শুরু করে, কিছু অস্বাভাবিক লাগলে অঞ্চল, পণ্য বা শাখা পর্যায়ে ক্লিক করে নেমে যাওয়া।
+- **Internal + External ডেটা** — কোম্পানির নিজস্ব ফলাফলের সাথে বাজার, প্রতিদ্বন্দ্বী ও অর্থনৈতিক তথ্য মিলিয়ে দেয়, যা কৌশলগত সিদ্ধান্তের বিস্তৃত, বাহ্যিক পরিসরের সাথে মিলে যায়।
+- **Exception এবং Trend রিপোর্টিং** — পরিকল্পনা থেকে বিচ্যুতি তুলে ধরে (নোটের ভাষায় Exception Reports) এবং সময়ের সাথে প্রবণতা দেখায়, যা অতীতমুখী নয় বরং ভবিষ্যৎমুখী।
+- **অত্যন্ত সহজে ব্যবহারযোগ্য** — গ্রাফিক্যাল ড্যাশবোর্ড, চার্ট এবং টাচ/মাউস নেভিগেশন, কারণ Executive-রা জটিল Query Language শিখতে বসবেন না।
+- **সময়োপযোগী, চাহিদামতো এবং Push ডেলিভারি** — বর্তমান তথ্য তাৎক্ষণিকভাবে পাওয়া যায়, এমনকি Push Reporting-এর মাধ্যমে তথ্য নিজে থেকেই ম্যানেজারের ওয়ার্কস্টেশনে পাঠিয়ে দেওয়া হয়।
+
+## Expert System
+
+<Definition term="Expert System">একটা Expert System হলো Knowledge-Based Information System যা একটা নির্দিষ্ট ক্ষেত্রে মানুষ বিশেষজ্ঞদের জ্ঞান ধারণ করে রাখে এবং সেই জ্ঞান ব্যবহার করে শেষ ব্যবহারকারীকে পরামর্শ দেয়, সুপারিশ করে, অথবা একজন Expert Consultant হিসেবে কাজ করে। এটা Artificial Intelligence (AI)-এর একটা বাস্তবসম্মত প্রয়োগ।</Definition>
+
+ক্লাস নোটে তিনটা সংক্ষিপ্ত কথা বলা আছে, যেগুলো যেকোনো উত্তরে উদ্ধৃত করার মতো: একটা Expert System হলো *Knowledge-Based Information System*; AI-এর *বাস্তবসম্মত প্রয়োগ হলো Expert System তৈরি করা*; আর একটা Expert System হলো টপ ম্যানেজমেন্টের ব্যবহৃত *Result-Oriented DSS*। একটা DSS যেখানে ম্যানেজারের নিজের বিচারবুদ্ধিকে সহায়তা করে, সেখানে একটা Expert System বিরল মানুষ বিশেষজ্ঞের বিচারবুদ্ধিকে *প্রতিস্থাপন বা সম্পূরক* করে — যেমন ঋণের আবেদন যাচাই করা, যন্ত্রপাতির ত্রুটি নির্ণয় করা, অথবা কর সংক্রান্ত নিয়মে পরামর্শ দেওয়া।
+
+### Expert System-এর উপাদানসমূহ
+
+<Mermaid caption="Expert System-এর উপাদান: Inference Engine, Knowledge Base-এর নিয়ম ব্যবহারকারীর তথ্যের উপর প্রয়োগ করে User Interface-এর মাধ্যমে পরামর্শ ফিরিয়ে দেয়।" chart={`flowchart LR
+  E[Human experts] -->|knowledge acquisition| KB[(Knowledge base: facts + IF-THEN rules)]
+  U[User] <--> UI[User interface]
+  UI <--> IE[Inference engine]
+  IE <--> KB
+  IE --> EX[Explanation facility: why and how]
+  EX --> UI`} />
+
+ডায়াগ্রামে দেখা যাচ্ছে — বিশেষজ্ঞদের কাছ থেকে জ্ঞান ভেতরে ঢুকছে, আর ব্যবহারকারীর কাছে পরামর্শ বের হচ্ছে। তিনটা মূল উপাদান:
+
+1. **Knowledge base।** ক্ষেত্র-সংক্রান্ত জ্ঞানকে **Facts** এবং **Heuristics ও IF–THEN Rules** আকারে সংরক্ষণ করে (নোটে DSS-এর একটা রূপ হিসেবে "rule-oriented DSS: if-then"-এর কথা আছে — Expert System হলো এর সবচেয়ে পূর্ণাঙ্গ রূপ)। উদাহরণ নিয়ম: *IF মাসিক আয় < ৩ × কিস্তি AND কোনো জামানত নেই, THEN ঋণ প্রত্যাখ্যান করো।* Knowledge base-ই একটা সিস্টেমকে "expert" বানায়; এর মান পরামর্শের মান ঠিক করে।
+2. **Inference engine।** এটা সেই যুক্তি-প্রয়োগকারী প্রোগ্রাম, যা বর্তমান সমস্যার Facts-এর উপর নিয়মগুলো প্রয়োগ করে। এটা নিয়মগুলোকে চেইনে যুক্ত করে — *Forward Chaining* জানা Facts থেকে একটা সিদ্ধান্তের দিকে এগোয়; *Backward Chaining* একটা হাইপোথিসিস থেকে শুরু করে পেছনের দিকে গিয়ে যাচাই করে Facts সেটাকে সমর্থন করে কি না। কোন নিয়ম পরে প্রয়োগ হবে এবং কখন একটা সিদ্ধান্তে পৌঁছানো গেছে, সেটাও এটাই ঠিক করে।
+3. **User interface।** শেষ ব্যবহারকারীকে সমস্যা বর্ণনা করার সুযোগ দেয় (সাধারণত প্রশ্নের উত্তর দিয়ে), এবং সুপারিশ উপস্থাপন করে। ভালো Expert System-এ একটা **Explanation Facility**-ও থাকে, যা "তুমি এটা কেন জিজ্ঞেস করছ?" আর "তুমি এই সিদ্ধান্তে কীভাবে পৌঁছালে?" — এই প্রশ্নগুলোর উত্তর দেয়, যা ব্যবহারকারীর কাছে পরামর্শটাকে বিশ্বাসযোগ্য করে তোলার জন্য জরুরি।
+
+সহায়ক উপাদানের মধ্যে আছে **Knowledge Acquisition Subsystem** (যে টুল দিয়ে Knowledge Engineer ও বিশেষজ্ঞরা Knowledge base তৈরি ও আপডেট করেন) এবং একটা **Working Memory**, যেখানে চলমান কনসালটেশনের Facts জমা থাকে।
+
+## Knowledge Management System
+
+<Definition term="Knowledge Management System">একটা Knowledge Management System (KMS) হলো এমন একটা Information System যা প্রতিষ্ঠান জুড়ে ব্যবসায়িক জ্ঞান তৈরি, সংগঠন, সংরক্ষণ, বিতরণ ও প্রয়োগে সহায়তা করে — লেকচার নোট Knowledge Management-কে এন্টারপ্রাইজ কোলাবোরেশনের একটা টুল হিসেবে বর্ণনা করে, যেখানে Groupware প্যাকেজ ব্যবহার করে বিভিন্ন ধরনের ব্যবসায়িক তথ্য সংগঠিত, পরিচালনা ও বিতরণ করা হয়।</Definition>
+
+একটা KMS জ্ঞানকে — Best Practice, প্রসেস, প্রজেক্টের অভিজ্ঞতা, বিশেষজ্ঞের অন্তর্দৃষ্টি — একটা প্রাতিষ্ঠানিক সম্পদ হিসেবে গণ্য করে, যাতে প্রতিষ্ঠান তার মানুষের শেখা জিনিস "ভুলে" না যায়। সাধারণ KMS সুবিধার মধ্যে আছে Knowledge Repository ও Document Library, Groupware ও আলোচনা ফোরাম, Expert Directory ("কে কী জানে"), Intranet পোর্টাল ও সার্চ। <Bn>KMS-এর মূল কথা: একজন কর্মী যা শিখেছে, তা যেন প্রতিষ্ঠানের সবাই খুঁজে পেয়ে ব্যবহার করতে পারে।</Bn>
+
+### Knowledge Management-এর প্রধান কার্যক্রম
+
+NU 2023 Q2(b)-তে প্রধান কার্যক্রমগুলো জিজ্ঞাসা করা হয়েছে। এগুলোকে একটা চার-ধাপের চক্র হিসেবে উপস্থাপন করা যাক:
+
+<Steps>
+
+### Knowledge acquisition (সৃষ্টি ও সংগ্রহ)
+
+জ্ঞান অর্জন করা — মানুষ বিশেষজ্ঞ, ডকুমেন্ট, গবেষণা, অতীতের প্রজেক্ট থেকে, এবং ডেটা থেকে Mining ও Analytics-এর মাধ্যমে। এখানে দুই ধরনের জ্ঞানই ধরতে হবে: Explicit Knowledge (লিখিত, ডকুমেন্টেড) এবং Tacit Knowledge (মানুষের মাথায় থাকা অভিজ্ঞতা) — পরেরটা সংগ্রহ করতে হয় ইন্টারভিউ, মেন্টরিং ও Lessons-Learned সেশনের মাধ্যমে।
+
+### Knowledge storage (সংগঠন)
+
+সংগৃহীত জ্ঞানকে Repository, Database ও Knowledge Base-এ সংগঠিত করা — শ্রেণিবদ্ধ, ইনডেক্স করা এবং সার্চযোগ্য, যাতে সেটা আবার খুঁজে পাওয়া যায়। অসংগঠিত জ্ঞান আর হারিয়ে যাওয়া জ্ঞান প্রায় একই কথা।
+
+### Knowledge sharing (বিতরণ)
+
+যাদের সেই জ্ঞান দরকার তাদের কাছে সেটা পৌঁছে দেওয়া — Groupware, পোর্টাল, প্রশিক্ষণ, Communities of Practice এবং Push Mechanism-এর মাধ্যমে। লেকচার নোটের Collaboration/Groupware-এর উপর জোর দেওয়ার জায়গাটা এখানেই বসে।
+
+### Knowledge application (প্রয়োগ)
+
+জ্ঞানকে বাস্তব সিদ্ধান্ত, প্রসেস ও পণ্যে প্রয়োগ করা — এটাই আসল লাভের ধাপ। যে জ্ঞান শুধু সংরক্ষিত থাকে কিন্তু প্রয়োগ হয় না, সেটা মূল্য নয় বরং খরচ তৈরি করে; আর প্রয়োগ করলে নতুন অভিজ্ঞতা তৈরি হয়, যা আবার নতুন Acquisition-এ ফিরে গিয়ে চক্রটা সম্পূর্ণ করে।
+
+</Steps>
+
+এই চারটা ধাপ একটা লুপ তৈরি করে: জ্ঞান প্রয়োগ করলে নতুন অভিজ্ঞতা তৈরি হয়, যা আবার সংগ্রহ, সংরক্ষণ ও বিতরণ হয়।
+
+## Knowledge Acquisition এবং এর বৈশিষ্ট্য
+
+<Definition term="Knowledge Acquisition">Knowledge Acquisition হলো মানুষ বিশেষজ্ঞ, ডকুমেন্ট ও অন্যান্য উৎস থেকে জ্ঞান বের করে, সেটাকে গঠনগতভাবে সাজিয়ে ও সংগঠিত করে, একটা Knowledge Base-এ স্থানান্তর করার প্রক্রিয়া, যাতে একটা Knowledge-Based System (যেমন একটা Expert System) সেটা ব্যবহার করতে পারে।</Definition>
+
+NU 2023 Q7(a)-এর জন্য, প্রথমে সংজ্ঞা দাও, তারপর বৈশিষ্ট্যগুলো লেখো:
+
+- এটা Expert System উন্নয়নের **Bottleneck** — বিশেষজ্ঞরা কম পাওয়া যায়, ব্যস্ত থাকেন, এবং প্রায়ই নিজেরাই বলতে পারেন না কীভাবে সিদ্ধান্ত নেন, তাই জ্ঞান বের করাটাই সবচেয়ে ধীর ও ব্যয়বহুল ধাপ।
+- এটা **Iterative ও Incremental**। জ্ঞান একবারে সংগ্রহ হয় না — বারবার চক্রে সংগ্রহ করা, কেসের বিপরীতে পরীক্ষা করা, সংশোধন করা ও পরিমার্জন করা হয়।
+- এটা **Tacit ও Explicit** উভয় জ্ঞান নিয়েই কাজ করে। Explicit Knowledge আসে ডকুমেন্ট ও ম্যানুয়াল থেকে; Tacit Knowledge বের করতে হয় ইন্টারভিউ, পর্যবেক্ষণ ও Protocol Analysis-এর মাধ্যমে (বিশেষজ্ঞকে জোরে চিন্তা করতে বলা)।
+- এটা **একাধিক উৎস ও পদ্ধতি** ব্যবহার করে — একাধিক বিশেষজ্ঞ, কেস হিস্ট্রি, ডেটাবেস (উদাহরণ থেকে Machine Learning/Induction), সাহিত্য — এবং তাদের মধ্যকার মতভেদ মিলিয়ে নিতে হয়।
+- এর জন্য **গঠন ও উপস্থাপন** দরকার। কাঁচা জ্ঞানকে Knowledge Base-এ ঢোকার আগে IF–THEN Rules, Frame বা Decision Tree-এর মতো ব্যবহারযোগ্য রূপে রূপান্তর করতে হয়।
+- এর জন্য **Validation ও Verification** দরকার। সিস্টেমকে বিশ্বাস করার আগে সংগৃহীত জ্ঞান জানা কেসের বিপরীতে সঠিকতা, সামঞ্জস্যতা ও সম্পূর্ণতার জন্য যাচাই করা হয়।
+- সাধারণত এটা একজন **Knowledge Engineer**-এর মাধ্যমে সম্পন্ন হয়, যিনি ক্ষেত্র-বিশেষজ্ঞ ও সিস্টেমের মধ্যে সেতুবন্ধন তৈরি করেন।
+
+## Intelligent Agent
+
+<Definition term="Intelligent Agent">একটা Intelligent Agent হলো এমন একটা সফটওয়্যার সত্তা, যা তার পরিবেশ পর্যবেক্ষণ করে এবং ব্যবহারকারী বা অন্য কোনো প্রোগ্রামের পক্ষে স্বাধীনভাবে কাজ সম্পাদন করে, ব্যবহারকারীর লক্ষ্য সম্পর্কে সংরক্ষিত জ্ঞান ব্যবহার করে, ধাপে ধাপে নির্দেশনা ছাড়াই।</Definition>
+
+দৈনন্দিন উদাহরণ: সেই Wizard যা তুমি কী করছ দেখে সাহায্যের প্রস্তাব দেয়, গুরুত্বপূর্ণ মেইলকে স্প্যাম থেকে আলাদা করা ই-মেইল ফিল্টার, সবচেয়ে কম দাম খোঁজা Shopping Bot, আর সার্চ ইঞ্জিনের জন্য পাতা ইনডেক্স করা Web Crawler। NU 2023 Q7(b)-এর জন্য, সংজ্ঞার সাথে **প্রধান বৈশিষ্ট্যগুলো** দাও:
+
+- **Autonomy** — সরাসরি মানুষের হস্তক্ষেপ ছাড়াই কাজ করে, নিজের কাজ নিজেই নিয়ন্ত্রণ করে।
+- **Reactivity** — নিজের পরিবেশ পর্যবেক্ষণ করে এবং তার পরিবর্তনে সময়মতো সাড়া দেয়।
+- **Proactiveness (লক্ষ্য-নির্দেশিত আচরণ)** — শুধু প্রতিক্রিয়া দেখায় না; দেওয়া লক্ষ্য পূরণের জন্য নিজে থেকে উদ্যোগ নেয়।
+- **Social ability** — ব্যবহারকারী ও অন্যান্য Agent-এর সাথে যোগাযোগ ও সহযোগিতা করে।
+- **Learning and adaptivity** — অভিজ্ঞতা থেকে নিজের পারফরম্যান্স উন্নত করে, ব্যবহারকারীর অভ্যাস ও পছন্দের সাথে খাপ খাইয়ে নেয়।
+- **Mobility (কিছু Agent-এর ক্ষেত্রে)** — নেটওয়ার্ক জুড়ে সরে গিয়ে ডেটা যেখানে আছে সেখানে গিয়ে কাজ করতে পারে।
+
+## Knowledge System কীভাবে Executive সিদ্ধান্তে সহায়তা করে
+
+এই সিস্টেমগুলো আলাদা আলাদা কাজ করে না — এরা মিলে একটা পাইপলাইন তৈরি করে, যার শেষ প্রান্তে থাকে Executive-এর টেবিল। Transaction Processing System কাঁচা অপারেশনাল ডেটা সংগ্রহ করে; MIS সেটাকে রিপোর্টে সংক্ষিপ্ত করে; DSS ও Expert System মডেল ও নিয়ম দিয়ে সেটা বিশ্লেষণ করে; KMS যোগ করে প্রতিষ্ঠানের জমে থাকা অভিজ্ঞতা; Intelligent Agent-রা ক্রমাগত ভেতরের ও বাইরের উৎস স্ক্যান করে ব্যতিক্রম উপরের দিকে পাঠায়; আর EIS সবশেষে সংক্ষিপ্ত ফলাফল — জরুরি সূচক, প্রবণতা ও সতর্কতা — টপ ম্যানেজমেন্টের কাছে উপস্থাপন করে। যখন Executive EIS ড্যাশবোর্ডে কোনো সমস্যা দেখেন, তিনি Drill-Down করেন, DSS-এর What-if মডেল বা কোনো Expert System-এর সুপারিশ দেখেন, এবং সিদ্ধান্ত নেন। সংক্ষেপে: ডেটা MIS-এ Information হয়, Information KMS ও Expert System-এ Knowledge হয়, আর সেই Knowledge EIS-এর মাধ্যমে Executive-এর সিদ্ধান্তে পরিণত হয়। এই সিঁড়িটাই কারণ, লেকচার নোট EIS, Expert System ও DSS-কে একসাথে সিনিয়র-ম্যানেজমেন্ট প্রান্তের [ইনফরমেশন সিস্টেমের ধরন](/bn/subject/610211/information-systems-fundamentals/)-এর অংশ হিসেবে ধরে।
+
+## বাস্তব উদাহরণ
+
+মতিঝিলের একটা প্রাইভেট ব্যাংকের প্রধান কার্যালয়ের কথা ভাবো। ম্যানেজিং ডিরেক্টর প্রতিদিন সকালে EIS ড্যাশবোর্ড খোলেন: মোট আমানত, ঋণ আদায়ের হার, এবং প্রতিটা অঞ্চলের Non-Performing Loan (NPL) শতাংশ — যেসব শাখা লক্ষ্য থেকে সরে যাচ্ছে সেখানে লাল চিহ্ন, অর্থাৎ Exception Reporting কার্যকর হচ্ছে চোখের সামনে। একদিন সকালে চট্টগ্রাম অঞ্চলে NPL হঠাৎ বেড়ে যায়। তিনি শাখা পর্যায়ে Drill-Down করে দেখেন, একটা শাখা অস্বাভাবিক পরিমাণ ঝুঁকিপূর্ণ ঋণ অনুমোদন করছে। শাখাটা নিজেই ঋণ যাচাইয়ের জন্য একটা Expert System ব্যবহার করে — লেকচারের ঋণের উদাহরণের প্রতিধ্বনি — যেখানে "IF debt-burden ratio > 40% THEN refer to senior officer"-এর মতো নিয়মে প্রধান কার্যালয়ের ঋণ বিশেষজ্ঞদের জ্ঞান এনকোড করা আছে; অডিটে দেখা যায় শাখার কর্মকর্তারা বারবার সেটা Override করছিলেন। ব্যাংকের KMS তখন প্রতিটা শাখায় হালনাগাদ ক্রেডিট ম্যানুয়াল ও শেখা শিক্ষা বিতরণ করে, আর একটা Intelligent Agent এখন প্রতিদিনের অনুমোদন পর্যবেক্ষণ করে এবং Override-এর হার একটা সীমা পার হলেই স্বয়ংক্রিয়ভাবে ঝুঁকি বিভাগকে ই-মেইল পাঠায়। প্রতিটা স্তর — EIS, Expert System, KMS, Agent — একটা মাত্র Executive সিদ্ধান্তের শৃঙ্খলে নিজের নিজের ভূমিকা পালন করেছে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Executive-রা Planning, Organizing, Staffing, Directing, Controlling, Resource Allocation ও বাহ্যিক প্রতিনিধিত্ব করেন — Strategic স্তরের, Unstructured সিদ্ধান্তের কাজ।
+- EIS-এর বৈশিষ্ট্য: জরুরি সংক্ষিপ্ত তথ্য, Drill-Down, Internal + External ডেটা, Exception ও Trend রিপোর্টিং, চরম সহজলভ্যতা, সময়োপযোগী/Push ডেলিভারি।
+- একটা Expert System হলো Knowledge-Based Information System এবং AI-এর বাস্তবসম্মত প্রয়োগ; নোটে একে Result-Oriented DSS-ও বলা হয়েছে।
+- Expert System-এর উপাদান: Knowledge Base (Facts + IF–THEN Rules), Inference Engine (Forward/Backward Chaining), User Interface (Explanation Facility সহ)।
+- একটা KMS বিভিন্ন ব্যবসায়িক জ্ঞান সংগঠিত, পরিচালনা ও বিতরণ করে, প্রায়ই Groupware ও এন্টারপ্রাইজ কোলাবোরেশন টুলের মাধ্যমে।
+- Knowledge Management-এর প্রধান কার্যক্রম একটা চক্র তৈরি করে: Acquisition → Storage → Sharing → Application।
+- Knowledge Acquisition হলো Expert System-এর Bottleneck: Iterative, একাধিক উৎস, Tacit + Explicit, যার জন্য গঠন ও Validation দরকার।
+- Intelligent Agent হলো স্বাধীন, Reactive, Proactive, Social, শিক্ষণক্ষম সফটওয়্যার সত্তা, যা ব্যবহারকারীর পক্ষে কাজ করে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- একজন Executive-এর কাজকে দৈনন্দিন তদারকি হিসেবে বর্ণনা করা — Executive-রা Strategic Planning ও Resource Allocation করেন, Operational নিয়ন্ত্রণ নয়; উত্তরটা পিরামিডের Strategic স্তরের সাথে মেলাও।
+- EIS-এর বৈশিষ্ট্য হিসেবে MIS-এর বৈশিষ্ট্য (বিস্তারিত, পূর্বনির্ধারিত, অতীতমুখী, Internal রিপোর্ট) লিখে ফেলা। EIS-এর তথ্য সংক্ষিপ্ত, Ad-hoc, ভবিষ্যৎমুখী এবং আংশিকভাবে External।
+- DSS আর Expert System গুলিয়ে ফেলা: একটা DSS মডেল দিয়ে ম্যানেজারের নিজের বিচারবুদ্ধিকে সহায়তা করে; একটা Expert System সংরক্ষিত বিশেষজ্ঞ জ্ঞান থেকে সেই বিচারবুদ্ধিটাই সরবরাহ করে।
+- Expert System-এর উপাদানের নাম লিখে দেওয়া কিন্তু প্রতিটার ভূমিকা ব্যাখ্যা না করা — Inference Engine-এর Chaining আর Knowledge Base-এর নিয়মই নম্বর এনে দেয়।
+- Knowledge Management-এর কার্যক্রমগুলো এলোমেলো তালিকা হিসেবে লেখা, Acquisition → Storage → Sharing → Application চক্র হিসেবে নয়, অথবা "Application" ধাপটা বাদ দিয়ে ফেলা — এটাই আসল মূল্য তৈরি করা ধাপ।
+- Intelligent Agent-কে শুধু "AI প্রোগ্রাম" হিসেবে সংজ্ঞায়িত করা, বৈশিষ্ট্যের তালিকা (Autonomy, Reactivity, Proactiveness, Social Ability, Learning) ছাড়াই।
+- KMS-এর Short Note-এ লেকচারের Groupware/এন্টারপ্রাইজ-কোলাবোরেশনের দিকটা ভুলে যাওয়া, যা পরীক্ষকের নোটের ভাষার সাথে মেলে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **Executive-এর কাজ**: Plan, Organize, Staff, Direct, Control, Resource Allocate, বাহ্যিক প্রতিনিধিত্ব।
+- **EIS**: টপ ম্যানেজমেন্টের জন্য জরুরি তথ্য — সংক্ষিপ্ত, Drill-Down, Internal+External, Exception/Trend রিপোর্ট, সহজব্যবহার্য, সময়োপযোগী/Push।
+- **Expert System** = Knowledge-Based IS, AI-এর বাস্তবসম্মত প্রয়োগ। উপাদান: **Knowledge Base** (Facts + IF–THEN Rules), **Inference Engine** (Forward/Backward Chaining), **User Interface** (+ Explanation Facility)।
+- **KMS**: ব্যবসায়িক জ্ঞান সংগঠিত, পরিচালনা, বিতরণ করে (Groupware, Collaboration)।
+- **KM কার্যক্রম**: Acquire → Store → Share → Apply (একটা চক্র)।
+- **Knowledge Acquisition**: বিশেষজ্ঞের জ্ঞান বের করে গঠনগতভাবে সাজিয়ে Knowledge Base-এ নেওয়া; Bottleneck, Iterative, Tacit + Explicit, একাধিক উৎস, Validation দরকার।
+- **Intelligent Agent**: ব্যবহারকারীর পক্ষে কাজ করা স্বাধীন সফটওয়্যার; বৈশিষ্ট্য: Autonomy, Reactivity, Proactiveness, Social Ability, Learning, (Mobility)।
+- **পাইপলাইন**: TPS ডেটা → MIS রিপোর্ট → DSS/ES বিশ্লেষণ + KMS জ্ঞান → EIS → Executive সিদ্ধান্ত।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+NU 2023-এর ট্রান্সক্রাইব করা প্রশ্নপত্র থেকে এই অধ্যায় যেসব প্রশ্নের উত্তর দেয়: Q2(b) "Knowledge Management-এর প্রধান কার্যক্রম ব্যাখ্যা করো" [৫ নম্বর]; Q5(a)-এর প্রথম অংশ "Expert System-এর সংজ্ঞা দাও" [মোট ৭ নম্বরের অংশ]; Q5(b) "একটা Executive Information System-এর বৈশিষ্ট্যগুলো বর্ণনা করো" [৪ নম্বর]; Q7(a) "Knowledge Acquisition কী? এর বৈশিষ্ট্যগুলো লেখো" [৬ নম্বর]; Q7(b) "Intelligent Agent-এর সংজ্ঞা দাও। Intelligent Agent-এর প্রধান বৈশিষ্ট্যগুলো কী কী?" [৫ নম্বর]; এবং Short Note Q8(i) "Knowledge Management System (KMS)" [৪ নম্বর]। ২০২৫ সাজেশন শিট থেকে: Q18 (Expert System কী), Q20 (Executive-এর কাজ + EIS-এর বৈশিষ্ট্য, ১২ নম্বর — দুটো অংশই প্রস্তুত রাখো), এবং Q49-এর Short Notes (i) KMS ও (ii) Expert System। Expert System-এর উপাদান ডায়াগ্রামটা একটা উচ্চ-মূল্যের উত্তরের কাঠামো — সেটা হুবহু আঁকতে ও প্রতিটা ব্লক ব্যাখ্যা করতে পারলেই এই প্রশ্নগুলো কভার হয়ে যায়।
+</ExamTip>
+
+<QuestionCard provenance="suggestion" marks={12} source="2025 suggestion sheet, Q20">
+একটা প্রতিষ্ঠানে একজন Executive-এর কাজগুলো কী কী? একটা Executive Information System-এর বৈশিষ্ট্যগুলো বর্ণনা করো।
+
+**উত্তরের রূপরেখা:** প্রথম অংশ — সাতটা কাজ তালিকাভুক্ত করে সংক্ষেপে ব্যাখ্যা করো: Planning (লক্ষ্য, কৌশল, ব্যবসায়িক পরিকল্পনা), Organizing (কাঠামো ও নীতি), Staffing, Directing/Leading, Controlling (পারফরম্যান্স বনাম লক্ষ্য), Resource Allocation, এবং বাহ্যিকভাবে প্রতিষ্ঠানের প্রতিনিধিত্ব করা; মনে রাখতে হবে এগুলো Strategic-স্তরের, Unstructured সিদ্ধান্ত। দ্বিতীয় অংশ — EIS-এর সংজ্ঞা দাও (টপ ম্যানেজমেন্টের জন্য জরুরি তথ্য) এবং ছয়টা বৈশিষ্ট্য দাও: সংক্ষিপ্ত জরুরি তথ্য/KPI, Drill-Down, Internal + External ডেটা, Exception ও Trend রিপোর্টিং, সহজলভ্যতা (Dashboard), সময়োপযোগী চাহিদামতো ও Push ডেলিভারি।
+</QuestionCard>

@@ -1,0 +1,229 @@
+---
+title: ডিসিশন সাপোর্ট সিস্টেম (Decision Support System)
+slug: decision-support-systems
+order: 3
+description: DSS আসলে কী, এটা একটা সাধারণ information system থেকে কীভাবে আলাদা, এর চারটা subsystem, এবং what-if analysis সহ একটা সহজ spreadsheet-ভিত্তিক DSS কীভাবে বানানো যায়।
+objectives:
+  - একটা decision support system-এর সংজ্ঞা দিতে পারা এবং একটা সাধারণ information system থেকে এটাকে আলাদা করতে পারা
+  - একটা ডায়াগ্রামসহ DSS-এর মৌলিক গঠন ও চারটা subsystem বর্ণনা করতে পারা
+  - DSS-এর বৈশিষ্ট্য ও উপকারিতা ব্যাখ্যা করতে পারা
+  - একটা ছোট spreadsheet-ভিত্তিক what-if model তৈরি ও ব্যাখ্যা করতে পারা
+  - DSS তৈরির জন্য ব্যবহৃত তিনটা environment-এর নাম বলতে পারা
+  - একটা strategic decision support system-এর বৈশিষ্ট্য বর্ণনা করতে পারা
+prerequisites:
+  - ইনফরমেশন সিস্টেমের বুনিয়াদি ধারণা (Information System-এর ধরন, decision level)
+tags: [dss, decision-support, dss-components, spreadsheet-dss, what-if-analysis, strategic-dss]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes, MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211
+  - type: reference-book
+    citation: F. Burstein, C. Holsapple (Eds.) — Handbook on Decision Support Systems
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content and structure
+---
+
+এই অধ্যায়টাই এই কোর্সের প্রাণকেন্দ্র। প্রায় প্রতিটা সাম্প্রতিক পরীক্ষায় অন্তত একটা প্রশ্ন থাকে এখান থেকে: DSS-এর সংজ্ঞা দাও, এর গঠন আঁকো, এর উপকারিতা লেখো, অথবা উদাহরণসহ একটা spreadsheet-ভিত্তিক DSS ব্যাখ্যা করো। চার-subsystem architecture আর একটা ছোট worked what-if উদাহরণ ভালোভাবে আয়ত্ত করে ফেলতে পারলে ৪ থেকে ১০ নম্বরের একগুচ্ছ প্রশ্নের উত্তর আত্মবিশ্বাসের সাথে দেওয়া যায়।
+
+## সহজ ভাষায়
+
+একটা Decision Support System (DSS) হলো এমন একটা কম্পিউটার সিস্টেম যা একজন ম্যানেজারকে বিভিন্ন alternative-এর মধ্যে বেছে নিতে সাহায্য করে — ম্যানেজারের হয়ে নিজে সিদ্ধান্ত নেয় না। কল্পনা করো একজন bank manager-এর সামনে স্তূপ করা loan application: DSS applicant-এর data টেনে আনে, repayment model দিয়ে সেটা চালায়, ব্যাংকের rule প্রয়োগ করে, আর ফলাফল স্ক্রিনে দেখায়। শেষ decision-টা তখনও ম্যানেজারই নেন, কিন্তু এবার অনুমানের বদলে প্রমাণ হাতে নিয়ে। <Bn>DSS নিজে decision নেয় না; এটা ম্যানেজারকে alternative-গুলো তুলনা করে দেখিয়ে সেরা decision নিতে সাহায্য করে।</Bn>
+
+## Decision Support System আসলে কী
+
+একটা decision হলো একটা course of action সম্পর্কে বেছে নেওয়া choice, যা একটা কাঙ্ক্ষিত লক্ষ্যের দিকে নিয়ে যায়। Decision তিন রকমের হয় — structured (রুটিন, rule-based), semi-structured (আংশিক rule-based, আংশিক বিচার-বুদ্ধি-নির্ভর) আর unstructured (নতুন, বিচার-বুদ্ধি-নির্ভর)। একটা DSS বাস করে semi-structured আর unstructured এই দুই এলাকায়।
+
+<Definition term="Decision Support System">এমন একটা interactive, কম্পিউটার-ভিত্তিক information system যা analytical model, বিশেষায়িত database, decision maker-এর নিজস্ব insight ও বিচার-বুদ্ধি, এবং alternative যাচাই করার একটা interactive modelling process — এই সবকিছু একত্র করে ম্যানেজারদের semi-structured ও unstructured decision নিতে সাহায্য করে।</Definition>
+
+শিক্ষকের লেকচার নোট এটাকে সংক্ষেপে বলে: একটা DSS হলো "এমন একটা সিস্টেম যা কোনো না কোনোভাবে decision নেওয়ায় সহায়তা করে"। Decision maker ১ থেকে N পর্যন্ত alternative-এর সামনে দাঁড়ান, সিস্টেমের মাধ্যমে তাদের প্রভাব যাচাই করেন, তুলনা করেন, আর একটা বেছে নেন। ক্লাসের classic উদাহরণ: একজন client একটা loan application form পূরণ করেন; সেই form-এর data DSS-এর input হয়ে যায়, আর DSS bank manager-কে বিচার করতে সাহায্য করে যে client লোনটা শোধ করতে পারবেন কিনা।
+
+### একটা DSS সাধারণ information system থেকে কীভাবে আলাদা
+
+একটা generic information system (IS) হলো এমন সংগঠিত মানুষ, procedure ও resource-এর সমষ্টি, যা information সংগ্রহ, রূপান্তর ও বিতরণ করে। একটা DSS হলো সেই পরিবারের একজন বিশেষায়িত সদস্য, যার কাজ খুবই নির্দিষ্ট। এই তুলনাটা একটা ঘনঘন আসা ৬ নম্বরের প্রশ্ন।
+
+| দিক | সাধারণ information system (যেমন TPS, MIS) | Decision support system |
+|---|---|---|
+| উদ্দেশ্য | কার্যক্রম রেকর্ড করা, পূর্বনির্ধারিত রিপোর্ট তৈরি করা | Alternative-এর মধ্যে বেছে নিতে সক্রিয়ভাবে সহায়তা করা |
+| Decision-এর ধরন | Structured, রুটিন decision (পরোক্ষভাবে সহায়তা করে) | Semi-structured ও unstructured decision (সরাসরি সহায়তা করে) |
+| ব্যবহারের ধরন | Batch বা নিয়মিত সময়ের রিপোর্টিং | Interactive, ad hoc প্রশ্ন-উত্তর সেশন |
+| মূল উপাদান | Data ও নির্দিষ্ট report format | Analytical model, data এবং ম্যানেজারের বিচার-বুদ্ধি |
+| Output | নির্দিষ্ট রিপোর্ট (দৈনিক বিক্রয়, পে-রোল) | What-if ফলাফল, scenario, সুপারিশ |
+| Flexibility | কম — format আগে থেকেই ঠিক করা | বেশি — user নিজেই run-time-এ বিশ্লেষণ পুনর্গঠন করতে পারেন |
+
+পরীক্ষার জন্য এক লাইনে: একটা information system তোমাকে বলে *কী ঘটেছে*; একটা DSS তোমাকে সিদ্ধান্ত নিতে সাহায্য করে *এরপর কী করা উচিত*। নোট জোর দিয়ে বলে যে একটা DSS একটা গোটা stack-এর উপর নির্ভর করে — data, information, structured information, insight, judgement — আর সেই stack-এর একদম উপরেই একটা decision তৈরি হয়।
+
+### কোন ধরনের Information System DSS-এর সাথে সবচেয়ে সম্পর্কিত, আর কেন
+
+২০২৩ সালের প্রশ্নপত্রে (Q1a) ঠিক এটাই জিজ্ঞাসা করা হয়েছে। ধরনগুলো মনে করো: Transaction Processing System (TPS), Management Information System (MIS), Decision Support System, Executive Information System (EIS) আর Expert System। DSS-এর সাথে সবচেয়ে সম্পর্কিত ধরনটা হলো **Management Information System**, তিনটা কারণে:
+
+1. **DSS আসলে MIS-এরই একটা প্রধান category।** লেকচার নোট এটা সরাসরি বলে — DSS ১৯৭০-৮০-এর দশকের MIS movement থেকে এর interactive, ad hoc শাখা হিসেবে গড়ে উঠেছে।
+2. **MIS DSS-কে খাদ্য জোগায়।** MIS যেসব পূর্বনির্ধারিত রিপোর্ট ও database রক্ষণাবেক্ষণ করে (বিক্রয়, উৎপাদন, ইনভেন্টরি), সেগুলোই সেই কাঁচামাল যা DSS-এর model বিশ্লেষণ করে।
+3. **দুটোই ম্যানেজারের সেবা করে** — কিন্তু MIS structured decision-কে নির্দিষ্ট রিপোর্ট দিয়ে সাহায্য করে, আর DSS সেখান থেকে দায়িত্ব নেয় যেখানে structure শেষ হয়ে যায়, অর্থাৎ semi-structured ও unstructured level-এ।
+
+(Expert System-ও একটা কাছের আত্মীয় — এটা knowledge-based, একরকম "result-oriented DSS" — কিন্তু পরীক্ষক যখন একটা মাত্র ধরন চান, তখন MIS-ই সবচেয়ে নিরাপদ, নোট-সমর্থিত উত্তর।)
+
+<QuestionCard provenance="official" marks={6} source="NU 2023, Q1(a)">Information system-এর ধরনগুলো লেখো। কোন ধরনের information system DSS-এর সাথে সবচেয়ে বেশি সম্পর্কিত এবং কেন? — TPS, MIS, DSS, EIS, Expert System প্রতিটার এক লাইন করে লেখো, তারপর যুক্তি দাও যে MIS-ই সবচেয়ে সম্পর্কিত: DSS আসলে MIS-এরই একটা প্রধান category, এটা MIS-রক্ষিত data খেয়ে চলে, আর দুটোই ম্যানেজারিয়াল decision making-কে লক্ষ্য করে, শুধু structure-এর ভিন্ন লেভেলে।</QuestionCard>
+
+## DSS-এর মৌলিক গঠন ও উপাদান
+
+এটা classic ১০ নম্বরের প্রশ্ন। একটা DSS-এ চারটা পরস্পর-সহযোগী subsystem থাকে, যা data আর decision maker-এর মাঝখানে বসে।
+
+<Mermaid caption="একটা decision support system-এর মৌলিক গঠন: data উৎস আর decision maker-এর মাঝখানে চারটা subsystem" chart={`flowchart TB
+  SRC["Internal data (TPS, MIS) and external data (market, economy)"] --> DM
+  DM[("Data management subsystem<br/>(database + DBMS)")]
+  MM["Model management subsystem<br/>(model base: statistical, financial, optimization models)"]
+  KM["Knowledge-based subsystem<br/>(rules, expertise, intelligence)"]
+  UI["User interface / dialogue subsystem (GUI)"]
+  DM <--> UI
+  MM <--> UI
+  KM <--> UI
+  DM <--> MM
+  KM --> MM
+  UI <--> USER(["Manager / decision maker"])`} />
+
+এই ডায়াগ্রামটা নোটের Lecture 24-এর schematic দেখায়: একটা database, একটা model base, আর একটা knowledge base — এই তিনটাই একটা graphical user interface (GUI)-তে যুক্ত থাকে, যেটাই user-এর একমাত্র ছোঁয়া। Internal ও external উৎস থেকে data উপরে data subsystem-এ প্রবাহিত হয়; model-গুলো সেই data টেনে নিয়ে scenario হিসাব করে; knowledge subsystem rule ও expertise যোগ করে; আর dialogue subsystem সবকিছু interactive-ভাবে ম্যানেজারের সামনে উপস্থাপন করে।
+
+### চারটা subsystem
+
+1. **Data management subsystem।** একটা বিশেষায়িত database আর একটা database management system (DBMS), যা internal data (TPS/MIS থেকে) আর external data (বাজার-দর, economic indicator) সংরক্ষণ ও retrieve করে। এটা "তথ্যগুলো আসলে কী?" প্রশ্নের উত্তর দেয়।
+2. **Model management subsystem।** DSS-এর analytical ইঞ্জিন।
+
+<Definition term="Model Management Subsystem">DSS-এর সেই উপাদান যা mathematical ও analytical model-এর একটা library সংরক্ষণ, চালনা ও পরিচালনা করে — statistical, financial, forecasting এবং optimization model, program আকারে রাখা — এবং সেগুলোকে data-র সাথে যুক্ত করে যাতে user alternative বিশ্লেষণ করতে পারেন।</Definition>
+
+3. **Knowledge-based subsystem।** Expertise-কে rule ও fact আকারে সংরক্ষণ করে ("debt-burden ratio ৪০% পার হলে high risk হিসেবে flag করো")। এটা একটা independent advisor হিসেবে কাজ করতে পারে, অথবা অন্য subsystem-কে সাহায্য করতে পারে; এটাই সেই সংযোগ যা DSS-কে expert system ও artificial intelligence-এর সাথে জুড়ে দেয়।
+4. **User interface (dialogue) subsystem।** সহজে ব্যবহারযোগ্য সেই GUI, যার মাধ্যমে ম্যানেজার assumption দেন, model চালান, আর ফলাফল পড়েন। যেহেতু DSS-এর user প্রোগ্রামার নন, ম্যানেজার — একটা খারাপ interface অন্যদিক থেকে ভালো একটা DSS-কেও নষ্ট করে দিতে পারে।
+
+লেকচার নোট DSS-এর উপাদানকে পাঁচটা *resource* হিসেবেও তালিকাভুক্ত করে — hardware, software, data, model আর people resource। এই দুই দৃষ্টিভঙ্গি একসাথে মেলে: hardware আর software চারটা subsystem বহন করে, আর people resource (ম্যানেজার, staff specialist) হলো সেই মানুষ, যিনি decision alternative অনুসন্ধান করেন।
+
+## DSS-এর বৈশিষ্ট্য ও বিশেষত্ব
+
+- **Interactive** — user ad hoc প্রশ্ন করেন আর তাৎক্ষণিক উত্তর পান, নির্ধারিত সময়ে আসা MIS রিপোর্টের মতো নয়।
+- **সহায়তা করে, কখনো প্রতিস্থাপন করে না** — শেষ বিচারটা সবসময় মানুষ decision maker-এর হাতেই থাকে।
+- **Semi-structured ও unstructured সমস্যা সামলায়**, যেখানে একা কম্পিউটার বা একা মানুষ — কেউই যথেষ্ট নয়। <Bn>Semi-structured মানে সমস্যার কিছু অংশ নিয়ম মেনে হিসাব করা যায়, বাকিটা মানুষের বিচার-বুদ্ধির উপর নির্ভর করে।</Bn>
+- **Model-driven analysis** — analytical model, বিশেষায়িত database, আর ম্যানেজারের নিজস্ব insight — এই তিনের মিশ্রণ।
+- **নমনীয় ও পরিবর্তনযোগ্য** — assumption, data, এমনকি model পর্যন্ত সেশনের মাঝপথে বদলানো যায়।
+- **সব management level-কে সেবা দেয়**, তবে বিশেষভাবে middle ও senior ম্যানেজারদের; নোট আরও যোগ করে যে DSS তিনটা vertical-এ কাজ করে — strategic, tactical আর execution।
+- **অনেক রকম variation-এ আসে** — text-oriented, hypertext, database-oriented, spreadsheet-oriented, solver-oriented, rule-oriented, compound, এবং multi-participant DSS (Lecture 28)।
+
+## DSS-এর উপকারিতা
+
+সাজেশন শিটে একটা প্রিয় short-answer প্রশ্ন (৪ নম্বর)। একটা DSS:
+
+- **Decision-এর মান উন্নত করে** — শুধু গায়ের জোরের অনুভূতি নয়, প্রমাণ ও model দিয়ে alternative তুলনা করা হয়।
+- **Decision নেওয়ার গতি বাড়ায়** — what-if উত্তর সেকেন্ডে চলে আসে, ফলে হাতে থাকা সময়ে আরও বেশি alternative যাচাই করা যায়।
+- **ম্যানেজারের সক্ষমতা প্রসারিত করে** — একজন ম্যানেজার একাই এমন সমস্যা বিশ্লেষণ করতে পারেন, যার জন্য অন্যথায় একটা analyst টিম লাগত।
+- **Consistency বাড়ায়** — প্রতিটা case-এ একই rule ও model প্রয়োগ করা হয় (প্রতিটা loan applicant একই নিয়মে স্কোর হয়)।
+- **যোগাযোগে সহায়তা করে** — shared model ও output ম্যানেজারদের group decision-এর জন্য একটা common ground দেয়।
+- **শেখার সুযোগ করে দেয়** — model নিয়ে নাড়াচাড়া করতে করতে ম্যানেজার শেখেন ব্যবসাটা আসলে কীভাবে চলে।
+- **প্রতিযোগিতামূলক সুবিধা দেয়** — দ্রুত ও ভালো decision কম খরচ আর প্রতিদ্বন্দ্বীর চেয়ে দ্রুত সাড়ায় রূপান্তরিত হয়।
+
+## Spreadsheet-ভিত্তিক DSS
+
+নোটের Lecture 24 এটা সংজ্ঞায়িত করে: একটা spreadsheet-based DSS হলো এমন একটা সিস্টেম, যা একটা spreadsheet environment-এ (যেমন Microsoft Excel) তৈরি হয়, একটা programming language (macro/VBA)-এর enhancement সহ, আর user-সহ। Spreadsheet প্রায় বিনামূল্যেই চারটা subsystem-ই ছোট আকারে দিয়ে দেয়: worksheet হলো database, formula ও Solver হলো model base, validation rule ও lookup logic হলো ছোট একটা knowledge base, আর grid, form ও chart হলো GUI।
+
+নোটের development guideline-এ ছয়টা ধাপ আছে: (১) application overview ও model development — user input থেকে model calculation হয়ে output পর্যন্ত flow ডিজাইন করা; (২) input, calculation ও output-এর জন্য কয়টা worksheet দরকার তা ঠিক করা; (৩) user interface-এর একটা outline তৈরি করা; (৪) procedure (macro) লেখা; (৫) user-কে কী কী option দেওয়া হবে তা ঠিক করা ও সমাধান করা; (৬) টেস্টিং ও চূড়ান্ত packaging।
+
+### Worked উদাহরণ: কাঠমিস্ত্রির উৎপাদন পরিকল্পনা
+
+লেকচার থেকে carpenter (কাঠমিস্ত্রি) সমস্যাটা নেওয়া যাক। একজন কাঠমিস্ত্রি বড় bookcase বানান (প্রতিটায় ৬ ঘণ্টা, $৫০ মুনাফা) আর ছোট bookcase বানান (প্রতিটায় ২ ঘণ্টা, $২০ মুনাফা)। তার সপ্তাহে ২৪ ঘণ্টা কাজের সময় আছে, আর অন্তত ২টা বড় ও ৩টা ছোট bookcase বানাতেই হবে। প্রতিটা কতগুলো বানানো উচিত? সমস্যাটা একটা spreadsheet-এ সাজানো যাক:
+
+| Cell | বিষয়বস্তু | মান |
+|---|---|---|
+| B1 | বড় bookcase প্রতি মুনাফা | $50 |
+| B2 | ছোট bookcase প্রতি মুনাফা | $20 |
+| B3 | বড় bookcase প্রতি ঘণ্টা | 6 |
+| B4 | ছোট bookcase প্রতি ঘণ্টা | 2 |
+| B5 | সপ্তাহে উপলব্ধ ঘণ্টা | 24 |
+| **B7** | **কয়টা বড় বানাতে হবে (changing cell)** | 2 |
+| **B8** | **কয়টা ছোট বানাতে হবে (changing cell)** | 6 |
+| B9 | ব্যবহৃত ঘণ্টা = B3×B7 + B4×B8 | 24 |
+| B10 | সাপ্তাহিক মুনাফা = B1×B7 + B2×B8 | **$220** |
+
+B7 আর B8 হলো *changing cell* — অর্থাৎ decision variable। এখন ম্যানেজার শুধু এগুলো আবার টাইপ করে B9 আর B10 recalculate হতে দেখেই what-if analysis করতে পারেন:
+
+| Trial | বড় (L) | ছোট (S) | ব্যবহৃত ঘণ্টা (6L+2S) | সম্ভবপর (≤ 24)? | মুনাফা (50L+20S) |
+|---|---|---|---|---|---|
+| 1 | 2 | 3 | 18 | হ্যাঁ | $160 |
+| 2 | 3 | 3 | 24 | হ্যাঁ | $210 |
+| 3 | 2 | 6 | 24 | হ্যাঁ | **$220** |
+| 4 | 2 | 7 | 26 | না — সীমা পার হয়ে গেছে | — |
+
+Trial 3 জেতে: সপ্তাহে $220 মুনাফার জন্য ২টা বড় আর ৬টা ছোট bookcase বানাতে হবে। Objective cell (B10), changing cell (B7:B8) আর constraint নির্দেশ করে দিলে Excel-এর Solver এই optimum নিজে থেকেই খুঁজে বের করতে পারে। একই প্যাটার্ন bank-loan case-এও কাজ করে — সুদের হার আর মেয়াদকে changing cell-এ রেখে monthly instalment cell দেখো — অথবা ২০২৩ সালের প্রশ্নপত্রের calculator-factory সমস্যাতেও।
+
+<Definition term="What-if Analysis">এমন একটা বিশ্লেষণ পদ্ধতি, যেখানে user একটা model-এর input বা assumption cell-এর মান বদলান এবং সাথে সাথে result cell-এ তার প্রভাব দেখেন — model-এর logic স্পর্শ না করেই জিজ্ঞাসা করা "ঘণ্টা কমে ২০ হলে মুনাফার কী হবে?"।</Definition>
+
+<Bn>What-if মানে "যদি এমন হয়, তাহলে কী হবে?" — input বদলে সাথে সাথে ফলাফলের পরিবর্তন দেখা।</Bn>
+
+<Callout variant="tip" title="পরীক্ষার উপস্থাপনা">৯ নম্বরের "উদাহরণসহ spreadsheet-based DSS ব্যাখ্যা করো" উত্তরের জন্য: সংজ্ঞা দাও, schematic দাও (database–model base–knowledge base–GUI), ছয়টা development ধাপ দাও, আর তারপর changing cell-সহ এই ছোট table-টা দাও। একটা concrete table-ই "with example"-এর নম্বর এনে দেয়।</Callout>
+
+## DSS তৈরির তিনটা environment
+
+সাজেশন শিট (৩ নম্বর) DSS তৈরির জন্য ব্যবহৃত তিনটা environment জিজ্ঞাসা করে। নোট বলে, একটা DSS বিভিন্ন environment-এ তৈরি হতে পারে, যেগুলো data storage, data analysis, solution-method development আর একটা GUI সাপোর্ট করে। তিনটা নাম:
+
+1. **Spreadsheet / modelling environment** — Excel বা এই ধরনের কিছু, formula, Solver ও macro সহ; ছোট ও মাঝারি model-এর জন্য সবচেয়ে দ্রুত (উপরের worked উদাহরণের মতো)।
+2. **Programming-language environment** — Java বা Python-এর মতো একটা high-level language, এই কোর্সে যা optimization DSS প্রোগ্রাম কোড করতে ব্যবহৃত হয় (bookcase আর calculator-factory সমস্যা); সর্বোচ্চ flexibility ও নিয়ন্ত্রণ দেয়।
+3. **DSS generator / বিশেষায়িত tool environment** — এমন একটা package যা তৈরি-করা অংশ জুড়ে একটা DSS বানিয়ে দেয়: database-oriented tool (SQL/MySQL/Oracle), expert-system shell, বা business-intelligence platform।
+
+<Definition term="DSS Generator">এমন একটা software package যা তৈরি-করা building block দেয় — database access, model library, report ও dialogue component — যা দিয়ে একটা নির্দিষ্ট DSS দ্রুত জোড়া লাগানো যায়, একটা general-purpose language-এ সবকিছু শুরু থেকে প্রোগ্রাম না করেই।</Definition>
+
+## একটা strategic decision support system-এর বৈশিষ্ট্য
+
+একটা strategic DSS top management-এর decision-এ সহায়তা করে, আর এর বৈশিষ্ট্য Lecture 1-এর strategic level-এর information characteristics-কেই প্রতিফলিত করে:
+
+- **Top management-কে সেবা দেয়** unstructured, ad hoc সমস্যায় — new business planning, merger ও acquisition, site location, প্রতিষ্ঠান পুনর্গঠন।
+- **Forward-looking** — historical রিপোর্টিং-এর বদলে forecasting, scenario planning, আর দীর্ঘ-horizon what-if analysis।
+- **Wide scope, external ও internal data উভয়ই** — প্রতিদ্বন্দ্বীর পদক্ষেপ, বাজারের প্রবণতা ও অর্থনীতি, সাথে কোম্পানির নিজস্ব সংক্ষিপ্ত সংখ্যাও।
+- **সংক্ষিপ্ত (summarized), বিস্তারিত নয়** — executive-দের বড় ছবিটা দরকার, দরকারে drill-down সুবিধাসহ।
+- **প্রতিযোগিতামূলক কৌশলে সহায়তা করে** — পাঁচটা প্রতিযোগিতামূলক শক্তির বিপরীতে cost-leadership, differentiation, innovation, growth ও alliance কৌশল যাচাই করা।
+- **Scenario ও risk-নির্ভর** — uncertainty-র মধ্যে "এখনই expand করো / পরে expand করো / expand করো না" ভবিষ্যৎ তুলনা করে, প্রায়ই group (multi-participant) decision support সহ।
+
+## বাস্তব উদাহরণ
+
+চট্টগ্রামের একটা private bank branch একটা ছোট garment-accessories ব্যবসায়ীর কাছ থেকে loan application পায় — লেকচার নোটের ঠিক এই scenario-টাই। ম্যানেজার ব্যাংকের loan-appraisal DSS খোলেন। **Data management subsystem** applicant-এর account history আর repayment record টেনে আনে। **Model management subsystem** debt-burden ratio হিসাব করে আর তিনটা repayment scenario চালায় (সুদের হার ৯%, ১১%, ১৩%)। **Knowledge subsystem** head office-এর rule প্রয়োগ করে — trading ব্যবসার জন্য sector risk weight, প্রতি গ্রাহকের সর্বোচ্চ exposure। **User interface** একপাতায় একটা সারসংক্ষেপ দেখায়: ratio, scenario table, আর "২০% margin-সহ approve করো" সুপারিশ। ম্যানেজার, যিনি applicant-এর স্থানীয় সুনাম জানেন (বিচার-বুদ্ধি — যা কোনো subsystem-এর নেই), লোনটা approve করেন। Decision-এ সহায়তা হলো; decision বাইরে থেকে চাপিয়ে দেওয়া হলো না।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা DSS হলো একটা interactive সিস্টেম যা ম্যানেজারদের semi-structured ও unstructured decision নিতে সহায়তা করে — কখনো প্রতিস্থাপন করে না; structured decision সামলায় MIS।
+- সাধারণ IS বলে কী ঘটেছে; একটা DSS সিদ্ধান্ত নিতে সাহায্য করে এরপর কী করা উচিত — model + data + বিচার-বুদ্ধি ব্যবহার করে।
+- DSS-এর সাথে সবচেয়ে সম্পর্কিত IS-এর ধরন হলো MIS: DSS আসলে MIS-এরই একটা প্রধান category এবং MIS-রক্ষিত data-তে চলে (NU 2023 Q1a)।
+- চারটা subsystem: data management, model management, knowledge-based, আর user interface (dialogue); নোট পাঁচটা resource-ও তালিকাভুক্ত করে — hardware, software, data, model, people।
+- উপকারিতা: ভালো মান, দ্রুত decision, consistency, বেশি alternative যাচাই, শেখা, প্রতিযোগিতামূলক সুবিধা।
+- Spreadsheet-based DSS = spreadsheet environment + programming enhancement + user; changing cell + what-if analysis; ছয়টা development ধাপ।
+- তিনটা development environment: spreadsheet/modelling, programming language (Java), DSS generator/বিশেষায়িত tool।
+- Strategic DSS-এর বৈশিষ্ট্য: top management, unstructured ও ad hoc, forward-looking, external + internal, summarized, wide scope, scenario-driven।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- লেখা যে একটা DSS "নিজে থেকেই decision নিয়ে ফেলে" — এটা সহায়তা করে; automatic rule-based decision হলো expert system আর structured TPS logic-এর কাজ।
+- তুলনার প্রশ্নে DSS আর MIS গুলিয়ে ফেলা: MIS = structured decision, পূর্বনির্ধারিত নিয়মিত রিপোর্ট; DSS = semi/unstructured, interactive ও ad hoc।
+- DSS-এর গঠন শুধু "input–process–output" দিয়ে আঁকা, কোনো subsystem ছাড়াই — ১০ নম্বরের প্রশ্নে চারটা subsystem নাম-সহ ব্যাখ্যা করা লাগবে।
+- Knowledge subsystem ভুলে যাওয়া — অনেক শিক্ষার্থী শুধু database + model + GUI আঁকেন, চুপচাপ নম্বর হারান।
+- উদাহরণ ছাড়া spreadsheet DSS-এর উত্তর দেওয়া — প্রশ্নে বলা থাকে "উদাহরণসহ ব্যাখ্যা করো"; changing cell-সহ একটা ছোট table দিতেই হবে।
+- What-if table-এ constraint উপেক্ষা করা — ২৪ ঘণ্টার মধ্যে ২৬ ঘণ্টা ব্যবহার করা একটা trial যতই মুনাফা দেখাক, সেটা infeasible।
+- তিনটা development environment-এর প্রশ্নের উত্তরে "hardware, software, data" লেখা — environment মানে spreadsheet, programming language, আর DSS generator/বিশেষায়িত tool।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **DSS** = model + data + বিচার-বুদ্ধি দিয়ে semi-/unstructured decision-এ সহায়তাকারী interactive সিস্টেম।
+- **DSS বনাম IS**: IS রেকর্ড ও রিপোর্ট করে; DSS interactive-ভাবে alternative তুলনা করে।
+- **সবচেয়ে সম্পর্কিত IS ধরন**: MIS (DSS আসলে MIS-এরই একটা প্রধান category)।
+- **৪টা subsystem**: Data mgmt → Model mgmt → Knowledge → User interface। স্মৃতিসহায়ক: **D-M-K-U** ("Decision Makers Know Uncertainty")।
+- **৫টা resource**: hardware, software, data, model, people।
+- **উপকারিতা**: মান, গতি, consistency, বেশি alternative, শেখা, প্রতিযোগিতামূলক সুবিধা।
+- **Spreadsheet DSS**: changing cell = decision variable; what-if = input বদলে output দেখা; ৬টা development ধাপ (overview/model → worksheet → interface → procedure → option → testing)।
+- **Carpenter-এর optimum**: L=2, S=6, ২৪ ঘণ্টার মধ্যে $220 মুনাফা।
+- **৩টা environment**: spreadsheet, programming language, DSS generator।
+- **Strategic DSS**: top management, ad hoc, unstructured, forward-looking, external, wide scope, summarized।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় সরাসরি উত্তর দেয়: **NU 2023** Q1(a) (IS-এর ধরন + DSS-এর সাথে সবচেয়ে সম্পর্কিত, ৬ নম্বর), Q1(b) (MIS বনাম DSS-এর উদ্দেশ্য, ৪ নম্বর) আর Q2(a) (উদাহরণসহ spreadsheet-based DSS, ৬ নম্বর)। **২০২৫ সাজেশন শিট** থেকে: Q5 (DSS-এর মৌলিক গঠন ও উপাদান, ১০ নম্বর), Q6 (DSS কী এবং এটা IS থেকে কীভাবে আলাদা, ৬ নম্বর), Q7 (DSS-এর উপকারিতা, ৪ নম্বর), Q10 (কম্পিউটার কীভাবে semi-/unstructured decision-এ সাহায্য করে, ৬ নম্বর), Q14 (strategic DSS-এর বৈশিষ্ট্য, ৮ নম্বর), Q30 (DSS তৈরির তিনটা environment, ৩ নম্বর) আর Q43 (উদাহরণসহ spreadsheet-based DSS, ৯ নম্বর)। নোটের মিড-টার্ম প্রশ্নপত্রেও এসেছিল "DSS কী? একজন executive-এর জন্য এটা কীভাবে কাজে লাগে?" আর "DSS-এর উপাদান, প্রতিটার ভূমিকাসহ" (প্রতিটা ১০ নম্বর) — দুটোরই উত্তর উপরে দেওয়া আছে। চার-subsystem ডায়াগ্রামটা দুই মিনিটের কমে আঁকার অনুশীলন করো; এটা এই প্রশ্নগুলোর অন্তত তিনটার ভিত্তি।
+</ExamTip>

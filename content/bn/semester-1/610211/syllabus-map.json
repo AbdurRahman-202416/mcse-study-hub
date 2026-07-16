@@ -1,0 +1,38 @@
+[
+  {
+    "topic": "Information System planning and development",
+    "chapters": ["information-system-planning"]
+  },
+  {
+    "topic": "Business information systems",
+    "chapters": ["business-and-strategic-information-systems"]
+  },
+  {
+    "topic": "Management information systems",
+    "chapters": ["information-systems-fundamentals"]
+  },
+  {
+    "topic": "Executive information systems",
+    "chapters": ["executive-information-and-knowledge-systems"]
+  },
+  {
+    "topic": "Strategic information systems",
+    "chapters": ["business-and-strategic-information-systems"]
+  },
+  {
+    "topic": "Case studies of selected large disaster planning and recovery",
+    "chapters": ["information-system-planning"]
+  },
+  {
+    "topic": "Practical examples of information systems industry",
+    "chapters": ["erp-and-transaction-processing", "supply-chain-and-resource-management"]
+  },
+  {
+    "topic": "Decision Support System design and implementation",
+    "chapters": ["decision-support-systems", "optimization-and-neural-network-dss", "groupware-and-collaboration"]
+  },
+  {
+    "topic": "Decision making fundamentals",
+    "chapters": ["decisions-and-decision-making"]
+  }
+]

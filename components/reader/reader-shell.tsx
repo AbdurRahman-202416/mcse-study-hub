@@ -17,6 +17,7 @@ import { useBookmarks } from "@/hooks/use-bookmarks";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useReadingProgress } from "@/hooks/use-reading-progress";
 import { useReaderModes, useReadingPrefs } from "@/hooks/use-reading-prefs";
+import type { Locale } from "@/lib/content";
 import type { Chapter, ChapterSummary, SubjectMeta } from "@/types/content";
 
 interface ReaderShellProps {
@@ -24,6 +25,7 @@ interface ReaderShellProps {
   chapters: ChapterSummary[];
   chapter: Pick<Chapter, "slug" | "title" | "headings">;
   children: React.ReactNode;
+  locale?: Locale;
 }
 
 export function ReaderShell({
@@ -31,8 +33,10 @@ export function ReaderShell({
   chapters,
   chapter,
   children,
+  locale = "en",
 }: ReaderShellProps) {
   const router = useRouter();
+  const base = locale === "bn" ? "/bn/subject" : "/subject";
   const articleRef = React.useRef<HTMLElement | null>(null);
   const prefs = useReadingPrefs();
   const modes = useReaderModes();
@@ -46,12 +50,8 @@ export function ReaderShell({
   const next = index < chapters.length - 1 ? chapters[index + 1] : null;
 
   useKeyboardShortcuts({
-    "[": prev
-      ? () => router.push(`/subject/${subject.code}/${prev.slug}/`)
-      : undefined,
-    "]": next
-      ? () => router.push(`/subject/${subject.code}/${next.slug}/`)
-      : undefined,
+    "[": prev ? () => router.push(`${base}/${subject.code}/${prev.slug}/`) : undefined,
+    "]": next ? () => router.push(`${base}/${subject.code}/${next.slug}/`) : undefined,
     b: () => toggleBookmark(subject.code, chapter.slug, chapter.title),
     t: () => setTocOpen((v) => !v),
     f: () => modes.toggle("focus"),
@@ -72,6 +72,7 @@ export function ReaderShell({
             subject={subject}
             chapters={chapters}
             currentSlug={chapter.slug}
+            locale={locale}
           />
         </aside>
       ) : (
@@ -120,6 +121,7 @@ export function ReaderShell({
               chapters={chapters}
               currentSlug={chapter.slug}
               onNavigate={() => setTocOpen(false)}
+              locale={locale}
             />
           </div>
         </SheetContent>

@@ -4,12 +4,14 @@ import Link from "next/link";
 import { CircleCheck, Circle } from "lucide-react";
 
 import { useProgressMap } from "@/hooks/use-reading-progress";
+import type { Locale } from "@/lib/content";
 import type { ChapterSummary, SyllabusTopic } from "@/types/content";
 
 interface SyllabusChecklistProps {
   subjectCode: string;
   topics: SyllabusTopic[];
   chapters: ChapterSummary[];
+  locale?: Locale;
 }
 
 /** Every official syllabus topic with its covering chapters and read state. */
@@ -17,9 +19,11 @@ export function SyllabusChecklist({
   subjectCode,
   topics,
   chapters,
+  locale = "en",
 }: SyllabusChecklistProps) {
   const [progress] = useProgressMap();
   const bySlug = new Map(chapters.map((c) => [c.slug, c]));
+  const base = locale === "bn" ? "/bn/subject" : "/subject";
 
   return (
     <ol className="space-y-3">
@@ -52,7 +56,7 @@ export function SyllabusChecklist({
                   <span key={c.slug}>
                     {i > 0 ? " · " : ""}
                     <Link
-                      href={`/subject/${subjectCode}/${c.slug}/`}
+                      href={`${base}/${subjectCode}/${c.slug}/`}
                       className="hover:text-primary underline-offset-2 hover:underline"
                     >
                       Ch {c.order}: {c.title}

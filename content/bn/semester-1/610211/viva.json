@@ -1,0 +1,158 @@
+[
+  {
+    "id": "610211-viva-001",
+    "question": "Data আর Information-এর মধ্যে পার্থক্য কী?",
+    "answer": "Data হলো raw, অপ্রক্রিয়াজাত fact (যেমন একগুচ্ছ সংখ্যা), আর Information হলো সেই data-কে প্রসেস, সংগঠিত ও কাঠামোবদ্ধ করে অর্থবহ ও সিদ্ধান্ত গ্রহণের উপযোগী করে তোলা রূপ। একটা information system-এর কাজই হলো data-কে information product-এ রূপান্তর করা।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-002",
+    "question": "DSS-কে কেন MIS-এর একটা প্রধান category বলা হয়?",
+    "answer": "কারণ DSS একই data ও reporting infrastructure ব্যবহার করে যা MIS ব্যবহার করে, কিন্তু এর সাথে analytical model, বিশেষায়িত database ও interactive what-if সক্ষমতা যোগ করে semi-structured ও unstructured decision সামলায়, যা শুধু MIS-এর নির্দিষ্ট রিপোর্ট দিয়ে সম্ভব নয়।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-003",
+    "question": "শিক্ষকের নোটে AI-এর ব্যবহারিক প্রয়োগ হিসেবে কী উল্লেখ করা হয়েছে?",
+    "answer": "Expert System তৈরি করা — একটা knowledge-based information system, যা বিশেষজ্ঞের জ্ঞান ধরে রাখে এবং শেষ ব্যবহারকারীকে বিশেষজ্ঞের মতো পরামর্শ দেয়।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-004",
+    "question": "একটা semi-structured decision-এর বাস্তব উদাহরণ দাও।",
+    "answer": "প্রোডাকশন শিডিউলিং বা ক্রেডিট ম্যানেজমেন্ট — এগুলো কিছুটা নিয়মমাফিক প্রক্রিয়া মেনে চলে, কিন্তু ব্যতিক্রমের ক্ষেত্রে ম্যানেজারিয়াল বিচার-বুদ্ধিও দরকার হয়, যা একটা পুরোপুরি স্বয়ংক্রিয় reorder rule-এর মতো নয়।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-005",
+    "question": "DSS-এ model base-এর ভূমিকা কী?",
+    "answer": "এটা mathematical model ও analytical technique-এর একটা লাইব্রেরি প্রোগ্রাম আকারে সংরক্ষণ করে, যা DSS data-র উপর প্রয়োগ করে ব্যবহারকারীর জন্য decision alternative তৈরি ও মূল্যায়ন করে।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-006",
+    "question": "নতুন সিস্টেম বাস্তবায়নের একটা conversion strategy-র নাম বলো এবং এর প্রধান ঝুঁকি কী।",
+    "answer": "Plunge বা direct cutover — একবারে পুরনো সিস্টেম বন্ধ করে নতুনটা চালু করা। সস্তা ও দ্রুত, কিন্তু ঝুঁকিপূর্ণ, কারণ নতুন সিস্টেম ব্যর্থ হলে ফিরে যাওয়ার মতো কোনো পুরনো সিস্টেম থাকে না।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-007",
+    "question": "ERP সিস্টেম কীভাবে বিভিন্ন বিভাগের মধ্যে data সামঞ্জস্যপূর্ণ রাখে?",
+    "answer": "সব ERP মডিউল একটামাত্র শেয়ার্ড ডেটাবেসে লেখে, তাই একটা মডিউলে (যেমন বিক্রয়) রেকর্ড হওয়া একটা লেনদেন সাথে সাথে ইনভেন্টরি, অ্যাকাউন্টিং ও প্রোডাকশনের সম্পর্কিত রেকর্ড আপডেট করে দেয়।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-008",
+    "question": "Supply chain analytics-এর উদ্দেশ্য কী?",
+    "answer": "এটা চেইন জুড়ে visibility বাড়ায়, চাহিদার অস্থিরতা সামলাতে সাহায্য করে, আর functional cost কমায় — সাধারণত একটা data-driven DSS-এর মাধ্যমে চেইনকে আরও শক্তিশালী, স্মার্ট ও দক্ষ করে তোলে।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-009",
+    "question": "একটা ANN-এর hidden layer input আর output layer থেকে কীভাবে আলাদা?",
+    "answer": "Hidden layer-এর processing element সরাসরি বাইরের জগতের সাথে যুক্ত থাকে না; এরা input layer থেকে আসা weighted signal একত্র করে ও রূপান্তর করে output-এর দিকে পাঠায়, যার ফলে নেটওয়ার্কটা non-linear প্যাটার্ন শিখতে পারে।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-010",
+    "question": "Programmed আর non-programmed decision-এর পার্থক্য কী?",
+    "answer": "Programmed decision রুটিন, structured ও সরল — সাধারণত নিয়ম দিয়ে স্বয়ংক্রিয় করা হয়; non-programmed decision অনন্য, জটিল, আর সাধারণত top management বিচার-বুদ্ধি প্রয়োগ করে নেয়।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-011",
+    "question": "Expert system develop করার সময় knowledge acquisition-কে কেন একটা bottleneck বলা হয়?",
+    "answer": "কারণ এটা দুষ্প্রাপ্য বিশেষজ্ঞের সময়ের উপর নির্ভর করে, আর একজন বিশেষজ্ঞের বেশিরভাগ জ্ঞানই tacit (সহজে ভাষায় প্রকাশ করা কঠিন) — ফলে সেটাকে knowledge base-এর জন্য explicit rule-এ রূপান্তর করা ধীর ও কঠিন হয়ে যায়।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-012",
+    "question": "Groupware-এর তিনটা C কী কী?",
+    "answer": "Communication, Coordination আর Collaboration — এই তিনটা কাজ groupware টুল একটা দলকে একসাথে কাজ করার সময় সহায়তা করার জন্য দেয়।",
+    "category": "viva"
+  },
+  {
+    "id": "610211-viva-013",
+    "question": "Information Reporting System (IRS) বা MIS আর DSS — সিদ্ধান্তের ধরন অনুযায়ী এই দুইটার তুলনা করো।",
+    "answer": "IRS/MIS operational ও tactical planning/control-এ structured, রুটিন সিদ্ধান্তকে পূর্বনির্ধারিত রিপোর্ট দিয়ে সহায়তা করে; DSS semi-structured ও unstructured সিদ্ধান্তে সহায়তা করে analytical model, বিশেষায়িত database আর ম্যানেজারের নিজস্ব বিচার-বুদ্ধি মিলিয়ে একটা interactive প্রক্রিয়ায়। DSS আসলে MIS-এরই একটা প্রধান category, যা নির্দিষ্ট রিপোর্টিং-এর বাইরে বিস্তৃত হয়।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-014",
+    "question": "Supply Chain Management-এর পাঁচটা স্তর প্রতিটার একটা করে কার্যক্রমসহ ব্যাখ্যা করো।",
+    "answer": "Operational/planning — চাহিদার পূর্বাভাস দেওয়া; Sourcing — সাপ্লায়ার বাছাই ও অর্ডার দেওয়া; Making — উৎপাদন; Delivery — লজিস্টিকস ও কাস্টমারের কাছে ডিস্ট্রিবিউশন; Returns/warehousing — reverse logistics ও গুদামজাতকরণ সামলানো।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-015",
+    "question": "Information System Planning-এর চার ধরন (strategic, tactical, operational, contingency) প্রতিটার একটা উদাহরণসহ আলোচনা করো।",
+    "answer": "Strategic — একটা দীর্ঘমেয়াদি IS roadmap, যেমন পাঁচ বছরের মধ্যে একটা ERP বানানোর প্রতিশ্রুতি; Tactical — এই বছরের application/project portfolio; Operational — বার্ষিক operating budget ও নির্দিষ্ট সিস্টেমের সময়সূচি; Contingency — একটা backup data centre-সহ disaster recovery plan।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-016",
+    "question": "Expert System আর DSS — দুটোতেই knowledge base-এর ভূমিকা কী?",
+    "answer": "Expert System-এ knowledge base বিশেষজ্ঞের rule ও fact সংরক্ষণ করে, যা inference engine প্রয়োগ করে সরাসরি পরামর্শ দেয়। DSS-এ knowledge base হলো তিনটা resource-এর একটা (database ও model base-এর সাথে), যা ম্যানেজারের নিজস্ব বিশ্লেষণকে সহায়তা করে, তার বিচার-বুদ্ধি প্রতিস্থাপন করে না।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-017",
+    "question": "জটিল সিদ্ধান্ত পরিস্থিতিকে প্রভাবিত করার একটা mechanism হলো \"boundary management\" — উদাহরণসহ ব্যাখ্যা করো।",
+    "answer": "Boundary management একটা জটিল পরিস্থিতিকে প্রভাবিত করে সিদ্ধান্তের পরিধির সীমানা নিয়ন্ত্রণ বা সমন্বয় করে — যেমন একটা কোম্পানি তার বাজারের ফোকাস একটা নির্দিষ্ট অঞ্চলে সীমিত করে একটা price-নির্ধারণী সিদ্ধান্তের জটিলতা কমায়।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-018",
+    "question": "Artificial Neural Network প্রথাগত optimization model (যেমন Linear Programming) থেকে decision-support টুল হিসেবে কীভাবে আলাদা?",
+    "answer": "LP-তে analyst-কে objective function ও constraint স্পষ্টভাবে গাণিতিক আকারে লিখতে হয়; ANN বরং ঐতিহাসিক data থেকে training-এর মাধ্যমে input-output সম্পর্ক নিজে শিখে নেয় — তাই এটা unstructured সমস্যায় (যেমন পূর্বাভাস) কাজে লাগে যেখানে পরিষ্কার কোনো সূত্র নেই, তবে এর মূল্য দিতে হয় স্বচ্ছতা কমিয়ে — এটা একটা \"black box\"।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-019",
+    "question": "ERP সিস্টেমের ভেতরে Customer Relationship Management (CRM) কী ব্যবসায়িক মূল্য যোগ করে?",
+    "answer": "CRM কোম্পানিকে কাস্টমারের সাথে প্রতিটা মিথস্ক্রিয়া পরিচালনা করতে সাহায্য করে — বিজ্ঞাপন/মার্কেটিং, বিক্রয়, বিক্রয়-পরবর্তী সেবা আর loyalty program — যা customer intimacy বাড়ায় (ছয়টা strategic IS objective-এর একটা) আর সেই data আবার শেয়ার্ড ERP ডেটাবেসে ফিরে যায়।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-020",
+    "question": "Business Development Planning কীভাবে Situation Analysis ব্যবহার করে প্রতিষ্ঠানের IS বিনিয়োগের দিক ঠিক করে?",
+    "answer": "Situation analysis বাহ্যিক ফ্যাক্টর (পরিবেশ, অর্থনীতি, শিল্প, প্রতিদ্বন্দ্বী) আর অভ্যন্তরীণ ফ্যাক্টর (কর্মী, মুনাফা, cost per acquisition, কাস্টমার data) সংগ্রহ করে SWOT ও KPI-এর মতো টুল দিয়ে; এই বিশ্লেষণ সুযোগ ও ঘাটতি চিহ্নিত করে, আর সেই ঘাটতি পূরণ করতেই IS বিনিয়োগ (নতুন সিস্টেম, DSS, analytics) পরিকল্পনা করা হয়।",
+    "category": "expected"
+  },
+  {
+    "id": "610211-viva-021",
+    "question": "একটা systems analyst-এর ইন্টারভিউতে তোমাকে জিজ্ঞাসা করা হলো — \"একটা ব্যবসায়িক সমস্যার জন্য পুরো একটা ERP module দরকার নাকি শুধু একটা spreadsheet-ভিত্তিক DSS-ই যথেষ্ট, তুমি কীভাবে ঠিক করবে?\"",
+    "answer": "Trade-off ব্যাখ্যা করো: একটা spreadsheet DSS দ্রুত বানানো যায়, সস্তা, আর একজন সিদ্ধান্ত-গ্রহণকারীর সীমিত, ভালোভাবে বোঝা একটা সমস্যায় what-if বিশ্লেষণের জন্য ঠিক আছে; একটা পূর্ণাঙ্গ ERP module তখনই যুক্তিসঙ্গত যখন একই data একাধিক বিভাগ জুড়ে দীর্ঘমেয়াদে শেয়ার, real-time আপডেট আর audit করতে হয়। সিদ্ধান্তের জটিলতা, data-শেয়ারিং-এর প্রয়োজন আর সময়কাল যাচাই করে তারপর প্রযুক্তি সুপারিশ করো।",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-022",
+    "question": "একজন ইন্টারভিউয়ার জিজ্ঞাসা করলেন একটা single-vendor ERP আর integrated best-of-breed tool-এর একটা suite বেছে নেওয়ার trade-off ব্যাখ্যা করতে।",
+    "answer": "একটা single-vendor ERP আঁটসাঁট ইন্টিগ্রেশন আর একটা শেয়ার্ড ডেটাবেস দেয়, কিন্তু vendor lock-in আর implementation ঝুঁকি তৈরি করে; একটা best-of-breed suite নমনীয়তা দেয় আর প্রতিটা ফাংশনের জন্য সবচেয়ে শক্তিশালী টুল বেছে নেওয়া যায়, কিন্তু ইন্টিগ্রেশনের খরচ আর data অসামঞ্জস্যের ঝুঁকি বাড়ায়। উত্তরটা সিলেবাসের ERP সুবিধা ও চ্যালেঞ্জ (খরচ, ইন্টিগ্রেশনের কঠিনতা, vendor ঝুঁকি) ঘিরে সাজাও।",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-023",
+    "question": "একটা data-analyst ইন্টারভিউতে তোমাকে বলা হলো একটা decision tree বা LP model দিয়ে একটা ব্যবসায়িক খরচ-সমস্যা সমাধান করার একটা অভিজ্ঞতা বর্ণনা করতে।",
+    "answer": "Calculator-factory ধাঁচের উদাহরণটাকে একটা টেমপ্লেট হিসেবে ব্যবহার করো: decision variable ঠিক করো (প্রতিটা রিসোর্সের প্রতি একক/দিন), constraint (capacity ও চাহিদা), আর objective function (খরচ সর্বনিম্ন বা মুনাফা সর্বোচ্চ করা); ব্যাখ্যা করো কীভাবে মডেলটা বাস্তব সংখ্যার বিপরীতে validate করেছ, আর সুপারিশকৃত পরিকল্পনা একজন non-technical stakeholder-কে কীভাবে উপস্থাপন করেছ।",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-024",
+    "question": "একটা BI/analytics role-এর ইন্টারভিউতে জিজ্ঞাসা করা হলো একটা retailer-এর খরচ কমাতে supply chain analytics কীভাবে সাজাবে।",
+    "answer": "Visibility তৈরি করা (সাপ্লায়ারদের সাথে real-time data শেয়ারিং), একটা data-driven DSS যা চাহিদার অস্থিরতা flag করে, আর sourcing-making-delivery-returns স্তরগুলো ট্র্যাক করা dashboard বর্ণনা করো; উত্তরটা SCM তত্ত্বে সংজ্ঞায়িত functional cost কমানো আর \"supply chain value\" বাড়ানোর সাথে জুড়ে দাও।",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-025",
+    "question": "একটা প্রোডাক্ট-ম্যানেজমেন্ট ইন্টারভিউতে জিজ্ঞাসা করা হলো executive dashboard (EIS-ধরনের টুল) একজন সাধারণ ম্যানেজারের রিপোর্ট থেকে কীভাবে আলাদা হওয়া উচিত।",
+    "answer": "ব্যাখ্যা করো, executive-মুখী টুলে সংক্ষিপ্ত, ভবিষ্যৎমুখী, বাহ্যিক ও বিস্তৃত-পরিসরের তথ্য দরকার, সাথে drill-down সুবিধা — বিস্তারিত, ঐতিহাসিক, অভ্যন্তরীণ, সংকীর্ণ-focus অপারেশনাল রিপোর্টের বিপরীতে — কারণ executive-রা unstructured, কৌশলগত সিদ্ধান্ত নেন, রুটিন সিদ্ধান্ত নয়।",
+    "category": "interview"
+  },
+  {
+    "id": "610211-viva-026",
+    "question": "তোমাকে ব্যাখ্যা করতে বলা হলো, একটা কোম্পানিতে যেখানে senior engineer-রা শীঘ্রই retire করবেন, সেখানে একটা knowledge-management system (KMS) কীভাবে চালু করবে।",
+    "answer": "একটা knowledge-acquisition পরিকল্পনা বর্ণনা করো: বিদায়ী বিশেষজ্ঞদের ইন্টারভিউ করা, তাদের decision rule ও case groupware-এর মাধ্যমে একটা শেয়ার্ড knowledge base-এ ধরে রাখা, বাস্তব অতীত সিদ্ধান্তের বিপরীতে সেই ধরা জ্ঞান validate করা, আর সেটা সার্চযোগ্য করে তোলা যাতে জুনিয়র staff আর ভবিষ্যতের expert-system/DSS টুল সেটা পুনরায় ব্যবহার করতে পারে।",
+    "category": "interview"
+  }
+]

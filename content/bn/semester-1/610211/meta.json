@@ -1,0 +1,18 @@
+{
+  "code": "610211",
+  "slug": "decision-support-system",
+  "title": "সিদ্ধান্ত সহায়ক ব্যবস্থা (Decision Support System)",
+  "semester": 1,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "ব্যবসায়িক ও কারিগরি বিবেচনার সমন্বয়ে ইনফরমেশন সিস্টেমের ডিজাইন, বাস্তবায়ন ও ব্যবস্থাপনা — IS পরিকল্পনা ও MIS/EIS থেকে শুরু করে DSS কাঠামো, ERP, অপটিমাইজেশন মডেল এবং গ্রুপওয়্যার পর্যন্ত।",
+  "outline": "This course aims in teaching the integration of business and technical consideration in the design, implementation and management of information systems. Topics include: Information System planning and development, business, management, executive, and strategic information systems, including case studies of selected large disaster planning and recovery. The course also includes practical examples of information systems industry.",
+  "books": [
+    "J. L. Nazareth — DLP and Extensions: An Optimization Model and Decision Support System (Springer-Verlag Telos, 2001)",
+    "F. Burstein, C. Holsapple (Eds.) — Handbook on Decision Support Systems",
+    "James A. O'Brien — Introduction to Information Systems, 8th Edition (teacher-recommended)"
+  ],
+  "hasContent": true,
+  "icon": "GitBranch"
+}

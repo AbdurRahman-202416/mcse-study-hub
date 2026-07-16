@@ -1,0 +1,226 @@
+---
+title: ইনফরমেশন সিস্টেম প্ল্যানিং ও ডেভেলপমেন্ট (Information System Planning and Development)
+slug: information-system-planning
+order: 4
+description: একটা information system বানানোর আগে planning কেন গুরুত্বপূর্ণ, IS planning-এর ধরন ও ধাপ, stakeholder-দের জন্য strategic IS planning, SDLC, আর একটা disaster-recovery কেস স্টাডি।
+objectives:
+  - একটা information system develop করার সময় planning ও design কেন গুরুত্বপূর্ণ তা ব্যাখ্যা করতে পারা
+  - একটা করে উদাহরণসহ information system planning-এর ধরনগুলো তালিকাভুক্ত করতে পারা
+  - Information system planning model-এর উপাদান ও ধাপ বর্ণনা করতে পারা
+  - Stakeholder-দের প্রত্যাশা পূরণের জন্য strategic information system planning কীভাবে develop করা হয় তা ব্যাখ্যা করতে পারা
+  - একটা information system develop করতে ব্যবহৃত SDLC-এর ধাপ এবং তার পরের implementation activity বর্ণনা করতে পারা
+  - একটা কেস স্টাডির মাধ্যমে business continuity planning ও disaster recovery ব্যাখ্যা করতে পারা
+prerequisites:
+  - ইনফরমেশন সিস্টেমের বুনিয়াদি ধারণা (Information System-এর ধরন)
+tags: [information-system-planning, sdlc, strategic-information-system-planning, business-continuity, disaster-recovery, system-development]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-5, Lec-27, Lec-29, Lec-37, Lec-38, Lec-40, Lec-41), MCSE 610211
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211 (Information System Planning and Development; Case Study of Selected Large Disaster Planning and Recovery)
+  - type: ai-generated
+    citation: Disaster-recovery case study and SDLC detail compiled from standard IS references
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content and structure
+---
+
+Information System Planning and Development হলো কোর্স আউটলাইনে নাম-করা প্রথম টপিক, আর এটাই ঠিক করে দেয় প্রতিষ্ঠান শেষমেশ যে সিস্টেম বানায় সেটা আসলে সঠিক সমস্যার সমাধান করে কিনা। এই অধ্যায়ে সিলেবাসের স্পষ্ট নাম-করা "case study of selected large disaster planning and recovery"-ও আছে, যা প্রায় প্রতি বছরই একটা short note বা একটা full question হিসেবে ফিরে আসে।
+
+## সহজ ভাষায়
+
+কেউ একটা লাইন কোড লেখার আগেই ঠিক করতে হয় *কী সিস্টেম বানানো হবে, কেন বানানো হবে, কী resource লাগবে, আর কবে নাগাদ শেষ হবে* — এই পুরো কাজটাই হলো information system planning। এটা এড়িয়ে যাওয়ার কারণেই অনেক IT প্রজেক্ট এমন একটা সিস্টেম দিয়ে দেয় যেটা কেউ চায়ওনি, তাও বাজেট ছাড়িয়ে আর দেরি করে। Planning-এর একটা রক্ষণাত্মক দিকও আছে: একটা নিখুঁতভাবে পরিকল্পিত সিস্টেমও একটা আগুন, একটা বন্যা, বা একটা server room বিপর্যয়ে বসে যেতে পারে, তাই planning-এর মধ্যে এটাও থাকতে হবে যে সেরকম কিছু ঘটলে প্রতিষ্ঠান কীভাবে চালু থাকবে। <Bn>সহজভাবে, সিস্টেম বানানোর আগে ভাবতে হয় — কী বানাবো, কেন বানাবো, কী resource লাগবে, আর বিপর্যয় হলে কীভাবে ব্যবসা চালু রাখবো। এটাই information system planning।</Bn>
+
+## Information system develop করার সময় planning ও design কেন গুরুত্বপূর্ণ
+
+সাজেশন Q15 (৬ নম্বর) সরাসরি এটাই জিজ্ঞাসা করে। Planning ছাড়া বানানো একটা সিস্টেম নির্দিষ্ট কিছু উপায়ে ব্যর্থ হতে থাকে, আর planning-এর কাজই হলো ঠিক সেই ব্যর্থতাগুলো ঠেকানো:
+
+- **সিস্টেমকে ব্যবসার লক্ষ্যের সাথে সামঞ্জস্যপূর্ণ করে** — নাহলে একটা সিস্টেম প্রযুক্তিগতভাবে চমৎকার হয়েও ভুল সমস্যার সমাধান করতে পারে।
+- **খরচ ও সময় নিয়ন্ত্রণ করে** — টাকা খরচ হওয়ার আগেই বাজেট ও সময়সূচি আন্দাজ করা হয়, প্রজেক্ট অর্ধেক পথে গিয়ে আসল খরচ বেরিয়ে আসার বদলে।
+- **প্রতিটা stakeholder-এর requirement সামনে নিয়ে আসে** — ম্যানেজার, end user, গ্রাহক — design শুরুর আগেই, যাতে সিস্টেমটা সত্যিকারের প্রয়োজন মেটায়।
+- **Risk কমায়** — technical, organizational ও financial risk আগেভাগেই ধরা পড়ে, যখন সেগুলো ঠিক করা সস্তা।
+- **সচেতন resource allocation সম্ভব করে** — hardware, software, data, মানুষ ও টাকা ইচ্ছাকৃতভাবে বরাদ্দ করা হয়, deadline-এর চাপে তাৎক্ষণিকভাবে নয়।
+- **মূল্যায়নের একটা ভিত্তি দেয়** — একটা পরিকল্পিত সিস্টেমের নির্দিষ্ট লক্ষ্য থাকে, সাফল্য মাপার জন্য; একটা অপরিকল্পিত সিস্টেমের কোনো মাপকাঠিই নেই।
+
+<Definition term="Information System Planning">Information System Planning (ISP) হলো একটা কাঠামোবদ্ধ পদ্ধতি — যা মূলত IBM তৈরি করেছিল — যা একটা প্রতিষ্ঠানকে তার স্বল্পমেয়াদি ও দীর্ঘমেয়াদি information requirement পূরণের একটা plan দাঁড় করাতে সাহায্য করে, সম্ভাব্য information system-গুলোকে development-এর জন্য বাছাই ও অগ্রাধিকার দিয়ে।</Definition>
+
+## Information System Planning-এর ধরন
+
+সাজেশন Q13 (১০ নম্বর) উদাহরণসহ ধরনগুলো জিজ্ঞাসা করে। লেকচার নোট (Lecture 29.3, Business System Planning — BSP থেকে, যা একটা প্রতিষ্ঠানের information architecture বিশ্লেষণ, সংজ্ঞায়ন ও ডিজাইনের একটা পদ্ধতি) চার ধরনের কথা বলে:
+
+| ধরন | কী কভার করে | উদাহরণ |
+|---|---|---|
+| **Strategic planning** | প্রতিষ্ঠানের সামগ্রিক strategy-র সাথে সামঞ্জস্যপূর্ণ দীর্ঘমেয়াদি IS লক্ষ্য; সাধারণত ৩-৫ বছরের horizon | একটা ব্যাংকের সব branch-কে একটা shared core-banking platform-এ আনার পাঁচ বছরের পরিকল্পনা |
+| **Tactical planning** | Strategy-কে একটা business unit-এর জন্য concrete প্রজেক্টে রূপান্তরকারী মধ্যমেয়াদি পরিকল্পনা | Marketing unit-এ এই বছর একটা নতুন CRM module চালুর জন্য IT department-এর পরিকল্পনা |
+| **Operational planning** | স্বল্পমেয়াদি, দৈনন্দিন পরিকল্পনা — বার্ষিক operating budget আর নির্দিষ্ট project/development budget | এই মাসের server maintenance আর এই quarter-এর software bug-fix release সময়সূচি করা |
+| **Contingency planning** | ব্যাঘাত সামলানোর পরিকল্পনা — system failure, disaster, security breach — যাতে প্রতিষ্ঠান অপ্রস্তুত অবস্থায় ধরা না পড়ে | প্রাথমিক data center বিদ্যুৎ হারালে একটা হাসপাতালের backup data center-এ সরে যাওয়ার পরিকল্পনা (নিচে disaster-recovery কেস স্টাডি দেখো) |
+
+## Information System Planning-এর উপাদান
+
+সাজেশন Q23 উদাহরণসহ উপাদান জিজ্ঞাসা করে। নোটের Lecture 38 information system planning-কে একটা chain হিসেবে আঁকে, যা organizational strategy থেকে শুরু হয়ে দুইটা সমান্তরাল কাঠামোতে নেমে আসে, যাদের নিজেদের মধ্যে তাল মিলিয়ে চলতে হয়:
+
+<Mermaid caption="Information system planning-এর উপাদান: strategic planning business structure ও IT structure দুটোকেই চালিত করে" chart={`flowchart TB
+  SP["Strategic Planning<br/>1. Organizational goals<br/>2. Strategy<br/>3. Business plan"]
+  BS["Business Structure<br/>Organizational structure and policies<br/>Human resource<br/>Capital resource<br/>Control system"]
+  ITS["IT Structure<br/>Application portfolio<br/>Data architecture<br/>Network architecture<br/>Hardware and software platform"]
+  SP --> BS
+  SP --> ITS
+  BS <--> ITS`} />
+
+এই ডায়াগ্রাম থেকে পড়া উপাদানগুলো:
+
+1. **Strategic planning উপাদান** — organizational goal, প্রতিষ্ঠানের প্রতিযোগিতামূলক strategy, আর তার business plan। এটাই সেই শুরুর বিন্দু, যেখান থেকে বাকি প্রতিটা উপাদানের উৎপত্তি খুঁজে পাওয়া যায়।
+2. **Business structure উপাদান** — organizational structure ও policy, human resource, capital resource, আর control system, যার ভেতরে থেকেই plan-টা কাজ করতে হবে।
+3. **IT structure উপাদান** — application portfolio (কোন সিস্টেম আছে বা দরকার), data architecture (data কীভাবে সংগঠিত ও শেয়ার হয়), network architecture, আর হার্ডওয়্যার/সফটওয়্যার platform, যা সবকিছু চালাবে।
+4. **Business structure আর IT structure-এর মধ্যে সামঞ্জস্য** — ডায়াগ্রামের double arrow-টা এটাই দেখায়: IT structure যদি প্রকৃত business structure-এর সাথে না মিলিয়ে বানানো হয়, বা উল্টোটা হয়, তাহলে একটা IS plan ব্যর্থ হয়ে যায়।
+
+উদাহরণ: একটা garment exporter-এর strategic লক্ষ্য হলো "order থেকে shipment-এর সময় ৩০% কমানো"। Business structure উপাদান জিজ্ঞাসা করে এই প্রক্রিয়ার প্রতিটা ধাপ এখন কে দেখেন; IT structure উপাদান জিজ্ঞাসা করে এই লক্ষ্যকে সাপোর্ট দিতে কোন application (একটা order-tracking system), কোন data (order status, shipment date) আর কোন network (কারখানা-থেকে-head office সংযোগ) দরকার।
+
+## IS Planning Model-এর ধাপ
+
+NU 2023 (Q5c, ৫ নম্বর) আর ২০২৫ সাজেশন শিট (Q46, ৬ নম্বর) দুটোই IS planning model-এর ধাপ জিজ্ঞাসা করে। নোটের strategic information systems planning-এর ধাপ (Lecture 37: IS goal ঠিক করা; IS project requirement বের করা ও অগ্রাধিকার দেওয়া; IS resource যাচাই করা)-কে পরের operational planning ধাপের (Lecture 38: বার্ষিক operating budget আর project development budget) সাথে মেলালে একটা পরিষ্কার চার-ধাপের model পাওয়া যায়:
+
+<Mermaid caption="Information system planning model-এর ধাপ" chart={`flowchart LR
+  A["1. Strategic planning<br/>Establish IS goals aligned<br/>with organizational strategy"] --> B["2. Requirement / information analysis<br/>Elicit and prioritize<br/>IS project requirements"]
+  B --> C["3. Resource allocation<br/>Assess IS resources;<br/>set operating and project budgets"]
+  C --> D["4. Project planning<br/>Plan individual system<br/>development projects"]`} />
+
+1. **Strategic planning** — information system-এর লক্ষ্য এমনভাবে ঠিক করা যাতে সেগুলো প্রতিষ্ঠানের সামগ্রিক strategy ও business plan-কে সমর্থন করে।
+2. **Requirement / information analysis** — information system project-এর requirement বের করা (stakeholder-দের সাথে interact করে) ও অগ্রাধিকার দেওয়া; এই ধাপে প্রতিষ্ঠানের বর্তমান ও ভবিষ্যৎ information requirement-ও যাচাই করা হয়।
+3. **Resource allocation** — উপলব্ধ IS resource যাচাই করা (মানুষ, hardware, software, বাজেট) এবং সেগুলো বরাদ্দ করা, বার্ষিক operating budget তৈরিসহ।
+4. **Project planning** — নির্দিষ্ট system development প্রজেক্ট ও তাদের development budget পরিকল্পনা করা, যা নিচে আলোচিত SDLC-তে গিয়ে হাত বদলায়।
+
+<Bn>Planning model-এর ধাপগুলো মনে রাখার সহজ উপায়: আগে লক্ষ্য ঠিক করো (Strategic), তারপর কী দরকার তা বুঝো (Requirement analysis), তারপর resource বরাদ্দ করো (Resource allocation), শেষে প্রজেক্ট পরিকল্পনা করো (Project planning)।</Bn>
+
+## Strategic Information System Planning ও stakeholder-দের প্রত্যাশা
+
+<Definition term="Strategic Information System Planning">Information service দেওয়া আর information system resource বরাদ্দ করার জন্য policy, objective ও strategy তৈরি করার প্রক্রিয়া — এটা যাচাই করে information system function কীভাবে প্রতিষ্ঠানের সামগ্রিক strategic plan-এর লক্ষ্যে অবদান রাখতে পারে, আর এটা শুরু হয় বর্তমান ও ভবিষ্যৎ information requirement-এর একটা মূল্যায়ন থেকে।</Definition>
+
+সাজেশন Q19 আর NU 2023 (Q7c, ৫ নম্বর) দুটোই জিজ্ঞাসা করে SISP কীভাবে develop করা হয় stakeholder-দের প্রত্যাশা পূরণ করতে — শুধু SISP কী তা নয় (এর মূল কাজ ও প্রতিযোগিতামূলক লক্ষ্য [business and strategic information systems](/bn/subject/610211/business-and-strategic-information-systems/) অধ্যায়ে আছে)। Stakeholder-দের সন্তুষ্ট রাখা development প্রক্রিয়াটার পাঁচটা অংশ আছে:
+
+1. **Stakeholder-দের চিহ্নিত করা** — top management (যারা strategic plan ঠিক করেন), department head ও end user (যারা প্রতিদিন ব্যবহার করেন), IT department (যারা বানান ও চালান), আর কখনো কখনো গ্রাহক বা নিয়ন্ত্রক সংস্থা।
+2. **প্রতিটা stakeholder group থেকে সরাসরি requirement বের করা**, কী দরকার তা অনুমান না করে — interview, workshop বা requirement document-এর মাধ্যমে।
+3. **Business value অনুযায়ী requirement-এ অগ্রাধিকার দেওয়া**, কারণ কোনো প্রতিষ্ঠানই প্রতিটা অনুরোধের জন্য টাকা দিতে পারে না; stakeholder-রা সেই ranking দেখতে ও সম্মত হতে পারবেন।
+4. **Resource যাচাই করা ও স্বচ্ছভাবে বরাদ্দ করা**, যাতে stakeholder-রা বুঝতে পারেন বাজেট ও সময়সীমার মধ্যে কী সম্ভব।
+5. **Implementation-এর আগে stakeholder-দের সাথে plan validate করা, আর নিয়মিত বিরতিতে review করা** — ব্যবসা বদলাতে থাকলে প্রত্যাশাও বদলায়, তাই SISP একটা বারবার ঘটা cycle, এক-বারের ডকুমেন্ট নয়, বরং strategic planning-এ ফিরে যায়।
+
+এভাবে করলে SISP develop হয় stakeholder-দের *জন্য*, তাদের *পাশ কাটিয়ে* নয়: তাদের লক্ষ্য দিক ঠিক করে, তাদের অগ্রাধিকার ঠিক করে দেয় আগে কী বানানো হবে, আর তাদের অনুমোদন plan-টাকে বৈধতা দেয়।
+
+## একটা information system কীভাবে develop হয়: SDLC
+
+সাজেশন Q26 (১২ নম্বর) আর Q48 (১০ নম্বর) দুটোই জিজ্ঞাসা করে একটা information system কীভাবে develop হয়। লেকচার নোট (Lecture 27) classic System Development Life Cycle (SDLC)-কে পাঁচ ধাপে দেয়:
+
+<Steps>
+
+### ধাপ ১ — System investigation
+
+বর্তমান পরিস্থিতি পরীক্ষা করা হয়: সত্যিই কি একটা নতুন সিস্টেমের যোগ্য কোনো সমস্যা বা সুযোগ আছে, আর একটা নতুন সিস্টেম (technically, economically, operationally) feasible কিনা। এই ধাপই ঠিক করে প্রজেক্টটা আদৌ এগোবে কিনা।
+
+### ধাপ ২ — System analysis
+
+বিদ্যমান সিস্টেম আর তার সমস্যাগুলো গভীরভাবে অধ্যয়ন করা হয়, আর নতুন সিস্টেমের requirement সংগ্রহ ও নথিভুক্ত করা হয় — নতুন সিস্টেমটা কী করবে সেটা, কীভাবে করবে সেটা এখনও নয়।
+
+### ধাপ ৩ — System design
+
+Analysis-কে একটা blueprint-এ রূপান্তর করা হয়: user interface design, data design আর process design (আগের অধ্যায়ে spreadsheet-based DSS ডিজাইনের একই তিন-ভাগ বিভাজন) নির্দিষ্ট করে সিস্টেমটা analysis-এ চিহ্নিত information requirement ঠিক কীভাবে পূরণ করবে।
+
+### ধাপ ৪ — System implementation
+
+ডিজাইন করা সিস্টেমটা বানানো হয় (বা কেনা হয়), পরীক্ষা করা হয়, আর চালু করা হয় — নিচে বর্ণিত implementation activity এই ধাপেই ঘটে।
+
+### ধাপ ৫ — System maintenance and review
+
+চালু হয়ে যাওয়ার পর সিস্টেমটা নজরে রাখা হয়, সংশোধন করা হয়, উন্নত করা হয়; এই ধাপে security, privacy ও ethical issue, আর নোটে maintenance-এর পাশাপাশি তালিকাভুক্ত security-and-control measure-ও থাকে — একটা সিস্টেম সত্যিকার অর্থে কখনো "শেষ" হয় না।
+
+</Steps>
+
+### একটা information system-এর implementation activity
+
+সাজেশন Q21 (৬ নম্বর) নির্দিষ্টভাবে implementation activity জিজ্ঞাসা করে। নোটের Lecture 38 পাঁচটা তালিকাভুক্ত করে, সবগুলোই SDLC ধাপ ৪-এর ভেতরে ঘটে:
+
+- **Hardware, software ও service অর্জন করা** — design যা চায় সেটা কেনা বা provision করা।
+- **Software development বা modification** — কাস্টম software বানানো, অথবা একটা কেনা package-কে স্থানীয় requirement অনুযায়ী modify করা।
+- **End-user training** — এটা ছাড়া একটা ভালোভাবে বানানো সিস্টেমও বাস্তবে ব্যর্থ হয়।
+- **System documentation** — সিস্টেমটা কীভাবে কাজ করে তা নথিভুক্ত করা, user আর ভবিষ্যতের maintainer-দের জন্য।
+- **Conversion** — পুরনো সিস্টেম থেকে নতুনটায় সরে যাওয়া: **parallel** (আস্থা তৈরি না হওয়া পর্যন্ত দুটোই একসাথে চলে), **pilot** (আগে একটা branch/department-এ চেষ্টা করা), **phased** (module ধরে ধরে চালু করা), বা **plunge** (পুরনোটা একবারে বন্ধ, নতুনটা একবারে চালু — দ্রুততম কিন্তু সবচেয়ে ঝুঁকিপূর্ণ)।
+
+### Information system planning কীভাবে একটা industry-তে production planning-এ সাহায্য করে
+
+সাজেশন Q23/Q33 এই দিকটাও স্পর্শ করে: একটা ভালোভাবে পরিকল্পিত IS সরাসরি production planning-কে খাদ্য জোগায়। Requirement analysis চিহ্নিত করে কী production information দরকার (demand forecast, machine capacity, material availability); resource allocation সেই তথ্য জোগাড় করা সিস্টেমগুলোতে টাকা দেয় (একটা ERP module যা production planning, inventory control আর purchasing-কে একসাথে জোড়ে — দেখো [ERP অধ্যায়](/bn/subject/610211/erp-and-transaction-processing/)); আর project planning-এ ছোট optimization DSS টুল-ও থাকতে পারে — যেমন [optimization অধ্যায়ে](/bn/subject/610211/optimization-and-neural-network-dss/) carpenter আর calculator-factory সমস্যা — যা constraint জানা থাকলে ন্যূনতম-খরচ বা সর্বোচ্চ-মুনাফার সময়সূচি হিসাব করে দেয়। IS planning শুধু *সিস্টেম*-টাই পরিকল্পনা করে না; ভালোভাবে করলে এটা সেই *production decision*-ও পরিকল্পনা করে, যা সিস্টেমটা সাপোর্ট করবে।
+
+## কেস স্টাডি: disaster planning ও recovery
+
+সিলেবাস এটা স্পষ্টভাবে নাম দিয়েছে — "Case Study of Selected Large Disaster Planning and Recovery" — তাই এটার প্রাপ্য একটা নিজস্ব টপিক হিসেবে আলোচনা, SDLC maintenance-এর একটা footnote হিসেবে নয়।
+
+<Definition term="Business Continuity Plan">একটা Business Continuity Plan (BCP) হলো প্রতিষ্ঠান-ব্যাপী একটা plan, যা বর্ণনা করে গুরুত্বপূর্ণ ব্যবসায়িক কাজগুলো কীভাবে চালু থাকবে — বা একটা গ্রহণযোগ্য সময়ের মধ্যে আবার শুরু হবে — একটা বিঘ্নকারী ঘটনার (আগুন, বন্যা, cyberattack, hardware failure) সময় ও পরে।</Definition>
+
+<Definition term="Disaster Recovery">Disaster recovery (DR) হলো business continuity-র সেই অংশ যা নির্দিষ্টভাবে IT infrastructure ও data — server, network, database, application — পুনরুদ্ধারের উপর মনোযোগ দেয়, একটা disaster-এর পর, যাতে ব্যবসা যেসব সিস্টেমের উপর নির্ভর করে সেগুলো আবার উপলব্ধ হয়।</Definition>
+
+একটা disaster recovery plan সাধারণত দুটো সংখ্যার চারপাশে সাজানো হয়, যা নিয়ে প্রতিটা stakeholder আগে থেকেই সম্মত থাকেন:
+
+| Term | অর্থ | উদাহরণ লক্ষ্য |
+|---|---|---|
+| **RTO — Recovery Time Objective** | প্রতিষ্ঠান কতক্ষণ একটা সিস্টেম বন্ধ থাকা সহ্য করতে পারে | Core banking system ৪ ঘণ্টার মধ্যে আবার চালু হতে হবে |
+| **RPO — Recovery Point Objective** | কতটুকু data loss (সময়ে মাপা) গ্রহণযোগ্য | ১৫ মিনিটের বেশি লেনদেনের data হারানো যাবে না |
+
+সবচেয়ে সস্তা থেকে সবচেয়ে খরচবহুল সাধারণ backup ও recovery কৌশল: **নিয়মিত backup** (দৈনিক/ঘণ্টাভিত্তিক, off-site বা cloud-এ — যেকোনো প্রতিষ্ঠানের জন্য বেসলাইন); একটা **cold site** (power ও network আছে এমন খালি facility, কোনো live equipment নেই — সবচেয়ে সস্তা, recovery-তে কয়েক দিন লাগে); একটা **warm site** (hardware আর মাঝে মাঝে আপডেট হওয়া data, প্রস্তুত অবস্থায় — recovery-তে কয়েক ঘণ্টা লাগে); আর একটা **hot site**/real-time replication (একটা সম্পূর্ণ mirror করা data center, যা প্রায় তাৎক্ষণিকভাবে দায়িত্ব নিয়ে নেয় — সবচেয়ে খরচবহুল, যেখানে RTO মিনিটের হিসাবে, সেখানে ব্যবহৃত হয়)।
+
+### নির্মিত কেস স্টাডি: ঢাকায় একটা bank branch-এর data-center বন্যা
+
+একটা মাঝারি আকারের private bank-এর কথা ভাবো, যার প্রাথমিক data center ঢাকার একটা বেসমেন্টে অবস্থিত, এবং একটা তীব্র বর্ষার বৃষ্টিতে drainage system উপচে গিয়ে সেটা প্লাবিত হয়। Core banking application হোস্ট করা server-গুলো সকাল ৯:৪০-এ বন্ধ হয়ে যায়, হাজার হাজার গ্রাহকের লেনদেনের মাঝপথে। যেহেতু ব্যাংকটার একটা disaster recovery plan ছিল, নিচের ধারাবাহিকতা — যে প্যাটার্ন যেকোনো আসল DR plan অনুসরণ করে — ঘটে:
+
+1. **শনাক্তকরণ ও ঘোষণা।** Monitoring মিনিটের মধ্যেই IT team-কে alert করে; ঘটনাটা BCP-এর অধীনে আনুষ্ঠানিকভাবে একটা "disaster" ঘোষিত হয়, যা তাৎক্ষণিক improvisation-এর বদলে আগে থেকে সম্মত response chain চালু করে দেয়।
+2. **Warm site-এ failover।** শহরের বাইরে উঁচু জায়গায় একটা warm-site data center, যা প্রতি রাতে ও প্রতি ঘণ্টায় replication দিয়ে আপডেট থাকে, চালু হয়। যেহেতু RPO ছিল ১৫ মিনিট, শুধু শেষ ১৫ মিনিটের লেনদেন transaction log থেকে ম্যানুয়ালি মিলিয়ে নিতে হয়।
+3. **যোগাযোগ।** Branch staff আর call center আগে থেকে তৈরি একটা script অনুসরণ করে, আর ATM/mobile banking channel warm site-এ redirect করা হয় — এটা plan-এর business-continuity অংশ, যা গ্রাহক-মুখী সেবা চালু রাখে।
+4. **পুনরুদ্ধার।** প্লাবিত facility থেকে পানি সরিয়ে ও পরিদর্শন করার পর, ক্ষতিগ্রস্ত server বদলানো হয় আর data (পুনর্নির্মিত) প্রাথমিক center-এ আবার resynchronise করা হয়।
+5. **ঘটনা-পরবর্তী পর্যালোচনা।** ব্যাংকটা নথিভুক্ত করে কী কাজ করেছে (warm site তার RTO পূরণ করেছে) আর কী করেনি (বন্যাপ্রবণ শহরে একটা বেসমেন্ট data center একটা খারাপ সিদ্ধান্ত ছিল), আর সেই অনুযায়ী BCP আপডেট করে।
+
+এটা বাস্তব চর্চাকেই প্রতিফলিত করে: বাংলাদেশি ও আন্তর্জাতিক ব্যাংকগুলোকে IT-security guideline (আর ISO 22301-এর মতো business continuity standard) অনুযায়ী একটা পরীক্ষিত DR site রাখতে হয় এবং বছরে অন্তত একবার failover মহড়া দিতে হয় — একটা আসল disaster হলো ব্যাকআপ কখনো টেস্ট করা হয়নি এটা আবিষ্কার করার সবচেয়ে খারাপ সময়।
+
+## বাস্তব উদাহরণ
+
+একটা বিশ্ববিদ্যালয়ের student-records system একই কেস স্টাডির ছোট সংস্করণ দেখায়। Registrar একটা নতুন online result-publishing system পরিকল্পনা করেন: strategic planning লক্ষ্য ঠিক করে ("৪৮ ঘণ্টার মধ্যে, নিরাপদে result প্রকাশ করা"); requirement analysis জোগাড় করে registrar, department head আর student — প্রত্যেকের কী দরকার; resource allocation একটা ছোট টিম আর একটা cloud server-এর জন্য টাকা দেয়; project planning SDLC ধাপগুলোর সময়সূচি করে। একবার চালু হয়ে গেলে, সিস্টেমটা প্রতি রাতে একটা আলাদা cloud region-এ backup হয় — ব্যাংকের DR কৌশলের একটা হালকা সংস্করণ, একই planning যুক্তির উপর তৈরি, কিন্তু অনেক ছোট RTO/RPO-তে scaled।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Planning সিস্টেমকে ব্যবসার লক্ষ্যের সাথে সামঞ্জস্যপূর্ণ করে, খরচ/সময় নিয়ন্ত্রণ করে, প্রকৃত requirement সামনে আনে, risk কমায়, আর সচেতন resource allocation সম্ভব করে।
+- IS planning-এর চার ধরন: strategic, tactical, operational, contingency।
+- উপাদান: strategic planning (goal, strategy, business plan), যা একটা সামঞ্জস্যপূর্ণ business structure আর IT structure-কে চালিত করে।
+- চার-ধাপের planning model: strategic planning → requirement/information analysis → resource allocation → project planning।
+- SISP stakeholder-দের সন্তুষ্ট করে এভাবে: তাদের চিহ্নিত করা, সরাসরি requirement বের করা, business value অনুযায়ী অগ্রাধিকার দেওয়া, স্বচ্ছভাবে resource বরাদ্দ করা, আর plan-টা বারবার validate করা।
+- SDLC: investigation → analysis → design → implementation → maintenance and review।
+- Implementation activity: acquisition, development/modification, training, documentation, conversion (parallel, pilot, phased বা plunge)।
+- BCP গুরুত্বপূর্ণ কাজগুলো চালু রাখে; DR হলো IT-কেন্দ্রিক অংশ, যা RTO (downtime সহ্যক্ষমতা) আর RPO (data-loss সহ্যক্ষমতা) দিয়ে মাপা হয়।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- "IS planning-এর ধরন" আর "IS planning model-এর ধাপ"-কে একই তালিকা ভাবা — ধরন হলো strategic/tactical/operational/contingency; ধাপ হলো strategic-থেকে-project-planning পর্যন্ত ক্রম।
+- SDLC-র মাত্র তিনটা ধাপের নাম বলা, পাঁচটার বদলে: investigation, analysis, design, implementation, maintenance and review।
+- "Implementation activity" প্রশ্নের উত্তরে সাধারণ SDLC ধাপ লিখে ফেলা, নির্দিষ্ট পাঁচটা activity (acquisition, development/modification, training, documentation, conversion) না লেখা।
+- Conversion-কে একটামাত্র কৌশল হিসেবে বর্ণনা করা — এটা আসলে চারটা (parallel, pilot, phased, plunge), প্রতিটা ভিন্ন risk/speed trade-off।
+- BCP আর DR গুলিয়ে ফেলা। BCP হলো পুরো প্রতিষ্ঠানের continuity plan; DR নির্দিষ্টভাবে IT সিস্টেম ও data পুনরুদ্ধার করে, আর এটা BCP-এরই একটা অংশ।
+- কোনো সংখ্যা ছাড়া disaster-recovery উত্তর দেওয়া — RTO আর RPO-ই একটা অস্পষ্ট "আমাদের ব্যাকআপ আছে"-কে একটা প্রকৃত plan-এ পরিণত করে।
+- ভুলে যাওয়া যে SISP একটা বারবার ঘটা cycle, এক-বারের ডকুমেন্ট নয় — stakeholder-দের প্রত্যাশা পূরণ করতে চলমান validation দরকার।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **কেন planning**: সামঞ্জস্য, খরচ/সময় নিয়ন্ত্রণ, প্রকৃত requirement, কম risk, সচেতন resource, মূল্যায়নের ভিত্তি।
+- **৪টা ধরন**: strategic, tactical, operational, contingency।
+- **উপাদান**: strategic planning → business structure + IT structure (সামঞ্জস্যপূর্ণ থাকতেই হবে)।
+- **৪টা planning ধাপ**: strategic planning → requirement/information analysis → resource allocation → project planning।
+- **SISP stakeholder-দের সন্তুষ্ট করে**: চিহ্নিত করা → বের করা → অগ্রাধিকার দেওয়া → স্বচ্ছভাবে বরাদ্দ → validate করা ও পুনরাবৃত্তি।
+- **SDLC (৫ ধাপ)**: investigation → analysis → design → implementation → maintenance and review।
+- **Implementation activity**: acquisition, development/modification, training, documentation, conversion (parallel/pilot/phased/plunge)।
+- **BCP** = পুরো-ব্যবসার continuity plan। **DR** = IT-কেন্দ্রিক পুনরুদ্ধার, RTO (downtime) আর RPO (data loss) দিয়ে মাপা।
+- **কেস স্টাডি**: ঢাকার bank data-center বন্যা — শনাক্ত → warm site-এ failover → যোগাযোগ → পুনরুদ্ধার → পর্যালোচনা।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় সরাসরি উত্তর দেয়: **NU 2023** Q5(c) (information system planning model-এর ধাপ, ৫ নম্বর) আর Q7(c) (stakeholder-দের প্রত্যাশা পূরণে strategic information system কীভাবে develop হয়, ৫ নম্বর)। **২০২৫ সাজেশন শিট** থেকে: Q13 (উদাহরণসহ IS planning-এর ধরন, ১০ নম্বর), Q15 (planning ও design কেন গুরুত্বপূর্ণ, ৬ নম্বর), Q19 (SISP কী এবং এটা কীভাবে stakeholder-দের প্রত্যাশা পূরণ করে, ১০ নম্বর), Q21 (একটা IS-এর implementation activity, ৬ নম্বর), Q23 (IS planning-এর উপাদান / IS কীভাবে production planning-এ সাহায্য করে, ১০ নম্বর), Q26 (একটা IS কীভাবে develop হয়, ১২ নম্বর), Q46 (IS planning model-এর ধাপ, ৬ নম্বর) আর Q48 (management-এর জন্য একটা IS কীভাবে develop হয়, উদাহরণসহ, ১০ নম্বর)। Disaster-recovery কেস স্টাডিটা সিলেবাসের নিজস্ব নাম-করা টপিকের উত্তর দেয় — "Case Study of Selected Large Disaster Planning and Recovery" — এটা একটা short note বা একটা full descriptive question হিসেবে আশা করো; উত্তরটা BCP বনাম DR, RTO/RPO, আর উপরের মতো একটা concrete failover sequence-এর উপর ভিত্তি করে সাজাও।
+</ExamTip>

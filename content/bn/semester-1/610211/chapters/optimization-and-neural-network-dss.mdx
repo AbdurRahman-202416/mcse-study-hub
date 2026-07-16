@@ -1,0 +1,327 @@
+---
+title: অপ্টিমাইজেশন মডেল ও নিউরাল নেটওয়ার্ক DSS
+slug: optimization-and-neural-network-dss
+order: 9
+description: কীভাবে অপ্টিমাইজেশন মডেল (Decision Variable, Objective Function, Constraint, Linear Programming) এবং Artificial Neural Network ব্যবহার করে একটা DSS পরিকল্পনা ও তৈরি করা হয় — সাথে NU 2023-এর ক্যালকুলেটর-ফ্যাক্টরি সমস্যার পূর্ণাঙ্গ সমাধান।
+objectives:
+  - একটা Optimization Model-এর সংজ্ঞা দিতে এবং একটা DSS পরিকল্পনা ও উন্নয়নে এর ব্যবহার ব্যাখ্যা করতে পারা
+  - দেওয়া একটা সমস্যার Decision Variable, Objective Function ও Constraint চিহ্নিত করতে পারা
+  - Corner-Point পদ্ধতিতে দুই-চলকবিশিষ্ট একটা Linear Programming সমস্যা সাজিয়ে সমাধান করতে পারা
+  - সর্বনিম্ন-খরচের সিদ্ধান্ত খুঁজে বের করার জন্য একটা ছোট প্রোগ্রাম (Python বা JavaScript) তৈরি করতে পারা
+  - Artificial Neural Network-এর গঠন এবং Executive-দের জন্য একটা DSS-এ এর ভূমিকা বর্ণনা করতে পারা
+prerequisites:
+  - DSS আসলে কী এবং এর উপাদান সম্পর্কে প্রাথমিক ধারণা
+  - সাধারণ বীজগণিত (দুই চলকে দুই সমীকরণ)
+tags: [optimization, linear-programming, objective-function, constraints, neural-network, ann, dss-development]
+sources:
+  - type: teacher-notes
+    citation: DSS class lecture notes (Lec-5 to Lec-10, Lec-25), MCSE 610211
+  - type: official-exam
+    citation: NU MCSE First Semester Examination 2023, MCSE-610211, Q3(b)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus, Course 610211 — Information System Planning and Development
+  - type: ai-generated
+    citation: LP solution walkthrough and code compiled from standard OR references
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+প্রায় প্রতিটা বাস্তব সিদ্ধান্তই একটা লড়াই — তুমি *কী চাও* (সর্বনিম্ন খরচ, সর্বোচ্চ মুনাফা) আর তোমাকে *কতটুকু অনুমতি দেওয়া হয়েছে* (সীমিত দিন, সীমিত কাঁচামাল, একটা নির্দিষ্ট অর্ডার পূরণ করতে হবে) — এই দুটোর মধ্যে। Optimization Model সেই লড়াইকে গণিতে রূপান্তরিত করে, যা একটা DSS সমাধান করতে পারে; আর Neural Network একটা DSS-কে এমন প্যাটার্ন শিখতে দেয় যা কোনো সূত্র ধরতে পারে না। এই অধ্যায় পরীক্ষার জন্য দ্বিগুণ গুরুত্বপূর্ণ: NU 2023-এর প্রশ্নপত্রে ১০ নম্বরের একটা Optimization Programming সমস্যা (Q3(b)) ছিল, সাথে Optimization Model ও Decision Variable-এর উপর Short Note, আর একটা ৬ নম্বরের Neural Network প্রশ্ন (Q6(b)) — মিলিয়ে একটা পুরো প্রশ্নের চেয়েও বেশি নম্বর।
+
+## সহজ ভাষায়
+
+একটা Optimization Model হলো তিনটা উপাদানের একটা রেসিপি: **তুমি কী বদলাতে পারো** (Decision Variable), **তুমি কীসের স্কোর বাড়াতে বা কমাতে চাও** (Objective Function), আর **কোন নিয়ম ভাঙা যাবে না** (Constraint)। এই তিনটাকে একটা Solver-এ দাও — একটা Spreadsheet, একটা ছোট প্রোগ্রাম, বা একটা Linear Programming রুটিন — আর সেটা সিদ্ধান্ত গ্রহণকারীকে সবচেয়ে ভালো সম্ভাব্য (Feasible) সিদ্ধান্ত দিয়ে দেয়। একটা Neural Network আলাদা রকমের: তুমি নিজে সূত্র লেখো না, বরং নেটওয়ার্কটা অতীতের ডেটা থেকে Input আর Output-এর মধ্যেকার সম্পর্ক নিজে *শিখে নেয়* — যা তখন কাজে লাগে যখন সিদ্ধান্তটা সমীকরণ আকারে লেখার মতো পরিষ্কার নয়। <Bn>অপ্টিমাইজেশন মডেল মানে হলো — কী বদলাতে পারি, কী চাই, আর কোন সীমার মধ্যে থাকতে হবে — এই তিনটি জিনিস গণিতের ভাষায় লিখে সেরা সিদ্ধান্তটি বের করা।</Bn>
+
+## Optimization Model আসলে কী
+
+লেকচার নোট একটা Information System বা DSS-এর Optimization-কে সংজ্ঞায়িত করে *Maxima বা Minima খুঁজে বের করা — অর্থাৎ সেরা সমাধান — Information System উন্নয়নের জন্য, যাতে Objective বা Goal-এর প্রয়োজনীয়তা সবচেয়ে ভালোভাবে পূরণ হয়* — এভাবে। অন্যভাবে বললে, যখন একটা DSS শুধু বিকল্পগুলো *তালিকাভুক্ত* করলেই চলে না, বরং সেগুলোকে *র‍্যাঙ্ক* করে সেরাটা দেখিয়ে দিতে হয়, তখন DSS-এর ভেতরের মডেল রিসোর্সটা সাধারণত একটা Optimization Model-ই হয়।
+
+<Definition term="Optimization Model">এমন একটা গাণিতিক মডেল, যা Decision Variable-এর মান বেছে নিয়ে এবং একগুচ্ছ Constraint মেনে, একটা Objective-এর সেরা (সর্বোচ্চ বা সর্বনিম্ন) মান খুঁজে বের করে — যেমন সর্বনিম্ন খরচ বা সর্বোচ্চ মুনাফা। একটা DSS-এ এটা থাকে Model Base-এর ভেতরে, আর "এই তোমার বিকল্পগুলো" থেকে "এই বিকল্পটাই সেরা"-তে নিয়ে যায়।</Definition>
+
+ক্লাস নোটে সেরা-সমাধান খোঁজার তিনটা পদ্ধতি-গোষ্ঠীর কথা বলা আছে, প্রতিটাই একেক ধরনের DSS সমস্যার সাথে মেলে:
+
+| পদ্ধতি-গোষ্ঠী | সাধারণ প্রশ্ন | DSS উদাহরণ |
+|---|---|---|
+| একটা Function-এর Maxima/Minima | f(x)-এর চূড়া বা খাদ কোথায়? | সেরা দামের বিন্দু, সর্বোত্তম অর্ডার সাইজ |
+| সর্বনিম্ন খরচ/সর্বোচ্চ মুনাফা (Linear Programming) | কোন কার্যক্রমের মিশ্রণ সবচেয়ে সস্তা বা সবচেয়ে লাভজনক? | নিচের ক্যালকুলেটর-ফ্যাক্টরি সমস্যা |
+| নেটওয়ার্ক ও শিডিউলিং সমস্যা | কোন রুট বা শিডিউল সবচেয়ে ছোট/দ্রুততম? | সবচেয়ে ছোট ডেলিভারি রুট (লেকচার-২২-এর Salesman Problem) |
+
+### একটা DSS পরিকল্পনা ও উন্নয়নে এর ব্যবহার
+
+এটাই হুবহু NU 2023-এর Short Note (iv) এবং সাজেশন Q32-এর প্রশ্ন: *Optimization Model কী এবং একটা DSS পরিকল্পনা/উন্নয়নে এর ব্যবহার কী?* সৎ উত্তরটার দুটো অংশ আছে।
+
+**একটা DSS পরিকল্পনায়**, Optimization-এর চিন্তাভাবনা অ্যানালিস্টকে বাধ্য করে, কোনো কোড লেখার *আগেই* সিদ্ধান্তটা নির্দিষ্টভাবে বলতে: ব্যবহারকারী আসলে কী বদলাতে পারবে? কোন একক মাপকাঠি "ভালো"-কে সংজ্ঞায়িত করবে? কোন সীমা কোনোভাবেই ভাঙা যাবে না? লেকচার নোটের সাতটা উন্নয়ন-ধাপে Optimization একটা আলাদা ধাপ হিসেবেই আছে: (১) বিদ্যমান সিস্টেম পড়াশোনা/বিশ্লেষণ করা, (২) একটা মডেল ডিজাইন করা, (৩) **সেটা Optimize করা**, (৪) হার্ডওয়্যার ও সফটওয়্যার নির্বাচন করা, (৫) প্রোগ্রাম তৈরি করা, (৬) পরীক্ষা করা, (৭) চূড়ান্ত করা।
+
+**তৈরি হয়ে যাওয়া DSS-এ**, Optimization Model হলো *Model Base*-এর মূল অংশ (DSS-এর পাঁচটা উপাদানের একটা — Hardware, Software, Data, Model ও People রিসোর্স)। ব্যবহারকারী Interface-এর মাধ্যমে ডেটা দেয়, মডেল সর্বোত্তম বিকল্প গণনা করে, আর ম্যানেজার সেই ফলাফলে নিজের বিচারবুদ্ধি প্রয়োগ করেন। নোটের ঢাকা–চট্টগ্রাম টিকিটের সমস্যা এখানকার একটা চমৎকার ছোট উদাহরণ: তিনটা কেনার বিকল্পের খরচ হিসাব করা হয়েছিল ($2,000 বনাম $1,880 বনাম $1,600), আর DSS-এর কাজ হলো $1,600-এর পরিকল্পনাটা স্বয়ংক্রিয়ভাবে সামনে নিয়ে আসা, একজন কেরানি সপ্তাহান্তের ছাড়টা লক্ষ্য করবেন এই আশায় বসে না থেকে।
+
+## Decision Variable, Objective Function, Constraint
+
+NU 2023-এর Short Note (v)-তে বিশেষভাবে Decision Variable জিজ্ঞাসা করা হয়েছে; প্রতিটা LP প্রশ্নে তিনটা অংশই দরকার। নোটের Rectangle উদাহরণ (Area `A = l × w`) আর Carpenter উদাহরণ ব্যবহার করে:
+
+<Definition term="Objective Function">মডেল যে একটা মাত্র রাশিকে সর্বোচ্চ বা সর্বনিম্ন করতে চায়, Decision Variable-এর একটা Function হিসেবে লেখা — যেমন মুনাফা সর্বোচ্চ করা f(l, s) = 50l + 20s, অথবা খরচ সর্বনিম্ন করা f(A, B) = 60000A + 45000B। এটাই মডেলের "সেরা"-র সংজ্ঞা।</Definition>
+
+<Definition term="Constraint">এমন একটা সীমা, যা যেকোনো গ্রহণযোগ্য সমাধানকে মেনে চলতেই হবে, Decision Variable-এর উপর একটা সমীকরণ বা অসমীকরণ হিসেবে লেখা — যেমন 6l + 2s ≤ 24 (সপ্তাহে মাত্র ২৪ কর্ম-ঘণ্টা) অথবা A ≥ 0 (তুমি একটা ফ্যাক্টরি ঋণাত্মক দিন চালাতে পারো না)। Constraint-ই Feasible Region সংজ্ঞায়িত করে।</Definition>
+
+- **Decision Variable** হলো সেই রাশিগুলো যা সিদ্ধান্ত গ্রহণকারী নিয়ন্ত্রণ করেন: Carpenter ঠিক করেন কয়টা বড় (l) আর কয়টা ছোট (s) বইয়ের তাক বানাবেন; ক্যালকুলেটর কোম্পানি ঠিক করে প্রতিটা ফ্যাক্টরি কয় দিন চালাবে।
+- **Objective Function**: Carpenter মুনাফা 50l + 20s সর্বোচ্চ করতে চান।
+- **Constraint**: l ≥ 2, s ≥ 3, 6l + 2s ≤ 24, এবং l, s ≥ 0।
+
+যে মানগুলো প্রতিটা Constraint মেনে চলে সেগুলোকে বলা হয় *Feasible*; Optimization Model সবচেয়ে ভালো Objective মানওয়ালা Feasible বিকল্পটা খুঁজে বের করে। <Bn>Decision Variable হলো যেটা আপনি নিজে ঠিক করতে পারেন; Objective Function হলো যেটা সর্বোচ্চ বা সর্বনিম্ন করতে চান; আর Constraint হলো যে সীমা কোনোভাবেই ভাঙা যাবে না।</Bn>
+
+## Linear Programming — গ্রাফিক্যাল ধারণা
+
+<Definition term="Linear Programming">এমন একটা Optimization কৌশল, যেখানে Objective Function আর সব Constraint-ই Decision Variable-এর সরলরৈখিক (Linear) রাশি। এর মূল বৈশিষ্ট্য: সরলরেখা দিয়ে ঘেরা একটা Feasible Region-এর উপর একটা Linear Objective-এর Optimum সবসময় সেই অঞ্চলের একটা কোণে (Vertex) পাওয়া যায়।</Definition>
+
+এই স্তরে ভারী গণিতের দরকার নেই — শুধু একটা ছবি। দুইটা Decision Variable থাকলে, একটাকে এক অক্ষে বসাও, অন্যটাকে আরেক অক্ষে। প্রতিটা `≥` বা `≤` Constraint একটা সরলরেখা, যা সমতলের অর্ধেক অংশ বাদ দিয়ে দেয়। যা কিছু সব বাদ দেওয়ার পরও টিকে থাকে সেটাই **Feasible Region** — একটা বহুভুজ (হয়তো একদিকে খোলা)। যেহেতু Objective Linear, তাই "খরচের রেখাটা" সমতল জুড়ে সরালে খরচ একই দিকে ধারাবাহিকভাবে বদলাতে থাকে — তাই সবচেয়ে ভালো Feasible বিন্দুটা কখনও অঞ্চলের মাঝখানে থাকতে পারে না; সেটা থাকতে হবে সীমানায়, আসলে এমন একটা **Corner Point**-এ যেখানে দুইটা Constraint রেখা একে অপরকে ছেদ করে।
+
+এই থেকেই পুরো সমাধান-পদ্ধতি পাওয়া যায়:
+
+1. Constraint-গুলো লেখো; Feasible Region-এর Corner Point-গুলো স্কেচ করো (বা শুধু গণনা করো)।
+2. প্রতিটা Corner-এ Objective Function-এর মান বের করো।
+3. সবচেয়ে ভালো মানওয়ালা Corner-টা বেছে নাও।
+
+এই Corner-Point পদ্ধতিটাই আমরা এখন পতাকাবাহী পরীক্ষার সমস্যায় প্রয়োগ করব।
+
+## পতাকাবাহী সমাধান করা সমস্যা — NU 2023 Q3(b)
+
+<QuestionCard provenance="official" marks={10} source="NU MCSE First Semester Examination 2023, Q3(b)">
+বাংলাদেশের গাজীপুরে অবস্থিত দুইটা ভিন্ন ফ্যাক্টরিতে (A এবং B) একটা শিল্পপ্রতিষ্ঠান দুই মডেলের ক্যালকুলেটর উৎপাদন করে। ফ্যাক্টরি A প্রতিদিন ১৪০টা Scientific ক্যালকুলেটর ও ২৫টা Graphing ক্যালকুলেটর তৈরি করতে পারে। ফ্যাক্টরি B প্রতিদিন ৬টা Scientific ক্যালকুলেটর ও ৯০টা Graphing ক্যালকুলেটর তৈরি করতে পারে। ফ্যাক্টরি A চালাতে দিনে ৬০,০০০ টাকা খরচ হয়, আর ফ্যাক্টরি B চালাতে ৪৫,০০০ টাকা। কোম্পানির যদি একটা বড় অর্ডারের জন্য ৪০০টা Scientific ও ৩৪০টা Graphing ক্যালকুলেটর তৈরি করতে হয় — তাহলে যেকোনো High-Level ভাষা ব্যবহার করে এমন একটা প্রোগ্রাম পরিকল্পনা, ডিজাইন ও তৈরি করো, যা এই অর্ডার সর্বনিম্ন খরচে তৈরির সিদ্ধান্ত নিতে সহায়তা করবে।
+
+**উত্তরের রূপরেখা:** LP সাজাও (Variable = প্রতিটা ফ্যাক্টরির চালানোর দিন, minimize 60000x + 45000y subject to 140x + 6y ≥ 400, 25x + 90y ≥ 340, x, y ≥ 0), Corner Point দিয়ে সমাধান করো (Continuous Optimum প্রায় ২.৭৩ ও ৩.০২ দিন, খরচ প্রায় ২,৯৯,৫৬৬ টাকা; পূর্ণ-দিনের Optimum ৩ দিন করে, ৩,১৫,০০০ টাকা), তারপর একটা সংক্ষিপ্ত প্রোগ্রাম দাও যা Feasible দিনের সংখ্যা খুঁজে সর্বনিম্ন-খরচের পরিকল্পনা প্রিন্ট করে।
+</QuestionCard>
+
+লক্ষ্য রাখো, লেকচার-৯-এর এই সমস্যার সংস্করণে সামান্য ভিন্ন সংখ্যা ব্যবহার হয়েছে (ফ্যাক্টরি B-তে ৬০টা Scientific, খরচ $1,200/$900); পরীক্ষায় সবসময় সামনে থাকা প্রশ্নপত্রের সংখ্যা দিয়েই কাজ করবে।
+
+<Steps>
+
+### ধাপ ১ — মডেল সাজানো
+
+ধরি **x** = ফ্যাক্টরি A কয় দিন চলবে, **y** = ফ্যাক্টরি B কয় দিন চলবে।
+
+- **Objective Function (minimize):** Cost = 60000x + 45000y
+- **Scientific-ক্যালকুলেটর Constraint:** 140x + 6y ≥ 400
+- **Graphing-ক্যালকুলেটর Constraint:** 25x + 90y ≥ 340
+- **Non-Negativity:** x ≥ 0, y ≥ 0
+
+### ধাপ ২ — Corner Point বের করা
+
+Feasible Region দুইটা Production রেখা আর দুই অক্ষ দিয়ে ঘেরা। এর Corner-গুলো হলো:
+
+**Corner ১ — শুধু A থেকে সব Scientific যথেষ্ট নয়; y-অক্ষের Corner (x = 0)।** x = 0 হলে দরকার 6y ≥ 400, অর্থাৎ y ≥ 66.67 (Graphing Constraint-এর জন্য শুধু y ≥ 3.78 হলেই চলে, তাই Scientific Constraint-ই এখানে বাঁধন দিচ্ছে)। Corner ≈ (0, 66.67)।
+
+**Corner ২ — x-অক্ষের Corner (y = 0)।** y = 0 হলে দরকার 140x ≥ 400 (x ≥ 2.86) **এবং** 25x ≥ 340 (x ≥ 13.6); বড়টাই জিতবে। Corner = (13.6, 0)।
+
+**Corner ৩ — দুইটা Constraint রেখার ছেদবিন্দু।** একসাথে সমাধান করলে:
+
+```text
+140x + 6y  = 400          ...(i)
+ 25x + 90y = 340          ...(ii)
+
+Multiply (i) by 15:   2100x + 90y = 6000
+Subtract (ii):        2075x       = 5660
+                      x = 5660 / 2075 ≈ 2.7277
+
+From (i):  y = (400 − 140 × 2.7277) / 6 ≈ 18.12 / 6 ≈ 3.0201
+```
+
+Corner ≈ (2.7277, 3.0201)।
+
+### ধাপ ৩ — প্রতিটা Corner-এ Objective-এর মান বের করা
+
+| Corner (x, y) | Cost = 60000x + 45000y |
+|---|---|
+| (0, 66.67) | ৳ 3,000,000 |
+| (13.6, 0) | ৳ 816,000 |
+| **(2.7277, 3.0201)** | **≈ ৳ 299,566** |
+
+Continuous LP Optimum হলো ফ্যাক্টরি A প্রায় **২.৭৩ দিন** আর ফ্যাক্টরি B প্রায় **৩.০২ দিন** চালানো, খরচ মোটামুটি **৳ 299,566**।
+
+### ধাপ ৪ — পূর্ণ দিনের ব্যাপারে সৎ থাকা
+
+একটা ফ্যাক্টরি বাস্তবে ২.৭২৭৭ দিন চালানো যায় না — বাস্তবে ভাঙা দিন **উপরের দিকে** রাউন্ড করতে হয় (তুমি একটা পুরো অপারেটিং দিনের টাকা দাও)। কিন্তু সাবধান: প্রতিটা Variable আলাদাভাবে সরলভাবে উপরে রাউন্ড করলে পাওয়া যায় (3, 4), যার খরচ 60000×3 + 45000×4 = **৳ 360,000** — যা *সেরা* পূর্ণ-দিনের পরিকল্পনা নয়। Continuous Optimum-এর আশপাশের Integer সম্ভাবনা যাচাই করলে:
+
+- **(3, 3):** Scientific 140×3 + 6×3 = 438 ≥ 400 ✓; Graphing 25×3 + 90×3 = 345 ≥ 340 ✓; খরচ = 180,000 + 135,000 = **৳ 315,000** ✓
+- (2, y): 140×2 = 280, তাই 6y ≥ 120, অর্থাৎ y ≥ 20 লাগবে → খরচ ≥ ৳ 1,020,000 ✗
+- (4, 3): Feasible কিন্তু খরচ ৳ 375,000 — (3, 3)-এর চেয়ে খারাপ
+- (3, 4): Feasible কিন্তু ৳ 360,000 — (3, 3)-এর চেয়ে খারাপ
+
+তাহলে **পূর্ণ-দিনের Optimum হলো x = 3, y = 3: প্রতিটা ফ্যাক্টরি ৩ দিন করে চালানো, মোট খরচ ৳ 315,000**, যাতে উৎপাদন হয় ৪৩৮টা Scientific আর ৩৪৫টা Graphing ক্যালকুলেটর (অর্ডারের চেয়ে সামান্য, অনিবার্য বাড়তি)। পরীক্ষায় দুটো উত্তরই লেখো: Continuous LP Optimum ≈ ৳ 299,566 at (2.73, 3.02), বাস্তবসম্মত Integer Optimum ৳ 315,000 at (3, 3)।
+
+</Steps>
+
+### প্রোগ্রাম ১ — Python (Brute Force, ঐচ্ছিক SciPy যাচাই সহ)
+
+প্রশ্নে বলা হয়েছে একটা প্রোগ্রাম "plan, design and develop" করতে। পূর্ণ-দিনের সংখ্যার উপর একটা Brute-Force Search সংক্ষিপ্ত, সঠিক এবং সহজে ব্যাখ্যাযোগ্য; `scipy.optimize.linprog` Continuous Optimum নিশ্চিত করে দেয়।
+
+```python filename="min_cost_calculators.py"
+# NU 2023 Q3(b): minimum-cost production plan
+# x = days Factory A runs, y = days Factory B runs
+
+best = None
+for x in range(0, 101):            # whole operating days
+    for y in range(0, 101):
+        scientific = 140 * x + 6 * y
+        graphing   = 25 * x + 90 * y
+        if scientific >= 400 and graphing >= 340:      # constraints
+            cost = 60000 * x + 45000 * y               # objective
+            if best is None or cost < best[0]:
+                best = (cost, x, y, scientific, graphing)
+
+cost, x, y, sci, gra = best
+print(f"Run Factory A for {x} days and Factory B for {y} days")
+print(f"Produces {sci} scientific and {gra} graphing calculators")
+print(f"Minimum cost = Tk {cost:,}")
+
+# Optional: continuous LP optimum via SciPy (if installed)
+try:
+    from scipy.optimize import linprog
+    res = linprog(c=[60000, 45000],
+                  A_ub=[[-140, -6], [-25, -90]],   # >= flipped to <=
+                  b_ub=[-400, -340],
+                  bounds=[(0, None), (0, None)])
+    print(f"Continuous LP optimum: x={res.x[0]:.4f}, y={res.x[1]:.4f}, "
+          f"cost=Tk {res.fun:,.2f}")
+except ImportError:
+    pass
+```
+
+যাচাইকৃত Output:
+
+```text
+Run Factory A for 3 days and Factory B for 3 days
+Produces 438 scientific and 345 graphing calculators
+Minimum cost = Tk 315,000
+Continuous LP optimum: x=2.7277, y=3.0201, cost=Tk 299,566.27
+```
+
+### প্রোগ্রাম ২ — JavaScript (সাধারণ Brute Force)
+
+```js filename="min-cost-calculators.js"
+// NU 2023 Q3(b): minimum-cost production plan
+let best = null;
+
+for (let x = 0; x <= 100; x++) {        // days Factory A runs
+  for (let y = 0; y <= 100; y++) {      // days Factory B runs
+    const scientific = 140 * x + 6 * y;
+    const graphing = 25 * x + 90 * y;
+    if (scientific >= 400 && graphing >= 340) {   // constraints
+      const cost = 60000 * x + 45000 * y;         // objective
+      if (best === null || cost < best.cost) {
+        best = { x, y, cost, scientific, graphing };
+      }
+    }
+  }
+}
+
+console.log(`Run Factory A for ${best.x} days and Factory B for ${best.y} days`);
+console.log(`Produces ${best.scientific} scientific and ${best.graphing} graphing calculators`);
+console.log(`Minimum cost = Tk ${best.cost.toLocaleString("en-US")}`);
+```
+
+যাচাইকৃত Output:
+
+```text
+Run Factory A for 3 days and Factory B for 3 days
+Produces 438 scientific and 345 graphing calculators
+Minimum cost = Tk 315,000
+```
+
+দুইটা প্রোগ্রামই একই DSS লজিক প্রয়োগ করছে: Feasible বিকল্পগুলো গণনা করো, Objective Function প্রয়োগ করো, এবং সেরা সিদ্ধান্তটা জানিয়ে দাও — ঠিক DSS-এর সংজ্ঞার সেই বিকল্প-তুলনার লুপটাই।
+
+## Artificial Neural Network একটা DSS-এ
+
+Optimization Model-এর জন্য Input আর Output-এর মধ্যেকার সম্পর্ক সূত্র আকারে লেখা দরকার। কিন্তু অনেক Executive সিদ্ধান্তের — এই ঋণটা কি Default করবে? আগামী কোয়ার্টারে চাহিদা কি বাড়বে? — কোনো পরিষ্কার সূত্র নেই। সেখানেই কাজে আসে একটা Artificial Neural Network (ANN), আর এটাই লেকচার নোটে (Lec-24/25) উল্লেখিত DSS উন্নয়নের তিনটা পরিবেশের তৃতীয়টা: **Spreadsheet-ভিত্তিক DSS, Relational-Database-ভিত্তিক DSS, এবং ANN/Expert-System-ভিত্তিক DSS** — সাজেশন Q30-এর উত্তর ("DSS উন্নয়নের তিনটা পরিবেশের নাম বলো")।
+
+<Definition term="Artificial Neural Network">সাধারণ প্রসেসিং ইউনিট (নিউরন) দিয়ে তৈরি একটা বিশালাকার সমান্তরাল বিতরিত প্রসেসর, যার একটা স্বাভাবিক প্রবণতা আছে অভিজ্ঞতালব্ধ জ্ঞান সংরক্ষণ করে সেটা ব্যবহারের জন্য উপলব্ধ রাখার। এটা হাতে-লেখা সূত্রের বদলে ঐতিহাসিক ডেটা থেকে Input-Output সম্পর্ক শিখে নেয়।</Definition>
+
+### গঠন (Architecture)
+
+একটা ANN সাজানো থাকে প্রসেসিং এলিমেন্টের (PE, বা Neuron) **Layer**-এ। নোটের উদাহরণ অনুসরণ করে — ৩টা Input Neuron, ৪টা ও ৩টা PE-র দুইটা Hidden Layer, আর ২টা Output Neuron:
+
+<Mermaid caption="লেকচার নোট থেকে Feed-Forward ANN Architecture: Input Layer (৩টা Neuron) → Hidden Layer ১ (৪টা PE) → Hidden Layer ২ (৩টা PE) → Output Layer (২টা Neuron)। প্রতিটা তীরচিহ্ন একটা Weight বহন করে।" chart={`graph LR
+  subgraph IL[Input layer]
+    I1((I1)); I2((I2)); I3((I3))
+  end
+  subgraph H1[Hidden layer 1]
+    A1((PE)); A2((PE)); A3((PE)); A4((PE))
+  end
+  subgraph H2[Hidden layer 2]
+    B1((PE)); B2((PE)); B3((PE))
+  end
+  subgraph OL[Output layer]
+    O1((O1)); O2((O2))
+  end
+  I1 --> A1; I1 --> A2; I1 --> A3; I1 --> A4
+  I2 --> A1; I2 --> A2; I2 --> A3; I2 --> A4
+  I3 --> A1; I3 --> A2; I3 --> A3; I3 --> A4
+  A1 --> B1; A1 --> B2; A1 --> B3
+  A2 --> B1; A2 --> B2; A2 --> B3
+  A3 --> B1; A3 --> B2; A3 --> B3
+  A4 --> B1; A4 --> B2; A4 --> B3
+  B1 --> O1; B1 --> O2
+  B2 --> O1; B2 --> O2
+  B3 --> O1; B3 --> O2`} />
+
+ডায়াগ্রামটা বাঁ থেকে ডানে পড়ি: **Input Layer** কাঁচা সিদ্ধান্ত-ডেটা গ্রহণ করে (যেমন একজন আবেদনকারীর আয়, বয়স, বিদ্যমান ঋণ)। প্রতিটা সংযোগ একটা **Weight** বহন করে — একটা সংখ্যা, যা বলে দেয় একটা Neuron পরেরটাকে কতটা প্রভাবিত করছে। একটা **Hidden Layer**-এর প্রতিটা প্রসেসিং এলিমেন্ট তার Input-গুলোর একটা Weighted Sum গণনা করে এবং সেটা একটা **Activation Function** দিয়ে পাঠায়; Hidden Layer-গুলোতেই নেটওয়ার্ক এমন আন্তর্বর্তী প্যাটার্ন তৈরি করে যা কোনো একটা Input একা দেখাতে পারে না। **Output Layer** সেই চূড়ান্ত সিগন্যাল তৈরি করে যা DSS উপস্থাপন করে — যেমন "অনুমোদন করো / ম্যানেজারের কাছে পাঠাও" অথবা একটা চাহিদার পূর্বাভাস। Training মানে হলো নেটওয়ার্কের Output জানা ঐতিহাসিক ফলাফলের সাথে না মেলা পর্যন্ত বারবার Weight সমন্বয় করা।
+
+<Definition term="Activation Function">প্রতিটা Neuron-এর ভেতরের সেই Function, যা তার Weighted Input Sum-কে একটা Output সিগন্যালে রূপান্তরিত করে (যেমন একটা Step, Sigmoid বা ReLU Function)। এটা Non-Linearity যোগ করে, যার কারণেই একটা নেটওয়ার্ক সরলরেখার চেয়ে অনেক জটিল সম্পর্ক শিখতে পারে।</Definition>
+
+### Executive-দের জন্য DSS-এ ANN-এর ভূমিকা
+
+এটা NU 2023 Q6(b) আর সাজেশন Q28/Q39, এবং ২০২৩-এর Short Note তালিকায় "সিদ্ধান্ত নেওয়ায় ANN" নামে একটা আইটেমও আছে। মূল পয়েন্টগুলো:
+
+- **Unstructured ও Semi-Structured সিদ্ধান্ত সামলায়।** Executive-রা ঠিক সেই Ad-Hoc, ভবিষ্যৎমুখী, বিস্তৃত-পরিসরের সিদ্ধান্তের (Decision Pyramid-এর শীর্ষে) মুখোমুখি হন, যেখানে কোনো পূর্বনির্ধারিত সূত্র নেই; একটা ANN সেখানে ঐতিহাসিক ডেটা থেকে প্যাটার্ন শিখে নেয়।
+- **Model/Knowledge রিসোর্স হিসেবে কাজ করে।** DSS-এর কাঠামোতে (Database → Model Base → Knowledge Base → GUI → User), একটা Trained ANN Model/Knowledge Base-এর ভেতরে বসে এবং অন্য যেকোনো মডেলের মতোই Interactive-ভাবে ব্যবহৃত হয়।
+- **Learning এবং Generalization।** যেহেতু জ্ঞান Weight-এ সংরক্ষিত থাকে, তাই নেটওয়ার্ক এমন নতুন কেসেও কাজ করতে পারে যা সে আগে কখনও দেখেনি — নতুন ঋণ-আবেদনকারী, পরের মাসের চাহিদা — যা Rule-Based সিস্টেম নতুন নিয়ম ছাড়া করতে পারে না।
+- **Executive-দের সাধারণ ব্যবহার:** ক্রেডিট ও ঋণ অনুমোদন সহায়তা (লেকচার-৪-এর ব্যাংক-ঋণ DSS উদাহরণ এখানে একটা ANN Classifier হয়ে যায়), পরিকল্পনার জন্য বিক্রয়/চাহিদা পূর্বাভাস, দেউলিয়াত্ব ও ঝুঁকি পূর্বাভাস, এবং জালিয়াতি শনাক্তকরণ।
+- **Optimization-এর পরিপূরক।** একটা বাস্তবসম্মত Executive DSS প্রায়ই দুটোকে চেইনে যুক্ত করে: ANN আগে *পূর্বাভাস দেয়* (প্রত্যাশিত চাহিদা), তারপর Optimization Model *সিদ্ধান্ত নেয়* (সেই চাহিদা মেটানোর সবচেয়ে সস্তা উৎপাদন পরিকল্পনা) — ঠিক এই অধ্যায়ের দুই অংশের মতোই। <Bn>ANN আগে পূর্বাভাস দেয়, তারপর অপ্টিমাইজেশন মডেল সেই পূর্বাভাস অনুযায়ী সবচেয়ে কম খরচের সিদ্ধান্তটা বের করে — দুটো মিলেই একটা পূর্ণাঙ্গ নির্বাহী DSS।</Bn>
+
+পূর্ণ নম্বরের জন্য একটা সৎ সীমাবদ্ধতাও উল্লেখ করা দরকার: একটা ANN একটা "Black Box" — এটা উত্তর দেয় কিন্তু মানুষের-পড়ার-মতো যুক্তি দেয় না — তাই Executive-রা সাধারণত এটাকে *সহায়ক* হিসেবেই ব্যবহার করেন, কাজ করার আগে নিজের বিচারবুদ্ধি (একটা মূল DSS নীতি) প্রয়োগ করে।
+
+## বাস্তব উদাহরণ
+
+গাজীপুরের একজন ক্যালকুলেটর অ্যাসেম্বলার — ঠিক পরীক্ষার প্রশ্নের প্রেক্ষাপটেই — ৪০০ + ৩৪০ ইউনিটের একটা এক্সপোর্ট অর্ডার পান। কোনো DSS ছাড়া, প্রোডাকশন ম্যানেজার অনুমান করেন: "ফ্যাক্টরি A দ্রুততর, সেটাই দুই সপ্তাহ চালাও।" এটাই (13.6, 0)-ধরনের পরিকল্পনা, যার খরচ ৳ 816,000। একজন জুনিয়র ইঞ্জিনিয়ার উপরের বিশ-লাইনের Brute-Force প্রোগ্রামটা একটা Spreadsheet-plus-Script DSS হিসেবে তৈরি করেন: এটা সুপারিশ করে প্রতিটা ফ্যাক্টরি ৩ দিন করে, খরচ ৳ 315,000 — একটা মাত্র অর্ডারে প্রায় ৫ লাখ টাকা সাশ্রয়। পরের কোয়ার্টারে, ম্যানেজমেন্ট আরও এগিয়ে যায়: দুই বছরের অর্ডার-ইতিহাসের উপর Train করা একটা ANN প্রতিটা মডেলের চাহিদার পূর্বাভাস দেয়, আর একই Optimization Model প্রতি সপ্তাহে ফ্যাক্টরির দিন নতুন করে পরিকল্পনা করে। DSS ম্যানেজারকে সরিয়ে দেয়নি; এটা অনুমানটাকে সরিয়ে দিয়েছে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা Optimization Model Constraint মেনে একটা Objective-এর সর্বোচ্চ বা সর্বনিম্ন মান খুঁজে বের করে; একটা DSS-এ এটা Model Base-এর মূল, এবং সাত-ধাপের DSS উন্নয়নের ধাপ ৩ ("এটা Optimize করো") হিসেবে থাকে।
+- প্রতিটা Optimization সমস্যায় তিনটা অংশ থাকে: Decision Variable (তুমি কী নিয়ন্ত্রণ করো), Objective Function (তুমি কী Optimize করো), Constraint (কোন সীমা মানতে হবে)।
+- Linear Programming: Linear Objective + Linear Constraint; Optimum সবসময় Feasible Region-এর একটা Corner Point-এ থাকে।
+- NU 2023 Q3(b)-এর সাজানো রূপ: minimize 60000x + 45000y subject to 140x + 6y ≥ 400, 25x + 90y ≥ 340, x, y ≥ 0।
+- Continuous Optimum ≈ (2.73, 3.02) দিন, খরচ ≈ ৳ 299,566; বাস্তবসম্মত পূর্ণ-দিনের Optimum হলো প্রতিটা ফ্যাক্টরি ৩ দিন করে, ৳ 315,000 — আর সরলভাবে (3, 4)-এ রাউন্ড করলে খরচ বেড়ে যায় ৳ 360,000-এ।
+- একটা ANN হলো Weight দিয়ে যুক্ত সরল প্রসেসিং এলিমেন্টের Layer, Activation Function Non-Linearity যোগ করে; এটা ঐতিহাসিক ডেটা থেকে শেখে।
+- Executive DSS-এ ANN-এর ভূমিকা: Unstructured/Semi-Structured সিদ্ধান্তের জন্য প্যাটার্ন শেখা — পূর্বাভাস, ক্রেডিট স্কোরিং, ঝুঁকি — যা প্রায়ই চূড়ান্ত পরিকল্পনা তৈরিতে একটা Optimization Model-কে খাওয়ায়।
+- DSS উন্নয়নের তিনটা পরিবেশ: Spreadsheet-ভিত্তিক, Relational-Database-ভিত্তিক, এবং ANN/Expert-System-ভিত্তিক।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Objective Function-কে একটা Constraint হিসেবে লিখে ফেলা (নোটের নিজস্ব টাইপো "f(A,B) ≥ 1200A + 900B"-এর ধাঁচে) — Objective হলো *minimize* 60000x + 45000y, কোনো Inequality চিহ্ন ছাড়াই।
+- Constraint-এর দিক উল্টে ফেলা: উৎপাদনের প্রয়োজনীয়তাগুলো ≥ (তোমাকে *কমপক্ষে* ৪০০ আর ৩৪০ তৈরি করতেই হবে), ≤ নয়।
+- Non-Negativity Constraint x ≥ 0, y ≥ 0 লিখতে ভুলে যাওয়া — পরীক্ষক এগুলো খোঁজেন।
+- শুধু ছেদবিন্দুর Corner পরীক্ষা করা, অক্ষের Corner-গুলো বাদ দেওয়া, অথবা প্রতিটা Corner-এর Feasibility যাচাই না করা।
+- Continuous সমাধানকে প্রতিটা Variable আলাদাভাবে উপরে রাউন্ড করে (3, 4)/৳ 360,000-কে উত্তর ঘোষণা করা — আসল পূর্ণ-দিনের Optimum হলো (3, 3)/৳ 315,000; LP Optimum-এর কাছাকাছি Integer সম্ভাবনা যাচাই করো।
+- পরীক্ষার প্রশ্নপত্রে ছাপা সংখ্যার (B-তে ৬টা Scientific, ৳60,000/45,000) বদলে লেকচার-নোটের সংখ্যা (B-তে ৬০টা Scientific, $1200/$900) ব্যবহার করা।
+- একটা ANN-কে If-Then নিয়মের সেট হিসেবে বর্ণনা করা — সেটা একটা Expert System; একটা ANN জ্ঞান সংরক্ষণ করে সংখ্যাগত Weight-এ, যা ডেটা থেকে শেখা হয়।
+- দাবি করা যে ANN Executive-এর জন্য "সিদ্ধান্ত নিয়ে ফেলে" — এটা সিদ্ধান্তকে *সহায়তা* করে; বিচারবুদ্ধি থাকে মানুষের হাতে (DSS-এর "S"-এর অর্থই তো এটা)।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- Optimization Model = Decision Variable + Objective Function + Constraint → সেরা Feasible সমাধান; DSS পরিকল্পনায় ব্যবহৃত হয় (সিদ্ধান্তটা নির্দিষ্টভাবে সংজ্ঞায়িত করতে) আর তৈরি হওয়া DSS-এও (Model Base সেরা বিকল্প গণনা করে)।
+- LP-এর গ্রাফিক্যাল ধারণা: Constraint-গুলো সমতলকে একটা Feasible বহুভুজে কাটে; Optimum থাকে একটা Corner-এ।
+- **ক্যালকুলেটর সমস্যা:** min 60000x + 45000y; 140x + 6y ≥ 400; 25x + 90y ≥ 340; x, y ≥ 0। Corner-গুলো: (0, 66.67) → ৩০ লাখ; (13.6, 0) → ৮.১৬ লাখ; (2.7277, 3.0201) → **≈ ৳ 299,566**। পূর্ণ দিন: **(3, 3) → ৳ 315,000**, উৎপাদন ৪৩৮ + ৩৪৫।
+- প্রোগ্রামের পরিকল্পনা (যেকোনো ভাষায়): দিনের সংখ্যার উপর দুইটা Nested Loop → দুইটা Constraint-ই যাচাই করো → সর্বনিম্ন খরচ ট্র্যাক করো → পরিকল্পনা প্রিন্ট করো।
+- ANN = Input Layer → PE-র Hidden Layer(s) → Output Layer; প্রতিটা সংযোগে Weight; প্রতিটা Neuron-এর ভেতরে Activation Function; ঐতিহাসিক ডেটায় Weight সমন্বয় করে শেখে।
+- Executive DSS-এ ANN: Unstructured সমস্যা পূর্বাভাস ও শ্রেণিবিন্যাস করে (ঋণ, চাহিদা, ঝুঁকি); Black-Box সীমাবদ্ধতা; চূড়ান্ত পরিকল্পনার জন্য Optimization-এর সাথে জোড়া লাগে।
+- DSS উন্নয়নের তিনটা পরিবেশ: Spreadsheet, Database, ANN/Expert System।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় সরাসরি বাস্তব, যাচাইযোগ্য পরীক্ষার প্রশ্নের উত্তর দেয়। **NU 2023 প্রশ্নপত্র (MCSE-610211)** থেকে: Q3(b) — ১০ নম্বরের ক্যালকুলেটর-ফ্যাক্টরি প্রোগ্রাম (উপরে দুইবার, দুটো ভাষায় পুরোপুরি সমাধান করা আছে); Q6(b) — Neural Network-এর গঠন এবং Executive-দের জন্য DSS-এ এর ভূমিকা (৬ নম্বর); Q8-এর Short Notes (iv) Optimization Model এবং (v) Decision Variables (প্রতিটা ৪ নম্বর)। **২০২৫ সাজেশন শিট** থেকে: Q27 (Decision Variables), Q29 (একই ক্যালকুলেটর সমস্যা), Q30 (DSS উন্নয়নের তিনটা পরিবেশ), Q32 (Optimization Model এবং DSS পরিকল্পনা/উন্নয়নে এর ব্যবহার), Q28 (Neural-Network-ভিত্তিক DSS, ১২ নম্বর) এবং Q39 (ANN-এর গঠন ও Executive-দের জন্য ভূমিকা, ৮ নম্বর), সাথে Q49-এর Short Note আইটেম "সিদ্ধান্ত নেওয়ায় ANN"। LP-এর সাজানো রূপ, Corner-Point টেবিল, দুইটা প্রোগ্রামের একটা, আর লেবেলযুক্ত ANN Layer ডায়াগ্রাম — এই চারটা পুনরুৎপাদন করতে পারলে উপরের প্রতিটা প্রশ্নই কভার হয়ে যায়।
+</ExamTip>
