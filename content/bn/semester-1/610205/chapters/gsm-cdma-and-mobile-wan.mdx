@@ -1,0 +1,205 @@
+---
+title: GSM, CDMA এবং Mobile Wide Area Network
+slug: gsm-cdma-and-mobile-wan
+order: 6
+description: 1G থেকে 3G পর্যন্ত Wireless WAN-এর গল্প — GSM-এর TDMA Architecture, CDMA কীভাবে একাধিক User-কে একটা Frequency ভাগ করে নিতে দেয়, IS-95, IMT-2000, আর CDPD থেকে GPRS হয়ে WAP দিয়ে প্রথম দিকের Mobile Internet Access পর্যন্ত Packet-Data-র পথ।
+objectives:
+  - GSM-এর TDMA-ভিত্তিক Architecture (MS, BTS, BSC, MSC) এবং Frame আর Time Slot কীভাবে একটা Frequency ভাগ করে নেয় তা ব্যাখ্যা করতে পারা
+  - একটা Worked উদাহরণসহ CDMA-র Code-Division ধারণা ব্যাখ্যা করতে পারা, আর Near-Far Problem কেন Power Control-কে জরুরি করে তোলে তা বলতে পারা
+  - IS-95-কে প্রথম Commercial CDMA Cellular Standard আর IMT-2000-কে ITU-র একত্রকারী 3G Framework হিসেবে চিহ্নিত করতে পারা
+  - GPRS কীভাবে GSM-এর Circuit-Switched Voice Infrastructure-এ Packet-Switched Data যোগ করে তা বর্ণনা করতে পারা
+  - WAP প্রথমদিকের Mobile Internet Access-এর কোন সমস্যা সমাধান করেছিল আর কেন এটা পিছনে পড়ে গেলো তা ব্যাখ্যা করতে পারা
+  - GSM, GPRS, CDMA/IMT-2000, আর তাদের পূর্বসূরিদের 1G-থেকে-3G Generation-এর Timeline-এ সঠিকভাবে বসাতে পারা
+prerequisites:
+  - Capacity Expansion, Mobility Management, and Wireless Security
+  - Wireless Network Topologies, Cellular Topology, Cell Fundamentals, Signal to Interference Ratio
+tags: [gsm, tdma, cdma, is-95, imt-2000, gprs, wap, cdpd, mobile-wan, 2g, 3g]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+একজন Student বাস্তবে ব্যবহার করেছে এমন প্রায় প্রতিটা Cellular Technology — যে 2G Voice নেটওয়ার্কে তাদের বাবা-মায়ের প্রথম Phone চলতো, একসময় ধীর-কিন্তু-চলা Mobile Internet মানেই যে GPRS-এর "E" Icon বোঝাতো, আর যে 3G অবশেষে Mobile Browsing-কে ব্যবহারযোগ্য করে তুলেছিল — এই সবকিছুর শিকড় এই অধ্যায়ে কভার করা হাতে গোনা কয়েকটা Standard-এ। এটা এই Syllabus-এর সবচেয়ে ঘন অধ্যায়, কারণ এটাই সেই অধ্যায় যেখানে একটা পরীক্ষা সবচেয়ে বেশি Acronym সংজ্ঞায়িত, আলাদা, আর একটা Timeline-এ বসাতে বলতে পারে: GSM, TDMA, CDMA, IS-95, IMT-2000, CDPD, GPRS, আর WAP — সবগুলোই এখানে আসে, আর এদের মধ্যেকার সম্পর্ক সোজা করে বোঝা — কোনটা কোনটার আগে এসেছে, কোনটা একটা Standard, কোনটা একটা Technology, আর কোনটা একটা Framework — একা একটা কোনো একক জিনিস মুখস্থ করার চেয়ে বেশি নম্বর এনে দেয়।
+
+## সহজ ভাষায়
+
+একটা একক Shared Meeting Room কল্পনা করো। GSM-এর পদ্ধতি (TDMA) হলো একটা কড়া Schedule: রুমের আটজনের প্রত্যেকে একটা নির্দিষ্ট সময়ের জন্য কথা বলার ঠিক তার পালা পান, আর কেউ নিজের Slot-এর বাইরে কথা বলতে পারেন না — গোছানো, কিন্তু পালার মাঝে রুম কিছুক্ষণ ফাঁকা বসে থাকে। CDMA-র পদ্ধতি ভিন্ন: রুমের সবাই একসাথে কথা বলতে পারেন, কিন্তু প্রত্যেকে আলাদা, একে অপরের থেকে আলাদা করা যায় এমন একটা "ভাষায়" (একটা Code) কথা বলেন, আর যে কেউ একজন নির্দিষ্ট ব্যক্তির বার্তা শুনতে চান তিনি শুধু সেই ভাষার জন্য Filter করেন — নীতিগতভাবে বিশৃঙ্খল, কিন্তু বাস্তবে মার্জিত, কারণ কাউকে পালার জন্য অপেক্ষা করতে হয় না। এরপর GPRS একটা শুধু-Phone-Call-চলা ভবনে একটা Courier সার্ভিস যোগ করে: একই Corridor আর Door (Radio Channel) যা আগে শুধু Voice Call বহন করতো, এখন Data Packet-ও বহন করে, Voice সিস্টেম প্রতিস্থাপন না করে তার উপরেই একটা স্তর হিসেবে বসে, আর WAP ছিল একটা খুব ছোট, কম-Power একটা Messenger Device-কে (একটা ১৯৯০-এর দশকের Mobile Phone) Internet-এর অতিরিক্ত বড় Document-এর একটা সরলীকৃত সংস্করণ পড়ানোর একটা প্রথম দিককার চেষ্টা। <Bn>GSM একটি নির্দিষ্ট সময়ের পালা ভাগ করে দেয় (TDMA), আর CDMA-তে সবাই একসাথে কথা বলে কিন্তু আলাদা কোড ব্যবহার করে, যাতে প্রাপক শুধু তার নিজের কোডের বার্তা আলাদা করে নিতে পারে।</Bn>
+
+## GSM আর TDMA Technology
+
+<Definition term="GSM">GSM (Global System for Mobile Communications) হলো Classic দ্বিতীয়-প্রজন্মের (2G) Cellular Standard, যা TDMA (Time Division Multiple Access)-এর উপর তৈরি, যেখানে Digital Voice Call বহন করা হয় প্রতিটা Radio Frequency Channel-কে পুনরাবৃত্ত Time Slot-এ ভাগ করে, প্রতিটা সক্রিয় Call তার নিজস্ব Slot পেয়ে।</Definition>
+
+GSM-ই সেই Standard যেটা Cellular Telephony-কে Analog (1G) থেকে Digital (2G)-এ একটা Mass-Market স্কেলে নিয়ে গিয়েছিল, আর এর মৌলিক Architecture আজও বেশিরভাগ পরীক্ষার প্রশ্নের প্রত্যাশিত Reference Model।
+
+<Mermaid caption="GSM-এর মৌলিক Architecture: Mobile Station বাতাসের মধ্য দিয়ে (Um) Base Transceiver Station-এ পৌঁছায়, BTS একটা BSC দিয়ে নিয়ন্ত্রিত হয়, আর BSC Mobile Switching Centre-এর সাথে যুক্ত হয়, যেটা Subscriber Authenticate ও Locate করতে HLR/VLR-এরও পরামর্শ নেয় আর PSTN-এর সাথে Interconnect করে।" chart={`flowchart LR
+    MS["Mobile Station (MS)"] -->|"Um: air interface"| BTS["Base Transceiver<br/>Station (BTS)"]
+    BTS -->|"Abis interface"| BSC["Base Station<br/>Controller (BSC)"]
+    BSC -->|"A interface"| MSC["Mobile Switching<br/>Centre (MSC)"]
+    MSC --> PSTN["PSTN / other networks"]
+    MSC -.->|"authenticate / locate"| HLR["HLR"]
+    MSC -.->|"authenticate / locate"| VLR["VLR"]`} />
+
+চারটা উপাদান সবচেয়ে গুরুত্বপূর্ণ: **Mobile Station (MS)**, আসল Handset আর তার SIM; **BTS (Base Transceiver Station)**, সেই Radio Tower যার সাথে একটা Phone সরাসরি Air Interface-এর মধ্য দিয়ে কথা বলে; **BSC (Base Station Controller)**, যেটা একগুচ্ছ BTS পরিচালনা করে, Radio Channel বরাদ্দ করে, আর তার অধীনের BTS-গুলোর মধ্যে Handoff সমন্বয় করে; আর **MSC (Mobile Switching Centre)**, যেটা আসল Call Switching করে আর Subscriber Authenticate করতে ও Call Route করতে HLR (Home Location Register) আর VLR (Visitor Location Register)-এর পরামর্শ নেয় — আগের অধ্যায়ে কভার করা Location-Management কাজ।
+
+GSM-এর Channel Access হলো FDMA-এর উপর বসানো TDMA: বরাদ্দকৃত Spectrum প্রথমে Carrier Frequency-তে ভাগ হয় (FDMA), আর প্রতিটা Carrier তারপর সময়ে ভাগ হয় আটটা Time Slot-এর একটা পুনরাবৃত্ত **Frame**-এ, প্রতিটা প্রায় ৫৭৭ Microsecond লম্বা, তাই পুরো Frame প্রায় প্রতি ৪.৬১৫ Millisecond-এ পুনরাবৃত্তি হয়। প্রতিটা সক্রিয় Call একটা নির্দিষ্ট Carrier-এ আটটা Slot-এর একটা পায় আর শুধু নিজের Slot-এর সময় সংক্ষিপ্ত Burst-এ Transmit করে, Frame-এর বাকি সময় চুপ থেকে — এটাই একটা মাত্র Physical Carrier Frequency-কে একসাথে আটটা পর্যন্ত Call সামলাতে দেয়, আর এই কারণেই একটা GSM Handset-এর Transmitter এত দ্রুত On-Off হয় যে প্রথম দিকের Phone-গুলো কাছের Speaker-এ শোনা যাওয়ার মতো জোরে গুনগুন করতো, যেটা Burst Pattern ধরে ফেলতো।
+
+<Figure caption="একটা GSM TDMA Frame: একটা Carrier Frequency সময়ে ভাগ হয়ে ৮টা পুনরাবৃত্ত Slot হয় (প্রতিটা প্রায় ৫৭৭ µs), আর Slot ৩-এ বরাদ্দ একটা Call প্রতিটা Frame-এ শুধু তার নিজের Slot-এর সময়ই Transmit করে।">
+<svg viewBox="0 0 560 140" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a GSM TDMA frame divided into 8 equal time slots, with slot 3 highlighted as assigned to one call">
+  <text x="280" y="18" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">One TDMA frame (~4.615 ms)</text>
+  <g transform="translate(20,35)">
+    <rect x="0" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="65" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="130" y="0" width="65" height="50" fill="#2563eb" fillOpacity="0.35" stroke="#2563eb" strokeWidth="2" />
+    <rect x="195" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="260" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="325" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="390" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="455" y="0" width="65" height="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <text x="32" y="30" textAnchor="middle" fontSize="11" fill="currentColor">0</text>
+    <text x="97" y="30" textAnchor="middle" fontSize="11" fill="currentColor">1</text>
+    <text x="162" y="30" textAnchor="middle" fontSize="11" fill="#2563eb" fontWeight="700">2</text>
+    <text x="227" y="30" textAnchor="middle" fontSize="11" fill="currentColor">3</text>
+    <text x="292" y="30" textAnchor="middle" fontSize="11" fill="currentColor">4</text>
+    <text x="357" y="30" textAnchor="middle" fontSize="11" fill="currentColor">5</text>
+    <text x="422" y="30" textAnchor="middle" fontSize="11" fill="currentColor">6</text>
+    <text x="487" y="30" textAnchor="middle" fontSize="11" fill="currentColor">7</text>
+  </g>
+  <text x="280" y="115" textAnchor="middle" fontSize="11" fill="currentColor">Slot 2 (~577 µs) assigned to one call — it transmits only during this slot, every frame</text>
+</svg>
+</Figure>
+
+### Mobile পরিবেশ
+
+CDMA আর Packet Data-তে আরও এগোনোর আগে, ঠিক কী *Mobile* পরিবেশকে একটা স্থির Wired নেটওয়ার্কের চেয়ে ডিজাইন করা কঠিন বানায় তা নাম করে নেওয়া দরকার: Channel Quality একটা Device নড়াচড়া করার সাথে সাথে ক্রমাগত বদলায় (Fading, Shadowing, Base Station থেকে বদলে যাওয়া দূরত্ব); Device-কে Cell জুড়ে, এমনকি Operator/দেশের সীমানা জুড়েও নিজের Identity না হারিয়ে Roaming সাপোর্ট করতে হয়; আর Battery Capacity ও বরাদ্দকৃত Spectrum Bandwidth দুটোই কঠোর, Physical সীমা, যা একটা স্থির Desktop সংযোগকে কখনো সামলাতে হয় না। এই অধ্যায়ের প্রতিটা কৌশল — TDMA Slot বরাদ্দ, CDMA Power Control, GPRS-এর চাহিদা-অনুযায়ী Packet বরাদ্দ — আংশিকভাবে এই তিনটা সীমাবদ্ধতার এক বা একাধিকটার উত্তর হিসেবেই আছে।
+
+## CDMA Technology
+
+<Definition term="CDMA">CDMA (Code Division Multiple Access) হলো একটা Channel-Access পদ্ধতি, যেখানে একাধিক User একই Frequency-তে, একই সময়ে একসাথে Transmit করেন, প্রতিজন একটা Unique, একে অপরের সাথে Orthogonal একটা Code দিয়ে Spread হয়ে; একটা Receiver একজন নির্দিষ্ট User-এর Signal উদ্ধার করে প্রাপ্ত Composite Signal-কে সেই User-এরই Code-এর সাথে Correlate করে।</Definition>
+
+TDMA যেখানে User-দের সময়ে আলাদা করে আর FDMA Frequency-তে, সেখানে CDMA শুধুই Code দিয়ে User আলাদা করে, প্রতিটা User-কে একই Frequency-তে একই সময়ে জায়গা দিয়ে। এটা কাজ করে কারণ ভিন্ন ভিন্ন User-কে বরাদ্দ করা Code-গুলো **Orthogonal** — গাণিতিকভাবে তাদের জোড়ায়-জোড়ায় Correlation শূন্য — তাই একটা Receiver যেটা মিলিত প্রাপ্ত Signal-কে একজন User-এর Code দিয়ে গুণ করে যোগফল বের করে, সে সেই User-এর Data পরিষ্কারভাবে উদ্ধার করে, অন্য User-দের অবদান বাতিল হয়ে যায়।
+
+একটা Minimal দুই-User উদাহরণ এটাকে Concrete করে তোলে। ধরো দুইজন User-কে এই Orthogonal ৪-Chip Code (একটা সাধারণ Walsh Code জোড়া) বরাদ্দ করা হয়েছে আর প্রত্যেকে একটা Data Bit পাঠাতে চান, মান 1:
+
+| | Code (chips) | Data bit | Transmitted chip sequence |
+|---|---|---|---|
+| User A | +1, +1, +1, +1 | 1 | +1, +1, +1, +1 |
+| User B | +1, −1, +1, −1 | 1 | +1, −1, +1, −1 |
+
+দুইটা Sequence-ই একই সময়ে একই Frequency-তে Transmit হয়, তাই আসলে Channel তাদের যোগফল বহন করে: (+2, 0, +2, 0)। User A-র Bit উদ্ধার করা একটা Receiver এই Composite Signal-কে User A-র নিজের Code দিয়ে, Chip বাই Chip, Correlate করে: (2×1) + (0×1) + (2×1) + (0×1) = 4, একটা জোরালো Positive ফলাফল যা Bit 1-এ Decode হয়। User B-র Bit উদ্ধার করা একটা Receiver একই Composite Signal-কে বদলে User B-র Code দিয়ে Correlate করে: (2×1) + (0×−1) + (2×1) + (0×−1) = 4, এটাও পরিষ্কারভাবে Bit 1-এ Decode হয় — প্রতিটা Receiver তার নিজের User-এর Bit শুধু এই কারণেই একটা Shared Signal থেকে বের করে আনে যে Code-গুলো Orthogonal, কোনো User-এর Transmission-কে আগে সময়ে বা Frequency-তে আলাদা করার দরকার ছাড়াই।
+
+<Bn>CDMA-তে সবাই একই ফ্রিকোয়েন্সিতে একসাথে পাঠায়, কিন্তু প্রত্যেকের কোড ভিন্ন হওয়ায় রিসিভার শুধু নিজের কোড দিয়ে গুণ করে নিজের ডেটা আলাদা করে নিতে পারে — এটাই অর্থোগোনাল কোডের শক্তি।</Bn>
+
+এই একই Shared-Frequency Design-ই CDMA-র Signature দুর্বলতা তৈরি করে: **Near-Far Problem**। যেহেতু প্রতিটা User-এর Signal একই Frequency-তে একই সময়ে পড়ে, একটা কাছের Transmitter-এর Signal স্বাভাবিকভাবেই একটা দূরের Transmitter-এর চেয়ে Base Station-এ অনেক জোরালো হয়ে পৌঁছায়, শুধু Path Loss-এর কারণে — আর যথেষ্ট জোরালো একটা কাছের Signal একটা Orthogonal Code থাকা সত্ত্বেও একটা দুর্বল দূরের Signal-কে ডুবিয়ে দিতে পারে, কারণ Noise আর Multipath জড়িয়ে গেলে বাস্তব-জগতের Code কখনো পুরোপুরি Orthogonal থাকে না। এই কারণেই CDMA সিস্টেম বিশেষভাবে দ্রুত, টাইট Closed-Loop Power Control-এর উপর নির্ভর করে (আগের অধ্যায়ে পরিচয় করানো হয়েছে): প্রতিটা Mobile-এর Transmit Power ক্রমাগত এমনভাবে সমন্বয় করতে হয় যাতে সব Signal Base Station-এ প্রায় সমান শক্তিতে পৌঁছায়, প্রতিটা Mobile আসলে কত কাছে বা দূরে আছে তা যাই হোক না কেন।
+
+### IS-95
+
+<Definition term="IS-95">IS-95 (cdmaOne) ছিল প্রথম বাণিজ্যিকভাবে Deploy হওয়া CDMA-ভিত্তিক Cellular Standard, যা ১৯৯০-এর দশকের মাঝামাঝি যুক্তরাষ্ট্রে GSM-এর মতো TDMA-ভিত্তিক সিস্টেমের একটা 2G বিকল্প হিসেবে চালু হয়েছিল, আর এটা পরে CDMA2000-এর প্রযুক্তিগত ভিত্তি হয়ে ওঠে, যা 3G CDMA Standard-এর একটা শাখা।</Definition>
+
+IS-95 ঐতিহাসিকভাবে গুরুত্বপূর্ণ ছিল কারণ এটা প্রমাণ করেছিল যে CDMA-র Code-Division পদ্ধতি — তার আগে যেটা মূলত একটা সামরিক আর তাত্ত্বিক কৌশল ছিল — একটা সাধারণ বাণিজ্যিক Cellular সিস্টেম হিসেবে কাজ করতে পারে, প্রতিযোগিতামূলক Voice Capacity দিয়ে আর, উল্লেখযোগ্যভাবে, তার প্রজন্মের TDMA সিস্টেমের চেয়ে নির্দিষ্ট কিছু ধরনের Interference-এর বিরুদ্ধে ভালো প্রতিরোধ দিয়ে। পরীক্ষায় এটা মূলত মনে রাখা হয় "প্রথম Commercial CDMA Standard" হিসেবে আর CDMA2000 পরিবারের 3G Standard-এর সরাসরি প্রযুক্তিগত পূর্বপুরুষ হিসেবে।
+
+### IMT-2000
+
+<Definition term="IMT-2000">IMT-2000 (International Mobile Telecommunications-2000) হলো International Telecommunication Union-এর একটা Umbrella Framework, যা একটা Technology-কে "3G" বলার জন্য কী কী শর্ত পূরণ করতে হবে তা সংজ্ঞায়িত করে — সর্বনিম্ন Data Rate সহ — আর এটা ইচ্ছাকৃতভাবে বেশ কয়েকটা ভিন্ন ভিন্ন অন্তর্নিহিত Radio Technology-কে (CDMA2000 আর WCDMA/UMTS সহ) একটামাত্র বাধ্যতামূলক Technology না চাপিয়ে একটা স্বীকৃত Global Standard-এর অধীনে একত্র করে।</Definition>
+
+IMT-2000-কে একটা নির্দিষ্ট Radio Technology হিসেবে না বুঝে বরং একটা *Requirement-এর Framework* হিসেবে বোঝাই ভালো — একটা Technology IMT-2000-এর অধীনে 3G হিসেবে যোগ্য হয় যদি এটা নির্দিষ্ট কিছু মানদণ্ড পূরণ করে (2G-এর চেয়ে বেশি Data Rate, Circuit আর Packet দুই ধরনের Service সাপোর্ট, উন্নত Spectral Efficiency), আর বিভিন্ন আঞ্চলিক Standard সংস্থার তৈরি করা বেশ কয়েকটা সত্যিকারের ভিন্ন CDMA-ভিত্তিক Technology সবগুলোই IMT-2000-Compliant 3G Standard হিসেবে গৃহীত হয়েছিল। এটাই মূল পরীক্ষার পার্থক্য: GSM আর IS-95 নির্দিষ্ট Technology; IMT-2000 হলো ITU-র একত্রকারী Umbrella, যা নির্দিষ্ট 3G Technology-কে অবশ্যই পূরণ করতে হয়।
+
+## Mobile Data নেটওয়ার্ক আর CDPD
+
+GPRS-এর আগে, Mobile Data-র একটা প্রথমদিকের আর এখন প্রায় ঐতিহাসিক পদ্ধতি ছিল **CDPD (Cellular Digital Packet Data)**, যেটা 1G নেটওয়ার্কে (যেমন AMPS) ব্যবহৃত একই Analog Cellular Voice Channel-এর উপর দিয়ে Packet Data পাঠাতো, সেই Channel-গুলোতে Voice Call-এর মাঝের ফাঁকা ফাঁকে সুযোগ বুঝে ব্যবহার করে। CDPD মূলত একটা ধারণাগত পূর্বসূরি হিসেবে মনে রাখার মতো: এটা দেখিয়েছিল যে Packet Data একটা Circuit-Switched Voice-এর জন্য তৈরি নেটওয়ার্কের উপরেও চড়তে পারে, একটা ধারণা যা GPRS পরে অনেক বেশি দক্ষভাবে আর সম্পূর্ণভাবে একটা Digital GSM নেটওয়ার্কে বাস্তবায়ন করবে, একটা Idle-Gap-খোঁজা Analog নেটওয়ার্কের বদলে।
+
+## GPRS
+
+<Definition term="GPRS">GPRS (General Packet Radio Service) হলো একটা 2.5G Packet-Switched Data Overlay, যা GSM-এর বিদ্যমান TDMA Infrastructure-এর উপর যোগ করা হয়, একটা GSM নেটওয়ার্ককে তার আসল Circuit-Switched Voice Service-এর পাশাপাশি Internet-ধাঁচের Packet Data বহন করতে দিয়ে, নতুন Core-Network উপাদান (SGSN আর GGSN) যোগ করে, অন্তর্নিহিত Radio নেটওয়ার্ক প্রতিস্থাপন না করেই।</Definition>
+
+GPRS-ই সেই Technology যেটা "2.5G" নাম অর্জন করেছে, কারণ এটা না পুরোপুরি একটা নতুন Generation, না শুধুই একটা সংযোজন — এটা বিদ্যমান GSM Radio Access নেটওয়ার্ক (একই BTS আর BSC) আবার ব্যবহার করে কিন্তু আসল Circuit-Switched Core-এর পাশাপাশি একটা সমান্তরাল Packet-Switched Core যোগ করে। দুইটা নতুন উপাদান এটা সম্ভব করে: **SGSN (Serving GPRS Support Node)**, যেটা Mobile-এর সাথে ও থেকে Packet Delivery, Mobility, আর Session Management সামলায়, আর **GGSN (Gateway GPRS Support Node)**, যেটা Operator-এর Packet নেটওয়ার্ককে Internet-এর মতো External নেটওয়ার্কে বাইরে সংযুক্ত করে।
+
+<Mermaid caption="GPRS একটা Overlay হিসেবে: Voice Traffic এখনও আসল Circuit-Switched MSC Path দিয়ে যায়, যেখানে GPRS Data Traffic একই BTS/BSC Radio Infrastructure ভাগ করে কিন্তু SGSN আর GGSN দিয়ে একটা আলাদা Packet-Switched Path-এ সরে যায়।" chart={`flowchart LR
+    MS["Mobile Station"] --> BTS["BTS"]
+    BTS --> BSC["BSC"]
+    BSC -->|"circuit-switched: voice"| MSC["MSC"] --> PSTN["PSTN"]
+    BSC -->|"packet-switched: GPRS data"| SGSN["SGSN"] --> GGSN["GGSN"] --> NET["Internet / packet data network"]`} />
+
+GPRS যে ব্যবহারিক সুবিধা নিয়ে এসেছিল তা হলো **চাহিদা-অনুযায়ী, Shared-Bandwidth Billing আর বরাদ্দ**: একটা Circuit-Switched Data Call-এর বিপরীতে, যেটা পুরো Session জুড়ে একটা গোটা Channel Reserve করে রাখে Data আসলে যাচ্ছে কিনা তা যাই হোক না কেন, GPRS শুধু Packet সত্যিই পাঠানো হচ্ছে এমন সময়েই Radio Resource বরাদ্দ করে, আর একাধিক User Bursty Traffic-এর জন্য একই Channel Capacity ভাগ করে নিতে পারেন। এই কারণেই GPRS সাধারণত Connection সময়ের বদলে Data Volume অনুযায়ী Bill করা হতো, Mobile Data কীভাবে Subscriber-দের কাছে বিক্রি হতো তার একটা প্রকৃত পরিবর্তন।
+
+## Mobile Application Protocol (WAP)
+
+<Definition term="WAP">WAP (Wireless Application Protocol) হলো একটা প্রথমদিককার Standardized Protocol Stack, যা সীমাবদ্ধ Mobile Device-এ — ছোট Screen, কম Bandwidth, সীমিত Processing Power — সরলীকৃত, Text-নির্ভর Internet Content-এ প্রবেশাধিকার দেয়, একটা Markup Language (WML) দিয়ে যেটা পূর্ণ HTML-এর চেয়ে হালকা, আর একটা WAP Gateway দিয়ে যেটা Mobile নেটওয়ার্ক আর সাধারণ Web-এর মধ্যে Translate করতো।</Definition>
+
+WAP তার সময়ের একটা আসল আর নির্দিষ্ট সমস্যার সমাধান করেছিল: ১৯৯০-এর দশকের শেষ আর ২০০০-এর দশকের শুরুর Handset-এর ছিল খুবই ছোট Monochrome বা কম-Resolution Screen, কষ্টকরভাবে সীমিত Processing Power, আর GPRS-শ্রেণীর Bandwidth, যা একটা Desktop Browser-এর জন্য ডিজাইন করা সাধারণ HTML Web Page বাস্তবসম্মতভাবে Render করতে পারতো না। WAP-এর সমাধান ছিল নিজস্ব একটা হালকা Content Format (WML, Wireless Markup Language) আর একটা WAP Gateway সংজ্ঞায়িত করা, যেটা বিশেষভাবে এই সীমাবদ্ধতার জন্য Content আনতো আর Translate করতো, Mobile User-দের একটা সরলীকৃত কিন্তু কার্যকর উপায় দিয়ে সরাসরি একটা Phone-এই News Headline, আবহাওয়া, বা Bank Balance-এর মতো জিনিস দেখার সুযোগ দিয়ে।
+
+WAP শেষ পর্যন্ত পিছনে পড়ে যায় যখন যে সীমাবদ্ধতার চারপাশে এটা তৈরি হয়েছিল সেগুলো আর থাকেনি: 3G আর তার পরের নেটওয়ার্ক অনেক বেশি Bandwidth দিয়েছে, Handset-এ আসল Processor, বড় Color Screen, আর সক্ষম Full Browser এসেছে, আর Content সহজেই একটা আলাদা WML Ecosystem-এর বদলে Standard Mobile-Optimized HTML/CSS-এর দিকে সরে গেছে। পরীক্ষার জন্য মনে রাখার মতো শিক্ষা এটা নয় যে WAP প্রযুক্তিগতভাবে ব্যর্থ হয়েছিল, বরং এটা যে সমস্যার সমাধান করেছিল — সীমাবদ্ধ নেটওয়ার্কে সীমাবদ্ধ Device — সেটা পরে ভালো Hardware আর দ্রুত নেটওয়ার্ক অপ্রয়োজনীয় করে দিয়েছিল।
+
+## প্রজন্মভিত্তিক অগ্রগতি
+
+পুরো অধ্যায়কে একসাথে বাঁধতে গেলে, Cellular Technology স্পষ্টভাবে চেনা যায় এমন কয়েকটা Generation দিয়ে এগিয়েছে, প্রতিটা আগের Generation-এর সবচেয়ে জরুরি সীমাবদ্ধতা সমাধান করে:
+
+| Generation | মূল Technology | কী বদলেছে | প্রতিনিধিত্বকারী উদাহরণ |
+|---|---|---|---|
+| 1G | Analog FDMA | শুধু Analog Voice, কোনো Data নেই, দুর্বল Security, কম Spectral Efficiency | AMPS |
+| 2G | Digital TDMA / প্রথমদিকের CDMA | Digital Voice — ভালো Capacity, Call Quality, আর মৌলিক Authentication/Encryption | GSM, IS-95 |
+| 2.5G | 2G-এর উপর Packet-Data Overlay | পুরনো Radio নেটওয়ার্ক প্রতিস্থাপন না করেই সবসময়-উপলব্ধ Packet Data যোগ | GPRS (GSM-এর উপর), CDPD (আগের, 1G-এর উপর) |
+| 3G | CDMA-ভিত্তিক, IMT-2000-এর অধীনে | সত্যিকারের বেশি Data Rate, একটা ITU Framework-এর অধীনে একত্রিত, আসল Mobile Broadband | CDMA2000, WCDMA/UMTS |
+
+## বাস্তব উদাহরণ
+
+এক বাংলাদেশি Subscriber-এর ২০০০ আর ২০১০-এর দশক জুড়ে Phone-এর ইতিহাসই এই পুরো অধ্যায়ের ছাপ বহন করে। ২০০০-এর দশকের শুরুতে তাদের প্রথম-প্রজন্মের পারিবারিক Handset GSM-এ চলতো, উপরে বর্ণিত ঠিক যেভাবে TDMA Time Slot-এর উপর দিয়ে সাধারণ Voice Call করতো, BTS-BSC-MSC Chain প্রতিটা Call Route করতো, আর SIM Challenge-Response-এর মাধ্যমে তাদের Authenticate করতো। কয়েক বছর পর, একই SIM একটা নতুন Handset-এ GPRS পেয়ে যায়, যা তাদের Email দেখতে আর একই GSM Tower-এর উপর বসানো একটা ধীর কিন্তু সবসময়-উপলব্ধ Packet সংযোগে Cricket স্কোরের জন্য একটা WAP-ভিত্তিক Mobile Portal Browse করতে দেয় — কোনো নতুন Tower লাগেনি, শুধু Operator-এর Core নেটওয়ার্কে SGSN/GGSN উপাদান যোগ হয়েছে। বাংলাদেশে যখন অবশেষে 3G এলো, তাদের নতুন Handset-এর অন্তর্নিহিত Radio Technology (WCDMA, একটা IMT-2000-Compliant Standard) নাটকীয়ভাবে বেশি Data Rate দিলো, আর ততদিনে Full Mobile Browser পুরনো WAP/WML Page-গুলোকে সেকেলে মনে করাতে শুরু করে দিয়েছিল, ঠিক যেমন এই অধ্যায়ে বর্ণনা করা হয়েছে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- GSM একটা 2G, TDMA-ভিত্তিক Standard; এর Architecture Chain হলো MS → BTS → BSC → MSC, MSC HLR/VLR-এর পরামর্শ নেয়।
+- TDMA একটা Carrier Frequency-কে Time Slot-এর পুনরাবৃত্ত Frame-এ ভাগ করে (GSM-এ ৮টা); প্রতিটা Call শুধু তার নিজের বরাদ্দ Slot-এই Transmit করে।
+- CDMA একাধিক User-কে একই Frequency আর একই সময়ে একসাথে ভাগ করতে দেয়, শুধু একে অপরের সাথে Orthogonal Code দিয়ে আলাদা করে; একটা Receiver নিজের Code দিয়ে Correlate করে নিজের User-এর Data উদ্ধার করে।
+- Near-Far Problem — একই Frequency-তে কাছের Signal দূরের Signal-কে ডুবিয়ে দেওয়া — এই কারণেই CDMA বিশেষভাবে দ্রুত Closed-Loop Power Control-এর উপর নির্ভর করে।
+- IS-95 ছিল প্রথম Commercial CDMA Cellular Standard (2G); IMT-2000 হলো ITU-র Umbrella Framework, যেটার শর্ত বেশ কয়েকটা ভিন্ন 3G Technology (CDMA2000 আর WCDMA সহ) পূরণ করে — এটা নিজে একটা Radio Technology নয়।
+- CDPD 1G Analog Voice Channel-এর Idle Gap-এর উপর দিয়ে Packet Data পাঠাতো; GPRS একই কাজ অনেক বেশি সম্পূর্ণভাবে করেছিল, Digital GSM-এর উপর একটা যথাযথ 2.5G Packet Overlay হিসেবে, নতুন SGSN/GGSN Core উপাদান দিয়ে।
+- GPRS GSM-এর বিদ্যমান Radio নেটওয়ার্ক (BTS/BSC) আবার ব্যবহার করে কিন্তু একটা সমান্তরাল Packet-Switched Path যোগ করে, একটা পুরো Circuit Reserve না করে চাহিদা-অনুযায়ী Bandwidth বরাদ্দ করে।
+- WAP WML আর একটা WAP Gateway দিয়ে সীমাবদ্ধ Mobile Web Access (ছোট Screen, কম Bandwidth)-এর সমাধান করেছিল, আর 3G Bandwidth আর ভালো Handset Full Browser-কে ব্যবহারযোগ্য করে তোলার পর এটা পিছনে পড়ে যায়।
+- Generation-এর ক্রম: 1G Analog Voice → 2G Digital TDMA/CDMA Voice → 2.5G Packet-Data Overlay → 3G CDMA-ভিত্তিক Mobile Broadband, IMT-2000-এর অধীনে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- IMT-2000-কে "একটা 3G Technology" বলা, অথচ এটা সেই ITU Framework যার বিপরীতে একাধিক ভিন্ন 3G Technology (CDMA2000, WCDMA/UMTS) Certify করা হয়।
+- IS-95 (একটা নির্দিষ্ট 2G CDMA Standard)-কে CDMA (সাধারণ Code-Division Access পদ্ধতি)-র সাথে গুলিয়ে ফেলা — IS-95 হলো CDMA ধারণার একটা বাস্তবায়ন, এর সমার্থক শব্দ নয়।
+- GPRS-কে শুরু থেকে বানানো একটা আলাদা নেটওয়ার্ক হিসেবে বর্ণনা করা, অথচ এটা GSM-এর বিদ্যমান BTS/BSC Radio Infrastructure আবার ব্যবহার করা একটা Packet-Switched Overlay মাত্র।
+- Timeline-এ CDPD-কে GPRS-এর পরে বসানো — CDPD আগের, 1G-যুগের, Analog-Channel পদ্ধতি; GPRS পরের, GSM-যুগের, Digital 2.5G পদ্ধতি।
+- ভুলে যাওয়া যে CDMA User-রা একই Frequency আর একই সময় ভাগ করে নেয় — আলাদা করা হয় শুধু Code দিয়ে, কোনো Physical Resource ভাগ করে নয়।
+- Near-Far Problem-কে খাটো করে দেখা আর CDMA-তে Power Control-কে শুধু একটা Battery-বাঁচানো Feature হিসেবে ধরা, অথচ পুরো Multiple-Access পদ্ধতিটাই এর উপর নির্ভরশীল।
+- WAP-এর পতনকে Protocol-এর Design-এর ব্যর্থতা হিসেবে ব্যাখ্যা করা, অথচ এটা ছিল সীমাবদ্ধ-Device/সীমাবদ্ধ-নেটওয়ার্ক পরিস্থিতি, যা পরের Hardware আর নেটওয়ার্ক Generation সহজেই সরিয়ে দিয়েছিল।
+- FDMA, TDMA, আর CDMA গুলিয়ে ফেলা — মনে রাখো প্রতিটা User-দের ভিন্ন একটা Axis ধরে আলাদা করে: যথাক্রমে Frequency, সময়, বা Code।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- GSM: 2G, TDMA। Architecture: MS → BTS → BSC → MSC (+ HLR/VLR)। এক Carrier = Frame-এ ৮টা Time Slot, প্রতিটা প্রায় ৫৭৭ µs।
+- CDMA: একাধিক User, একই Frequency আর সময়, Orthogonal Code দিয়ে আলাদা; Receiver নিজের Code দিয়ে Correlate করে। Near-Far Problem দ্রুত Closed-Loop Power Control-কে অপরিহার্য করে তোলে।
+- IS-95: প্রথম Commercial CDMA (2G) Standard। IMT-2000: 3G-এর জন্য ITU-র Umbrella *Framework* (একটা Technology নয়) — CDMA2000, WCDMA/UMTS কভার করে।
+- CDPD: 1G Analog Voice-Channel-এর Idle Gap-এর উপর Packet Data (ঐতিহাসিক)। GPRS: Digital GSM-এর উপর একটা যথাযথ 2.5G Packet Overlay, SGSN/GGSN দিয়ে, চাহিদা-অনুযায়ী Bandwidth বরাদ্দ।
+- WAP: সীমাবদ্ধ Mobile Web Access-এর জন্য WML + WAP Gateway; 3G Bandwidth আর Full Browser এটা অপ্রয়োজনীয় করে দেওয়ার পর পিছনে পড়ে যায়।
+- Generation: 1G Analog Voice → 2G Digital TDMA/CDMA Voice → 2.5G Packet Overlay (GPRS) → 3G CDMA/IMT-2000 Mobile Broadband।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই Subject-এর জন্য এখনো কোনো Local Past Paper বা Suggestion Sheet পাওয়া যায়নি, তাই নিচের Practice প্রশ্নগুলো এই Topic-এ সাধারণত যে ধরনের প্রশ্ন আশা করা যায় তার নমুনা দেখায়: Architecture-লেবেল করা প্রশ্ন (GSM-এর MS/BTS/BSC/MSC Chain), Differentiation প্রশ্ন (TDMA বনাম CDMA, IS-95 বনাম IMT-2000, CDPD বনাম GPRS), আর সংক্ষিপ্ত Conceptual "কেন" প্রশ্ন (CDMA-র টাইট Power Control কেন দরকার, WAP কেন পিছনে পড়ে গেলো)। এই অধ্যায়ের বিষয়বস্তু কোনো Official উৎস থেকে Transcribe করা নয়, বরং প্রমিত Wireless-Communications Reference থেকে Compile করা — এটাকে একটা শক্তিশালী Study Aid হিসেবে ধরো, শিক্ষকের দেওয়া Note-এর বিকল্প হিসেবে নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU wireless-communications papers">
+CDMA কীভাবে একাধিক User-কে একই Frequency আর একই Time Slot ভাগ করে নিতে দেয় তা ব্যাখ্যা করো, আর CDMA সিস্টেমে Power Control কেন বিশেষভাবে জরুরি তা ব্যাখ্যা করো।
+
+**উত্তরের রূপরেখা:** CDMA প্রতিটা User-কে একটা Unique, একে অপরের সাথে Orthogonal Code বরাদ্দ করে; প্রতিটা User-এর Data তার নিজের Code দিয়ে Spread হয় আর সব User একই Frequency-তে একসাথে Transmit করেন। একটা Receiver একজন নির্দিষ্ট User-এর Data উদ্ধার করে মিলিত প্রাপ্ত Signal-কে সেই User-এর Code দিয়ে Correlate করে — Orthogonality-র কারণে অন্য User-দের অবদান বাতিল হয়ে যায় (একটা সংক্ষিপ্ত Worked উদাহরণ দিয়ে দেখাও, যেমন দুইটা ৪-Chip Walsh Code যোগ হয়ে Correlation দিয়ে সঠিকভাবে Decode হওয়া)। যেহেতু সব Signal একই Frequency আর সময় ভাগ করে নেয়, একটা কাছের Transmitter-এর Signal স্বাভাবিকভাবেই একটা দূরের Transmitter-এর চেয়ে অনেক জোরালো পৌঁছায় শুধু Path Loss-এর কারণে (Near-Far Problem), যা বাস্তব-জগতের অপূর্ণ Code Orthogonality-র মধ্য দিয়েও দুর্বল দূরের Signal-কে ডুবিয়ে দিতে পারে — তাই CDMA সিস্টেম দ্রুত Closed-Loop Power Control ব্যবহার করে সব Received Signal Strength-কে দূরত্ব যাই হোক না কেন প্রায় সমান রাখতে।
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6} source="Practice question in the style of NU wireless-communications papers">
+IS-95 আর IMT-2000-এর মধ্যে পার্থক্য করো, আর GPRS কীভাবে GSM-এর সাথে সম্পর্কিত তা ব্যাখ্যা করো।
+
+**উত্তরের রূপরেখা:** IS-95 হলো একটা নির্দিষ্ট, CDMA-র প্রথম-প্রজন্মের বাণিজ্যিক Cellular Standard (2G); IMT-2000 হলো ITU-র Umbrella Framework যা "3G" বলতে কী বোঝায় তার শর্ত সংজ্ঞায়িত করে, যেটা বেশ কয়েকটা আলাদা Technology (CDMA2000, WCDMA/UMTS) পূরণ করে, নিজে একটা Technology না হয়ে। GPRS হলো একটা 2.5G Packet-Switched Data Overlay, যা GSM-এর বিদ্যমান TDMA Radio নেটওয়ার্কের উপর যোগ করা হয় (একই BTS/BSC আবার ব্যবহার করে) নতুন SGSN/GGSN Core উপাদান দিয়ে, যা একটা GSM নেটওয়ার্ককে Radio Access নেটওয়ার্ক প্রতিস্থাপন না করেই তার আসল Circuit-Switched Voice Service-এর পাশাপাশি Packet Data বহন করতে দেয়।
+</QuestionCard>

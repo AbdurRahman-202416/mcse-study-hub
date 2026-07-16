@@ -1,0 +1,209 @@
+---
+title: ওয়্যারলেস নেটওয়ার্ক টোপোলজি ও সেলুলার মূলনীতি (Wireless Network Topologies and Cellular Fundamentals)
+slug: wireless-topologies-and-cellular-fundamentals
+order: 4
+description: ওয়্যারলেস নেটওয়ার্ক Physically কীভাবে সংগঠিত হয় — Infrastructure বনাম Ad Hoc Topology — আর নিজেই Cellular ধারণা, যেখানে আছে Cell Fundamentals, Cluster Size, Frequency Reuse, আর একটা Worked উদাহরণসহ Signal-to-Interference Ratio (SIR)।
+objectives:
+  - Infrastructure-Based আর Ad Hoc ওয়্যারলেস নেটওয়ার্ক Topology তুলনা করতে পারা
+  - একটা মাত্র High-Power টাওয়ারের বদলে ভৌগোলিক এলাকা কেন Cell-এ ভাগ করা হয় তা ব্যাখ্যা করতে পারা
+  - Cell, Cluster Size (N), Frequency Reuse Factor, আর Co-Channel Cell সংজ্ঞায়িত করতে পারা
+  - Signal-to-Interference Ratio (SIR) কী পরিমাপ করে আর কেন Co-Channel Interference Capacity সীমাবদ্ধ করে তা ব্যাখ্যা করতে পারা
+  - একটা সরল Hypothetical Cell Layout-এর জন্য dB-তে SIR হিসাব করতে পারা
+  - Cluster Size, SIR, আর System Capacity-র মধ্যে Tradeoff ব্যাখ্যা করতে পারা
+prerequisites:
+  - Wireless Medium Access Techniques
+tags: [cellular-concept, frequency-reuse, cluster-size, co-channel-interference, signal-to-interference-ratio, sir, cell-topology, ad-hoc-network]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+প্রতিটা ওয়্যারলেস নেটওয়ার্কের একটা Physical সংগঠনের নীতি দরকার: কে সরাসরি কার সাথে কথা বলে, আর একটা বিশাল এলাকা জুড়ে Coverage আসলে কীভাবে অর্জন হয়। এই অধ্যায় দুইটা প্রশ্নই কভার করে — Infrastructure-Based আর Ad Hoc নেটওয়ার্কের মধ্যে মৌলিক Topology পছন্দ, আর Cellular Coverage-এর নির্দিষ্ট, পরীক্ষায় গুরুত্বপূর্ণ ধারণা, যেখানে একটা গোটা ভৌগোলিক Region-কে Cell-এ ভাগ করা হয় যাতে দুর্লভ Spectrum বারবার Reuse করা যায়। Cellular ধারণা, Cluster Size, আর Signal-to-Interference Ratio (SIR) একসাথে এই বিষয়ের সবচেয়ে নির্ভরযোগ্যভাবে পরীক্ষায় আসা Calculation-and-Diagram Topic-গুলোর একটা গঠন করে, তাই এই অধ্যায় এগুলো পুরোপুরি গভীরভাবে আলোচনা করে।
+
+## সহজ ভাষায়
+
+একটা ওয়্যারলেস নেটওয়ার্ক সাজানোর আসলে দুইটাই উপায় আছে। একটা Infrastructure-Based নেটওয়ার্কে, প্রতিটা ডিভাইস একটা কেন্দ্রীয় Point-এর সাথে কথা বলে — একটা Base Station বা Access Point — ঠিক যেভাবে একটা বাড়ির প্রতিটা ফোন শেষমেশ একই Router-এর মাধ্যমে কথা বলে; ডিভাইসগুলোর একে অপরকে সরাসরি খুঁজে পাওয়ার দরকার নেই, শুধু কেন্দ্রে পৌঁছানোর উপায় জানলেই চলে। একটা Ad Hoc নেটওয়ার্কে কোনো কেন্দ্রীয় Point-ই নেই — ডিভাইসগুলো Range-এর ভেতরে থাকা যেকোনো Neighbor-এর সাথে সরাসরি কথা বলে, আর দূরের কারো কাছে একটা Message ডিভাইস থেকে ডিভাইসে Hop করে যায়, ঠিক যেভাবে একটা গুজব মানুষ থেকে মানুষে ছড়ায়। Cellular নেটওয়ার্ক হলো Infrastructure ধারণার একটা নির্দিষ্ট, অত্যন্ত সফল প্রয়োগ: একটা গোটা শহরকে একটামাত্র বিশাল High-Power টাওয়ার দিয়ে ঢেকে দেওয়ার বদলে (যার জন্য অসম্ভব বড় একটা Exclusive Spectrum-এর টুকরো লাগত, কারণ সেই পুরো Coverage এলাকায় একসেট Frequency-ই কেবল ব্যবহার করা যেত), শহরটাকে অনেক ছোট Cell-এ ভাগ করা হয়, প্রতিটার একটা সাধারণ Base Station থাকে, আর *একই Frequency বারবার Reuse* করা হয় সেসব Cell-এ যেগুলো একে অপর থেকে যথেষ্ট দূরে যাতে Interference না হয়। এই Reuse-ই একটা Cellular নেটওয়ার্ককে, একটা নির্দিষ্ট পরিমাণ Spectrum-এর উপর, একটামাত্র বিশাল টাওয়ারের চেয়ে অনেক বেশি একসাথে থাকা Caller-কে সেবা দিতে দেয়। একমাত্র সমস্যা হলো, একই Frequency Reuse করা Cell-গুলো একে অপরের কাছে কখনোই পুরোপুরি নিশ্চুপ নয় — সেই বাড়তি Interference-ই SIR পরিমাপ করে, আর এটাই আসলে ঠিক করে দেয় Cell-গুলো কতটা কাছাকাছি বসানো যায়। <Bn>একটি বিশাল টাওয়ারের বদলে পুরো এলাকাকে ছোট ছোট সেলে ভাগ করে একই ফ্রিকোয়েন্সি বারবার ব্যবহার (Frequency Reuse) করা হয় — এতে ধারণক্ষমতা (Capacity) অনেক বাড়ে, তবে একই ফ্রিকোয়েন্সি ব্যবহারকারী সেলগুলোর মধ্যে কিছুটা হস্তক্ষেপ (Co-Channel Interference) থেকেই যায়।</Bn>
+
+## ওয়্যারলেস নেটওয়ার্ক Topology
+
+<Definition term="Infrastructure-based Topology">একটা Infrastructure-Based (বা "Star") ওয়্যারলেস Topology হলো এমন একটা, যেখানে প্রতিটা মোবাইল ডিভাইস একটা নির্দিষ্ট কেন্দ্রীয় Point-এর মাধ্যমে যোগাযোগ করে — একটা Base Station বা Access Point — অন্য মোবাইল ডিভাইসের সাথে সরাসরি নয়; কেন্দ্রীয় Point Coordination, Resource Allocation, আর (দরকার হলে) Traffic একটা Wired Backbone-এর দিকে Forward করার দায়িত্ব সামলায়।</Definition>
+
+<Definition term="Ad Hoc Topology">একটা Ad Hoc (বা "Mesh") ওয়্যারলেস Topology হলো এমন একটা, যেখানে কোনো নির্দিষ্ট কেন্দ্রীয় Infrastructure নেই; ডিভাইসগুলো সরাসরি, Peer-to-Peer, Radio Range-এর ভেতরে থাকা যেকোনো অন্য ডিভাইসের সাথে যোগাযোগ করে, আর সরাসরি Range-এর বাইরের একটা ডিভাইসের কাছে Traffic মধ্যবর্তী ডিভাইসগুলোর মধ্য দিয়ে Hop-by-Hop Relay হয়।</Definition>
+
+<Mermaid caption="Infrastructure-Based (Star) Topology বনাম Ad Hoc (Mesh, Peer-to-Peer) Topology। Infrastructure Mode-এ প্রতিটা ডিভাইস অন্য প্রতিটা ডিভাইসের কাছে শুধু Base Station-এর মাধ্যমেই পৌঁছায়; Ad Hoc Mode-এ ডিভাইসগুলো Range-এর ভেতরে থাকা যেকোনো Neighbor-এর মধ্য দিয়ে সরাসরি Traffic Relay করে।" chart={`flowchart LR
+  subgraph Infra["Infrastructure-based (star)"]
+    BS(("Base station / AP"))
+    A1["Device A"] --- BS
+    A2["Device B"] --- BS
+    A3["Device C"] --- BS
+    A4["Device D"] --- BS
+  end
+
+  subgraph AdHoc["Ad hoc (mesh, peer-to-peer)"]
+    B1["Device A"] --- B2["Device B"]
+    B2 --- B3["Device C"]
+    B1 --- B4["Device D"]
+    B4 --- B3
+  end`} />
+
+Infrastructure-Based Topology বাস্তব Cellular আর Wi-Fi-Hotspot স্থাপনায় সবচেয়ে বেশি দেখা যায়, কারণ একটা কেন্দ্রীয় Base Station Coordination-কে বিরাটভাবে সহজ করে দেয়: এটা ঠিক করে কে কখন Transmit করবে (আগের অধ্যায়ের TDMA/FDMA/CDMA Scheme-এর মতো), একটা ডিভাইস এক Coverage এলাকা থেকে আরেকটায় গেলে Handoff সামলায়, আর বাইরের Wired নেটওয়ার্কের জন্য একটা একক Gateway দেয়। এর বিনিময়ে সেই Infrastructure-এর উপর নির্ভরতা থাকে: Base Station না থাকলে, নেটওয়ার্কও নেই। Ad Hoc Topology সেই নির্ভরতা সরিয়ে দেয় — যেখানে নির্দিষ্ট Infrastructure অসম্ভব বা ব্যর্থ হয়েছে সেখানে কাজে লাগে (Disaster Response, Battlefield যোগাযোগ, সাময়িক Sensor স্থাপনা) — তার বিনিময়ে অনেক কঠিন Coordination-এর খরচে, কারণ Routing, Medium Access, এমনকি মৌলিক Connectivity পর্যন্ত ডিভাইসগুলোর নিজেদের মধ্যেই সহযোগিতামূলকভাবে ঠিক করতে হয়। Mobile Ad Hoc Network (MANET), Ad Hoc ধারণার একটা নির্দিষ্ট আর ব্যাপকভাবে Standardized উদাহরণ, পরের একটা অধ্যায়ে আলোচিত হবে।
+
+## Cellular ধারণা
+
+Cellular সিস্টেম হলো বিশাল-এলাকা Scale-এ Infrastructure-Based ওয়্যারলেসের প্রধান উদাহরণ, আর গোটা বিষয়টাই একটা নির্দিষ্ট সমস্যা সমাধানের জন্য গড়ে উঠেছে: Mobile Radio Spectrum দুর্লভ আর Licensed, কিন্তু একসাথে যতজন ইউজারকে একটা নেটওয়ার্ককে সেবা দিতে হয় সেই সংখ্যা ক্রমাগত বাড়তে থাকে। এই সমস্যায় আক্রমণ করে দুইটা একদম ভিন্ন ডিজাইন পছন্দ।
+
+**একটা বিশাল টাওয়ার।** একটামাত্র, অনেক High-Power একটা Transmitter দিয়ে পুরো শহর ঢেকে দাও। এটা Coverage-এর জন্য কাজ করে — Range-এর ভেতরের সবাই টাওয়ারটা শুনতে পায় — কিন্তু Capacity-তে ব্যর্থ হয়: পুরো শহরের জন্য একটামাত্র Transmitter থাকায়, শহর যতই বড় হোক বা যতই Subscriber থাকুক, বরাদ্দকৃত Spectrum Band-এ যতগুলো আলাদা Channel আছে ঠিক ততগুলো একসাথে চলা কল-ই বহন করা যায়। Spectrum চাহিদা মেটাতে বাড়তে পারে না, তাই এই পদ্ধতি প্রায় সাথে সাথেই একটা কঠিন Capacity সীমায় ধাক্কা খায়।
+
+**Frequency Reuse-সহ অনেক ছোট Cell।** এর বদলে, Coverage এলাকাকে অনেক ছোট Cell-এ ভাগ করো, প্রতিটাকে নিজের একটা নিচু-Power Base Station সেবা দেয়, মোট উপলব্ধ Channel-এর শুধু একটা ভগ্নাংশ ব্যবহার করে। প্রতিটা Cell-এর Base Station অনেক কম Power-এ Transmit করে বলে, একটা Cell-এ ব্যবহৃত *একই* Frequency-সেট আরেকটা Cell-এ Reuse করা যায় যদি দুটো যথেষ্ট দূরে থাকে যাতে দুই Signal সত্যিকারভাবে Interfere না করে। একটা নেটওয়ার্ক শহরজুড়ে একসাথে যতগুলো কল বহন করতে পারে সেটা মোটামুটি *একটা* Cell-এ উপলব্ধ Channel সংখ্যা গুণ Coverage এলাকায় বসানো Cell সংখ্যার সমান হয়ে যায় — একটা সংখ্যা যা Cell ছোট করলেই বাড়তে থাকে, একটামাত্র-টাওয়ার পদ্ধতির বিপরীতে। এটাই Cellular ধারণার পুরো মূল কথা: Frequency Reuse একটা নির্দিষ্ট, দুর্লভ Spectrum Allocation-কে এমন একটা Capacity সংখ্যায় বদলে দেয় যা *Cell-সংখ্যার* সাথে সাথে বাড়ে, শুধু Licensed Spectrum-এর পরিমাণের সাথে নয়।
+
+<Definition term="Cell">একটা Cell হলো একটা Cellular নেটওয়ার্কে একটা Base Station সেবা দেয় এমন ভৌগোলিক Coverage এলাকা, যার ভেতরে মোবাইল ইউজারদের সেবা দিতে একটা নির্দিষ্ট Frequency Channel-সেট (অথবা, CDMA সিস্টেমের জন্য, Code-সেট) ব্যবহার হয়।</Definition>
+
+## Cell Fundamentals, Cluster Size, আর Frequency Reuse
+
+Planning-এর উদ্দেশ্যে Cell প্রথাগতভাবে নিয়মিত Hexagon হিসেবে আঁকা হয় — বাস্তব Coverage এলাকা আসলে Hexagonal বলে নয় (বাস্তবে এগুলো অনিয়মিত আকৃতির, Terrain আর দালানের কারণে গঠিত), বরং Hexagon কোনো ফাঁক বা Overlap ছাড়াই একটা Plane-কে Tile করে আর একটা Omnidirectional Antenna-র প্রায় গোলাকার Coverage-এর কাছাকাছি একটা আনুমানিক আকৃতি দেয়, যা এটাকে Capacity আর Interference বিশ্লেষণের জন্য প্রমিত Idealized মডেল বানিয়ে দেয়।
+
+<Definition term="Cluster Size">Cluster Size (N) হলো একটা Cellular সিস্টেমে একসাথে গোষ্ঠীবদ্ধ Cell-এর সংখ্যা, যাতে করে, একত্রে, তারা পুরো উপলব্ধ Channel-সেট ঠিক একবার ব্যবহার করে, Cluster-এর ভেতরে কোনো Channel পুনরাবৃত্তি না করে; একই Cluster প্যাটার্ন তারপর বারবার পুরো Coverage এলাকা জুড়ে Tile করা হয়, আর Channel শুধু একটা ভিন্ন Cluster-এই আবার পুনরাবৃত্তি হয়।</Definition>
+
+<Definition term="Frequency Reuse">Frequency Reuse হলো ভৌগোলিকভাবে আলাদা Cell-গুলোতে (নির্দিষ্টভাবে, ভিন্ন Cluster-এর Cell, বা ভিন্ন Cluster-এর একই-নম্বরযুক্ত Cell) একই Radio Channel ব্যবহার করার চর্চা, যেগুলো যথেষ্ট দূরে থাকে যাতে পারস্পরিক Interference গ্রহণযোগ্যভাবে কম থাকে, যা একটা সীমিত পরিমাণ Licensed Spectrum-কে যত বেশি Cluster যোগ করা হবে ততই বড় একটা Coverage এলাকাকে সেবা দিতে দেয়।</Definition>
+
+যদি মোট উপলব্ধ Spectrum *C* সংখ্যক Channel দেয় আর Cluster Size *N* হয়, তাহলে একটা Cluster-এর ভেতরের প্রতিটা Cell গড়ে C/N সংখ্যক Channel পায় — এই অনুপাত, 1/N, হলো Frequency Reuse Factor। একটা ছোট N মানে প্রতিটা Cell মোট Channel-এর বড় একটা অংশ পায় (প্রতি Cell-এ বেশি Capacity, আর Reuse করা Cell-গুলো কাছাকাছি বসে), একটা বড় N মানে প্রতি Cell-এ ছোট একটা অংশ কিন্তু Reuse করা Cell-গুলো দূরে-দূরে বসে।
+
+<Definition term="Co-channel Interference">Co-Channel Interference হলো একই Frequency Channel ব্যবহার করা অন্য Cell থেকে একটা মোবাইল বা Base Station-এ আসা Interference (Adjacent-Channel Interference-এর বিপরীতে, যা কাছের কিন্তু ভিন্ন একটা Frequency থেকে আসে); এটা একটা Cellular Layout-এ Frequency Reuse করার সরাসরি, অনিবার্য পার্শ্ব-প্রতিক্রিয়া, আর Reuse করা Cell-গুলো কাছাকাছি বসানো হলে (ছোট N) এটা আরও খারাপ হতে থাকে।</Definition>
+
+ক্লাসিক শিক্ষামূলক Layout একটা Cluster Size **N = 7** ব্যবহার করে, একটা ছোট Cluster Size যা প্রমিত Hexagonal-Geometry শর্ত N = i² + ij + j² মেটায় Non-Negative Integer *i, j*-এর জন্য (N = 7 আসে i = 2, j = 1 থেকে) যা Co-Channel Cell-গুলোর মধ্যে বাস্তবসম্মত ব্যবধানও দেয় — Capacity-Efficient হওয়ার মতো যথেষ্ট ছোট, Co-Channel Cell-গুলো একদম পাশাপাশি না থাকার মতো যথেষ্ট বড়।
+
+<Figure caption="N = 7 Hexagonal Cell-এর একটা Cluster, প্রতিটা একটা আলাদা Frequency Group (F1–F7) ব্যবহার করছে। প্যাটার্নটা Coverage এলাকা জুড়ে বারবার আসে; প্রতিটা পুনরাবৃত্ত Cluster-এ F1 লেবেলযুক্ত প্রতিটা Cell একই Frequency Group Reuse করে আর অন্য প্রতিটা F1 Cell-এর একটা Co-Channel Cell।">
+<svg viewBox="0 0 460 400" xmlns="http://www.w3.org/2000/svg" style={{width: '100%', height: 'auto', maxWidth: '480px'}}>
+  <defs>
+    <style>{`.hex { stroke: #64748b; stroke-width: 1.5; }
+    .lbl { font-size: 15px; font-family: sans-serif; text-anchor: middle; dominant-baseline: middle; font-weight: 600; }`}</style>
+  </defs>
+  {/* Center cell F4 */}
+  <polygon className="hex" points="230,120 268,142 268,186 230,208 192,186 192,142" fill="#fde68a" />
+  <text className="lbl" x="230" y="164">F4</text>
+
+  {/* Ring of 6 around center */}
+  <polygon className="hex" points="230,32 268,54 268,98 230,120 192,98 192,54" fill="#bfdbfe" />
+  <text className="lbl" x="230" y="76">F1</text>
+
+  <polygon className="hex" points="306,76 344,98 344,142 306,164 268,142 268,98" fill="#bbf7d0" />
+  <text className="lbl" x="306" y="120">F2</text>
+
+  <polygon className="hex" points="306,164 344,186 344,230 306,252 268,230 268,186" fill="#fecaca" />
+  <text className="lbl" x="306" y="208">F3</text>
+
+  <polygon className="hex" points="230,208 268,230 268,274 230,296 192,274 192,230" fill="#ddd6fe" />
+  <text className="lbl" x="230" y="252">F5</text>
+
+  <polygon className="hex" points="154,164 192,186 192,230 154,252 116,230 116,186" fill="#fed7aa" />
+  <text className="lbl" x="154" y="208">F6</text>
+
+  <polygon className="hex" points="154,76 192,98 192,142 154,164 116,142 116,98" fill="#a5f3fc" />
+  <text className="lbl" x="154" y="120">F7</text>
+
+  <text x="230" y="370" textAnchor="middle" fontSize="13" fontFamily="sans-serif" fill="#475569">One N = 7 cluster — F1 through F7 each used exactly once per cluster</text>
+</svg>
+</Figure>
+
+একটা N = 7 Cluster-এর ভেতরে, F1 থেকে F7 প্রতিটাই ঠিক একবার আসে; একই সাত-Frequency-Group প্যাটার্ন তারপর অভিন্ন Adjacent Cluster হিসেবে বারবার আসে যা পুরো নেটওয়ার্ক এলাকা জুড়ে বাইরের দিকে Tile করে, তাই একই, ধরো F1, ব্যবহার করা সবচেয়ে কাছের Cell থাকে পাশের Cluster-এ — এই Co-Channel Cell-টার এখান থেকে দূরত্বই ঠিক করে দেয় সিস্টেম কতটা Co-Channel Interference অনুভব করবে।
+
+## Signal-to-Interference Ratio (SIR)
+
+<Definition term="Signal-to-Interference Ratio (SIR)">Signal-to-Interference Ratio (SIR), যাকে S/I-ও লেখা হয়, হলো কাঙ্ক্ষিত (Desired) Signal-এর প্রাপ্ত Power আর একই Frequency Reuse করা অন্য Cell থেকে আসা Unwanted Co-Channel Interference-এর মোট প্রাপ্ত Power-এর অনুপাত; Frequency Reuse-এর উপস্থিতিতে একটা Cellular Link ব্যবহারযোগ্য হবে কিনা তার মূল সূচক এটাই, যা Signal-to-Noise Ratio (SNR) থেকে আলাদা, যেটা Signal-কে শুধু Thermal/Receiver Noise-এর বিপরীতে তুলনা করে।</Definition>
+
+SIR গুরুত্বপূর্ণ, কারণ Frequency Reuse বিনামূল্যে আসে না: একটা Channel Reuse করা প্রতিটা Cell একই Channel ব্যবহার করা অন্য প্রতিটা Cell-এর কাছে Interference-এর একটা সম্ভাব্য উৎস, আর একটা Receiver তার কাঙ্ক্ষিত Signal নির্ভরযোগ্যভাবে Decode করতে পারে না যদি সেই Interference Signal-এর তুলনায় খুব বেশি জোরালো হয়। ধারণাগতভাবে:
+
+SIR = (কাঙ্ক্ষিত Signal-এর প্রাপ্ত Power) / (সব Co-Channel Interfering Signal-এর প্রাপ্ত Power-এর যোগফল)
+
+যেহেতু একটা Hexagonal Layout-এ, Idealized মডেলে, যেকোনো একটা Cell-এর চারপাশে প্রথম Tier-এ ছয়টা সবচেয়ে কাছের Co-Channel Interferer থাকে, তাই Denominator সাধারণত এই ছয়টা সবচেয়ে কাছের Cell থেকে আসা Interference-এর যোগফল হিসেবে Approximate করা হয়, কারণ আরও দূরের Co-Channel Cell তুলনামূলকভাবে সামান্যই অবদান রাখে — তাদের Signal অনেক বেশি দূরত্বে Attenuate হয়ে গেছে।
+
+একটা Cellular সিস্টেম একটা ন্যূনতম গ্রহণযোগ্য SIR Threshold দিয়ে ডিজাইন করা হয় (Analog Voice Quality-র জন্য সাধারণত মোটামুটি 18 dB বলা হয়, যদিও সঠিক সংখ্যা সিস্টেম-নির্ভর) — যদি Cell-Edge-এ আসল SIR সেই Threshold-এর নিচে নেমে যায়, সেই এলাকায় কল Interference-চালিত মান-অবনতির শিকার হয়, কাঙ্ক্ষিত Signal নিজে যতই শক্তিশালী হোক না কেন।
+
+### Worked উদাহরণ: dB-তে SIR হিসাব করা
+
+একটা সরলীকৃত Hypothetical Hexagonal Layout ধরো, যেখানে Cell-Edge-এ একটা মোবাইল পায়:
+
+- নিজের Serving Base Station থেকে কাঙ্ক্ষিত Signal Power: **S = 4 × 10⁻⁹ W**
+- ছয়টা সবচেয়ে কাছের Co-Channel Cell থেকে Interference, প্রতিটা (সরলতার জন্য, Symmetry ধরে) অবদান রাখছে **I₁ = I₂ = ... = I₆ = 5 × 10⁻¹⁰ W**
+
+**ধাপ ১ — মোট Co-Channel Interference।**
+I_total = 6 × 5 × 10⁻¹⁰ W = 3 × 10⁻⁹ W
+
+**ধাপ ২ — একটা Linear অনুপাত হিসেবে SIR।**
+SIR (linear) = S / I_total = (4 × 10⁻⁹) / (3 × 10⁻⁹) = 1.33
+
+**ধাপ ৩ — dB-তে রূপান্তর।**
+SIR (dB) = 10 × log₁₀(1.33) ≈ 10 × 0.124 ≈ **1.25 dB**
+
+এটা ইচ্ছাকৃতভাবে একটা দুর্বল-SIR উদাহরণ: 1.25 dB একটা সাধারণ গ্রহণযোগ্য Threshold-এর (Analog Voice-এর জন্য সাধারণত মোটামুটি 18 dB বলা হয়) অনেক নিচে, যা সেই Cell-Edge, সবচেয়ে-খারাপ পরিস্থিতি দেখায় যেটার বিরুদ্ধে Planner-দের সাবধান থাকতে হয় — হয় Cluster Size N বাড়িয়ে (Co-Channel Cell-গুলোকে দূরে সরিয়ে) অথবা পরে আলোচিত অন্য কৌশল দিয়ে (Sectorization, Power Control)।
+
+## Cluster Size বনাম SIR বনাম Capacity — Tradeoff
+
+Cluster Size N হলো সেই একমাত্র Dial যা সবচেয়ে সরাসরি Capacity-কে Interference-এর বিপরীতে Trade করে: N ছোট করলে প্রতিটা Cell-এ বেশি Channel ঢুকে যায় (প্রতি Cell-এ বেশি Capacity) আর Co-Channel Cell-গুলো Physically কাছাকাছি চলে আসে (খারাপ SIR), আর N বাড়ালে উল্টোটা ঘটে।
+
+| Cluster Size (N) | প্রতি Cell Channel (C/N) | Co-Channel Cell-এর মধ্যে ব্যবধান | সাধারণ SIR | System Capacity |
+|---|---|---|---|---|
+| ছোট (যেমন, N = 3) | বেশি (C-এর বড় অংশ) | ছোট — Co-Channel Cell কাছাকাছি | কম — বেশি Co-Channel Interference | বেশি — প্রতি একক এলাকায় বেশি Reuse হওয়া Channel |
+| মাঝারি (যেমন, N = 7, ক্লাসিক ক্ষেত্র) | মাঝারি | মাঝারি | মাঝারি — সাধারণ Design সমঝোতা | মাঝারি |
+| বড় (যেমন, N = 12) | কম (C-এর ছোট অংশ) | বড় — Co-Channel Cell দূরে-দূরে | বেশি — কম Co-Channel Interference | কম — প্রতি একক এলাকায় কম Reuse হওয়া Channel |
+
+এই Table-টাই সংক্ষেপে গোটা Cluster-Size Design সমস্যা: একজন Planner শুধু N Adjust করে Capacity আর Call Quality (SIR) দুটোই একসাথে Maximize করতে পারেন না — N কমালে Capacity বাড়ে কিন্তু SIR খারাপ হয়, আর N বাড়ালে SIR সুরক্ষিত থাকে কিন্তু Capacity বিসর্জন দিতে হয়। ঠিক এই কারণেই Cellular Capacity-বৃদ্ধির কৌশলগুলো (Cell Splitting, Sectorization, Power Control — পরের অধ্যায়ে আলোচিত) আছে: এগুলো শুধু N ছোট না করেই Capacity উন্নত করে।
+
+## বাস্তব উদাহরণ
+
+একটা Mobile Operator ঢাকার জন্য Coverage পরিকল্পনা করছেন, একটা ক্লাসিক N = 7 Cluster Layout ব্যবহার করে, এমন একটা দৃশ্য কল্পনা করো। একজন Subscriber একটা Cell-এর Edge-এর কাছে, নিজের Serving Base Station থেকে সবচেয়ে দূরে আর তার Frequency Group Reuse করা ছয়টা সবচেয়ে কাছের Co-Channel Cell-এর সবচেয়ে কাছে, নেটওয়ার্কের সবচেয়ে-খারাপ SIR অনুভব করেন — দুর্বল-Signal, উচ্চ-Interference অবস্থা, যা উপরের Worked উদাহরণে মডেল করা হয়েছে। Operator যদি প্রতি Cell-এ বেশি Subscriber সেবা দিতে চান (ধরো, একটা বড় সরকারি Event-এর সময়ে Traffic-এর ঢেউয়ের আগে), Cluster Size শুধু N = 3-এ ছোট করলে প্রতিটা Cell Spectrum-এর একটা বড় অংশ পাবে — কিন্তু এটা প্রতিটা Co-Channel Cell-কেও একে অপরের কাছাকাছি টেনে আনবে, ঠিক সেই Cell-Edge-গুলোতে SIR নিচে টেনে নামাবে যেখানে এটা ইতিমধ্যেই দুর্বল, সম্ভবত গ্রহণযোগ্য Threshold-এর নিচে। ঠিক এই কারণেই বাস্তব Operator-রা তার বদলে Cell Splitting-এর দিকে যান (আরও বেশি, ছোট, নিচু-Power Base Station-সহ Cell যোগ করা) বা Sectorization-এর দিকে (Directional Antenna যা একটা Cell তার Co-Channel Neighbor-দের দিকে কতটা Interference পাঠায় তা কমায়) — এমন কৌশল যা Capacity বাড়ায় N ছোট করলে যে SIR ক্ষতি হতো সেটা সীমিত রেখে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Infrastructure-Based (Star) Topology সব Traffic একটা কেন্দ্রীয় Base Station/AP-এর মধ্য দিয়ে পাঠায়; Ad Hoc (Mesh) Topology-তে ডিভাইসগুলো কোনো নির্দিষ্ট কেন্দ্র ছাড়াই সরাসরি একে অপরের মধ্য দিয়ে Relay করে।
+- Cellular সিস্টেম একটামাত্র বিশাল টাওয়ারের বদলে একটা Coverage এলাকাকে অনেক ছোট Cell-এ ভাগ করে, কারণ Cell জুড়ে Frequency Reuse করলে Capacity Cell-সংখ্যার সাথে Scale করে, শুধু Licensed Spectrum-এর পরিমাণের সাথে নয়।
+- একটা Cell হলো একটা Base Station-এর Coverage এলাকা; Hexagon হলো Idealized Planning আকৃতি, কারণ এটা কোনো ফাঁক ছাড়া Tile করে আর প্রায়-গোলাকার আসল Coverage-এর কাছাকাছি যায়।
+- Cluster Size N = যত সংখ্যক Cell একসাথে গোটা Channel-সেট ঠিক একবার ব্যবহার করে, প্যাটার্নটা তারপর বারবার এলাকা জুড়ে Tile হয়; Frequency Reuse Factor = 1/N।
+- N = 7 ক্লাসিক শিক্ষামূলক Cluster Size, যা N = i² + ij + j² মেটায়।
+- Co-Channel Interference হলো একই Frequency Reuse করা অন্য Cell থেকে আসা Interference; এটা Frequency Reuse-এর সরাসরি খরচ আর N ছোট হলে আরও খারাপ হয়।
+- SIR = কাঙ্ক্ষিত Signal Power ÷ মোট Co-Channel Interference Power (সাধারণত ছয়টা সবচেয়ে কাছের First-Tier Co-Channel Cell দিয়ে Approximate করা হয়); এটা SNR থেকে আলাদা, যা Noise-এর বিপরীতে তুলনা করে, অন্য Cell-এর Signal-এর বিপরীতে নয়।
+- ছোট N → প্রতি Cell-এ বেশি Capacity কিন্তু খারাপ SIR; বড় N → প্রতি Cell-এ কম Capacity কিন্তু ভালো SIR — এটাই মূল Cluster-Size Design Tradeoff।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- SIR-কে SNR-এর সাথে গুলিয়ে ফেলা — SIR কাঙ্ক্ষিত Signal-কে অন্য Co-Channel Cell থেকে আসা Interference-এর বিপরীতে তুলনা করে; SNR Thermal/Receiver Noise-এর বিপরীতে তুলনা করে। এরা ভিন্ন কারণসহ ভিন্ন রাশি।
+- ধরে নেওয়া যে বাস্তব Cell সত্যিই Hexagonal — Hexagon শুধু Idealized Planning মডেল; বাস্তব Coverage এলাকা অনিয়মিত, Terrain আর বাধার কারণে গঠিত।
+- বিশ্বাস করা যে ছোট Cluster Size (N) সবসময় ভালো, কারণ এটা Capacity বাড়ায় — এটা Co-Channel Cell-গুলোকে কাছাকাছি বসিয়ে SIR-ও খারাপ করে; পছন্দটা একটা Tradeoff, একমুখী উন্নতি নয়।
+- কাছের *সব* Co-Channel Cell থেকে (সাধারণত একটা Hexagonal Layout-এ ছয়টা সবচেয়ে কাছের হিসেবে Approximate করা হয়) Interference যোগ করতে ভুলে যাওয়া আর তার বদলে শুধু একটা Interferer-এর বিপরীতে SIR হিসাব করা।
+- SIR হিসাব করার সময় Linear অনুপাত আর dB গুলিয়ে ফেলা — সবসময় শেষ Linear অনুপাতটাকে 10·log₁₀() দিয়ে dB-তে রূপান্তর করো, আর Interference Power যোগ করার সময় কখনো সরাসরি dB মান গড় করো না (Interference Power আগে অবশ্যই Linear Watt-এ যোগ করতে হবে)।
+- Frequency Reuse Factor (1/N) আর Cluster Size (N)-কে একই সংখ্যা হিসেবে ধরা, একে অপরের Reciprocal হিসেবে নয়।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- Infrastructure-Based = Star, কেন্দ্রীয় Base Station; Ad Hoc = Mesh, Peer-to-Peer Relaying, কোনো নির্দিষ্ট কেন্দ্র নেই।
+- Cellular ধারণা: অনেক ছোট Cell + Frequency Reuse Capacity-কে Cell-সংখ্যার সাথে Scale করে, একটামাত্র বিশাল টাওয়ারের বিপরীতে।
+- Cell = একটা Base Station-এর Coverage এলাকা (Idealized একটা Hexagon হিসেবে)। Cluster Size N = পুরো Channel-সেট একবার ব্যবহার করতে দরকারি Cell-সংখ্যা, তারপর পুনরাবৃত্তি। Frequency Reuse Factor = 1/N।
+- N = 7 ক্লাসিক ক্ষেত্র (N = i² + ij + j²)।
+- Co-Channel Interference = একই Frequency Reuse করা অন্য Cell থেকে আসা Interference — Reuse-এর খরচ।
+- SIR = কাঙ্ক্ষিত Signal Power ÷ মোট Co-Channel Interference Power; 10·log₁₀() দিয়ে dB-তে রূপান্তর করো; সাধারণত ৬টা সবচেয়ে কাছের Co-Channel Cell দিয়ে Approximate করা হয়।
+- Worked উদাহরণ: S = 4×10⁻⁹ W, প্রতিটা 5×10⁻¹⁰ W-এর ছয়টা Interferer → I_total = 3×10⁻⁹ W → SIR ≈ 1.33 (Linear) ≈ 1.25 dB (একটা ইচ্ছাকৃতভাবে দুর্বল, Cell-Edge উদাহরণ)।
+- ছোট N = বেশি Capacity, খারাপ SIR; বড় N = কম Capacity, ভালো SIR।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, তাই এই অংশ — আর নিচের Practice প্রশ্নটাও — Syllabus Outline থেকে প্রত্যাশিত ধরনের একটা নির্দেশনা, একটা Transcribed পরীক্ষার প্রশ্ন নয়। Outline-এর "Wireless Network Topologies, Cellular Topology, Cell fundamentals, Signal to Interference Ratio" অংশের উপর ভিত্তি করে আশা করো: (১) Infrastructure বনাম Ad Hoc Topology-র উপর একটা Compare/Contrast প্রশ্ন; (২) "কেন Hexagonal Cell আর Frequency Reuse" ধরনের একটা Conceptual প্রশ্ন, সম্ভবত N = 7 Cluster Diagram পুনরুৎপাদন বা Label করতে চাইবে; (৩) উপরের Worked উদাহরণের মতোই গঠনে একটা Numerical SIR Calculation — শেষ Linear অনুপাতকে আত্মবিশ্বাসের সাথে dB-তে রূপান্তর করার Practice করো, কারণ এই ধাপেই সবচেয়ে বেশি নম্বর হারানো হয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) Cluster Size আর Frequency Reuse সংজ্ঞায়িত করো, আর ব্যাখ্যা করো কেন একটা ছোট Cluster Size Capacity বাড়ায় কিন্তু SIR কমায়। (4)
+(b) একটা মোবাইল 6 × 10⁻⁹ W-এর একটা কাঙ্ক্ষিত Signal পায়। এটা ছয়টা সমান-শক্তির Interfering Cell থেকে Co-Channel Interference অনুভব করে, প্রতিটা 4 × 10⁻¹⁰ W অবদান রাখছে। dB-তে SIR হিসাব করো। (4)
+
+**উত্তরের রূপরেখা:** (a) Cluster Size N হলো সেই Cell-সংখ্যা যারা একসাথে প্যাটার্ন পুনরাবৃত্ত হওয়ার আগে গোটা উপলব্ধ Channel-সেট ঠিক একবার ব্যবহার করে; Frequency Reuse Factor হলো 1/N। একটা ছোট N প্রতিটা Cell-কে Channel-সেটের (C/N) বড় একটা অংশ দেয়, যা Capacity বাড়ায়, কিন্তু এটা Co-Channel Cell-গুলোকেও (যারা একই Frequency Reuse করে) কাছাকাছি বসায়, Co-Channel Interference বাড়ায় আর SIR কমায় — একটা সরাসরি Tradeoff।
+(b) I_total = 6 × 4×10⁻¹⁰ = 2.4×10⁻⁹ W। SIR (Linear) = 6×10⁻⁹ / 2.4×10⁻⁹ = 2.5। SIR (dB) = 10·log₁₀(2.5) ≈ 3.98 dB।
+</QuestionCard>

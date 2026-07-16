@@ -1,0 +1,210 @@
+---
+title: Capacity সম্প্রসারণ, Mobility Management এবং Wireless Security
+slug: capacity-mobility-and-security
+order: 5
+description: সেলুলার নেটওয়ার্ক Cell Splitting আর Sectoring দিয়ে কীভাবে Capacity বাড়ায়, নেটওয়ার্ক কীভাবে একটা চলমান Phone-কে Track করে আর Cell-এর মধ্যে Handoff করে, আর Wireless কেন তার নিজস্ব Security Model দাবি করে।
+objectives:
+  - Cellular Capacity বাড়ানোর জন্য Cell Splitting, Cell Sectoring, আর Microcell/Overlay কৌশল ব্যাখ্যা করতে পারা
+  - দুইটা মূল Mobility সমস্যা হিসেবে Location Management-কে Handoff Management থেকে আলাদা করতে পারা
+  - Hard Handoff আর Soft Handoff তুলনা করতে পারা আর কোন Cellular Technology কোনটা ব্যবহার করে তা চিহ্নিত করতে পারা
+  - Mobile Device কেন এবং কীভাবে Transmit Power পরিচালনা করে তা ব্যাখ্যা করতে পারা, Open-Loop বনাম Closed-Loop Control সহ
+  - মূল Wireless Security হুমকি আর সেগুলো মোকাবিলায় ব্যবহৃত Countermeasure চিহ্নিত করতে পারা
+prerequisites:
+  - Wireless Network Topologies, Cellular Topology, Cell Fundamentals, Signal to Interference Ratio
+tags: [cellular, capacity-expansion, cell-splitting, cell-sectoring, mobility-management, handoff, handover, power-control, wireless-security]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+একটা Cellular নেটওয়ার্ক কখনো Growth থামায় না — পাঁচ বছর আগে যে Cell একটা এলাকা আরামসে সামলাতো, পাশে একটা Shopping Mall খোলার দিনই সেটা উপচে পড়তে পারে, আর একটা Phone কল চলাকালীন Mobile Device একটা Cell-এর সীমানা পার হয়ে গেলেও নড়তেই থাকে। আগের অধ্যায়ে বেসিক Cellular Grid বসানোর পর প্রতিটা Operator-কে যে তিনটা জোড়া-লাগা সমস্যা সমাধান করতেই হয়, এই অধ্যায় ঠিক সেগুলোই কভার করে: ভিড়ে ঠাসা একটা এলাকা থেকে বেশি Capacity বের করে আনা, একটা চলমান Device Track করা আর কল না কেটে Cell-এর মধ্যে Handoff করা, আর এমন একটা Medium রক্ষা করা যা প্রতিটা Signal খোলা বাতাসে Broadcast করে দেয়। এই তিনটাই পরীক্ষায় নিয়মিত Short-Answer আর Broad প্রশ্ন হিসেবে আসে।
+
+## সহজ ভাষায়
+
+একটা Cellular নেটওয়ার্ককে একটা শহরের রাস্তার নেটওয়ার্ক হিসেবে কল্পনা করো, যেটা সবসময় সংস্কারের মধ্যে আছে। একটা মোড়ে ট্রাফিক বেশি হয়ে গেলে শহর কর্তৃপক্ষ হয় লোড ভাগ করতে ছোট ছোট Roundabout বানায় (Cell Splitting), অথবা মোড়টাকে আলাদা আলাদা দিকমুখী Lane-এ ভাগ করে রং করে দেয় (Sectoring), অথবা শুধু সবচেয়ে ব্যস্ত ব্লকের জন্য একটা ছোট Local Shortcut যোগ করে (Microcell)। এর পাশাপাশি শহরে দুইটা আলাদা সার্ভিস চলে: একটা Lost-and-Found ডেস্ক যেটা মোটামুটি জানে প্রতিটা গাড়ি এখন কোথায় আছে (Location Management), আর প্রতিটা মোড়ে ট্রাফিক পুলিশ যারা একটা চলমান গাড়িকে না থামিয়েই সামনে যেতে ইশারা করে (Handoff Management)। সবশেষে, যেহেতু Radio Wave একটা তালাবদ্ধ Cable দিয়ে নয়, খোলা বাতাস দিয়ে যায়, নেটওয়ার্কের নিজস্ব তালা দরকার হয় — Password আর Secret Code (Authentication আর Encryption) — কারণ সঠিক Receiver হাতে থাকা কাছাকাছি যে কেউ নাহলে আড়ি পাততে বা একজন বৈধ User সাজতে পারতো। <Bn>সেলুলার নেটওয়ার্ক একটি শহরের রাস্তার মতো — ভিড় কমাতে ছোট ছোট সেল তৈরি করা হয় (Cell Splitting), বা একটি টাওয়ারকে তিন দিকে ভাগ করা হয় (Sectoring); আর মোবাইল যখন এক সেল থেকে আরেক সেলে যায়, নেটওয়ার্ককে তার অবস্থান জানতে হয় এবং কল না কেটে Handoff করতে হয়।</Bn>
+
+## Capacity সম্প্রসারণ কৌশল
+
+একটা Cell-এর Capacity — এটা একসাথে যত Call বা Data Session বহন করতে পারে — নির্ধারিত হয় তাকে কতটা Spectrum বরাদ্দ দেওয়া হয়েছে আর নেটওয়ার্ক জুড়ে সেই Spectrum কীভাবে Reuse হচ্ছে তার উপর (আগের অধ্যায়ের Frequency Reuse আর Signal-to-Interference Ratio মনে করো)। যখন Subscriber Density একটা নেটওয়ার্কের পরিকল্পনার চেয়ে দ্রুত বাড়ে, তখন Operator-এর হাতে তিনটা প্রধান উপায় থাকে: Cell ছোট করা, প্রতিটা Cell-কে Omnidirectional-এর বদলে দিক-সচেতন বানানো, অথবা শুধু যেখানে দরকার সেখানে একটা ছোট বাড়তি Coverage Layer যোগ করা।
+
+### Cell Splitting
+
+<Definition term="Cell Splitting">Cell Splitting হলো একটা ভিড়ে ঠাসা Cell-কে বেশ কয়েকটা ছোট Cell-এ ভাগ করার প্রক্রিয়া, যেখানে প্রতিটা ছোট Cell-এর নিজস্ব Base Station কম Power-এ Transmit করে আর একই Channel Set আবার ব্যবহার করে, ফলে একই ভৌগোলিক এলাকা একই সাথে আনুপাতিকভাবে বেশি User সামলাতে পারে।</Definition>
+
+আসল Macrocell-এর জায়গায় বসে ছোট Cell-এর একটা Cluster, সাধারণত মূলের প্রায় অর্ধেক Radius-এ, প্রতিটার নিজস্ব Base Station সহ। একটা ছোট Cell-এর তার সংক্ষিপ্ত Radius কভার করতে কম Transmit Power লাগে, তাই একই এলাকায় আরও বেশি Cell গাদাগাদি করে বসানো যায়, তারপরও সেই Reuse Distance মেনে চলে যা Co-channel Interference নিয়ন্ত্রণে রাখে। Splitting সাধারণত ধাপে ধাপে করা হয় — শুধু ভিড়ে ঠাসা Cell-টাই প্রথমে Split হয়, প্রতিবেশী Cell তাদের আসল আকারেই থেকে যায় যতক্ষণ না তারাও ভিড়ে ঠাসা হয়ে যায় — এই কারণেই বাস্তব নেটওয়ার্কে ঘন এলাকা আর ফাঁকা এলাকায় চোখে-দেখা রকম আলাদা আলাদা Cell আকার দেখা যায়।
+
+<Figure caption="Cell Splitting: একটা একক ভিড়ে ঠাসা Macrocell-কে চারটা ছোট Cell-এ ভাগ করা হয়েছে, প্রতিটার নিজস্ব কম-Power Base Station সহ, একই ভৌগোলিক এলাকায় Capacity মোটামুটি চারগুণ বাড়িয়ে।">
+<svg viewBox="0 0 520 260" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing a large circle representing one macrocell on the left, and on the right the same area covered by four smaller circles each with their own base station">
+  <text x="120" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">Before splitting</text>
+  <circle cx="120" cy="140" r="95" fill="none" stroke="#2563eb" strokeWidth="2.5" />
+  <circle cx="120" cy="140" r="4" fill="#2563eb" />
+  <text x="120" y="160" textAnchor="middle" fontSize="11" fill="currentColor">1 base station</text>
+  <text x="120" y="175" textAnchor="middle" fontSize="11" fill="currentColor">1 cell, full power</text>
+
+  <text x="400" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">After splitting</text>
+  <circle cx="340" cy="90" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="460" cy="90" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="340" cy="190" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="460" cy="190" r="48" fill="none" stroke="#059669" strokeWidth="2" />
+  <circle cx="340" cy="90" r="3" fill="#059669" /><circle cx="460" cy="90" r="3" fill="#059669" />
+  <circle cx="340" cy="190" r="3" fill="#059669" /><circle cx="460" cy="190" r="3" fill="#059669" />
+  <text x="400" y="245" textAnchor="middle" fontSize="11" fill="currentColor">4 base stations, reduced power each</text>
+</svg>
+</Figure>
+
+### Cell Sectoring
+
+<Definition term="Cell Sectoring">Cell Sectoring একটা Cell-এর সীমানা একই আকারে রাখে, কিন্তু এর একটা মাত্র Omnidirectional Antenna-র বদলে বেশ কয়েকটা Directional Antenna বসায় — সাধারণত তিনটা, প্রতিটা ১২০° Sector কভার করে — যাতে প্রতিটা Sector প্রায় একটা স্বাধীন Interference Zone হিসেবে গণ্য হতে পারে, Cell-এর Radius না কমিয়েই কার্যকর Signal-to-Interference Ratio ভালো করে।</Definition>
+
+Splitting-এর বিপরীতে, Sectoring নতুন Base Station যোগ করে না বা Cell-এর Radius কমায় না — এটা একই Site আবার ব্যবহার করে আর একটা Omnidirectional Antenna-র বদলে তিনটা (মাঝে মাঝে ছয়টা) Directional Antenna বাইরের দিকে বসায়। একটা Directional Antenna শুধু তার নিজের Sector-এই জোরালোভাবে Radiate করে, তাই সেখানকার একটা Mobile Omnidirectional Coverage-এর চেয়ে অনেক কম Co-channel Interference পায়, যা একই Channel Set-কে কম দূরত্বে আবার Reuse করতে দেয় আর কার্যকর Capacity বাড়ায়। এর বিনিময়ে Base Station-এ বাড়তি Hardware (একাধিক Antenna আর Transceiver) লাগে, আর শুধু আলাদা Site-এর মধ্যে নয়, একই Site-এর Sector-গুলোর মধ্যেও একটা Call Hand off করার দরকার হয়।
+
+<Figure caption="Cell Sectoring: একই Cell-এর এলাকা একটা কেন্দ্রীয় Site থেকে তিনটা ১২০° Directional Antenna দিয়ে সার্ভ করা হয়, একটা Omnidirectional Antenna-র বদলে, যা প্রতিবেশী Cell-এর Sector-গুলোর মধ্যে Interference কমায়।">
+<svg viewBox="0 0 300 300" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a circular cell divided into three 120-degree sectors radiating from a central tower">
+  <circle cx="150" cy="150" r="120" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+  <path d="M150,150 L150,30 A120,120 0 0,1 253.9,210 Z" fill="#2563eb" fillOpacity="0.25" stroke="#2563eb" strokeWidth="2" />
+  <path d="M150,150 L253.9,210 A120,120 0 0,1 46.1,210 Z" fill="#059669" fillOpacity="0.25" stroke="#059669" strokeWidth="2" />
+  <path d="M150,150 L46.1,210 A120,120 0 0,1 150,30 Z" fill="#d97706" fillOpacity="0.25" stroke="#d97706" strokeWidth="2" />
+  <circle cx="150" cy="150" r="6" fill="currentColor" />
+  <text x="150" y="145" textAnchor="middle" fontSize="10" fill="currentColor">Site</text>
+  <text x="195" y="85" fontSize="12" fill="currentColor">Sector A</text>
+  <text x="195" y="185" fontSize="12" fill="currentColor">Sector B</text>
+  <text x="70" y="185" fontSize="12" fill="currentColor">Sector C</text>
+</svg>
+</Figure>
+
+### Microcell আর Overlay সিস্টেম
+
+Splitting আর Sectoring যেখানে পুরো নিয়মিত Grid-টাকেই নতুন আকার দেয়, সেখানে একটা Microcell শুধু যেখানে একটা Hotspot-এর স্বস্তি দরকার সেখানেই একটা ছোট, কম-Power বাড়তি Cell যোগ করে — একটা ব্যস্ত রাস্তা, একটা Shopping Complex, একটা Stadium — যেখানে চারপাশের Macrocell অপরিবর্তিত থেকে বাকি বড় এলাকা কভার করতে থাকে। Microcell সাধারণত বিদ্যমান Grid-এর উপর একটা স্তর হিসেবে বসানো হয় (একটা "Overlay"), যা নেটওয়ার্ককে দুইটা স্তর দেয়: Macrocell স্তর সাধারণ, দ্রুতগতির Traffic সামলায়, আর Microcell স্তর Hotspot-এ ঘন, ধীরগতির Traffic শুষে নেয়, চারপাশের Cell Plan নতুন করে ডিজাইন না করেই। পুরো একটা এলাকা আবার Split করার চেয়ে এটা সস্তা আর দ্রুত বসানো যায়, আর Congestion যখন পুরো শহরজুড়ে না হয়ে শুধু একটা জায়গায় সীমাবদ্ধ থাকে, তখন এটাই স্বাভাবিক সমাধান।
+
+| Technique | কীভাবে কাজ করে | Tradeoff |
+|---|---|---|
+| Cell Splitting | একটা ভিড়ে ঠাসা Cell-কে ছোট ছোট Cell-এ ভাগ করা, প্রতিটার নিজস্ব কম-Power Base Station সহ | আসল Capacity বৃদ্ধি, কিন্তু নতুন Site, Backhaul, আর Reuse-Distance নতুন করে পরিকল্পনা লাগবে |
+| Cell Sectoring | একই Site-এ একটা Omnidirectional Antenna-র বদলে ৩টা (বা ৬টা) Directional Antenna বসানো | নতুন Site লাগে না, কিন্তু বাড়তি Antenna/Transceiver Hardware আর Intra-Site Handoff দরকার |
+| Microcell / Overlay | শুধু Hotspot-এ Macrocell Grid-এর উপর একটা ছোট কম-Power Cell বসানো | দ্রুত, স্থানীয় সমাধান; পুরো শহরজুড়ে Scale করে না, Handoff/Location Logic-এ একটা দ্বিতীয় স্তর যোগ করে |
+
+## Mobility Management
+
+একজন Subscriber যদি কখনো না নড়তেন, তাহলে Cellular নেটওয়ার্ক প্রায় Wired নেটওয়ার্কের মতোই সহজ হয়ে যেত। যেহেতু Subscriber সত্যিই নড়াচড়া করেন — একটা ঘরের মধ্যে, বা Highway ধরে ঘণ্টায় ১০০ কিমি বেগে — নেটওয়ার্ককে ক্রমাগত দুইটা আলাদা সমস্যা সমাধান করতে হয়, আর যে পরীক্ষার উত্তর এই দুইটাকে গুলিয়ে ফেলে, সেটা নম্বর হারায়।
+
+<Definition term="Location Management">Location Management হলো নেটওয়ার্কের সেই কাজগুলোর সমষ্টি, যা একটা Mobile Device এখন ঠিক কোথায় আছে — কোন Cell বা Paging Area-তে সে Register করা আছে — তার হিসাব রাখে, যাতে একটা আসা Call বা Packet তার কাছে Route করা যায়; সাধারণত Device থেকে নিয়মিত বিরতিতে আসা Registration Update আর একটা Call সত্যিই এলে একটা Paging ধাপের মাধ্যমে এটা করা হয়।</Definition>
+
+Location Management দুইটা Sub-task-এ ভাগ হয়: Location Update, যেখানে Mobile বা Network Mobile-এর বর্তমান এলাকার একটা মোটামুটি Fresh রেকর্ড রাখে, আর Paging, যেখানে একটা Call এলে Network শেষ জানা এলাকা জুড়ে একটা Locating বার্তা Broadcast করে Mobile এখন ঠিক কোন Cell-এ আছে তা খুঁজে বের করে। এখানে একটা সরাসরি Tradeoff আছে: খুব ঘন ঘন Update করলে রেকর্ড নিখুঁত থাকে কিন্তু Signalling Capacity আর Battery খরচ হয়, আবার কম ঘন ঘন Update করলে Resource বাঁচে কিন্তু একটা Call এলে বেশি বড়, বেশি খরচের একটা Paging Search লাগে।
+
+<Definition term="Handoff (Handover)">Handoff, যাকে Handover-ও বলা হয়, হলো একটা সক্রিয় Call বা Data Session-কে এক Base Station (Cell) থেকে আরেকটাতে সরিয়ে নেওয়ার প্রক্রিয়া, যখন একটা Mobile Device তার বর্তমান Cell-এর সীমার বাইরে গিয়ে পাশের একটার সীমায় ঢুকে যায় — আদর্শভাবে User কোনো বিঘ্ন টেরই পান না।</Definition>
+
+Handoff Management হলো দ্বিতীয় মূল সমস্যা: নেটওয়ার্ক একবার মোটামুটি জেনে গেলে একটা Mobile কোথায় আছে, তারপর Mobile যখন Cell Boundary পার হয় তখন একটা *চলমান* সংযোগ সচল রাখতে হয়। Base Station (অথবা আধুনিক সিস্টেমে Mobile নিজেই) ক্রমাগত Received Signal Strength Monitor করে; Serving Cell-এর Signal একটা Threshold পার হয়ে দুর্বল হয়ে গেলে, যখন একটা প্রতিবেশী Cell-এর Signal তুলনামূলকভাবে জোরালো হয়, তখন Network একটা Handoff শুরু করে — Target Cell-এ একটা নতুন Channel বরাদ্দ করে আর একটা সেকেন্ডের ভগ্নাংশের মধ্যে Call সরিয়ে দেয়। <Bn>হ্যান্ডঅফ শুরু হয় যখন বর্তমান সেলের সিগন্যাল প্রতিবেশী সেলের চেয়ে দুর্বল হয়ে যায়, সিগন্যাল একদম শূন্য হওয়ার আগেই — যাতে কল না কেটে নতুন সেলে সংযোগ স্থানান্তর করা যায়।</Bn>
+
+<Mermaid caption="একটা মৌলিক Handoff: Mobile Cell A থেকে Cell B-এর দিকে যায়, Signal Strength ক্রমাগত Monitor করা হয়, Threshold পার হলেই একটা Handoff Trigger হয়, আর Call Cell B-তে পুনরায় বরাদ্দ করা হয়।" chart={`sequenceDiagram
+    participant MS as Mobile Station
+    participant A as Cell A (serving BS)
+    participant MSC as MSC / Switch
+    participant B as Cell B (target BS)
+
+    MS->>A: Active call, strong signal
+    Note over MS,A: MS moves toward Cell B boundary
+    A->>MSC: Report weakening signal from MS
+    MSC->>B: Query signal strength of MS
+    B-->>MSC: Signal at Cell B is stronger
+    MSC->>MSC: Handoff decision (threshold crossed)
+    MSC->>B: Allocate a channel for MS
+    MSC->>MS: Handoff command: switch to Cell B channel
+    MS->>B: Connected on new channel
+    MSC->>A: Release old channel
+    Note over MS,B: Call continues without interruption`} />
+
+এই Diagram পড়াই মূল পরীক্ষার দক্ষতা: Trigger হলো Signal Strength-এর একটা *Relative* তুলনা, কোনো Absolute Drop-out নয়, আর পুরনোটা ছাড়ার আগেই Target Channel Reserve করে রাখা হয় — এই ক্রমই নিচের দুইটা Handoff Style-কে আলাদা করে।
+
+### Hard Handoff বনাম Soft Handoff
+
+| বিষয় | Hard Handoff | Soft Handoff |
+|---|---|---|
+| সংযোগের ধরন | Break-before-make — নতুনটার সাথে সংযোগ হওয়ার আগেই পুরনো Channel ছেড়ে দেওয়া হয় | Make-before-break — একসাথে দুই বা তার বেশি Base Station-এর সাথে অল্প সময়ের জন্য সংযুক্ত থাকে |
+| সাধারণত ব্যবহৃত হয় | TDMA/FDMA সিস্টেমে, যেমন GSM (প্রতিটা Cell আলাদা Frequency/Slot ব্যবহার করে) | CDMA সিস্টেমে (পাশের Cell একই Frequency ভাগ করে, Code দিয়ে User আলাদা হয়) |
+| User যা টের পায় | একটা সংক্ষিপ্ত, সাধারণত অনুভবযোগ্য নয় এমন Click বা Gap হতে পারে | প্রায় Seamless — নতুনটা নিশ্চিত না হওয়া পর্যন্ত পুরনো Link সচল থাকে |
+| Resource খরচ | কম — একবারে একটাই Channel ব্যবহৃত হয় | বেশি — বাড়তি Channel/Code Resource অল্প সময়ের জন্য আটকে থাকে |
+| ব্যর্থ হলে কী হয় | নতুন Channel বরাদ্দ ব্যর্থ হলে কল কেটে যেতে পারে | বেশি Robust — পুরনো Link তখনও একটা Fallback হিসেবে সক্রিয় থাকে |
+
+## Resource আর Power Management
+
+Mobile Device সবসময় সর্বোচ্চ Power-এ Transmit করতে পারে না, দুইটা কারণে যা পরীক্ষার জন্যও গুরুত্বপূর্ণ: Battery Life, কারণ Transmit Power একটা Handset-এর Battery-র সবচেয়ে বড় খরচ, আর নেটওয়ার্ক-জোড়া Interference, কারণ পুরো Power-এ চিৎকার করা একটা Mobile কাছের Spectrum ভাগ করা প্রতিটা অন্য User-এর জন্য Noise Floor বাড়িয়ে দেয় — মনে করো, এটাই আসলে Channel কতটা ঘনভাবে Reuse করা যায় তা সীমাবদ্ধ করে। তাই Power Management শুধু একটা Battery Feature নয়, একটা Capacity Feature-ও বটে: প্রতিটা Mobile-এর Power যত নিরাপদে কম রাখা যায়, একই Spectrum ততবেশি User সামলাতে পারে।
+
+<Definition term="Power Control">Power Control হলো একটা Mobile Device-এর (আর কখনো কখনো একটা Base Station-এর) Transmit Power-কে ক্রমাগত এমন সর্বনিম্ন লেভেলে সমন্বয় করার প্রক্রিয়া, যেটা Receiver-এ তখনও গ্রহণযোগ্য Signal Quality বজায় রাখে — Call Quality-কে Battery খরচ আর অন্য User-দের প্রতি Interference-এর সাথে ভারসাম্য রেখে।</Definition>
+
+Power Control দুইটা Mode-এ কাজ করে। **Open-Loop**-এ Mobile শুধু একটা প্রাপ্ত Signal-এর (একটা Beacon বা Pilot Channel) শক্তি থেকে Path Loss আন্দাজ করে আর নিজের Transmit Power সেটার বিপরীতে ঠিক করে, কোনো Network Feedback ছাড়াই — দ্রুত কিন্তু মোটা দাগের, কারণ Uplink আর Downlink Path আলাদা হয়। **Closed-Loop**-এ Base Station সরাসরি সে যে Signal পায় তা মাপে আর ফিরতি Power-Up/Down Command পাঠায়, একটা টাইট Feedback Loop যা Open-Loop যা ভুল করেছে তা ঠিক করে দেয়। পরের অধ্যায়ে কভার হওয়া CDMA সিস্টেম দ্রুত Closed-Loop Control-এর উপর ভারীভাবে নির্ভর করে, কারণ Near-Far Problem আছে, যেখানে একটা অনিয়ন্ত্রিত কাছের Transmitter একই Frequency ভাগ করা একটা দূরের Transmitter-কে ডুবিয়ে দিতে পারে।
+
+## Wireless নেটওয়ার্কে নিরাপত্তা
+
+একটা Wired Cable অন্তত Physically সীমাবদ্ধ — একজন Attacker-এর সাধারণত Traffic ধরার জন্য Wire বা Switch-এ Physical Access লাগে। একটা Wireless নেটওয়ার্কের এমন কোনো সীমানা নেই — প্রতিটা Transmission খোলা জায়গায় Broadcast হয় আর সীমার মধ্যে থাকা উপযুক্ত Antenna-ওয়ালা যেকোনো Device সেটা Receive করতে পারে, সে ইচ্ছাকৃত প্রাপক হোক বা না হোক। এই একটা তথ্যই প্রায় প্রতিটা Wireless-নির্দিষ্ট Security উদ্বেগের মূলে।
+
+- **Eavesdropping** — একজন Passive Attacker শুধু সীমার মধ্যে থাকা Transmission শোনে; একটা Broadcast Medium-এ এমন কিছু নেই যা একটা অনিচ্ছাকৃত Receiver-কে Signal ধরে ফেলা থেকে আটকায়।
+- **Unauthorized Access** — একজন Attacker, যিনি বৈধ Subscriber নন, দুর্বল বা অনুপস্থিত Authentication-এর সুযোগ নিয়ে নেটওয়ার্ক Resource ব্যবহার করেন।
+- **Jamming** — একজন Attacker একই Frequency-তে Interference করা Signal পাঠান Service নষ্ট বা বন্ধ করতে; পুরোপুরি ঠেকানো কঠিন, কারণ Shared Spectrum-এ যে কেউ Transmit করতে পারে।
+- **Spoofing / Impersonation** — একজন Attacker একটা বৈধ Network Element (একটা Rogue Base Station) বা একজন বৈধ Subscriber (Identity Cloning) সাজার ভান করেন।
+
+Countermeasure বিভিন্ন Layer-এ কাজ করে। **Authentication** যাচাই করে একজন Subscriber (আর ভালো হয় Network-ও) সত্যিই যা দাবি করছে তাই কিনা, সাধারণত একটা Challenge-Response Exchange-এর মাধ্যমে, যা এমন একটা Secret Key-এর উপর তৈরি যা কখনো খোলাখুলি পাঠানো হয় না। **Air Interface-এর উপর Encryption** Payload-কে এলোমেলো করে দেয়, যাতে একজন Eavesdropper শুধু Ciphertext ধরতে পারেন। Cellular সিস্টেম একটা আলাদা তৃতীয় Layer যোগ করে: **SIM-Based Authentication**, যেখানে একটা Tamper-Resistant SIM একটা Unique Secret Key সংরক্ষণ করে যা কখনো Card ছেড়ে যায় না; Network একটা Random Challenge পাঠায়, SIM ভেতরে ভেতরে একটা Response হিসাব করে, আর শুধু সেই Response-ই — কখনো Key নয় — Air Interface পার হয়।
+
+<Callout variant="info" title="Secret Key নিজে কেন কখনো Transmit হয় না">
+যদি SIM-এর Key একবারও বাতাসে পাঠানো হতো, তাহলে সেটা ধরে ফেলা একজন Eavesdropper চিরদিনের জন্য সেই Identity Clone করতে পারতেন। Challenge-Response Authentication Key-এর দখল প্রমাণ করে একটা অননুমেয় Challenge-এর সঠিক Response হিসাব করে দিয়ে, Key-কে কখনো ঝুঁকিপূর্ণ Broadcast Medium পার করতে না দিয়েই।
+</Callout>
+
+## বাস্তব উদাহরণ
+
+ঢাকার Motijheel বা Gulshan-এর মতো দ্রুত-বর্ধনশীল একটা Commercial এলাকার কথা ভাবো। অফিস টাওয়ারগুলো ভরে উঠতে থাকলে, Operator প্রথমে Cell Sectoring চেষ্টা করে — ছাদের Site-টাকে একটা Omnidirectional Antenna থেকে তিনটা Sectored Antenna-তে আপগ্রেড করে — কারণ এতে একই Site আর Tower Lease আবার ব্যবহার করা যায়। চাহিদা বাড়তেই থাকলে, Operator Cell Splitting-এ চলে যায়, ঠিক সেই এলাকাতেই কার্যকর Cell আকার ছোট করতে কাছাকাছি কম-Power Site যোগ করে, যেখানে একটা ব্লক দূরে একটা Mall-এর Food Court-এর জন্য বরং একটা আলাদা Indoor Microcell Overlay বসানো হতে পারে। এদিকে, ঢাকা–চট্টগ্রাম Highway ধরে বাসে যাতায়াত করা একজন Subscriber তার Phone রাস্তা ধরে Cell থেকে Cell-এ যাওয়ার সময় ঘন ঘন Handoff অনুভব করেন, ঠিক উপরের Sequence Diagram-এর মতোই কাজ করে — GSM Hard Handoff ব্যবহার করে, তাই প্রতিটা সীমানায় একটা সংক্ষিপ্ত, সাধারণত অলক্ষিত Gap স্বাভাবিক। সেই Subscriber যখন তার SIM একটা নতুন Handset-এ ঢোকান, তখন Network কোনো Call অনুমতি দেওয়ার আগে Challenge-Response-এর মাধ্যমে তাকে Authenticate করে, তার Secret Key কখনো বাতাসে না পাঠিয়েই।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Splitting: ছোট Cell, নতুন Base Station। Sectoring: একই Site, একটা Omnidirectional Antenna-র বদলে Directional Antenna। Microcell/Overlay: শুধু একটা Hotspot-এ একটা ছোট বাড়তি Cell।
+- Location Management (Mobile খুঁজে বের করা: Update + Paging) আর Handoff Management (একটা সীমানা পার হওয়ার সময় একটা সক্রিয় Call সচল রাখা) — এই দুইটাই Mobility-র আলাদা দুইটা সমস্যা।
+- Handoff Trigger হয় Signal Strength-এর একটা Relative তুলনায়, কোনো Absolute Drop-out-এ নয়।
+- Hard Handoff (Break-before-make, TDMA/GSM) কম Resource ব্যবহারের বিনিময়ে একটা সম্ভাব্য সংক্ষিপ্ত Gap মেনে নেয়; Soft Handoff (Make-before-break, CDMA) প্রায়-Seamless হওয়ার বিনিময়ে বাড়তি Resource খরচ করে।
+- Power Control Battery বাঁচায় এবং অন্য User-দের প্রতি Interference কমায়। Open-Loop = Mobile নিজেই আন্দাজ করে, কোনো Feedback নেই; Closed-Loop = Base Station সরাসরি মেপে Command পাঠায়।
+- Wireless Wired-এর চেয়ে বেশি Vulnerable, কারণ এটা একটা Broadcast Medium যার কোনো Physical Boundary নেই — হুমকি: Eavesdropping, Unauthorized Access, Jamming, Spoofing।
+- Authentication, Air Interface-এর উপর Encryption, আর SIM-Based Challenge-Response (Secret Key নিজে কখনো Transmit হয় না) — এগুলোই মূল Cellular Countermeasure।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Splitting (আরও বেশি, ছোট Cell) আর Sectoring (একই Site, Directional Antenna) গুলিয়ে ফেলা — এই দুইটা Congestion আলাদাভাবে সমাধান করে।
+- Location Management আর Handoff Management-কে একই জিনিস ধরে নেওয়া — একটা একটা Idle Mobile নিয়ে, আরেকটা একটা সক্রিয় Session নিয়ে।
+- Handoff-কে Signal Strength শূন্যে নেমে যাওয়ার কারণে Trigger হয় বলে বর্ণনা করা, অথচ আসলে Serving Cell একটা নির্দিষ্ট Margin-এ প্রতিবেশীর চেয়ে দুর্বল হয়ে গেলে Trigger হয়।
+- Hard আর Soft Handoff গুলিয়ে ফেলা — "Hard = আগে ভাঙা," "Soft = দুটোই অল্প সময় ধরে রাখা।"
+- ধরে নেওয়া যে Power Control শুধু Battery Life-এর জন্যই আছে — Interference কমানো সমান গুরুত্বপূর্ণ আর প্রায়ই বেশি পরীক্ষা করা হয়।
+- SIM Authentication-কে Secret Key বাতাসে পাঠানো হিসেবে বর্ণনা করা — Key কখনো SIM ছেড়ে যায় না; শুধু হিসাব করা Response-ই যায়।
+- ধরে নেওয়া যে শুধু Encryption-ই একটা Wireless Link নিরাপদ করে দেয় — Encryption Confidentiality রক্ষা করে, Authentication হলো Impersonation-এর বিরুদ্ধে আলাদা Mechanism।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- Capacity সম্প্রসারণ: Splitting (ছোট Cell), Sectoring (Directional Antenna, একই Site), Microcell/Overlay (স্থানীয় বাড়তি স্তর)।
+- Mobility Management = Location Management (Update + Paging) + Handoff Management (Cell জুড়ে সক্রিয় Call)।
+- Handoff Trigger: Serving Signal প্রতিবেশীর চেয়ে একটা Threshold-এ দুর্বল, কোনো Absolute Drop-out নয়।
+- Hard Handoff: Break-before-make, TDMA/GSM। Soft Handoff: Make-before-break, CDMA, বেশি Resource খরচ কিন্তু প্রায়-Seamless।
+- Power Control: Battery আর Interference দুটোই। Open-Loop = নিজে আন্দাজ করা; Closed-Loop = Base-Station Feedback।
+- Wireless-এর দুর্বলতা: Broadcast Medium, কোনো Physical Boundary নেই। হুমকি: Eavesdropping, Unauthorized Access, Jamming, Spoofing।
+- Countermeasure: Authentication (Challenge-Response), Air Interface-এর উপর Encryption, SIM-Based Auth (Key কখনো Air Interface পার হয় না)।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই Subject-এর জন্য এখনো কোনো Local Past Paper বা Suggestion Sheet পাওয়া যায়নি, তাই নিচের প্রশ্নগুলো সাধারণত যে ধরনের প্রশ্ন আশা করা যায় তার Practice নির্দেশনা — Comparison/Differentiation প্রশ্ন (Splitting বনাম Sectoring, Hard বনাম Soft Handoff, Open-Loop বনাম Closed-Loop) আর সংক্ষিপ্ত Conceptual ব্যাখ্যা (কেন Wireless-এর নিজস্ব Security Model দরকার)। এই অধ্যায়ের বিষয়বস্তু কোনো Official উৎস থেকে Transcribe করা নয়, বরং প্রমিত Wireless Communications Reference থেকে Compile করা — এটাকে একটা শক্তিশালী Study Aid হিসেবে ধরো, শিক্ষকের দেওয়া Note-এর বিকল্প হিসেবে নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU wireless-communications papers">
+Cell Splitting আর Cell Sectoring-এর মধ্যে পার্থক্য করো, আর প্রতিটার একটা করে Tradeoff দাও।
+
+**উত্তরের রূপরেখা:** Splitting একটা ভিড়ে ঠাসা Cell-কে ছোট ছোট Cell-এ ভাগ করে, প্রতিটার নিজস্ব নতুন, কম-Power Base Station সহ — Tradeoff: নতুন Site, Backhaul, আর Reuse-Distance নতুন করে পরিকল্পনা লাগে। Sectoring একই Site রাখে কিন্তু একটা Omnidirectional Antenna-র বদলে Directional Sector Antenna বসায় — Tradeoff: Sector-গুলোর মধ্যে Intra-Site Handoff আর বাড়তি Antenna/Transceiver Hardware লাগে।
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={5} source="Practice question in the style of NU wireless-communications papers">
+একটা Wireless নেটওয়ার্ক স্বভাবতই একটা Wired নেটওয়ার্কের চেয়ে বেশি Vulnerable কেন? এর ফলে তৈরি হওয়া দুইটা নির্দিষ্ট হুমকির নাম বলো।
+
+**উত্তরের রূপরেখা:** একটা Wireless Link খোলা জায়গায় Broadcast হয়, কোনো Physical Boundary ছাড়াই, তাই সীমার মধ্যে থাকা যেকোনো Receiver — শুধু ইচ্ছাকৃত প্রাপক নয় — Signal ধরতে পারে, একটা Wired Link-এর বিপরীতে যেখানে আড়ি পাততে Physical Access লাগে। এটা Eavesdropping (নিষ্ক্রিয়ভাবে শোনা) আর Spoofing/Impersonation (একটা Rogue Device বা Base Station নিজেকে বৈধ বলে চালানো) সম্ভব করে তোলে, সাথে Jamming আর Unauthorized Access-এর মতো আরও কিছু হুমকিও।
+</QuestionCard>

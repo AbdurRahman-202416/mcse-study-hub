@@ -1,0 +1,217 @@
+---
+title: Wireless LAN এবং Mobile Ad Hoc Network
+slug: wireless-lan-and-manet
+order: 7
+description: ব্র্যান্ড নেমের আড়ালে Wi-Fi আসলে কীভাবে কাজ করে — IEEE 802.11-এর Standard পরিবার, CSMA/CA আর Hidden-Node সমস্যা, BSS/ESS গঠন, WLAN-এর পাশে WPAN-এর অবস্থান, আর কোনো Fixed Infrastructure ছাড়াই Ad Hoc Network কীভাবে Traffic Route করে।
+objectives:
+  - Wireless LAN-এর কেন Infrastructure Mode আর Ad Hoc Mode — এই দুইটা আলাদা Operating Mode দরকার তা ব্যাখ্যা করতে পারা
+  - IEEE 802.11 পরিবার (legacy, b, a, g, n, ac) মোটামুটি Speed, Band আর কালানুক্রম অনুযায়ী চিহ্নিত করতে পারা
+  - Wireless নেটওয়ার্ক কেন Wired Ethernet-এর CSMA/CD-এর বদলে CSMA/CA ব্যবহার করে, আর CSMA/CA কীভাবে কাজ করে তা ব্যাখ্যা করতে পারা
+  - Hidden-Node সমস্যা বর্ণনা করতে এবং RTS/CTS কীভাবে এটা সমাধান করে তা বলতে পারা
+  - একটা Basic Service Set (BSS)-কে একটা Extended Service Set (ESS) থেকে আলাদা করতে পারা
+  - একটা WPAN কী এবং Range ও Speed-এ IEEE 802.15, WLAN আর WWAN-এর সাথে কীভাবে সম্পর্কিত তা ব্যাখ্যা করতে পারা
+  - কোনো Fixed Infrastructure ছাড়াই একটা MANET কীভাবে কাজ করে আর কেন এতে Multi-Hop Routing একটা Fixed নেটওয়ার্কের চেয়ে কঠিন তা বর্ণনা করতে পারা
+prerequisites:
+  - GSM, CDMA, ও Mobile Wide Area Network
+  - Wireless Medium Access কৌশল
+tags: [wlan, ieee-802.11, wifi, csma-ca, hidden-node, rts-cts, bss, ess, wpan, ieee-802.15, manet, ad-hoc]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+এই Subject-এর আগের প্রতিটা অধ্যায় Wide-Area Cellular নেটওয়ার্ক নিয়ে কথা বলেছে — GSM Tower, CDMA Base Station, জাতীয় পর্যায়ের Infrastructure যা কোনো Subscriber নিজে কখনো মালিক হয় না। Wireless LAN সেই ছবিটাকেই উল্টে দেয়: এটা এমন একটা নেটওয়ার্ক যা বাড়িতে, ক্লাসরুমে বা অফিসে বসে, প্রায়ই শেষ ব্যবহারকারী নিজেই বসিয়ে নেন, আর সেই "Untethered LAN Access" দেয় যা Ethernet Cable-কে একটা বাধ্যবাধকতা থেকে একটা বিকল্পে পরিণত করেছে। এই অধ্যায়ে WPAN-ও আসবে, স্বল্প-Range Personal-Space Link-এর জন্য, আর Mobile Ad Hoc Network (MANET)-ও, যার কোনো Access Point বা Base Station-ই নেই — ঘন, পরীক্ষার জন্য উপযোগী Compare-and-Contrast উপাদান।
+
+## সহজ ভাষায়
+
+একটা Wireless LAN Ethernet Cable-এর জায়গায় একটা Radio Link বসায়, দুইটা রূপের যেকোনো একটাতে। **Infrastructure Mode**-এ প্রতিটা Device একটা কেন্দ্রীয় Access Point (AP)-এর সাথে কথা বলে, ঠিক যেমন একটা অফিস Switchboard প্রতিটা Call Relay করে। **Ad Hoc Mode**-এ কোনো AP-ই নেই — Device-গুলো সরাসরি একে অপরের সাথে কথা বলে, যেমন একটা ছোট দল হাত থেকে হাতে একটা বার্তা পাঠায়। যেহেতু Wireless একটা Private Cable নয়, বরং একটা Shared বাতাস, তাই একটা নেটওয়ার্ক একটা Collision ঘটার *সময়েই* সেটা ধরতে পারে না (একটা Transmitting Radio নিজের Signal-এর উপর দিয়ে আরেকটা Radio শুনতে পারে না); তাই Wi-Fi-এর Access পদ্ধতি, CSMA/CA, Collision *এড়ানোর* চেষ্টা করে, ধরার বদলে। একটা MANET Ad Hoc Mode-কে আরও সামনে নিয়ে যায়: কোনো AP নেই, কোনো Fixed Infrastructure-ই নেই — Mobile Device একে অপরের Traffic Hop-বাই-Hop Relay করে, আর যতবারই একটা Node নড়ে ততবারই নেটওয়ার্কের আকৃতি বদলে যায়। <Bn>ওয়্যারলেস ল্যানে ইথারনেট ক্যাবলের বদলে রেডিও লিংক ব্যবহার হয়। ইনফ্রাস্ট্রাকচার মোডে একটি কেন্দ্রীয় Access Point (AP) সব ডিভাইসের সাথে যোগাযোগ করে, আর অ্যাড হক মোডে কোনো AP ছাড়াই ডিভাইসগুলো সরাসরি যোগাযোগ করে।</Bn>
+
+একটা Wired LAN একটা Device-কে একটা নির্দিষ্ট Jack-এর সাথে বেঁধে রাখে — যেটা Laptop, Tablet আর Phone সাধারণ হয়ে যাওয়ার পর আর বাস্তবসম্মত থাকেনি, আর ক্লাসরুম, Hospital Ward আর গুদামের মেঝেতে এমন Device দরকার হয়েছিল যা নড়াচড়া করেও Connected থাকতে পারে। একটা WLAN Phone-এর মতো Mobility দেয় একটা Local, High-Bandwidth নেটওয়ার্ককে, যার আগে একটা Cable লাগত — একটা Private তার-কে বদলে নেওয়া হয় একটা Shared, Interference-প্রবণ Medium দিয়ে; এই অধ্যায়ের বাকি সবকিছুই সেই Trade-Off সামলানো নিয়ে।
+
+## Infrastructure Mode বনাম Ad Hoc Mode
+
+<Definition term="WLAN">একটা Wireless LAN (WLAN) হলো এমন একটা Local-Area নেটওয়ার্ক যা Device-গুলোকে একটা ফিজিক্যাল Cable-এর বদলে একটা Radio Link দিয়ে সংযুক্ত করে, সবচেয়ে সাধারণভাবে IEEE 802.11 (Wi-Fi) Standard পরিবার ব্যবহার করে, আর Infrastructure Mode (একটা কেন্দ্রীয় Access Point-এর মাধ্যমে) অথবা Ad Hoc Mode (সরাসরি Device-থেকে-Device, কোনো Access Point ছাড়াই) — এই দুইয়ের যেকোনো একটাতে চলে।</Definition>
+
+**Infrastructure Mode**-এ, একটা বা একাধিক Access Point (AP) স্থায়ী Hub হিসেবে কাজ করে: প্রতিটা Station একটা AP-র সাথে Associate করে, আর সব Traffic — এমনকি এক মিটার দূরত্বের দুইটা Device-এর মধ্যেও — সাধারণত সেটার মধ্য দিয়েই যায়, যা সাধারণত একটা Wired Backbone-এর সাথেও Bridge করে দেয়। প্রায় প্রতিটা বাড়ির Router, Campus Deployment আর অফিস নেটওয়ার্ক এই Mode-ই ব্যবহার করে, কারণ এটা Management, Security আর Wired Uplink-কে কেন্দ্রীভূত করে দেয়।
+
+**Ad Hoc Mode**-এ, Device-গুলো সরাসরি একটা নেটওয়ার্ক বানায়, কোনো AP ছাড়া আর সাধারণত কোনো Wired Uplink ছাড়াই। দুইটা Laptop সরাসরি File Share করছে, বা একটা ছোট Sensor Cluster Peer-to-Peer কথা বলছে — এরা Ad Hoc Mode-এ কাজ করছে; একটা ছোট, সাময়িক দলের জন্য সহজ, কিন্তু এটা Scale করে না আর একটা Wired নেটওয়ার্কের সাথে এর কোনো স্বাভাবিক সংযোগও নেই।
+
+<Mermaid caption="Infrastructure mode routes every device's traffic through a central Access Point, which typically bridges to a wired network; ad hoc mode has no AP — devices connect directly to each other in a peer-to-peer mesh." chart={`flowchart TB
+  subgraph Infra["Infrastructure mode"]
+    direction TB
+    AP["Access Point (AP)"]
+    S1["Station 1"] --- AP
+    S2["Station 2"] --- AP
+    S3["Station 3"] --- AP
+    AP --- Wired["Wired LAN / Internet"]
+  end
+
+  subgraph AdHoc["Ad hoc mode"]
+    direction TB
+    D1["Device 1"] --- D2["Device 2"]
+    D2 --- D3["Device 3"]
+    D1 --- D3
+  end`} />
+
+পরীক্ষার জন্য গুরুত্বপূর্ণ পার্থক্য: Infrastructure Mode-এ একটা Fixed Coordination Point আছে যার মধ্য দিয়ে প্রতিটা Frame যায়; Ad Hoc Mode-এ সেটা নেই, তাই Device-গুলো নিজেরাই Access — আর এক Hop-এর বাইরে গেলে Routing-ও — সমন্বয় করে, এমন একটা থিম যা MANET পরে তার যৌক্তিক চরম পর্যায়ে নিয়ে যায়।
+
+## IEEE 802.11: এক নজরে Standard পরিবার
+
+<Definition term="IEEE 802.11">IEEE 802.11 হলো Standard-এর একটা পরিবার, IEEE 802 Working Group দ্বারা রক্ষণাবেক্ষণ করা আর "Wi-Fi" নামে বাজারজাত করা, যা Wireless LAN-এর জন্য Physical Layer আর Medium Access Control সংজ্ঞায়িত করে; পরপর Amendment (b, a, g, n, ac, এবং তার পরেও) ক্রমান্বয়ে Speed আর Spectral Efficiency বাড়িয়েছে, মূল CSMA/CA Access পদ্ধতি একই রেখে।</Definition>
+
+"Wi-Fi" আসলে একগুচ্ছ Amendment-এর ধারাবাহিকতা, প্রতিটাই একই CSMA/CA MAC-কে নিচে রেখে একটা দ্রুততর Physical Layer যোগ করেছে। পরীক্ষার জন্য কালানুক্রম, Band আর Speed Class, Modulation-এর খুঁটিনাটির চেয়ে বেশি গুরুত্বপূর্ণ:
+
+| Amendment | আনুমানিক বছর | Band | মোটামুটি সর্বোচ্চ PHY Speed | উল্লেখযোগ্য বৈশিষ্ট্য |
+|---|---|---|---|---|
+| 802.11 (legacy) | 1997 | 2.4 GHz | 1–2 Mbps | CSMA/CA আর মৌলিক Architecture প্রতিষ্ঠা করেছে |
+| 802.11b | 1999 | 2.4 GHz | 11 Mbps | প্রথম ব্যাপকভাবে বাণিজ্যিকভাবে গৃহীত Version |
+| 802.11a | 1999 | 5 GHz | 54 Mbps | 802.11b-এর চেয়ে বেশি Speed, কিন্তু কম Range |
+| 802.11g | 2003 | 2.4 GHz | 54 Mbps | বেশি Penetration হওয়া 2.4 GHz-এ 802.11a-স্তরের Speed; 802.11b-এর সাথে Backward Compatible |
+| 802.11n | 2009 | 2.4/5 GHz | প্রায় 600 Mbps পর্যন্ত | MIMO (একাধিক Antenna) চালু করেছে |
+| 802.11ac | 2013 | 5 GHz | কয়েক Gbps পর্যন্ত | চওড়া Channel, বেশি Spatial Stream |
+
+সংখ্যার চেয়ে দুইটা Pattern বেশি গুরুত্বপূর্ণ: প্রতিটা Amendment-এর সাথে Speed বেড়েছে, কিন্তু শুধু Band বাড়ার সাথে সাথে নয় (802.11a, 5 GHz, 802.11g, 2.4 GHz-এর আগে এসেছে); আর 2.4 GHz দেয়ালের মধ্য দিয়ে ভালো Penetrate করে কিন্তু বেশি ভিড়যুক্ত (Bluetooth, Microwave Oven), যেখানে 5 GHz পরিষ্কার Spectrum আর বেশি Speed দেয়, বিনিময়ে কম Range নিয়ে — একটা Trade-Off যা পরের অধ্যায়ে WiMAX-এর সাথেও আবার দেখা যাবে।
+
+## CSMA/CA: Wi-Fi কীভাবে Medium Access করে
+
+আগের অধ্যায় CSMA ("কথা বলার আগে শোনো") পরিচয় করিয়ে দিয়েছিল আর উল্লেখ করেছিল যে Wireless, Wired Ethernet-এর মতো পুরোপুরি Collision সমাধান করতে পারে না। 802.11 এটাকে নির্দিষ্ট করে দেয় Wired Ethernet-এর CSMA/CD (Collision Detection)-এর বদলে **CSMA/CA (Collision Avoidance)** দিয়ে।
+
+<Definition term="CSMA/CA">Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA) হলো IEEE 802.11 Wireless LAN-এর ব্যবহৃত Medium Access পদ্ধতি, যেখানে একটা Station Channel Sense করে আর, ফাঁকা পেলে, Transmit করার আগে একটা Randomized Backoff সময় অপেক্ষা করে, আর — Wired CSMA/CD-এর মতো নয় — Transmit করার সময় একটা Collision Detect করতে পারে না, তাই এটার বদলে Positive Acknowledgment-এর (আর ইচ্ছাধীনভাবে RTS/CTS-এর) উপর নির্ভর করে সাফল্য বা ব্যর্থতা অনুমান করার জন্য।</Definition>
+
+Wireless CSMA/CD আবার ব্যবহার করতে পারে না, কারণ একটা Station-এর নিজের Transmitter তার Antenna-তে অনেক বেশি শক্তিশালী, যেকোনো Signal-এর চেয়ে যা এটা একই সময়ে Receive করার চেষ্টা করতে পারে — একটা Radio নিজের Signal Shout করার সময় একটা ক্ষীণ আগত Signal Sense করতে পারে না, ঠিক যেমন একটা Wired NIC Line Voltage Monitor করে একটা Collision-এর Voltage Spike ধরতে পারে। তাই CSMA/CA Collision Prevent করে, Transmission চলাকালীন Detect করার বদলে, একটা ACK-কেই একমাত্র নির্ভরযোগ্য Signal হিসেবে ধরে যে একটা Frame পৌঁছেছে।
+
+CSMA/CA মোটামুটি এভাবে কাজ করে: একটা Station Channel Sense করে, আর প্রয়োজনীয় ন্যূনতম সময়ের জন্য ফাঁকা পেলে, সাথে সাথে Transmit **করে না** — এটা একটা Random Backoff Counter বেছে নেয় আর এখনও Sense করতে করতে Countdown করে, শুধু তখনই Transmit করে যখন এটা শূন্যে পৌঁছায় আর Channel তখনও ফাঁকা থাকে (এভাবে একই সময়ে প্রস্তুত হওয়া Station-গুলোকে ছড়িয়ে দেওয়া হয়)। Receiver একটা সফল Reception ACK করে; একটা Timeout-এর মধ্যে ACK না এলে মানে Sender একটা বড় করা Backoff Range নিয়ে আবার চেষ্টা করে। <Bn>CSMA/CA-তে ট্রান্সমিট করার আগে চ্যানেল ফাঁকা কিনা দেখা হয়, তারপর একটি র‍্যান্ডম সময় অপেক্ষা করা হয় — যাতে একাধিক স্টেশন একই মুহূর্তে ট্রান্সমিট শুরু না করে।</Bn>
+
+## Hidden-Node সমস্যা আর RTS/CTS
+
+Carrier Sensing-এর একটা মাত্র দুর্বলতা আছে, যেটা শুধু Wireless-এই ঘটে: **Hidden-Node সমস্যা**। ধরো Station A, B আর C একটা সরলরেখায় আছে, যেখানে A আর C একে অপরের কাছ থেকে শোনার মতো যথেষ্ট কাছাকাছি নয়, কিন্তু দুইজনেই মাঝখানের B-কে পৌঁছাতে পারে। A যদি B-কে Transmit করে, তাহলে C — A-কে শুনতে না পেয়ে — Channel ফাঁকা মনে করে একই সময়ে B-কে Transmit করে ফেলতে পারে। দুইটা Frame-ই B-তে Collide করে, যদিও A বা C কেউই কখনো একটা Busy Channel Sense করেনি।
+
+802.11-এর উত্তর হলো Data Frame-এর আগে একটা ইচ্ছাধীন **RTS/CTS (Request to Send / Clear to Send)** Handshake। Sender একটা ছোট RTS Transmit করে; Receiver একটা CTS দিয়ে উত্তর দেয়। দুইটাতেই একটা Duration Field থাকে, যা ঘোষণা করে Transfer-টা Channel কতক্ষণ দখল করে রাখবে, আর যে Station-ই RTS বা CTS — যেকোনো একটা — শোনে, সেই সময়ের জন্য Defer করে। কৌশলটা হলো: C হয়তো A-এর Data Frame কখনোই শুনবে না, কিন্তু এটা B-এর CTS শোনে (B-এর Range-এর মধ্যে থাকায়), আর শুধু এটাই C-কে অপেক্ষা করায়।
+
+<Mermaid caption="RTS/CTS exchange: station A sends a short RTS to B; B replies with CTS, which also reaches hidden station C even though C cannot hear A directly, so C defers until the announced transfer duration ends and the ACK confirms delivery." chart={`sequenceDiagram
+    participant A as Station A
+    participant B as Station B (AP or peer)
+    participant C as Station C (hidden from A)
+    A->>B: RTS (duration = T)
+    B-->>A: CTS (duration = T)
+    Note over C: C hears CTS from B<br/>(even though it cannot hear A)<br/>and defers for duration T
+    A->>B: DATA frame
+    B-->>A: ACK`} />
+
+RTS/CTS একটা Overhead যোগ করে, তাই এটা সাধারণত শুধু বড় Frame-এর জন্যই ব্যবহার করা হয়, যেখানে একটা Collision-এর খরচ Handshake-এর খরচের চেয়ে বেশি। পরীক্ষার জন্য গুরুত্বপূর্ণ বিষয়: RTS/CTS কাজ করে কারণ *Receiver*-এর ঘোষণা (CTS), শুধু Sender-এর নয়, প্রতিটা Station-এ পৌঁছায় যারা সেখানে Reception-এ বাধা দিতে পারত।
+
+## Basic Service Set আর Extended Service Set
+
+একটা **Basic Service Set (BSS)** হলো 802.11-এর মৌলিক Building Block: এক দল Station যারা হয় সরাসরি (একটা Ad Hoc নেটওয়ার্ক, বা Independent BSS/IBSS) অথবা একটা AP-র মাধ্যমে (একটা Infrastructure BSS) যোগাযোগ করে, সেই AP-র Coverage Area আর Channel ভাগ করে নেয়।
+
+একটা **Extended Service Set (ESS)** হলো সেটা যা বড়-এলাকার Wi-Fi সম্ভব করে তোলে: দুই বা ততোধিক Infrastructure BSS, প্রতিটার নিজের AP সহ, একটা সাধারণ **Distribution System** (সাধারণত Wired) দিয়ে জোড়া লাগানো, যাতে Station-গুলো একই Logical নেটওয়ার্কে থেকে AP-এর মধ্যে Roam করতে পারে, আদর্শভাবে একটা Active Connection-কে বাধা না দিয়েই। কয়েক ডজন AP-সহ একটা Campus, Logically, বহু BSS দিয়ে বানানো একটা ESS।
+
+| শব্দ | এটা কী | উপমা |
+|---|---|---|
+| BSS (infrastructure) | Station + একটা AP, একটা Wireless "Cell" | একটা ক্লাসরুম, একজন শিক্ষক আলোচনা Relay করছেন |
+| IBSS | সরাসরি Station-থেকে-Station, কোনো AP নেই (Ad Hoc) | একটা ছোট দল সরাসরি কথা বলছে, কোনো Moderator নেই |
+| ESS | একটা Distribution System দিয়ে জোড়া লাগানো একাধিক Infrastructure BSS | একটা গোটা ভবন, অনেক ক্লাসরুম, একটা Shared করিডোর ব্যবস্থা |
+
+## WPAN আর IEEE 802.15
+
+একটা WLAN-এর Room-বা-Building Range-এর চেয়েও কাছে Zoom করলে পাওয়া যায় **Wireless Personal Area Network (WPAN)** — একজন ব্যক্তি বা Device-এর আশপাশের জায়গায় সীমাবদ্ধ Networking।
+
+<Definition term="WPAN">একটা Wireless Personal Area Network (WPAN) হলো একটা স্বল্প-Range, কম-Power Wireless নেটওয়ার্ক, সাধারণত একজন ব্যক্তি বা Device-এর চারপাশে মাত্র কয়েক মিটার জুড়ে থাকে — যেমন, একটা Phone একটা Wireless Headset-এর সাথে কথা বলছে — যা মূলত IEEE 802.15 পরিবারের অধীনে Standardize করা, যাতে Bluetooth-থেকে-উদ্ভূত আর অন্যান্য স্বল্প-Range কম-Power Radio প্রযুক্তি অন্তর্ভুক্ত।</Definition>
+
+WPAN-গুলো (**IEEE 802.15**-এর অধীনে, পরের অধ্যায়ে আরও বিস্তারিত), Range আর Speed-এর বিনিময়ে খুব কম Power আর Cost দেয় — একটা Battery-চালিত Headset বা Wireless Keyboard-এর যা দরকার। WLAN ধরে নেয় একটা বেশি সক্ষম Device যা একটা Room বা Building Cover করে; Wireless WAN — আগের অধ্যায়ের Cellular নেটওয়ার্ক — সর্বোচ্চ Infrastructure খরচের বিনিময়ে City- বা Country-জুড়ে Coverage দেয়।
+
+| নেটওয়ার্কের ধরন | সাধারণ Range | সাধারণ Speed | সাধারণ Power ব্যবহার | উদাহরণ |
+|---|---|---|---|---|
+| WPAN (IEEE 802.15) | কয়েক মিটার | কম থেকে মাঝারি | খুব কম | Bluetooth Headset, Wireless Mouse |
+| WLAN (IEEE 802.11) | কয়েক দশ থেকে ~100 মিটার | মাঝারি থেকে খুব বেশি | মাঝারি | বাসা/অফিস Wi-Fi |
+| WWAN (cellular) | প্রতি Cell-এ কিলোমিটার | মাঝারি (Generation অনুযায়ী ভিন্ন) | সর্বোচ্চ (নেটওয়ার্কের দিকে) | GSM/CDMA, আগের অধ্যায় থেকে |
+
+Range, Speed আর Power মোটামুটি একসাথে Trade-Off করে, আর PAN/LAN/WAN তাদের Wired নামসাথীদের মতোই একই Range/Speed Spectrum-এ বসে, শুধু Cable-এর বদলে Radio দিয়ে বাস্তবায়িত।
+
+## Mobile Ad Hoc Network (MANET)
+
+<Definition term="MANET">একটা Mobile Ad Hoc Network (MANET) হলো Mobile Node-এর একটা Wireless নেটওয়ার্ক, যার কোনো Fixed Infrastructure নেই (কোনো Access Point নেই, কোনো Base Station নেই) — প্রতিটা Node একই সাথে একটা End Host আর একটা Router হিসেবে কাজ করতে পারে, অন্য Node-এর Traffic একাধিক Hop জুড়ে Forward করে, আর Node নড়ার সাথে সাথে নেটওয়ার্কের Topology গতিশীলভাবে বদলায়।</Definition>
+
+একটা MANET Ad Hoc Mode-এর "কোনো AP নেই" ধারণাটাকে তার পূর্ণ পরিণতিতে নিয়ে যায়। সাধারণ Ad Hoc Device ধরে নেওয়া হয় সরাসরি Range-এর মধ্যে; একটা MANET সেই ধারণাটা বাতিল করে দেয়, তাই Node A থেকে দূরের Node D-তে একটা বার্তা কয়েকটা মধ্যবর্তী Node হয়ে যেতে পারে, যারা শুধু Relay হিসেবেই কাজ করে — এটাই **Multi-Hop Routing**, সেই ধারণা যা একটা সাধারণ দুই-Device Ad Hoc Link থেকে MANET-কে সবচেয়ে বেশি আলাদা করে।
+
+তিনটা বৈশিষ্ট্য MANET-এর কাজকে সংজ্ঞায়িত করে: **কোনো Fixed Infrastructure নেই** (কোনো AP, Base Station বা নির্দিষ্ট Router Hardware নেই); **প্রতিটা Node-এর দ্বৈত ভূমিকা** (প্রতিটাই একই সাথে Host আর Router, একটা ভূমিকা যা Wired ও Cellular নেটওয়ার্ক নির্দিষ্ট যন্ত্রপাতির জন্য সংরক্ষিত রাখে); আর **গতিশীল Topology** (Node নড়ার সাথে সাথে Link তৈরি হয় আর মুছে যায়, আর কোনো কেন্দ্রীয় Coordinator ছাড়াই নেটওয়ার্ক Real Time-এ মানিয়ে নেয়)।
+
+<Mermaid caption="A 4-node MANET: node A cannot reach node D directly (out of radio range), so its traffic is relayed hop by hop through B and then C, each of which acts as both an end host and a router for the other nodes' traffic." chart={`flowchart LR
+  A["Node A"] -->|"hop 1"| B["Node B (relay)"]
+  B -->|"hop 2"| C["Node C (relay)"]
+  C -->|"hop 3"| D["Node D"]`} />
+
+ডায়াগ্রামে, A আর D সরাসরি Radio Range-এর মধ্যে নেই — হয়তো খুব দূরে, বা কোনো বাধা দিয়ে আটকে। A-এর Data D-তে পৌঁছায় শুধু কারণ B আর C সেটা Hop-বাই-Hop Forward করে। এদের কেউ যদি Range-এর বাইরে চলে যেত, সেই পথটা ভেঙে যেত আর একটা নতুন পথ, যদি থাকে, খুঁজে বের করতে হতো — ঠিক এই কারণেই MANET-এর Topology Fixed নয়, গতিশীল। <Bn>MANET-এ কোনো স্থায়ী অবকাঠামো নেই — প্রতিটি নোড হোস্ট ও রাউটার দুটোই, এবং দূরের নোডে পৌঁছাতে মাঝের নোডগুলো রিলে হিসেবে কাজ করে।</Bn>
+
+### কেন MANET Routing কঠিন
+
+Fixed-নেটওয়ার্ক Routing (Wired LAN, Internet Backbone) ধরে নিতে পারে যে Link তুলনামূলকভাবে স্থিতিশীল, তাই একটা Forwarding Table-এর মাঝেমধ্যে Update-ই যথেষ্ট। MANET সেই ধারণা ভেঙে দেয়: Node নড়ার সাথে সাথে Route ক্রমাগত আবিষ্কার আর মেরামত করতে হয়, যা এমনকি শুধু অন্যদের জন্য Relay করা Node-এও Battery Power আর Bandwidth খরচ করায়।
+
+MANET Routing Protocol গুলো এই কাজটা কখন করা হয় তার উপর ভিত্তি করে ভাগ হয়: **Proactive Protocol** সব সময় সব Node-এর Route Maintain করে, সাথে সাথে ব্যবহারের জন্য প্রস্তুত থাকে কিন্তু Idle থাকা অবস্থাতেও Overhead খরচ করে; **Reactive Protocol** শুধু Traffic পাঠানোর দরকার হলেই একটা Route আবিষ্কার করে, Overhead বাঁচায় কিন্তু প্রথম Packet-এর আগে Delay যোগ করে। কোনোটাই সবসময় সেরা নয় — কোনটা বেছে নেওয়া হবে তা নির্ভর করে Topology কত ঘন ঘন বদলায় আর Traffic কতটা Bursty তার উপর, যা একটা আগের অধ্যায়ের Fixed-Assignment-বনাম-Random-Access Trade-Off-এর প্রতিধ্বনি করে।
+
+## বাস্তব উদাহরণ
+
+ঢাকার একটা বিশ্ববিদ্যালয়ের Seminar Room-এ একটা ছাদের AP থেকে Campus Wi-Fi আছে — Campus-এর বড় ESS-এর মধ্যে একটা Infrastructure BSS, তাই একটা Laptop Library-র দিকে হেঁটে গেলেও, ভিন্ন একটা AP-র নিচে, Connected থেকে যায়। একটা Group Project চলাকালীন, দুইজন শিক্ষার্থী সংক্ষিপ্তভাবে একটা সরাসরি Ad Hoc Link ব্যবহার করে Phone-থেকে-Laptop-এ একটা File Transfer করে — একটা ছোট IBSS। পরে, কোনো Coverage ছাড়া একটা খোলা মাঠে একটা Disaster-Response Exercise চলার সময়, শিক্ষার্থীদের Device-গুলো একটা ছোট MANET বানায়: এক প্রান্তে একজন Coordinator-এর Tablet অন্য প্রান্তের একটা Data-Collection Phone-এ পৌঁছায় শুধু কারণ মাঝখানের দুইজন Volunteer-এর Phone Traffic Hop-বাই-Hop Relay করে, আর Volunteer-রা ঘুরে বেড়ানোর সাথে সাথে Route স্বয়ংক্রিয়ভাবে বদলে যায় — একটা গতিশীল Topology যা Fixed Infrastructure কখনোই দিতে পারত না।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- WLAN Infrastructure Mode-এ (একটা কেন্দ্রীয় AP-র মাধ্যমে Traffic) অথবা Ad Hoc Mode-এ (সরাসরি Device-থেকে-Device, কোনো AP নেই) চলে।
+- IEEE 802.11 Amendment গুলো (legacy, b, a, g, n, ac, …) CSMA/CA-কে Access পদ্ধতি হিসেবে রেখে Speed বাড়িয়েছে আর Band বদলেছে।
+- CSMA/CA, CSMA/CD নয়: একটা Wireless Radio Transmit করার সময় একটা Collision Detect করতে পারে না, তাই এটা Random Backoff আর ACK Frame ব্যবহার করে।
+- Hidden-Node সমস্যা: দুইটা Sender একে অপরকে শুনতে পায় না কিন্তু দুইজনেই একই Receiver-এ পৌঁছায়, যা এমন Collision ঘটায় যা কেউই Detect করতে পারে না।
+- RTS/CTS এটা সমাধান করে কারণ CTS-এর উত্তর, শুধু RTS নয়, Hidden Station-এ পৌঁছায় আর তাদের Defer করতে বলে।
+- BSS = একটা AP আর তার Station-গুলো (অথবা AP ছাড়া একটা IBSS); ESS = Roaming-এর জন্য একটা Distribution System দিয়ে জোড়া লাগানো একাধিক BSS।
+- Range আর Power-এ WPAN (802.15) < WLAN (802.11) < WWAN (cellular) — Range, Speed আর Power একসাথে Trade-Off করে।
+- MANET: কোনো Fixed Infrastructure নেই, প্রতিটা Node Host আর Router দুইটাই, Multi-Hop Routing, Node নড়ার সাথে সাথে গতিশীল Topology।
+- MANET Routing: Proactive Protocol ক্রমাগত Route Maintain করে; Reactive Protocol চাহিদা অনুযায়ী আবিষ্কার করে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Ad Hoc *Mode* (ছোট, সাধারণত Single-Hop)-কে একটা MANET (Infrastructure-মুক্ত, সম্ভাব্যভাবে Multi-Hop, গতিশীলভাবে Route করা)-এর সাথে গুলিয়ে ফেলা — MANET একটা কঠিনতর, বেশি সাধারণ সমস্যা।
+- বলা যে Wi-Fi "Ethernet-এর মতো" CSMA/CD ব্যবহার করে — 802.11 CSMA/CA ব্যবহার করে কারণ একটা Wireless Transmitter Transmit করার সময় একটা Collision Detect করতে পারে না।
+- Hidden-Node সমস্যা সমাধানের কৃতিত্ব শুধু RTS-কে দেওয়া — আসল Mechanism হলো CTS-এর উত্তর Hidden Node-এ পৌঁছানো।
+- BSS (একটা AP-র Cell, বা একটা Ad Hoc দল) আর ESS (Roaming-এর জন্য জোড়া লাগানো একাধিক BSS) গুলিয়ে ফেলা।
+- ধরে নেওয়া যে 5 GHz 802.11 Amendment সবসময় নতুন/ভালো — 802.11a, 802.11g-এর আগে এসেছে; দুইটা Band Range আর ভিড়ের মধ্যে Trade-Off করে।
+- WPAN, WLAN আর WWAN-কে একটা প্রকৃত Range/Speed/Power Spectrum হিসেবে না দেখে একে অপরের সাথে বদলযোগ্য মনে করা।
+- ধরে নেওয়া যে MANET Node শুধু নিজের Traffic-ই Forward করে — সাধারণ Node-ও Router হিসেবে অন্যদের Traffic Relay করে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- WLAN Mode: Infrastructure (AP-র মাধ্যমে) বনাম Ad Hoc (সরাসরি, কোনো AP নেই)।
+- 802.11 পরিবার: legacy → b → a → g → n → ac, ক্রমবর্ধমান Speed, 2.4/5 GHz Band, পুরোটা জুড়ে একই CSMA/CA MAC।
+- CSMA/CA: Sense করো, Busy হলে Random Backoff, Transmit করো, ACK-এর জন্য অপেক্ষা করো — CSMA/CD-এর বদলে ব্যবহৃত হয় কারণ Wireless Transmit করার সময় Collision Detect করতে পারে না।
+- Hidden-Node সমস্যা: দুইটা Sender একে অপরকে শুনতে পায় না কিন্তু একটা Receiver Share করে; RTS/CTS এটা ঠিক করে কারণ CTS (শুধু RTS নয়) Hidden Node-এ পৌঁছায়।
+- BSS = AP + তার Station-গুলো (অথবা একটা Ad Hoc IBSS); ESS = Roaming-এর জন্য একটা Distribution System দিয়ে জোড়া লাগানো একাধিক BSS।
+- Range আর Power ব্যবহারে WPAN (802.15) < WLAN (802.11) < WWAN (cellular); Speed একই ক্রম মেনে চলে না।
+- MANET: কোনো Fixed Infrastructure নেই, প্রতিটা Node Host + Router, Multi-Hop Routing, গতিশীল Topology।
+- MANET Routing: Proactive (ক্রমাগত Route Maintain করা) বনাম Reactive (চাহিদা অনুযায়ী আবিষ্কার করা)।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই Subject-এর কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, তাই এই অংশ আর নিচের Practice প্রশ্নগুলো একটা Transcribed পরীক্ষার প্রশ্ন নয়, বরং প্রত্যাশিত Pattern নির্দেশ করে। Outline-এর "Introduction to Wireless LANs, IEEE 802.11, WPAN IEEE 802.15, Mobile Ad Hoc Networks" অংশের ভিত্তিতে আশা করো: (১) Infrastructure বনাম Ad Hoc Mode, অথবা BSS বনাম ESS; (২) কেন Wi-Fi CSMA/CD-এর বদলে CSMA/CA ব্যবহার করে আর RTS/CTS কীভাবে Hidden-Node সমস্যা সমাধান করে — Illustrate করতে বললে Exchange-টা এঁকে দেখাও; (৩) MANET-এর সংজ্ঞায়িত বৈশিষ্ট্য আর কেন Fixed নেটওয়ার্কের তুলনায় এতে Routing কঠিন।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) IEEE 802.11 Wireless LAN কেন Wired Ethernet-এর ব্যবহৃত CSMA/CD-এর বদলে CSMA/CA ব্যবহার করে তা ব্যাখ্যা করো। (3)
+
+(b) একটা সহজ উদাহরণসহ Hidden-Node সমস্যা বর্ণনা করো, আর RTS/CTS কীভাবে এটা সমাধান করে তা ব্যাখ্যা করো। (5)
+
+**উত্তরের রূপরেখা:** (a) একটা Wireless Transmitter-এর নিজের Signal তার Antenna-তে অনেক বেশি শক্তিশালী, যেকোনো Signal-এর চেয়ে যা এটা একই সময়ে Sense করার চেষ্টা করতে পারে, তাই এটা একটা Wired NIC-এর মতো Transmit করার সময় একটা Collision Detect করতে পারে না; CSMA/CA আগে থেকেই Collision এড়ায় (Sense আর Random Backoff) আর ACK-এর মাধ্যমে সাফল্য নিশ্চিত করে। (b) Station A আর C দুইজনেই B-এর Range-এ কিন্তু একে অপরের Range-এ নেই; দুইজনেই যদি Idle মনে করে একই সময়ে Transmit করে তাহলে Collide করে, যদিও কেউই একটা Busy Channel Sense করেনি। RTS/CTS এটা ঠিক করে কারণ দুইটা Frame-এই একটা Duration Field থাকে, আর যে Station-ই এটা শোনে — Sender-এর কাছ থেকে Hidden হলেও Receiver-এর Range-এ থাকা কেউ — সেই Defer করে; C, B-এর CTS শুনে, Defer করে যদিও এটা কখনো A-এর RTS শোনেনি।
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={6} source="Practice question in the style of NU syllabus-based papers">
+একটা Mobile Ad Hoc Network (MANET)-কে সংজ্ঞায়িত করা মূল বৈশিষ্ট্যগুলো ব্যাখ্যা করো, আর একটা Fixed Wired নেটওয়ার্কের তুলনায় MANET-এ Routing কেন বেশি কঠিন তা ব্যাখ্যা করো।
+
+**উত্তরের রূপরেখা:** একটা MANET-এর কোনো Fixed Infrastructure নেই; প্রতিটা Node একই সাথে Host আর Router হিসেবে কাজ করে, সরাসরি Range-এর বাইরের Destination-এ পৌঁছাতে অন্যদের Traffic একাধিক Hop জুড়ে Forward করে; আর Node নড়ার সাথে সাথে Topology গতিশীলভাবে বদলায়। Routing কঠিন কারণ একটা Fixed নেটওয়ার্ক ধরে নিতে পারে যে Link স্থিতিশীল, যেখানে একটা MANET-কে ক্রমাগত Route আবিষ্কার আর মেরামত করতে হয় — Proactive Protocol (ক্রমাগত Route Maintain করা) অথবা Reactive Protocol (চাহিদা অনুযায়ী আবিষ্কার করা) দিয়ে সমাধান করা হয়।
+</QuestionCard>

@@ -1,0 +1,178 @@
+---
+title: ওয়্যারলেস মিডিয়াম অ্যাক্সেস কৌশল (Wireless Medium Access Techniques)
+slug: wireless-medium-access
+order: 3
+description: একটা শেয়ার্ড, error-prone ওয়্যারলেস চ্যানেল অনেক ইউজারের মধ্যে কীভাবে ভাগ করা হয় — voice-এর জন্য fixed-assignment access (FDMA, TDMA, CDMA), data-এর জন্য random access (ALOHA, CSMA), আর বাস্তব সিস্টেম কীভাবে দুটোকে মিশিয়ে ব্যবহার করে।
+objectives:
+  - একটা শেয়ার্ড ওয়্যারলেস মিডিয়ামের কেন একটা formal access-control strategy দরকার, একটা dedicated wired link-এর মতো নয় কেন, তা ব্যাখ্যা করতে পারা
+  - Fixed-assignment (channelized) access আর random access-কে delay, efficiency, এবং voice বনাম data-এর উপযোগিতার নিরিখে তুলনা করতে পারা
+  - FDMA, TDMA আর CDMA প্রতিটা কীভাবে শেয়ার্ড রেডিও রিসোর্স ইউজারদের মধ্যে ভাগ করে তা বর্ণনা করতে পারা
+  - Pure ALOHA আর slotted ALOHA কীভাবে কাজ করে, কেন Collision হয়, আর কেন Slotting Throughput প্রায় দ্বিগুণ করে দেয় তা ব্যাখ্যা করতে পারা
+  - CSMA কীভাবে ALOHA-র তুলনায় Collision কমায়, আর একটা ওয়্যারলেস পরিবেশে কেন এটা তাও Collision পুরোপুরি দূর করতে পারে না তা বর্ণনা করতে পারা
+  - একটা ওয়্যারলেস সিস্টেমে voice আর data একসাথে বহন করার চ্যালেঞ্জ, আর PRMA-র মতো reservation-based hybrid scheme কীভাবে এটার সমাধান করে তা ব্যাখ্যা করতে পারা
+prerequisites:
+  - Air Interface Design and Radio Propagation
+tags: [medium-access-control, fdma, tdma, cdma, aloha, csma, prma, multiple-access, channelization]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+একটা তারযুক্ত (wired) টেলিফোন লাইন বা একটা Ethernet Cable, একটা মাত্র কথোপকথনের দৃষ্টিকোণ থেকে দেখলে, মূলত প্রাইভেট — দুইটা Endpoint একটা Dedicated Physical Path শেয়ার করে আর অন্য কেউ ভুলবশতও সেখানে ঢুকে কথা বলতে পারে না। Radio Spectrum একদমই এমন নয়: Range-এর ভেতরের প্রতিটা ডিভাইস একই Physical Medium শেয়ার করে, আর দুইটা ডিভাইস যদি একই সময়ে একই Frequency-তে Transmit করে, তাহলে দুইটা Signal-ই Receiver-এ মিশে গিয়ে অপাঠযোগ্য হয়ে যায়। *কে কখন আর কীভাবে Transmit করার সুযোগ পাবে* তা ঠিক করাই হলো Medium Access Control (MAC)-এর কাজ, আর এই কোর্সের সবচেয়ে বেশি পরীক্ষায় আসা Topic-গুলোর একটা এটা — কারণ একই কয়েকটা ধারণা — FDMA, TDMA, CDMA, ALOHA, CSMA — পরে GSM, CDMA Cellular সিস্টেম আর Wi-Fi-তে বারবার ফিরে আসে।
+
+## সহজ ভাষায়
+
+ওয়্যারলেস চ্যানেলটাকে একটামাত্র মাইক্রোফোনওয়ালা একটা মিটিং রুম হিসেবে কল্পনা করো। সবাইকে যদি যখন খুশি মাইক্রোফোন তুলে কথা বলার অনুমতি দেওয়া হয়, তাহলে কখনো কখনো দুইজন একই মুহূর্তে শুরু করবে আর কাউকেই বোঝা যাবে না — এটাই *Collision*; এভাবে কাজ করা সিস্টেমকে বলা হয় Random Access। এর বিকল্প হলো একজন কড়া Chairperson: প্রতিটা বক্তাকে একটা নির্দিষ্ট পালা, একটা নির্দিষ্ট Time Slot, অথবা একটা নির্দিষ্ট "Channel" (সমান্তরাল পার্শ্ব-কথোপকথন, যেগুলো কখনো একে অপরকে বিরক্ত করে না, প্রতিটা আলাদা, পরস্পর-দুর্বোধ্য একটা কোড ব্যবহার করে) বরাদ্দ করে দেওয়া, যাতে কাউকেই আন্দাজ করতে না হয় যে কখন কথা বলা নিরাপদ। এটাই হলো Fixed-Assignment (Channelized) Access। Voice কলের জন্য Chairperson পদ্ধতিই দরকার, কারণ একটা আটকে যাওয়া, Collide করা কথোপকথন যা তুমি *শুনতে* পাও, সেটাই একটা Drop হয়ে যাওয়া বা এলোমেলো কল। Bursty Data Traffic মাঝেমধ্যে একটা Collision-and-Retry সহ্য করতে পারে, তাই এর জন্য Free-for-All পদ্ধতিই প্রায়ই সস্তা পড়ে। <Bn>ওয়্যারলেস চ্যানেল একটামাত্র মাইক্রোফোনের মতো — সবাই একসাথে ব্যবহার করতে চাইলে সংঘর্ষ (Collision) হয়। Voice কলের জন্য নির্দিষ্ট পালা (Fixed Assignment) দরকার, কিন্তু Data-র জন্য Random Access প্রায়ই বেশি কার্যকর।</Bn>
+
+## কেন শেয়ার্ড মিডিয়ামের একটা Access Strategy দরকার
+
+Radio Channel-এর তিনটা বৈশিষ্ট্য এই সমস্যাটাকে সামনে নিয়ে আসে:
+
+- **Broadcast Nature।** একটা Transmission একটা Dedicated তারের ভেতর দিয়ে না গিয়ে চারদিকে ছড়িয়ে পড়ে; সেই Frequency-তে Tune করা আর Range-এর ভেতরে থাকা যেকোনো Receiver-ই সেটা শোনে, চাক বা না চাক।
+- **Collision-Prone Reception।** যখন দুইটা Signal একটা Receiver-এ Time আর Frequency-তে Overlap করে, তখন সাধারণত সেটা আলাদা করা যায় না; দুইটা Frame-ই সাধারণত হারিয়ে যায়।
+- **Scarce, Regulated Spectrum।** একটা Wired নেটওয়ার্কের বিপরীতে, যেখানে Capacity বাড়ানো মানে প্রায়ই আরেকটা Cable টানা, Radio Spectrum একটা নির্দিষ্ট, Licensed, শেয়ার্ড Resource, যা চাহিদা অনুযায়ী সহজে বাড়ানো যায় না।
+
+<Definition term="Medium Access Control (MAC)">Medium Access Control হলো সেই নিয়মের সেট, যা ঠিক করে দেয় যে একটা সাধারণ ওয়্যারলেস চ্যানেল শেয়ার করা একাধিক ইউজারের মধ্যে কাকে একটা নির্দিষ্ট সময় ও Frequency-তে Transmit করার অনুমতি দেওয়া হবে, যাতে একই সাথে হওয়া Transmission-এর মধ্যে Collision এড়ানো বা সামলানো যায়।</Definition>
+
+## দুইটা বড় পরিবার: Fixed Assignment বনাম Random Access
+
+<Definition term="FDMA">Frequency Division Multiple Access (FDMA) হলো একটা Fixed-Assignment Access কৌশল, যা উপলব্ধ Spectrum-কে সরু, Non-Overlapping Frequency Channel-এ ভাগ করে আর (কলের পুরো সময়ের জন্য) একটা Channel একজন ইউজারকে স্থায়ীভাবে বরাদ্দ করে দেয়, ফলে একই সাথে থাকা ইউজাররা কখনো একে অপরকে বিরক্ত করে না, কারণ প্রতিটা আলাদা একটা Frequency-র টুকরো দখল করে।</Definition>
+
+<Definition term="TDMA">Time Division Multiple Access (TDMA) হলো একটা Fixed-Assignment Access কৌশল, যা Time-কে বারবার আসা Frame-এ ভাগ করে, প্রতিটা Frame আবার ছোট Time Slot-এ ভাগ হয়, আর প্রতিটা ইউজারকে এক বা একাধিক Slot বরাদ্দ করা হয়; সব ইউজার একই Frequency Channel শেয়ার করতে পারে, কারণ প্রতিটা শুধু নিজের Slot-এই Transmit করে।</Definition>
+
+<Definition term="CDMA">Code Division Multiple Access (CDMA) হলো একটা Access কৌশল, যেখানে প্রতিটা ইউজার একই Frequency Band আর সময়ে একসাথে Transmit করে, কিন্তু প্রতিটা ইউজারের Signal একটা Unique, (প্রায়) Orthogonal Code দিয়ে Spread করা হয়; Receiver মিলে যাওয়া Code ব্যবহার করে কাঙ্ক্ষিত Signal বের করে আনে সেই জঞ্জাল থেকে, যা অন্য যেকোনো Code-এর কাছে Background Noise-এর মতো দেখায়।</Definition>
+
+এই অধ্যায় যে High-Level বিভাজনের উপর দাঁড়িয়ে আছে সেটা:
+
+| দিক | Fixed Assignment (Channelized) | Random Access |
+|---|---|---|
+| Resource Allocation | আগে থেকেই Reserve করা একটা Dedicated অংশ (Frequency, Time, বা Code) | কোনো Dedicated Reservation নেই; ইউজারের Data থাকলেই Transmit করে |
+| সাধারণ ব্যবহার | Voice — কম, নির্দিষ্ট, স্থির Delay দরকার | Data — Bursty; পরিবর্তনশীল Delay ও Retransmission সহ্য করতে পারে |
+| Collision | সঠিকভাবে Allocate করা হলে নির্মাণগতভাবেই বাদ | ডিজাইন অনুযায়ী সম্ভব; Retransmission দিয়ে সামলানো হয় |
+| Traffic স্থির/ক্রমাগত হলে Efficiency | বেশি — Assigned Owner রিসোর্স পুরোপুরি ব্যবহার করে | খারাপ হতে পারে — বেশিরভাগ সময় নিশ্চুপ থাকা ইউজারের জন্য একটা Dedicated Slot অপচয় |
+| Traffic Bursty/মাঝেমধ্যে হলে Efficiency | কম — Reserved Capacity বিরতির মাঝে বসে থাকে | বেশি হতে পারে — অব্যবহৃত Capacity যার Data আছে তার কাছে উপলব্ধ |
+| উদাহরণ | FDMA, TDMA, CDMA | Pure ALOHA, Slotted ALOHA, CSMA আর এর Variant |
+
+কোনো পরিবারই সার্বজনীনভাবে "ভালো" নয় — সঠিক পছন্দ পুরোপুরি Traffic Pattern-এর উপর নির্ভর করে, আর ঠিক এই কারণেই বাস্তব সিস্টেম (এই অধ্যায়ের পরের অংশে আলোচিত) প্রায়ই দুটোই একসাথে মিশিয়ে ব্যবহার করে।
+
+## Voice নেটওয়ার্কের জন্য Fixed Assignment Access
+
+Voice কলই সবচেয়ে স্পষ্টভাবে Fixed Assignment-কে যুক্তিসঙ্গত করে তোলে: একটা কল একটা দীর্ঘস্থায়ী, ক্রমাগত Stream, যার কঠোরভাবে সীমাবদ্ধ Delay-সহ বিটের একটা স্থির প্রবাহ দরকার — একটু বাড়তি Delay-র বিস্ফোরণ শ্রোতা একটা Stutter বা Dropout হিসেবে শোনেন। পুরো কলের জন্য আগে থেকেই একটা Dedicated রিসোর্স Reserve করে রাখলে Collision বা অনিশ্চিত Delay-র কোনো ঝুঁকিই থাকে না।
+
+<Mermaid caption="FDMA, TDMA আর CDMA প্রতিটা কীভাবে একই শেয়ার্ড রেডিও রিসোর্স চারজন ইউজারের (U1–U4) মধ্যে ভাগ করে। FDMA Frequency Axis-কে Non-Overlapping Band-এ ভাগ করে; TDMA একটা শেয়ার্ড Frequency-তে Time Axis-কে বারবার আসা Slot-এ ভাগ করে; CDMA সব ইউজারকে একই সময় ও Frequency শেয়ার করতে দেয়, তার বদলে Orthogonal Spreading Code দিয়ে আলাদা করে।" chart={`flowchart TB
+  subgraph FDMA["FDMA — split by frequency"]
+    direction TB
+    F1["U1: f1 band"]
+    F2["U2: f2 band"]
+    F3["U3: f3 band"]
+    F4["U4: f4 band"]
+  end
+
+  subgraph TDMA["TDMA — split by time (one shared frequency)"]
+    direction LR
+    T1["Slot 1: U1"] --> T2["Slot 2: U2"] --> T3["Slot 3: U3"] --> T4["Slot 4: U4"] --> T1r["Slot 1: U1 (next frame)"]
+  end
+
+  subgraph CDMA["CDMA — split by orthogonal code (same time + frequency)"]
+    direction TB
+    C1["U1 with code C1"]
+    C2["U2 with code C2"]
+    C3["U3 with code C3"]
+    C4["U4 with code C4"]
+    Air["Shared air interface\n(all codes overlap in time and frequency)"]
+    C1 --> Air
+    C2 --> Air
+    C3 --> Air
+    C4 --> Air
+  end`} />
+
+**FDMA** ধারণাগতভাবে সবচেয়ে সরল: উপলব্ধ Band-কে হয়তো 25–30 kHz চওড়া Channel-এ কাটা হয় (Analog Cellular সিস্টেমের মতো), আর একজন ইউজারকে কলের জন্য একটা Channel বরাদ্দ করা হয়। Receiver-এর একটা সাধারণ Bandpass Filter কাঙ্ক্ষিত Signal-টা আলাদা করে নেয়। এর খরচ হলো, পাশাপাশি Channel-এর মধ্যে Leakage আটকাতে Guard Band বসাতে হয়, যা কিছুটা Spectrum নষ্ট করে, আর একজন Caller-কে বরাদ্দ করা একটা Channel সেই Caller নিশ্চুপ থাকলেই সম্পূর্ণ অলস পড়ে থাকে — যা সাধারণ কথোপকথনে অবাক করার মতো বড় একটা অংশ।
+
+**TDMA** এর বদলে একাধিক ইউজারকে একটা Frequency Channel Time-এ পালা করে শেয়ার করতে দেয়। বারবার আসা একটা Frame Slot-এ ভাগ হয়; প্রতিটা ইউজার শুধু নিজের Slot-এ একটা ছোট Burst Transmit করে, বাকি সময় নিশ্চুপ থাকে। যেহেতু Slot-গুলো একটা Frequency শেয়ার করে, TDMA-তে সঠিক Synchronization আর Slot-এর মধ্যে Guard Time দরকার হয়, যাতে ইউজারদের মধ্যে Propagation-Delay-র পার্থক্য শুষে নেওয়া যায় — কিন্তু FDMA-র মতো Frequency Guard Band দরকার হয় না, আর বেশি Data Rate-এর জন্য একজন ইউজারকে একাধিক Slot বরাদ্দ করা যায়। বাস্তবে TDMA সাধারণত FDMA-র সাথে মিশিয়ে ব্যবহার করা হয় (কয়েকটা চওড়া FDMA Carrier, প্রতিটা আবার TDMA Slot-এ ভাগ করা) — GSM এর ক্লাসিক উদাহরণ, যা পরের একটা অধ্যায়ে আলোচিত হবে।
+
+**CDMA** একদম আলাদা একটা পদ্ধতি নেয়: Frequency বা Time-এ ইউজারদের আলাদা না করে, এটা তাদের গাণিতিকভাবে আলাদা করে। Transmission-এর আগে প্রতিটা ইউজারের Narrowband Signal-কে একটা Unique Spreading Code দিয়ে গুণ করা হয়, যা এটাকে অনেক চওড়া একটা Bandwidth-এ ছড়িয়ে দেয়; Receiver-এ, পাওয়া Composite Signal-কে *একই* Code দিয়ে Correlate করলে মূল Signal ফিরে পাওয়া যায়, আর অন্য প্রতিটা ইউজারের Signal — ভিন্ন, প্রায়-Orthogonal একটা Code দিয়ে Spread হওয়া — Spread-ই থেকে যায় আর নিচু-মানের Noise-এর মতো দেখায়। সব ইউজার একই সময়ে একই Frequency দখল করে, তাই CDMA-তে পাশের Cell-গুলোর মধ্যে কোনো Frequency Planning দরকার হয় না, তবে বিনিময়ে দরকার হয় কড়া Power Control (কাছের একটা জোরালো Transmitter দূরের একটা দুর্বল Transmitter-কে চাপা দিয়ে দিতে পারে — এটাই Near-Far সমস্যা) আর জটিলতর Receiver।
+
+## Data নেটওয়ার্কের জন্য Random Access
+
+Data Traffic — একটা Web Request, একটা ছোট Email, একটা Sensor Reading — একটা Voice কল থেকে মূলগতভাবে ভিন্ন: ছোট, Bursty, আর আসার সময় অনিশ্চিত। প্রতিটা ডিভাইসের জন্য একটা স্থায়ী FDMA Channel বা TDMA Slot Reserve করে রাখা, শুধু এই আশায় যে সেটা কখনো একটা ছোট Burst পাঠাতে *পারে*, বিশাল Capacity নষ্ট করবে, কারণ Reservation-টা প্রায় সবসময়ই অলস বসে থাকে। Random Access পদ্ধতি এই সমস্যার সমাধান করে যেকোনো ইউজারকে যখনই তার Data থাকে তখনই Transmit করতে দিয়ে, মেনে নিয়ে যে মাঝেমধ্যে Collision হবে, আর Pre-Allocation দিয়ে Collision এড়ানোর বদলে Retransmission দিয়ে সেরে ওঠার মাধ্যমে।
+
+<Definition term="ALOHA">ALOHA হলো একটা Random Access Protocol, যা University of Hawaii-তে তৈরি হয়েছিল, যেখানে একটা Station তার Data রেডি হওয়া মাত্রই একটা Frame Transmit করে, অন্য কোনো Station-এর সাথে কোনো সমন্বয় ছাড়াই; দুইটা Transmission যদি Receiver-এ সময়ে Overlap করে, তাহলে দুটোই নষ্ট হয়ে যায় (একটা Collision), আর প্রতিটা Sender স্বাধীনভাবে একটা Random Backoff-এর পর Retransmit করে।</Definition>
+
+**Pure ALOHA — কীভাবে এটা ব্যর্থ হয়।** দুইটা Station, A আর B-কে কল্পনা করো, যারা একটা Channel কোনো সমন্বয় ছাড়াই শেয়ার করছে। Station A সময় *t*-তে একটা Frame পাঠানো শুরু করে। Station B, A যে Transmit করছে তা না জেনে, নিজের Frame *t* + 0.3 Frame-Time-এ শুরু করে, যা A-র Frame-এর সাথে Overlap করে। দুইটা Frame-ই এলোমেলো হয়ে পৌঁছায় আর কোনোটাই Decode করা যায় না; প্রতিটা Sender এটা খেয়াল করে (একটা Missing Acknowledgment-এর মাধ্যমে) আর একটা স্বাধীন Random Backoff-এর পর আবার চেষ্টা করে — এই Randomness অপরিহার্য, কারণ একই নির্দিষ্ট Delay-র পর আবার চেষ্টা করলে আবারও Collide করবে, চিরকাল। Pure ALOHA-তে যেকোনো একটা Frame-এর Vulnerable Period হলো Frame Transmission Time-এর *দ্বিগুণ*: একটা Collision ঘটে যদি অন্য কোনো Station প্রশ্নে থাকা Frame-টা শুরু হওয়ার এক Frame-Time আগে থেকে এক Frame-Time পরের মধ্যে যেকোনো সময়ে Transmit করা শুরু করে।
+
+এই চওড়া Vulnerable Period Pure ALOHA-র সর্বোচ্চ Throughput Channel-এর Raw Capacity-র মাত্র প্রায় **18%**-এ সীমাবদ্ধ করে দেয় (S = G·e^(−2G), G = 0.5-এ Maximized, যা দেয় S ≈ 1/(2e) ≈ 0.184) — সবচেয়ে ভালো Offered Load-এর অধীনেও, Capacity-র চার-পঞ্চমাংশের বেশি Collision আর Idle Time-এ নষ্ট হয়ে যায়।
+
+**Slotted ALOHA — কেন এটা Throughput প্রায় দ্বিগুণ করে।** একটা সহজ সমাধান হলো Time-কে ঠিক এক Frame-Time দীর্ঘ Discrete Slot-এ ভাগ করা, আর প্রতিটা Station-কে শুধু একটা Slot Boundary-তেই Transmit করা শুরু করতে বাধ্য করা (এর জন্য একটা Loose Synchronization দরকার, TDMA-র মতো কড়া কিছু না)। এটা Vulnerable Period অর্ধেক করে দেয়: এখন দুইটা Frame শুধু তখনই Collide করতে পারে যদি *একই* Slot-এ পাঠানো হয়, শুধু যেকোনোভাবে Overlap করলেই নয়। অর্ধেক হয়ে যাওয়া Vulnerable Window দিয়ে একই বিশ্লেষণ দেয় সর্বোচ্চ Throughput S = G·e^(−G), যা G = 1-এ Maximized, দেয় S ≈ 1/e ≈ **37%** — Pure ALOHA-র সর্বোচ্চের প্রায় ঠিক দ্বিগুণ, বিনিময়ে শুধু Slot Boundary-তে Synchronize করার সামান্য খরচে।
+
+<Definition term="CSMA">Carrier Sense Multiple Access (CSMA) হলো একটা Random Access Protocol, যেখানে একটা Station Transmit করার আগে Channel শোনে (Sense করে), আর শুধুমাত্র Channel Idle Sense হলেই Transmit করে — যা ALOHA-র তুলনায় Collision-এর সম্ভাবনা কমায়, তবে একটা ওয়্যারলেস পরিবেশে এটা পুরোপুরি দূর করে না, যেখানে ALOHA Channel না দেখেই Transmit করে।</Definition>
+
+**CSMA** একটা বাড়তি ধাপ যোগ করে ALOHA-র উপর উন্নতি আনে: কথা বলার আগে শোনো। Channel Busy Sense হলে, Station অপেক্ষা করে (Persistence Strategy আলাদা হতে পারে — 1-Persistent Channel ফ্রি হওয়া মাত্রই Transmit করে, Non-Persistent আবার চেক করার আগে একটা Random সময় অপেক্ষা করে, p-Persistent ফ্রি হলে *p* সম্ভাবনায় Transmit করে)। যেহেতু বেশিরভাগ Station এখন স্পষ্টভাবে চলতে থাকা একটা Transmission-এর উপর শুরু করা এড়িয়ে চলে, CSMA সাধারণ ALOHA-র চেয়ে লক্ষণীয়ভাবে বেশি Throughput অর্জন করে। তবে গুরুত্বপূর্ণ বিষয় হলো, একটা *ওয়্যারলেস* পরিবেশে CSMA Collision পুরোপুরি সমাধান করতে পারে না: Propagation Delay-র মানে হলো একটা Station Channel Idle Sense করে Transmit শুরু করতে পারে ঠিক আরেকটা Station-এর চলমান Transmission Physically তার কাছে পৌঁছানোর আগে, আর সুপরিচিত **Hidden Terminal সমস্যা** — দুইটা Station যারা একে অপরের Range-এর বাইরে কিন্তু দুটোই একটা সাধারণ Receiver-এর Range-এর ভেতরে — মানে একটা Station "Idle" Sense করে Transmit করতে পারে যখন একটা Hidden Station ইতিমধ্যেই পাঠাচ্ছে, কারণ সে সেটা শুনতেই পায় না। এই ওয়্যারলেস-নির্দিষ্ট দুর্বলতাগুলোই কারণ, যে জন্য Wi-Fi-র আসল Protocol শুধু Carrier Sensing-এর উপর নির্ভর না করে সাধারণ CSMA-র উপর Collision-Avoidance Handshaking যোগ করে।
+
+## Voice আর Data Traffic-এর Integration
+
+একটা আধুনিক ওয়্যারলেস সিস্টেম খুব কমই শুধু Voice বা শুধু Data বহন করে — এটাকে দুটোই বহন করতে হয়, আর এই দুইটার প্রায় বিপরীত দাবি থাকে। Voice-এর দরকার অল্প কিছু বিট, **কম, স্থির** Delay আর খুব সামান্য Jitter-সহ পৌঁছানো, যদিও নিশ্চুপ থাকার সময় অলস পড়ে থাকা সময় শুধু নষ্টই হয়, ক্ষতিকর নয়। Data **পরিবর্তনশীল, মাঝেমধ্যে দীর্ঘ** Delay আর Bursty আসা সহ্য করতে পারে, কিন্তু চায় বেশি সামগ্রিক Throughput আর এমন কোনো সিস্টেম নয় যা স্থায়ীভাবে এমন Traffic-এর জন্য Capacity Reserve করে রাখে যা বেশিরভাগ সময়ই সেখানে নেই।
+
+দুটোকেই একটা মাত্র, অপরিবর্তিত Access Scheme দিয়ে সেবা দিতে গেলে দুই প্রান্তেই সমস্যা হয়: একটা পুরোপুরি Fixed-Assignment সিস্টেম নিশ্চুপ Voice ইউজার আর Idle Data ইউজারের জন্য Channel খুলে রেখে Capacity নষ্ট করে, আর একটা পুরোপুরি Random-Access সিস্টেম ভারী Contention-এর অধীনে একটা Voice কলের Delay সীমাবদ্ধ করতে পারে না, যা Real-Time কথোপকথন সহ্য করতে পারে না।
+
+সাধারণ উত্তর হলো একটা **Reservation-Based Hybrid** Scheme: Station-রা একটা Random-Access মেকানিজম ব্যবহার করে শুধু একটা Reservation *চাওয়ার* জন্য Contend করে, আর একবার মঞ্জুর হলে, একটা Reserved, Collision-Free Slot-এ যতক্ষণ দরকার তাদের আসল Traffic Transmit করে — মাঝেমধ্যে আসা Request-এর জন্য Random Access-এর দক্ষতা আর যে Traffic-এর সত্যিই দরকার তার জন্য Fixed Assignment-এর নিশ্চয়তা, দুটোই একসাথে।
+
+**Packet Reservation Multiple Access (PRMA)** এই Hybrid ধারণার ক্লাসিক শিক্ষামূলক উদাহরণ। PRMA Time-কে TDMA-Style Frame-এ সাজায়, যাতে নির্দিষ্ট Slot থাকে। যেকোনো Slot, যেকোনো মুহূর্তে, হয় "Available" (Contention-এর জন্য খোলা) অথবা "Reserved" (একটা Station-এর মালিকানায়, পরপর কয়েকটা Frame ধরে)। একটা নতুন Voice Talkspurt বা Data Packet-সহ একটা Station Slotted-ALOHA-Style Random Access ব্যবহার করে একটা Available Slot-এর জন্য Contend করে; যদি এর Transmission Collision ছাড়াই সফল হয়, Base Station সেটা Acknowledge করে আর Station সেই একই Slot Position পরের প্রতিটা Frame-এ Reserved রাখে, যতক্ষণ তার পাঠানোর মতো Traffic থাকে, আর কোনো নতুন Contention ছাড়াই। Traffic শেষ হলে, এটা Slot-টা "Available"-এ ফিরিয়ে দেয় অন্যদের জন্য। Voice-কে কার্যকরভাবে Reservation দাবি করা আর ধরে রাখার ক্ষেত্রে অগ্রাধিকার দেওয়া হয়, কারণ একটা হারিয়ে যাওয়া বা দেরি হওয়া Voice Packet একটা দেরি হওয়া Data Packet-এর চেয়ে অনেক বেশি লক্ষণীয়, আর Voice যেসব Slot Reserve করেনি Data সুযোগমতো সেগুলোই ব্যবহার করে — সক্রিয় Voice-এর জন্য প্রায়-Fixed-Assignment নিশ্চয়তা, বাকি সবকিছুর জন্য Statistical-Multiplexing দক্ষতা।
+
+## বাস্তব উদাহরণ
+
+ঢাকার একটা ছোট Campus ওয়্যারলেস স্থাপনার কথা ভাবো, যা একটা Internal Voice-Over-Radio Dispatch Channel Campus Security-র জন্য আর একগুচ্ছ Student ডিভাইসের সাধারণ Data Traffic একই শেয়ার্ড Spectrum-এ বহন করছে। Operator যদি অবিবেচকভাবে প্রতিটা Security Radio-কে একটা স্থায়ীভাবে Reserved TDMA Slot দিয়ে দেন আর প্রতিটা Student ডিভাইসকে স্বাধীনভাবে Contend করতে দেন, তাহলে দ্রুত দুইটা সমস্যা দেখা দেবে: একটা Shift-এর দীর্ঘ সময় নিশ্চুপ থাকা Radio-দের জন্য Reserved Slot সেই Capacity নষ্ট করে যা ব্যস্ত Data ইউজাররা ব্যবহার করতে পারতেন, আবার একসাথে অনেক Data Contention-এর একটা ঢেউ (ধরো, একটা Lecture শুরুর সময়, যখন অনেক ডিভাইস একসাথে আবার Connect হয়) একটা দুর্বল-ডিজাইনের Pure-CSMA নেটওয়ার্কে একটা জরুরি Security Transmission অগ্রহণযোগ্যভাবে দেরি করিয়ে দিতে পারে। একটা PRMA-Style Scheme দুটোই সমাধান করে: Security Radio-র Talkspurt শুধু সক্রিয়ভাবে কথা বলার সময়েই একটা Reserved Slot দাবি করে, কথা শেষ হওয়ার সাথে সাথে সেটা ছেড়ে দেয়, আর Student Data Packet-রা বাকি Available Slot Contention-এর মাধ্যমে ভরে নেয়, ঠিক Slotted ALOHA যেমন বলে সেভাবে Load-এর অধীনে Backoff করে — Voice-কে তার কম, নির্ভরযোগ্য Delay দিয়ে দেয় Data ব্যবহার করতে পারত এমন Capacity স্থায়ীভাবে বিসর্জন না দিয়েই।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা শেয়ার্ড ওয়্যারলেস মিডিয়ামে একটা MAC Strategy দরকার, কারণ Transmission Broadcast হয়, Overlap করলে Collide করে, আর Spectrum একটা নির্দিষ্ট, Regulated রিসোর্স — একটা Dedicated Wired Link-এর মতো নয়।
+- Fixed Assignment (FDMA, TDMA, CDMA) আগে থেকেই Frequency, Time, বা Code-এর একটা Dedicated অংশ Reserve করে; এটা Voice-এর জন্য মানানসই, যার কম, স্থির Delay দরকার, তবে Idle বা Bursty ইউজারদের ক্ষেত্রে Capacity নষ্ট করে।
+- FDMA Frequency Axis-কে Channel-এ ভাগ করে; TDMA একটা শেয়ার্ড Frequency-তে Time Axis-কে Slot-এ ভাগ করে; CDMA সব ইউজারকে Time আর Frequency শেয়ার করতে দেয়, Orthogonal Spreading Code দিয়ে আলাদা করে।
+- Random Access (ALOHA, CSMA) যেকোনো Station-কে Data থাকলেই Transmit করতে দেয়, Collision মেনে নিয়ে Retransmission দিয়ে সেরে ওঠে; এটা Bursty Data Traffic-এর জন্য Fixed Assignment-এর চেয়ে বেশি মানানসই।
+- Pure ALOHA-র Vulnerable Period দুই Frame-Time, যা সর্বোচ্চ Throughput প্রায় 18%-এ সীমাবদ্ধ করে (S = G·e^(−2G), G = 0.5-এ Max)।
+- Slotted ALOHA Transmission শুধু Slot Boundary-তেই শুরু করতে বাধ্য করে Vulnerable Period এক Frame-Time-এ অর্ধেক করে দেয়, সর্বোচ্চ Throughput প্রায় 37%-এ প্রায় দ্বিগুণ করে (S = G·e^(−G), G = 1-এ Max)।
+- CSMA "কথা বলার আগে শোনো" যোগ করে ALOHA-র তুলনায় Collision কমায়, কিন্তু Propagation Delay আর Hidden Terminal সমস্যার কারণে একটা ওয়্যারলেস পরিবেশে এটা Collision পুরোপুরি দূর করতে পারে না।
+- Voice-এর দরকার কম, স্থির Delay; Data Burstiness সহ্য করতে পারে — দুটো একসাথে একটা সিস্টেমে বহন করতে সাধারণত একটা Reservation-Based Hybrid Scheme দরকার হয়।
+- PRMA একটা ক্লাসিক Hybrid উদাহরণ: Station-রা (Slotted-ALOHA Style) একটা TDMA Slot-এর জন্য Contend করে, তারপর সেই Slot Reserved, Contention-Free রাখে যতক্ষণ তাদের Traffic (যেমন, একটা Voice Talkspurt) চলতে থাকে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- FDMA, TDMA আর CDMA-কে "একই কাজ" করার পরস্পর-বিনিময়যোগ্য উপায় বলে বর্ণনা করা — এরা মূলগতভাবে ভিন্ন রিসোর্স (Frequency, Time, Code) ভাগ করে আর প্রায়ই একে অপরের বদলে নয়, একসাথে মিশিয়ে ব্যবহার করা হয়।
+- ভুলে যাওয়া যে Pure ALOHA-র Vulnerable Period *দুই* Frame-Time, এক নয় — এটাই ঠিক সেই কারণ, যে জন্য এর সর্বোচ্চ Throughput (≈18%) Slotted ALOHA-র (≈37%) অর্ধেক, শুধু "কিছুটা কম" নয়।
+- ধরে নেওয়া যে CSMA ওয়্যারলেস নেটওয়ার্কে Collision পুরোপুরি প্রতিরোধ করে, যেভাবে "কথা বলার আগে শোনো" শুনতে মনে হয় — Hidden Terminal সমস্যা আর Propagation Delay-র কারণে Collision তবুও ঘটে।
+- Random Access-কে Fixed Assignment-এর চেয়ে সবসময় "খারাপ" বলে ধরা — প্রতিটাই ভিন্ন Traffic Pattern-এর (Bursty বনাম Continuous) জন্য বেশি উপযোগী, আর এটাই PRMA-র মতো Hybrid Scheme থাকার পুরো কারণ।
+- PRMA-কে শুধু Fixed-Assignment বা শুধু Random Access বলে বর্ণনা করা — এটা নির্দিষ্টভাবে একটা Hybrid: একটা Slot পাওয়ার জন্য Contention (Random Access), তারপর Traffic চলতে থাকা অবস্থায় সেই Slot-এর উপর একটা Hold (Fixed Assignment)।
+- ALOHA Formula-তে G (Offered Load) আর S (Throughput) গুলিয়ে ফেলা, অথবা ভুলে যাওয়া যে সর্বোচ্চ Throughput একটা নির্দিষ্ট G-তে ঘটে (Pure ALOHA-র জন্য 0.5, Slotted ALOHA-র জন্য 1), G সীমাহীনভাবে বাড়তে থাকলে নয়।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- MAC দরকার, কারণ ওয়্যারলেস Broadcast, Collision-Prone আর Spectrum-Limited।
+- Fixed Assignment = FDMA (Frequency ভাগ), TDMA (Time ভাগ), CDMA (Code ভাগ) — Voice-এর জন্য ভালো (Continuous, Delay-Sensitive)।
+- Random Access = ALOHA, CSMA — Data-র জন্য ভালো (Bursty, Delay-Tolerant); Collision মেনে নিয়ে Retransmit করে কাজ করে।
+- Pure ALOHA: Vulnerable Period = 2 Frame-Time; সর্বোচ্চ Throughput ≈ 18%, G = 0.5-এ।
+- Slotted ALOHA: Vulnerable Period = 1 Frame-Time; সর্বোচ্চ Throughput ≈ 37%, G = 1-এ — Pure ALOHA-র প্রায় দ্বিগুণ।
+- CSMA: Transmit করার আগে Sense করে; Collision কমায় কিন্তু পুরোপুরি দূর করে না (Propagation Delay, Hidden Terminal সমস্যা)।
+- Voice-এর দরকার কম/স্থির Delay; Data Burstiness সহ্য করে — Combined সিস্টেম সাধারণত Reservation-Based Hybrid ব্যবহার করে।
+- PRMA: একটা TDMA Slot দাবি করতে (Slotted-ALOHA Style) Contend করে, Traffic চলতে থাকা অবস্থায় সেটা Reserved রাখে, শেষ হলে ছেড়ে দেয়।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, তাই এই অংশ — আর নিচের Practice প্রশ্নটাও — একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং প্রত্যাশিত ধরনের একটা নির্দেশনা হিসেবে ধরো। Syllabus-এর "Fixed Assignment Access for Voice Networks, Random Access for Data Networks, Integration of Voice and Data traffic" অংশের উপর ভিত্তি করে আশা করো: (১) FDMA বনাম TDMA বনাম CDMA-র উপর একটা সংজ্ঞা/তুলনা প্রশ্ন, সম্ভবত প্রতিটা কীভাবে রিসোর্স ভাগ করে তার Diagram-Style ব্যাখ্যা চাইবে; (২) ALOHA Throughput-এর উপর একটা প্রশ্ন, নির্দিষ্টভাবে কেন Slotted ALOHA Pure ALOHA-র সর্বোচ্চ Throughput দ্বিগুণ করে — শুধু দুইটা Percentage নয়, দুইটা Formula আর Vulnerable-Period যুক্তি দুটোই জানো; (৩) Voice আর Data-র কেন ভিন্ন Access Strategy দরকার আর PRMA-র মতো একটা Scheme কীভাবে সেটার সমাধান করে তার উপর একটা Short-Answer প্রশ্ন।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) Vulnerable Period-এর সূত্র ধরে ব্যাখ্যা করো, কেন Slotted ALOHA Pure ALOHA-র সর্বোচ্চ Throughput-এর প্রায় দ্বিগুণ অর্জন করে। (4)
+(b) একটা ওয়্যারলেস সিস্টেমকে Voice কল আর Bursty Data Traffic দুটোই বহন করতে হয়। ব্যাখ্যা করো কেন একটা Pure Fixed-Assignment Scheme বা একটা Pure Random-Access Scheme, কোনোটাই এই মিশ্রণের জন্য আদর্শ নয়, আর বর্ণনা করো PRMA কীভাবে সমস্যাটার সমাধান করে। (4)
+
+**উত্তরের রূপরেখা:** (a) Pure ALOHA-র Vulnerable Period দুই Frame-Time, যা দেয় S = G·e^(−2G) ≈ 18%, G = 0.5-এ। Slotting শুধু একই-Slot Transmission-এই Collision সীমাবদ্ধ করে, Vulnerable Period এক Frame-Time-এ অর্ধেক করে দেয় আর দেয় S = G·e^(−G) ≈ 37%, G = 1-এ — প্রায় দ্বিগুণ। (b) Pure Fixed Assignment নিশ্চুপ Voice ইউজার বা মাঝেমধ্যে পাঠানো Data ইউজারের জন্য Capacity নষ্ট করে; Pure Random Access Contention-এর অধীনে Voice-এর Delay সীমাবদ্ধ করতে পারে না। PRMA Station-দের একটা TDMA Slot-এর জন্য Contend করতে দেয়, তারপর Traffic চলতে থাকা অবস্থায় সেটা Reserved, Contention-Free রাখে, পরে ছেড়ে দেয় — Request-এর জন্য Random Access-এর দক্ষতা আর চলমান Traffic-এর জন্য Fixed Assignment-এর নিশ্চয়তা, দুটোই একসাথে।
+</QuestionCard>

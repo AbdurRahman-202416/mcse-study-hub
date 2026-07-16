@@ -1,0 +1,190 @@
+---
+title: মাল্টিপাথ, ডপলার এফেক্ট এবং চ্যানেল মডেলিং
+slug: multipath-doppler-and-channel-modeling
+order: 2
+description: কেন একজন Mobile Receiver একই Signal-এর বেশ কয়েকটা Delayed কপি শোনে, Motion কীভাবে Frequency Shift ঘটায়, আর একটা Wireless Network বসানোর আগেই এই সবকিছু কীভাবে মাপা, মডেল করা আর Simulate করা হয়।
+objectives:
+  - Multipath Propagation ব্যাখ্যা করতে এবং এটা কেন একটা Receiver-এ Constructive ও Destructive Interference তৈরি করে তা বলতে পারা
+  - Rayleigh আর Rician Fading তুলনা করতে এবং একটা নির্দিষ্ট পরিবেশে কোনটা প্রযোজ্য তা চিহ্নিত করতে পারা
+  - Delay Spread থেকে Coherence Bandwidth হিসাব করতে এবং এটা দিয়ে বিচার করতে পারা একটা Channel Intersymbol Interference তৈরি করে কিনা
+  - একটা চলমান Receiver-এর জন্য Doppler Shift হিসাব করতে এবং এটাকে Coherence Time-এর সাথে সম্পর্কিত করতে পারা
+  - Network Planning-এ শুধু Deterministic হিসাবের বদলে কেন Statistical Channel Model আর Simulation ব্যবহার করা হয় তা ব্যাখ্যা করতে পারা
+prerequisites:
+  - Air Interface Design and Radio Propagation (অধ্যায় ১)
+tags: [multipath, doppler-shift, rayleigh-fading, rician-fading, delay-spread, coherence-bandwidth, coherence-time, channel-modeling]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content, formulas, and numeric examples
+---
+
+আগের অধ্যায়ে Path Loss-কে এমনভাবে ধরা হয়েছিল, যেন একটা Signal Transmitter থেকে Receiver পর্যন্ত একটাই পথ ধরে গিয়েছে আর শুধু দূরত্বের সাথে দুর্বল হয়েছে। বাস্তবের Mobile Channel এর চেয়ে অনেক বেশি এলোমেলো: একটা চলমান Handset একই Transmission-এর অনেকগুলো Delayed, Phase-Shifted কপি পায়, আর Motion নিজেই যা শোনে তার Frequency বদলে দেয়। এই দুইটা প্রভাব — Multipath আর Doppler Effect — এই কারণেই একটা Mobile Call হঠাৎ কেটে যেতে পারে অথবা একটা Data Link হঠাৎ ধীর হয়ে যেতে পারে, এমনকি কাগজে-কলমে গড় Signal Strength ঠিকঠাক দেখালেও — আর এই কারণেই বাস্তব System-গুলো একটা মাত্র Path-Loss সংখ্যার বদলে Statistical Model আর Simulation-এর বিপরীতে ডিজাইন আর টেস্ট করা হয়। এই অধ্যায় পরীক্ষা আর বাস্তব দুনিয়া, দুই জায়গাতেই অপরিহার্য: এটা ব্যাখ্যা করে *কেন* একটা Fixed Point-to-Point Link-এর চেয়ে Mobile Radio ডিজাইন করা মৌলিকভাবে কঠিন।
+
+## সহজ ভাষায়
+
+কল্পনা করো একটা বড় টাইলস করা হলঘরে তুমি একটা বার্তা চিৎকার করে বলছ। তোমার শ্রোতা শুধু তোমার সরাসরি গলার আওয়াজই শোনেন না — সেটা পাশের দেয়াল আর মেঝেতে ধাক্কা খেয়েও শোনেন, একটু পরে, ভিন্ন দিক থেকে, ভিন্ন Volume-এ। কখনো এই Echo-গুলো যোগ হয়ে বার্তা আরও জোরালো ও পরিষ্কার শোনায়; কখনো একে অপরকে কাটাকাটি করে ফেলে আর বার্তার কিছু অংশ বোঝাই যায় না। এটাই Multipath। এবার কল্পনা করো তুমি একটা চলমান গাড়িতে বসে চিৎকার করছ — যে দাঁড়িয়ে আছে তার কাছে তোমার গলার Pitch একটু ভিন্ন শোনায়, কাছে আসার সময় বেশি চড়া, দূরে যাওয়ার সময় নিচু। এটাই Doppler Effect। যেহেতু বাস্তব পরিবেশ আর বাস্তব Mobile User আগে থেকে হুবহু হিসাব করার জন্য অনেক বেশি অনিশ্চিত, তাই ইঞ্জিনিয়াররা দুটোকেই Statistically বর্ণনা করেন — একটা নির্দিষ্ট রাস্তার মোড়ের জন্য একটা নিখুঁত উত্তর বের করার চেষ্টা না করে, অনেক একই-রকম পরিস্থিতির উপর মাপা Probability আর গড় হিসেবে। <Bn>মাল্টিপাথ মানে একই সিগন্যাল বিভিন্ন পথ দিয়ে (সরাসরি, দেয়ালে প্রতিফলিত, মাটিতে প্রতিফলিত) রিসিভারে পৌঁছায়, ফলে সিগন্যাল কখনো শক্তিশালী কখনো দুর্বল হয়ে যায়।</Bn>
+
+## Multipath Propagation
+
+<Definition term="Multipath Propagation">Multipath Propagation হলো একই Transmitted Signal-এর একাধিক কপি একটা Receiver-এ পৌঁছানো, প্রতিটা কপি ভিন্ন একটা Physical পথ (সরাসরি, Reflected, Diffracted বা Scattered) পার হয়ে এসেছে, তাই প্রতিটা ভিন্ন Delay, Phase আর Amplitude নিয়ে পৌঁছায়। Receiver এই সব কপির Vector Sum দেখে, যা তাদের আপেক্ষিক Phase-এর উপর নির্ভর করে Constructively (Signal বাড়িয়ে) অথবা Destructively (Signal বাতিল করে) Interfere করতে পারে।</Definition>
+
+Chapter 1-এ Reflection, Diffraction আর Scattering আলাদাভাবে পরিচয় করানো হয়েছিল; Multipath হলো যখন একই Transmitter আর Receiver-এর মধ্যে ভিন্ন ভিন্ন পথে এই তিনটাই একসাথে ঘটে। প্রতিটা পথের দৈর্ঘ্য ভিন্ন হওয়ায়, Signal-এর প্রতিটা কপি ভিন্ন একটা Time Delay নিয়ে পৌঁছায় — আর যেহেতু Radio একটা Wave, ভিন্ন Delay মানেই Carrier Frequency-তে ভিন্ন Phase, আর এটাই ঠিক সেই জিনিস যা Antenna-তে কপিগুলো মিলিত হওয়ার সময় Constructive বা Destructive Interference তৈরি করে।
+
+<Mermaid caption="Three paths between the same transmitter and receiver: a direct path, a path reflected off a nearby building, and a path reflected off the ground — each arrives with a different delay and phase, and the receiver sees their combined sum." chart={`flowchart LR
+  TX(("Transmitter"))
+  RX(("Receiver"))
+  TX -->|"Direct path, delay τ0"| RX
+  TX -->|"toward building"| B["Building wall<br/>(reflection)"]
+  B -->|"delayed path, τ1 > τ0"| RX
+  TX -->|"toward ground"| G["Ground<br/>(reflection)"]
+  G -->|"delayed path, τ2 > τ0"| RX`} />
+
+Antenna-র ঠিক নিচের বিন্দুতে, সরাসরি Wave আর মাটিতে-Reflected Wave প্রায় সমান Phase-এ পৌঁছে Constructively যোগ হতে পারে, ফলে একটা শক্তিশালী Signal পাওয়া যায়; Receiver-কে আধা Wavelength (Cellular Frequency-তে মাত্র কয়েক সেন্টিমিটার) সরিয়ে নিলে, একই দুইটা Wave Phase-এর বাইরে পৌঁছাতে পারে আর প্রায় বাতিল হয়ে যায় — একটা গভীর Fade। Receiver-এর অবস্থানের প্রতি এই চরম সংবেদনশীলতা, মাত্র সেন্টিমিটার দূরত্বেই, এই কারণেই Multipath Fading-কে বলা হয় **Small-Scale Fading**, Chapter 1-এ কভার করা বড়-স্কেলের Path Loss থেকে যা একেবারে আলাদা।
+
+## Small-Scale Fading: Fast, Slow, Rayleigh, আর Rician
+
+Small-Scale Fading সাধারণত দুইটা স্বাধীন Dimension দিয়ে বর্ণনা করা হয়: এটা কত দ্রুত বদলায় (Fast বনাম Slow Fading), আর একটা প্রধান Line-of-Sight পথ আছে কিনা (Rayleigh বনাম Rician Fading)।
+
+**Fast Fading** বলতে বোঝায় Signal-এর Amplitude আর Phase-এর দ্রুত ওঠানামা, আধা Wavelength-এর মতো ছোট দূরত্বে বা কয়েক Millisecond-এর মতো ছোট সময়ে, যা সরাসরি ঘটে Mobile বা আশেপাশের Scatterer-এর নড়াচড়ার সাথে Multipath Interference থেকে। **Slow Fading** (Shadowing) বলতে বোঝায় *গড়* Signal Level-এর অনেক ধীর পরিবর্তন, যখন একটা Mobile বড় বাধার পেছনে চলে যায় — একটা পাহাড়, একটা বড় Building — সাধারণত Log-Normal, আর কয়েক দশ বা কয়েকশো মিটার জুড়ে বদলায়, সেন্টিমিটারে নয়।
+
+Fast-Fading Envelope Rayleigh না Rician Distribution মেনে চলবে তা নির্ভর করে Receiver-এ Scattered Multipath Component-এর পাশাপাশি একটা শক্তিশালী, বাধাহীন Line-of-Sight (LOS) Component পৌঁছাচ্ছে কিনা তার উপর:
+
+<Definition term="Rayleigh Fading">Rayleigh Fading হলো সেই Statistical Model, যা একটা Received Signal-এর দ্রুত বদলে যাওয়া Envelope বর্ণনা করতে ব্যবহৃত হয় যখন কোনো প্রধান Line-of-Sight পথ থাকে না — Received Signal হয় অনেকগুলো স্বাধীন, প্রায় একই রকম দুর্বল, এলোমেলো Phase-এর Multipath Component-এর যোগফল, যেখানে কোনোটাই প্রাধান্য পায় না। ফলাফল হিসেবে Envelope-এর Amplitude একটা Rayleigh Probability Distribution মেনে চলে, আর এই Model সাধারণত ঘন Urban আর Indoor Non-Line-of-Sight পরিবেশের জন্য প্রযোজ্য।</Definition>
+
+| দিক | Rayleigh Fading | Rician Fading |
+|---|---|---|
+| Line-of-Sight পথ | নেই — শুধু Scattered/Reflected Component | আছে — একটা প্রধান LOS Component আর Scattered Component |
+| নিয়ন্ত্রক Parameter | কোনো LOS Reference নেই; Envelope একটা Rayleigh Distribution মেনে চলে | Rician K-Factor = LOS Component Power এবং Scattered Power-এর অনুপাত |
+| Fade-এর তীব্রতা | গভীর, বেশি ঘন ঘন Fade (সবচেয়ে খারাপ Case) | কম গভীর Fade — LOS Component Signal-কে একটা "মেঝে" দেয়, তাই এটা প্রায় কখনোই পুরোপুরি হারায় না |
+| সাধারণ পরিবেশ | ঘন Urban রাস্তা, Indoor NLOS, প্রচণ্ড বাধাযুক্ত Microcell | পরিষ্কার Tower-দৃশ্যসহ Rural/Suburban Cell, খোলা আকাশের Satellite Link, LOS Microcell |
+| K-Factor → 0 হলে | — | Rician Model Rayleigh-তে পরিণত হয় (LOS-এর কোনো সুবিধাই আর থাকে না) |
+| K-Factor → ∞ হলে | — | Rician Model একটা Non-Fading (শুধু AWGN-সহ পরিষ্কার Line-of-Sight) Channel-এ পরিণত হয় |
+
+Rician K-Factor একটা Channel "কতটা ভালো" তা বর্ণনা করার জন্য একটা কার্যকর একক সংখ্যা: একটা উঁচু K-Factor মানে Link একটা শক্তিশালী LOS পথ দিয়ে প্রভাবিত এবং তুলনামূলকভাবে শক্তিশালী, আর K-Factor শূন্যের কাছাকাছি মানে Link কার্যত Rayleigh আর অনেক বেশি Fade-প্রবণ। <Bn>রেইলি ফেডিং হয় যখন সরাসরি (লাইন অফ সাইট) কোনো পথ থাকে না, শুধু প্রতিফলিত সিগন্যাল থাকে। রাইসিয়ান ফেডিং হয় যখন একটা শক্তিশালী সরাসরি পথ থাকে, সাথে অন্য প্রতিফলিত পথও থাকে।</Bn>
+
+## Delay Spread এবং Coherence Bandwidth
+
+প্রতিটা Multipath Component সামান্য ভিন্ন সময়ে পৌঁছায়। সেই পৌঁছানোর সময়গুলোর বিস্তার, প্রথমটার (সাধারণত সরাসরি বা সবচেয়ে ছোট পথ) তুলনায়, হলো **Delay Spread**, আর এটাই Digital Transmission-এ Intersymbol Interference (ISI)-এর সরাসরি কারণ।
+
+<Definition term="Delay Spread">Delay Spread (সাধারণত rms Delay Spread, σ_τ হিসেবে মাপা হয়) হলো একটা Receiver-এ প্রথম পৌঁছানো Component-এর তুলনায় Multipath Energy পৌঁছানোর কার্যকর সময়কাল। একটা বড় Delay Spread মানে একটা Symbol-এর পরের Multipath কপিগুলো পরের Symbol-এর Time Slot-এ ঢুকে যেতে পারে, যা Delay Spread Symbol Period-এর কাছাকাছি হলেই Intersymbol Interference (ISI) তৈরি করে।</Definition>
+
+Delay Spread-এর একটা Frequency-Domain জমজ ভাই আছে: **Coherence Bandwidth**, সেই Frequency-র পরিসর, যেখানে Channel-এর Fading আচরণ প্রবলভাবে Correlated থাকে (অর্থাৎ একটা Signal-এর ভিন্ন Frequency Component একসাথে Fade করে, আলাদাভাবে নয়)।
+
+<Definition term="Coherence Bandwidth">Coherence Bandwidth (B_c) হলো সেই Frequency-র পরিসর, যেখানে একটা Multipath Channel-কে "Flat" ধরা যায় — প্রায় সমান Gain আর Linear Phase নিয়ে প্রতিটা Frequency Component পার হতে দেয়। এটা rms Delay Spread-এর সাথে ব্যস্তানুপাতিক; একটা বড় Delay Spread-যুক্ত Channel-এর Coherence Bandwidth ছোট হয়, আর উল্টোটাও সত্যি।</Definition>
+
+50% Frequency-Correlation Coherence Bandwidth-এর জন্য একটা ব্যাপকভাবে ব্যবহৃত Approximation হলো:
+
+```text
+Bc ≈ 1 / (5·σ_τ)
+```
+
+**Worked উদাহরণ।** একটা Urban Macrocell-এর মাপা rms Delay Spread σ_τ = 2 µs (এই পরিবেশের জন্য একটা সাধারণ মান)। এর Coherence Bandwidth:
+
+```text
+Bc ≈ 1 / (5 × 2 µs) = 1 / (10 µs) = 100,000 Hz = 100 kHz
+```
+
+এখন এটাকে দুইটা সম্ভাব্য System Bandwidth-এর সাথে তুলনা করা যাক:
+
+- **System A, 50 kHz Bandwidth:** যেহেতু 50 kHz < 100 kHz (Bc), Channel পুরো Signal Bandwidth জুড়ে প্রায় Flat — **Flat Fading**, নগণ্য ISI নিয়ে; একটা সাধারণ Receiver Equalizer ছাড়াই সাধারণত সামলাতে পারে।
+- **System B, 200 kHz Bandwidth:** যেহেতু 200 kHz > 100 kHz (Bc), Signal-এর Spectrum-এর ভিন্ন অংশ আলাদাভাবে Fade করে — **Frequency-Selective Fading**, অর্থাৎ যথেষ্ট ISI, আর Receiver-এর ডেটা নির্ভরযোগ্যভাবে ফিরে পেতে একটা Equalizer (অথবা, আধুনিক System-এ, Bc-এর চেয়ে সরু OFDM Subcarrier-এর মতো কৌশল) দরকার।
+
+এর পেছনের সাধারণ নিয়ম: ISI একটা গুরুতর সমস্যা হয়ে ওঠে যখন Symbol Period Ts Delay Spread-এর কাছাকাছি পৌঁছায় বা তার নিচে নেমে যায়, কারণ তখন একটা Symbol-এর Energy পরের Symbol-এর Timing Window-এ লক্ষণীয়ভাবে ছড়িয়ে পড়ে।
+
+## Mobile Radio-তে Doppler Effect
+
+একটা স্থির Receiver একটা নির্দিষ্ট Carrier Frequency অনুভব করে। একটা *চলমান* Receiver — ধরো একটা গাড়িতে থাকা ফোন — Received Frequency-তে একটা আপাত Shift অনুভব করে, ঠিক যেভাবে একটা চলে যাওয়া Ambulance-এর Siren-এর Pitch বদলায়। এটাই **Doppler Effect**, আর একটা Multipath Channel-এ এটা প্রতিটা আসা পথের জন্য আলাদাভাবে ঘটে, কারণ প্রতিটা Motion-এর দিকের তুলনায় ভিন্ন একটা কোণ থেকে আসে।
+
+<Definition term="Doppler Shift">Doppler Shift (f_d) হলো Transmitter আর Receiver-এর মধ্যে আপেক্ষিক Motion-এর কারণে একটা Radio Signal-এর Received Frequency-তে ঘটা আপাত পরিবর্তন। একটা Mobile যদি v Speed-এ চলে আর Motion-এর দিকের তুলনায় θ কোণে একটা λ Wavelength-এর Signal Receive করে, তাহলে Shift হলো f_d = (v·cos θ)/λ — Source-এর দিকে সরাসরি এগোলে (θ = 0°) সর্বোচ্চ, আর এর Perpendicular দিকে চললে (θ = 90°) শূন্য।</Definition>
+
+```text
+f_d = (v · cos θ) / λ
+```
+
+**Worked উদাহরণ।** একটা গাড়ি একটা Base Station-এর দিকে সরাসরি 100 km/h বেগে চলছে (θ = 0°, তাই cos θ = 1), আর একটা 900 MHz Signal Receive করছে।
+
+```text
+v = 100 km/h = 27.78 m/s
+λ = c / f = (3 × 10^8) / (900 × 10^6) = 0.333 m
+f_d(max) = v / λ = 27.78 / 0.333 ≈ 83.3 Hz
+```
+
+একটা 900 MHz Carrier-এর পাশে 83 Hz-এর Shift খুবই সামান্য মনে হয়, কিন্তু Fading Pattern কত *দ্রুত* বদলায় তার জন্য এটা প্রচণ্ড গুরুত্বপূর্ণ — যা ঠিক ধরে ফেলে **Coherence Time**, Coherence Bandwidth-এর Time-Domain জোড়া: Channel-এর Fading অর্থপূর্ণভাবে বদলানোর আগে কতক্ষণ মোটামুটি স্থির থাকে। একটা সাধারণ Approximation হলো:
+
+```text
+Tc ≈ 0.423 / f_d(max)
+```
+
+উপরের উদাহরণের জন্য: `Tc ≈ 0.423 / 83.3 ≈ 0.0051 s ≈ 5.1 ms`। গাড়িটা যে Fading Pattern অনুভব করে সেটা লক্ষণীয়ভাবে বদলানোর আগে মাত্র প্রায় 5 Millisecond স্থিতিশীল থাকে — একটা System-কে কত ঘন ঘন Channel পুনরায় Estimate করতে হবে দ্রুত-চলমান একজন User-এর সাথে তাল মিলিয়ে চলতে, তার একটা বাস্তব সীমাবদ্ধতা। 5 km/h বেগে একজন পথচারীর Shift অনুপাতে ছোট আর Coherence Time দীর্ঘ, এই কারণেই Mobile System একটা গড় Speed-এর জন্য নয়, একটা সবচেয়ে খারাপ Speed-এর জন্য ডিজাইন করা হয়। <Bn>ডপলার শিফট মানে গতিশীল রিসিভার সিগন্যালের ফ্রিকোয়েন্সিতে সামান্য পরিবর্তন অনুভব করে — কাছে আসার সময় বেশি, দূরে যাওয়ার সময় কম।</Bn>
+
+## Channel Measurement এবং Statistical Modeling
+
+দুইটা প্রশ্ন স্বাভাবিকভাবেই আসে: ইঞ্জিনিয়াররা আসলে কীভাবে একটা বাস্তব পরিবেশের জন্য "Delay Spread = 2 µs"-এর মতো সংখ্যা বের করেন, আর Statistical Model ব্যবহার না করে সরাসরি হুবহু হিসাব করে ফেললেই তো হয়?
+
+**Channel Sounding।** একটা Channel Sounder একটা জানা Wideband Signal Transmit করে — একটা ছোট Pulse অথবা একটা Pseudo-Random (PN) Sequence — আর Received Signal মেপে Channel-এর Impulse Response পুনর্গঠন করে: কতগুলো Multipath Component পৌঁছেছে, কী Delay আর Amplitude নিয়ে। অনেক স্থানে এটা বারবার করলে এই আর আগের অধ্যায়ে যেসব Statistical Distribution (Delay Spread, K-Factor, Path-Loss Exponent) উল্লেখ করা হয়েছে সেগুলো তৈরি হয়।
+
+**কেন Statistical Model, শুধু Deterministic হিসাব নয়।** নীতিগতভাবে, প্রতিটা Building, গাছ আর গাড়ির সঠিক অবস্থান জানা থাকলে, Propagation Electromagnetic Theory থেকে Deterministically হিসাব করা যেত। বাস্তবে Mobile Radio-র জন্য এটা অসম্ভব: পরিবেশ বিশাল, ক্রমাগত বদলাচ্ছে (চলমান গাড়ি, বাতাসে নড়া গাছপালা, নতুন নির্মাণ), আর Receiver নিজেই তার মধ্য দিয়ে ক্রমাগত নড়ছে। Statistical Model এই সমস্যা এড়িয়ে যায় Channel-এর *আচরণ* বর্ণনা করে — Fade Depth-এর Probability Distribution (Rayleigh/Rician), "Urban Macrocell" ক্যাটাগরি হিসেবে সাধারণ Delay Spread, একটা নির্দিষ্ট Mobile Speed-এর জন্য Doppler Spectrum — একটা নির্দিষ্ট মুহূর্তের সঠিক মানের বদলে, প্রচুর পরিমাণ মাপা তথ্য থেকে বসানো। এই কারণেই ডিজাইনাররা Chapter 1-এর Path-Loss Exponent Table-এর মতো ক্যাটাগরি-Table ব্যবহার করেন: ব্যাপক পরিবেশ-Statistics, একটা-বারের সঠিক Geometry নয়।
+
+## Radio Channel-এর Simulation
+
+একটা আসল Base Station বানিয়ে টেস্ট ফোন নিয়ে ঘুরে দেখা একটা ডিজাইন কাজ করে কিনা তা ধীর আর ব্যয়বহুল — তাই Wireless Network বসানোর আগে ব্যাপকভাবে Simulate করা হয়, দুইটা পরস্পর-পরিপূরক পদ্ধতিতে:
+
+- **Ray-Tracing Simulator** Deterministic: Building আর Terrain-এর একটা বিস্তারিত 3D মানচিত্র দেওয়া থাকলে, এগুলো ঠিক সেই Geometry-র মধ্য দিয়ে Radio Ray কীভাবে Reflect, Diffract আর Scatter হয় তা Trace করে, ঠিক সেই Site-এর জন্য Coverage আর Multipath Structure আগাম বলে। Site-নির্দিষ্ট Planning-এর জন্য (যেমন একটা ঘন Urban Microcell) মূল্যবান, কিন্তু Computationally ভারী, আর শুধু Input মানচিত্রের মতোই সঠিক।
+- **Statistical Channel Simulator** (Rayleigh Fading-এর জন্য Clarke-এর/Jakes-এর Model, অথবা মাপা Delay-Spread Statistics থেকে Tapped-Delay-Line Model) কোনো সঠিক মানচিত্র ছাড়াই Synthetic কিন্তু বাস্তবসম্মত Fading Waveform তৈরি করে, ফলে হাজার হাজার Simulated User জুড়ে চালানো সস্তা হয়। System-Level মূল্যায়নের জন্য এগুলোই মূল হাতিয়ার — আসল Hardware আর Spectrum License-এ যাওয়ার আগে সাধারণ Channel পরিস্থিতিতে একটা প্রস্তাবিত Modulation, Coding বা Handover Scheme টেস্ট করা।
+
+বাস্তবে, Network Planner দুটোই ব্যবহার করেন: Ray-Tracing গুরুত্বপূর্ণ Site-নির্দিষ্ট সিদ্ধান্তের জন্য (একটা ঘন শহুরে Block-এ ঠিক কোথায় একটা Tower বসাতে হবে), আর Statistical Simulation ব্যাপক System ডিজাইন আর Standard তৈরির জন্য, যেখানে প্রতিটা সম্ভাব্য বাস্তব Geometry টেস্ট করা অসম্ভব হবে।
+
+## বাস্তব উদাহরণ
+
+ঢাকায় পরিকল্পিত একটা Bus Rapid Transit করিডোরের কথা ভাবা যাক, যেখানে বাসটা খোলা রাস্তা আর ঘন বাজার এলাকার মিশ্রণের মধ্য দিয়ে সর্বোচ্চ 60 km/h বেগে চলার সময় যাত্রীরা ক্রমাগত 4G Data Service আশা করেন। খোলা অংশে, Base Station-এর সাথে বাসের একটা পরিষ্কার Line of Sight থাকে — একটা উঁচু K-Factor-সহ Rician Channel আর মৃদু Fading, কিন্তু একটা Doppler Shift-ও থাকে যা হিসাবে নিতে হয় (উপরের f_d Formula দিয়ে) যাতে Channel-Estimation-এর হার একটা দ্রুত-চলমান Receiver-এর সাথে তাল মিলিয়ে চলতে পারে। একটা ঘন বাজার এলাকায় ঢোকার পর, Building আর দোকানের পেছনে Line of Sight হারিয়ে যায় — Channel Rayleigh হয়ে যায়, Delay Spread বেড়ে যায়, আর Coherence Bandwidth System-এর Channel Bandwidth-এর নিচে নেমে যেতে পারে, যা Frequency-Selective Fading আর ISI-এর ঝুঁকি তৈরি করে, যদি না Equalization বা OFDM Subcarrier Spacing-এ যথেষ্ট Margin থাকে। একজন Planner এটা রাস্তা-ধরে-রাস্তা হিসাব করবেন না; বরং তিনি "ঘন Urban" আর "খোলা রাস্তা" ক্যাটাগরির জন্য পরিমাপিত Statistical Model ব্যবহার করবেন, সীমিত Drive-Test মাপ দিয়ে যাচাই করবেন, আর করিডোরের Base Station বসানোর আগে System-Level Simulation দিয়ে নিশ্চিত করবেন।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Multipath Propagation হলো একই Transmitted Signal-এর একাধিক Delayed, Phase-Shifted কপি Receiver-এ পৌঁছানো, যা Constructively বা Destructively মিলিত হয় — Small-Scale Fading-এর মূল কারণ।
+- Fast Fading (Multipath, এক Wavelength-এর ভগ্নাংশ জুড়ে) Slow Fading (বড় বাধায় Shadowing, কয়েক দশ/কয়েকশো মিটার জুড়ে) থেকে আলাদা।
+- Rayleigh Fading প্রযোজ্য যখন কোনো প্রধান Line-of-Sight পথ নেই (ঘন Urban/Indoor NLOS); Rician Fading প্রযোজ্য যখন একটা প্রধান LOS পথ আছে (Rural/Suburban/খোলা LOS), Rician K-Factor দিয়ে চিহ্নিত।
+- Delay Spread আর Coherence Bandwidth একে অপরের বিপরীত Fourier-Domain জোড়া (Bc ≈ 1/(5·σ_τ)); System Bandwidth Coherence Bandwidth পার হয়ে গেলেই (বা Symbol Period Delay Spread-এর কাছাকাছি এলেই) ISI গুরুত্বপূর্ণ হয়ে ওঠে।
+- Doppler Shift f_d = (v·cos θ)/λ, Source-এর দিকে সরাসরি চললে সর্বোচ্চ; Coherence Time (Tc ≈ 0.423/f_d) হলো Coherence Bandwidth-এর Time-Domain সমতুল্য।
+- Channel Sounding (Wideband Pulse/PN-Sequence মাপ) ব্যবহারিক ভাবে Statistical Distribution তৈরি করে; Deterministic হিসাবের চেয়ে Statistical Model পছন্দ করা হয় কারণ Mobile পরিবেশ হুবহু মডেল করার জন্য অনেক বেশি বিশাল আর গতিশীল।
+- Ray-Tracing (Deterministic, Site-নির্দিষ্ট) আর Statistical Simulator (Clarke/Jakes, Tapped-Delay-Line) — বাস্তব Deployment-এর আগে ব্যবহৃত পরস্পর-পরিপূরক হাতিয়ার।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Small-Scale (Multipath) Fading-কে Large-Scale (Shadowing) Fading-এর সাথে গুলিয়ে ফেলা — এই দুইটা একেবারে ভিন্ন দূরত্ব/সময়ের Scale-এ কাজ করে আর ভিন্নভাবে Model করা হয়।
+- একটা শক্তিশালী Line-of-Sight Component-সহ পরিস্থিতিতে Rayleigh Fading প্রয়োগ করা — সেখানে একটা উপযুক্ত K-Factor-সহ Rician Fading দরকার।
+- ভুলে যাওয়া যে Coherence Bandwidth আর Delay Spread ব্যস্তানুপাতিক সম্পর্কে আছে — একটা *বড়* Delay Spread একটা *ছোট* Coherence Bandwidth দেয়, বড় নয়।
+- ধরে নেওয়া যে ISI শুধু Delay Spread একা নির্ভর করে — এটা নির্ভর করে *Symbol Period-এর তুলনায়* Delay Spread-এর উপর (বা সমতুল্যভাবে, Coherence Bandwidth-এর তুলনায় Signal Bandwidth-এর উপর)।
+- Doppler Formula-য় ভুল কোণ ব্যবহার করা — f_d সর্বোচ্চ (শূন্য নয়) হয় যখন সরাসরি Source-এর দিকে বা তার বিপরীতে চলা হয় (θ = 0°/180°), আর শূন্য হয় তার Perpendicular দিকে চললে (θ = 90°)।
+- Doppler Shift-কে নগণ্য ধরা কারণ Carrier Frequency-র পাশে এটা ছোট দেখায় — System ডিজাইনে আসলে গুরুত্বপূর্ণ এর Coherence Time-এর উপর প্রভাব, এর নিজের Absolute আকার নয়।
+- ধরে নেওয়া যে শুধু Deterministic Ray-Tracing-ই সব Planning-এর জন্য যথেষ্ট — এটা Site-নির্দিষ্ট আর Computationally ভারী; সাধারণ System ডিজাইনের জন্য Statistical Model আর Simulation এখনও অপরিহার্য।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **Multipath** = একই Signal-এর অনেক Delayed/Phase-Shifted কপি → Constructive/Destructive Interference → Small-Scale Fading।
+- **Fast Fading** (Multipath, ছোট Scale) বনাম **Slow Fading** (Shadowing, বড় Scale)।
+- **Rayleigh** = কোনো LOS নেই (ঘন Urban/Indoor NLOS)। **Rician** = LOS আছে, K-Factor দিয়ে চিহ্নিত; K→0 হলে Rayleigh, K→∞ হলে Non-Fading।
+- **Bc ≈ 1/(5·σ_τ)** — বড় Delay Spread → ছোট Coherence Bandwidth → System Bandwidth Bc-এর চেয়ে বেশি হলে ISI-এর ঝুঁকি।
+- **f_d = (v·cos θ)/λ**, Source-এর দিকে সর্বোচ্চ; **Tc ≈ 0.423/f_d** — দ্রুত Motion → ছোট Coherence Time।
+- Channel Sounding (Wideband Pulse/PN Sequence) বাস্তব Channel মাপে; Statistical Model ব্যবহার করা হয় কারণ Mobile পরিবেশ হুবহু Deterministic হিসাবের জন্য অনেক বেশি বিশাল/গতিশীল।
+- Ray-Tracing = Deterministic, Site-নির্দিষ্ট; Statistical Simulator (Clarke/Jakes, Tapped-Delay-Line) = ব্যাপক, সস্তা System-Level টেস্টিং, বসানোর আগে।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই Subject-এর কোনো স্থানীয় Past Paper বা Official Suggestion Sheet নেই, তাই এই অধ্যায় Transcribed Exam Material থেকে নয়, বরং প্রমিত Wireless-Communications Reference থেকে সংকলিত — নিচের প্রশ্নটাকে একটা Official Past Question হিসেবে নয়, বরং কী ধরনের প্রশ্ন আসতে পারে তার একটা Practice নির্দেশনা হিসেবে ধরো। সম্ভাব্য পরীক্ষার কোণ: একটা Diagram-সহ Multipath ব্যাখ্যা করা; Rayleigh আর Rician Fading তাদের প্রযোজ্য পরিবেশসহ তুলনা করা; একটা দেওয়া Delay Spread থেকে Coherence Bandwidth হিসাব করে একটা নির্দিষ্ট System Bandwidth-এর বিপরীতে ISI-ঝুঁকি বিচার করা; একটা দেওয়া Speed/Frequency/কোণের জন্য Doppler Shift হিসাব করে সেটাকে Coherence Time-এর সাথে সম্পর্কিত করা; আর কেন Mobile Channel ডিজাইনে Statistical Model আর Simulation ব্যবহার করা হয় তা ব্যাখ্যা করা।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of standard wireless-communications coursework">
+একটা Mobile Channel-এর rms Delay Spread 2 µs। (a) Coherence Bandwidth হিসাব করো আর বলো 150 kHz Bandwidth-এর একটা System Flat না Frequency-Selective Fading অনুভব করবে। (b) একটা গাড়ি 900 MHz-এ Transmit করা একটা Base Station-এর দিকে সরাসরি 100 km/h বেগে চলছে; সর্বোচ্চ Doppler Shift আর আনুমানিক Coherence Time হিসাব করো। (c) কেন এই Channel-কে একটা সঠিক Deterministic হিসাবের বদলে একটা Statistical Model দিয়ে বর্ণনা করা হবে তা ব্যাখ্যা করো।
+
+**উত্তরের রূপরেখা:** (a) Bc ≈ 1/(5×2µs) = 100 kHz; যেহেতু System-এর 150 kHz Bandwidth Bc পার হয়ে যায়, Channel Frequency-Selective, তাই যথেষ্ট ISI আশা করা হয় আর Equalization দরকার। (b) λ = c/f = 0.333 m, v = 27.78 m/s, f_d = v/λ ≈ 83.3 Hz; Tc ≈ 0.423/83.3 ≈ 5.1 ms। (c) পরিবেশ (Scatterer, Building Geometry, গাড়ির Motion) প্রতিটা মুহূর্তে সঠিকভাবে হিসাব করার জন্য অনেক বেশি জটিল, বিশাল আর গতিশীল, তাই Channel-কে বরং মাপা Statistical Distribution (Delay Spread, Rayleigh/Rician Fading, Doppler Spectrum) দিয়ে বর্ণনা করা হয়, যা অনেক একই-রকম পরিস্থিতিতে সাধারণ আচরণ বর্ণনা করে — এই একই কারণে Simulation-ও (Site-নির্দিষ্ট Case-এর জন্য Ray-Tracing, System-Level টেস্টিং-এর জন্য Statistical Simulator) আসল Deployment-এর আগে ব্যবহার করা হয়।
+</QuestionCard>

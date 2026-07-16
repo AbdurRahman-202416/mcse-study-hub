@@ -1,0 +1,219 @@
+---
+title: এয়ার ইন্টারফেস ডিজাইন এবং রেডিও প্রোপাগেশন
+slug: air-interface-and-propagation
+order: 1
+description: Air Interface আসলে কী, এটা নির্ধারণ করা ডিজাইন সিদ্ধান্তগুলো কী কী, রেডিও ওয়েভ কীভাবে Reflect, Diffract আর Scatter হয়ে রিসিভার পর্যন্ত পৌঁছায়, আর Path Loss ও একটা মৌলিক Link Budget কীভাবে হিসাব করতে হয়।
+objectives:
+  - Air Interface সংজ্ঞায়িত করতে এবং এটা নির্ধারণ করে এমন মূল ডিজাইন সিদ্ধান্তগুলো (Frequency Band, Modulation, Duplexing) তালিকাভুক্ত করতে পারা
+  - Reflection, Diffraction আর Scattering — এই তিনটা Mechanism, যা Radio Propagation-কে আকার দেয়, তা ব্যাখ্যা করতে পারা
+  - একটা নির্দিষ্ট Distance আর Frequency-র জন্য Friis Transmission Equation ব্যবহার করে dB-তে Free-Space Path Loss হিসাব করতে পারা
+  - Log-Distance Path-Loss Model প্রয়োগ করতে এবং Path-Loss Exponent n কীভাবে পরিবেশভেদে বদলায় তা ব্যাখ্যা করতে পারা
+  - একটা মৌলিক Link Budget তৈরি করতে এবং একটা Link যথেষ্ট Margin নিয়ে Close করে কিনা তা নির্ধারণ করতে পারা
+prerequisites: []
+tags: [air-interface, radio-propagation, path-loss, friis-equation, link-budget, fdd-tdd, free-space-loss]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Pahlavan & Krishnamurthy) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content, formulas, and numeric examples
+---
+
+প্রতিটা Wireless System-এর — একটা GSM ফোন কল, একটা Wi-Fi ল্যাপটপ সংযোগ, একটা WiMAX Backhaul Link — একই প্রথম সমস্যার সমাধান করতে হয়: একটা Signal কীভাবে একটা Transmitter থেকে, ভবন-গাছপালা-Interference-এ ভরা খোলা বাতাস পার হয়ে, এমন একটা Receiver পর্যন্ত পৌঁছায় যে সেটাকে এখনও বোঝা যায়? এই অধ্যায় এই সমস্যার জন্য প্রয়োজনীয় পরিভাষা আর গণিত দুটোই বানায়: "এয়ার ইন্টারফেস" আসলে কী নির্ধারণ করে, রেডিও ওয়েভ কেন একটা পরিষ্কার সরলরেখায় না চলে বেঁকে, লাফিয়ে আর ছড়িয়ে যায়, আর ইঞ্জিনিয়াররা কীভাবে শুধু একটা ক্যালকুলেটর দিয়েই আগাম বলে দিতে পারেন একটা প্রস্তাবিত Link আসলেই কাজ করবে কিনা। এই Subject-এর পরের প্রতিটা অধ্যায়ই — Cellular Capacity Planning থেকে WiMAX Link Design পর্যন্ত — এখানে পরিচয় করানো Path Loss আর Link Budget-এর ধারণার উপর নির্ভর করে।
+
+## সহজ ভাষায়
+
+Air Interface-কে সেই "নিয়মের বই" হিসেবে ভাবো, যেটাতে দুইটা Radio একে অপরের সাথে কথা বলার আগে একমত হয় — কোন Frequency ব্যবহার হবে, কীভাবে Bit-গুলো Radio Wave-এ Encode হবে, আর কীভাবে পালা করে (বা ভাগ করে) পাঠানো-নেওয়া হবে। সেই নিয়মের বই ঠিক হয়ে গেলে কঠিন প্রশ্নটা হলো পদার্থবিজ্ঞান: Antenna থেকে বেরোনো Radio Wave একটা পরিষ্কার পথ ধরে সরাসরি Receiver পর্যন্ত পৌঁছায় না। এটা ভবনে ধাক্কা খেয়ে Reflect হয়, বাধার চারপাশে বেঁকে যায় (Diffract), আর অমসৃণ পৃষ্ঠে ছড়িয়ে পড়ে (Scatter) — ফলে Receiver আসলে যা পায় তা মূল Signal-এর একটা *দুর্বল আর বদলে যাওয়া* সংস্করণ। Path Loss কথাটা আসলে খুব সহজ — "পৌঁছানোর সময় Signal কতটা দুর্বল হয়ে গেল" — আর একটা Link Budget হলো সেই হিসাবের খাতা, যা পথের প্রতিটা Gain আর Loss যোগ করে দেখে Signal শেষমেশ বোঝার মতো যথেষ্ট শক্তিশালী আছে কিনা। <Bn>এয়ার ইন্টারফেস মানে দুটি রেডিওর মধ্যে যোগাযোগের নিয়মকানুন — কোন ফ্রিকোয়েন্সি, কীভাবে সিগন্যাল পাঠানো হবে। আর পাথ লস মানে সিগন্যাল যতদূর যায়, ততই দুর্বল হয়ে যায় — সেই দুর্বল হওয়ার পরিমাণ।</Bn>
+
+## Air Interface আসলে কী
+
+<Definition term="Air Interface">Air Interface হলো Physical-Layer আর নিচের Link-Layer-এর সেই সম্পূর্ণ নিয়মের সেট, যা একটা Mobile Device আর একটা Network-এর মধ্যে Radio-র মাধ্যমে যোগাযোগ নিয়ন্ত্রণ করে: ব্যবহৃত Frequency Band, Bit-কে Radio Waveform-এ রূপান্তরকারী Modulation Scheme, Transmit আর Receive Direction আলাদা রাখার Duplexing পদ্ধতি, আর একই Spectrum অনেক User-এর মধ্যে ভাগ করে দেওয়ার Multiple-Access Scheme। এটা "ইন্টারফেস" ঠিক সেই অর্থে, যেভাবে একটা USB Port একটা Interface — একটা Mobile Handset আর একটা Base Station-কে একে অপরকে বুঝতে হলে হুবহু একই Air Interface Implement করতেই হবে।</Definition>
+
+একটা Wired Interface-এর (নির্দিষ্ট Pin-সহ একটা Cable) বিপরীতে, Air Interface-এর কোনো Physical Connector নেই — "তার"-টাই আসলে Radio Spectrum, যা আশেপাশের প্রতিটা Device একসাথে ভাগ করে ব্যবহার করে। এই একটা তথ্যই বলে দেয় কেন Air Interface এত সাবধানে নির্দিষ্ট করে দিতে হয়: একটা সম্মত নিয়মের বই ছাড়া, একই Band-এ Transmit করা দুইটা Radio একে অপরের জন্য শুধু Noise-ই তৈরি করবে।
+
+একটা Air Interface ডিজাইন করা মানে চারটা পরস্পর-নির্ভরশীল সিদ্ধান্ত নেওয়া:
+
+- **Frequency Band।** কম Frequency (প্রায় 1 GHz-এর নিচে) বেশি দূর যায় আর দেয়াল ভালোভাবে Penetrate করে, তাই GSM900 Wide-Area Cellular Coverage-এর জন্য বেছে নেওয়া হয়েছিল; বেশি Frequency (Wi-Fi আর WiMAX-এর জন্য 2.4 GHz, 5 GHz আর তার বেশি) বেশি Data Rate-এর জন্য বেশি Bandwidth দেয়, কিন্তু বেশি Path Loss আর দুর্বল Penetration-এর মূল্য দিয়ে — অর্থাৎ Coverage-এর বিনিময়ে Capacity।
+- **Modulation।** Bit-গুলো Carrier Wave-এর Amplitude, Phase বা Frequency-তে কীভাবে বসানো হয় — সাধারণ Scheme (GSM-এর GMSK) কম Data Rate-এ Noise সহ্য করে ভালো চলে; ঘন Scheme (Wi-Fi/WiMAX-এর 64-QAM) প্রতি Symbol-এ বেশি Bit বহন করে, কিন্তু সঠিকভাবে Decode হতে অনেক বেশি পরিষ্কার (উঁচু SNR) Channel দরকার।
+- **Duplexing — FDD বনাম TDD।** Transmit আর Receive Direction একে অপরের সাথে যাতে Interfere না করে, তা নিশ্চিত করার পদ্ধতি।
+- **Multiple Access Scheme।** কতজন User একই সময়ে একটা Air Interface ভাগ করবে — এখানে শুধু পরিচয় করানো হলো, Wireless Medium Access নিয়ে Syllabus-এর পরের Block-এ পুরোপুরি কভার হবে (FDMA, TDMA, CDMA, আর Data-র জন্য Random-Access Scheme)।
+
+### FDD বনাম TDD
+
+| দিক | Frequency Division Duplex (FDD) | Time Division Duplex (TDD) |
+|---|---|---|
+| Separation পদ্ধতি | Uplink আর Downlink দুইটা ভিন্ন Frequency Channel একসাথে ব্যবহার করে | Uplink আর Downlink একটা Frequency Channel ভাগ করে, Time Slot-এ পালা করে |
+| Spectrum প্রয়োজন | একটা Paired Band দরকার (দুইটা আলাদা Allocation) | শুধু একটা Unpaired Band দরকার |
+| সাধারণ ব্যবহার | GSM, বেশিরভাগ 3G/Legacy Cellular System | Wi-Fi, WiMAX (TDD Profile), অনেক TDD-LTE Deployment |
+| Uplink/Downlink অনুপাত | ডিজাইন অনুযায়ী স্থির 50/50 | নমনীয় — Asymmetric Traffic-এর জন্য সমন্বয় করা যায় (যেমন Browsing-এর জন্য বেশি Downlink) |
+| Guard প্রয়োজন | Channel-গুলোর মধ্যে Frequency Guard Band দরকার | Transmit/Receive Switch-এর মধ্যে একটা Timing Guard Period দরকার |
+
+FDD সহজ আর Symmetric, কিন্তু Spectrally অনমনীয় — Traffic ভারসাম্যহীন হলে Capacity নষ্ট হয়। TDD Bursty, Asymmetric Traffic-এর জন্য বেশি নমনীয়, কিন্তু সব Device-কে Direction একসাথে বদলাতে খুব কাছাকাছি Synchronize থাকতে হয়, সাথে Radio-কে Transmit থেকে Receive-এ ঘুরে যাওয়ার জন্য একটা Guard Time-ও দরকার হয়।
+
+## Radio Propagation-এর Mechanism
+
+একটা Transmitting Antenna থেকে বেরোনো Radio Wave প্রায় কখনোই একটা একক, বাধাহীন সরলরেখা ধরে Receiver পর্যন্ত পৌঁছায় না (বিরল ব্যতিক্রম, যেমন একটা পরিষ্কার Line-of-Sight Satellite Link)। যেকোনো বাস্তব পরিবেশে — একটা শহরের রাস্তা, একটা Office Building, একটা পাহাড়ি ঢাল — Wave বাস্তব জগতের সাথে তিনটা মৌলিক Mechanism দিয়ে যোগাযোগ করে: Reflection, Diffraction আর Scattering। এই তিনটাই বুঝে ফেলাটাই Path-Loss Model-কে শুধু আন্দাজের চেয়ে বেশি কিছু বানায়।
+
+### Reflection
+
+Reflection ঘটে যখন একটা Radio Wave তার Wavelength-এর তুলনায় বড় একটা পৃষ্ঠে আঘাত করে — একটা Building-এর দেয়াল, মাটি, একটা বড় গাড়ি — আর একটা কোণে বাউন্স করে ফিরে আসে, ঠিক যেমন আলো একটা আয়নায় প্রতিফলিত হয়। Wave-এর Energy-র একটা অংশ পরিবেশে ফিরে Reflect হয়; বাকিটা Absorb অথবা পৃষ্ঠের ভেতর দিয়ে Transmit হয়ে যেতে পারে।
+
+<Mermaid caption="Reflection: a radio wave striking a large flat surface (a building wall) bounces off at a mirror angle and can still reach the receiver by a longer, reflected path." chart={`flowchart LR
+  TX(("Transmitter")) -->|incident wave| WALL["Large flat surface<br/>(building wall)"]
+  WALL -->|reflected wave| RX(("Receiver"))
+  TX -.->|direct path, if clear| RX`} />
+
+**উদাহরণ দিয়ে বোঝা যাক:** একটা খালি Gymnasium-এ একটা বড় সমতল দেয়ালের দিকে চিৎকার করলে তোমার গলার আওয়াজ ফিরে আসে, আর একটা কোণ থেকেও স্পষ্ট শোনা যায় — এমনকি যে তোমার ঠিক সামনে দাঁড়িয়ে নেই, সেও শুনতে পায়।
+
+### Diffraction
+
+Diffraction ঘটে যখন একটা Radio Wave একটা ধারালো কিনারা বা বাধার মুখোমুখি হয় — একটা ছাদের কোণা, একটা পাহাড়ের চূড়া, একটা Building-এর প্রান্ত — আর তার চারপাশে বেঁকে যায়, ফলে Signal এমন একটা Receiver পর্যন্তও পৌঁছাতে পারে যার Transmitter-এর সাথে কোনো সরাসরি Line of Sight-ই নেই। এই কারণেই একটা মোবাইল ফোন একটা উঁচু Building-এর "ছায়ায়" থেকেও Signal পায়, শুধু Transmitter-এর পরিষ্কার দৃশ্য থাকলে যতটা পেত তার চেয়ে দুর্বল।
+
+<Mermaid caption="Diffraction: a wave bending around the sharp edge of an obstacle (a rooftop) lets signal reach a receiver that is in the transmitter's geometric shadow, though at reduced strength." chart={`flowchart LR
+  TX(("Transmitter")) -->|wave reaches edge| EDGE["Sharp edge<br/>(rooftop / hilltop)"]
+  EDGE -->|bent wave, weaker| RX(("Receiver in<br/>shadow zone"))`} />
+
+**উদাহরণ দিয়ে বোঝা যাক:** একটা Building-এর কোণার আড়ালে থাকা কারো কথা শোনা যায়, যদিও তাকে দেখা যায় না — শব্দ (আর একই Wave Physics মেনে চলা Radio Wave) ধারালো বাধায় থেমে না গিয়ে তার চারপাশে বেঁকে যায়। <Bn>ডিফ্র্যাকশন মানে সিগন্যাল কোনো ধারালো কিনারা (যেমন ছাদের কোণা) ঘুরে বেঁকে যায়, তাই সরাসরি দেখা না গেলেও দুর্বল সিগন্যাল পাওয়া যায়।</Bn>
+
+### Scattering
+
+Scattering ঘটে যখন একটা Radio Wave তার Wavelength-এর তুলনায় ছোট একটা বস্তু বা পৃষ্ঠে আঘাত করে, অথবা অনেকগুলো ছোট অনিয়মিততা-যুক্ত একটা অমসৃণ পৃষ্ঠে — গাছপালা, রাস্তার সাইনবোর্ড, ল্যাম্প পোস্ট, রুক্ষ টেক্সচারের দেয়াল। একটা পরিষ্কার Reflected Wave-এর বদলে, Energy একসাথে অনেক দিকে ছড়িয়ে যায়, প্রতিটা দিকে কম Amplitude নিয়ে।
+
+<Mermaid caption="Scattering: a wave hitting a rough or small-scale surface (foliage) is redirected in many weak directions rather than one clean reflected path." chart={`flowchart LR
+  TX(("Transmitter")) -->|wave reaches| ROUGH["Rough/small surface<br/>(trees, foliage, signage)"]
+  ROUGH -->|scattered energy, many weak paths| RX(("Receiver"))`} />
+
+**উদাহরণ দিয়ে বোঝা যাক:** একটা মসৃণ আয়নার দিকে টর্চ লাইট ফেলা আর একটা পাতাভরা গাছের দিকে ফেলার মধ্যে পার্থক্য — আয়না একটা পরিষ্কার Reflected Beam দেয় (Reflection), আর গাছ আলোকে একটা ছড়ানো, ম্লান আভায় ছড়িয়ে দেয় অনেক দিকে (Scattering)।
+
+Reflection, Diffraction আর Scattering মিলে এটাই ব্যাখ্যা করে কেন একটা Receiver সাধারণত একই Transmitted Signal-এর বেশ কয়েকটা Delayed, দুর্বল কপি পায়, একটা পরিষ্কার কপির বদলে — এটাই পরের অধ্যায়ে পুরোপুরি কভার হওয়া Multipath Propagation-এর ভিত্তি।
+
+## Free-Space Path Loss
+
+<Definition term="Path Loss">Path Loss হলো সাধারণ পরিভাষা, যা একটা Radio Signal-এর Power Transmitter থেকে Receiver পর্যন্ত যাওয়ার সময় কতটা কমে যায় তা বোঝায়, dB-তে প্রকাশ করা হয় Transmit করা আর Receive করা Power-এর অনুপাত হিসেবে। এটা ঘটে দূরত্বের সাথে Signal-এর জ্যামিতিক ছড়িয়ে পড়ার কারণে, আর যেকোনো বাস্তব পরিবেশে আরও বাড়ে Reflection, Diffraction, Scattering আর পথে Absorption-এর কারণে — এই অধ্যায়ের প্রতিটা Coverage আর Link-Budget হিসাব শেষমেশ এই একটা সংখ্যার উপরই নির্ভর করে।</Definition>
+
+সবচেয়ে সহজ সম্ভাব্য Propagation পরিস্থিতিতে কোনো বাধাই নেই: একটা Transmitter আর Receiver যাদের মধ্যে সম্পূর্ণ পরিষ্কার Line of Sight, যেমনটা একটা আদর্শায়িত Satellite Link-এ থাকে। এখানেও, Signal দূরত্বের সাথে দুর্বল হয়ে যায় — শুধু এই কারণে যে Transmitted Power যত দূর যায়, তত বড় একটা Sphere জুড়ে ছড়িয়ে পড়ে — ঠিক যে কারণে একটা Torchlight-এর Beam যত দূরে ফেলা হয় তত ম্লান হয়ে যায়। এই আদর্শায়িত Case-টাই হলো **Free-Space Path Loss**।
+
+<Definition term="Free-Space Path Loss">Free-Space Path Loss (FSPL) হলো একটা সরাসরি, বাধাহীন Line-of-Sight পথে ঘটা Radio Signal Power-এর হ্রাস, যা সম্পূর্ণভাবে ঘটে Transmitted Energy-র একটা ছড়িয়ে যাওয়া Sphere জুড়ে জ্যামিতিক বিস্তারের কারণে — Friis Transmission Equation দিয়ে বর্ণিত। এটা তাত্ত্বিক সবচেয়ে ভালো Case-কে প্রতিনিধিত্ব করে; বাস্তব জগতের প্রতিটা বাধা এর উপর শুধু আরও Loss যোগ করে।</Definition>
+
+**Friis Transmission Equation** Received আর Transmitted Power-এর অনুপাত বর্ণনা করে:
+
+```text
+Pr / Pt = Gt · Gr · (λ / 4πd)²
+```
+
+যেখানে `Pr` হলো Received Power, `Pt` হলো Transmitted Power, `Gt` আর `Gr` হলো Transmit আর Receive Antenna Gain, `λ` হলো Wavelength, আর `d` হলো Antenna দুইটার মধ্যের দূরত্ব। এটাকে dB-তে একটা Path-Loss সংখ্যায় রূপান্তর করে (Unity Antenna Gain ধরে) আর `λ = c/f` বসিয়ে:
+
+```text
+FSPL(dB) = 20·log10(d) + 20·log10(f) + 32.44        [d in km, f in MHz]
+```
+
+**কেন Loss দূরত্ব আর Frequency দুটোরই Square-এর সাথে বাড়ে।** দূরত্ব `d` দ্বিগুণ হলে, একই Transmitted Power চারগুণ পৃষ্ঠক্ষেত্রের একটা Sphere জুড়ে ছড়িয়ে পড়ে, তাই Received Power চার ভাগের এক ভাগে নেমে যায় — দূরত্ব দ্বিগুণ হওয়ায় প্রতিবার 6 dB Loss। Frequency আসে Wavelength দিয়ে: `λ = c/f`, তাই একটা *বেশি* Frequency মানে *ছোট* Wavelength, আর Friis Equation দেখায় `λ` ছোট হলে Loss বাড়ে। Physically, একই Antenna Size-এ একটা উঁচু-Frequency Wave-এর Effective Aperture ছোট, তাই ছড়িয়ে পড়া Wavefront-এর আনুপাতিকভাবে কম অংশ ধরে। এই কারণেই উঁচু Band-গুলোতে (5 GHz Wi-Fi, WiMAX, mmWave) একই Area Cover করতে নিচু Cellular Band-এর চেয়ে অনেক বেশি ঘন Infrastructure দরকার হয়।
+
+**Worked উদাহরণ।** 900 MHz-এর একটা Signal-এর (একটা সাধারণ GSM Band) জন্য 5 km দূরত্বে Free-Space Path Loss হিসাব করা যাক:
+
+```text
+FSPL(dB) = 20·log10(5) + 20·log10(900) + 32.44
+         = 20(0.699) + 20(2.954) + 32.44
+         = 13.98 + 59.08 + 32.44
+         = 105.5 dB
+```
+
+অর্থাৎ পুরোপুরি পরিষ্কার Line of Sight আর কোনো বাধা না থাকলেও, একটা 900 MHz Signal মাত্র 5 km-এর মধ্যেই প্রায় 105.5 dB Power হারায় — এটাই দেখায় কেন Cellular Network-এ প্রতি কয়েকশো মিটারে নয়, প্রতি কয়েক কিলোমিটারে একটা করে Base Station লাগে।
+
+## বড়-স্কেলের Path-Loss Model
+
+Free-Space Loss একটা কার্যকর মেঝে (Floor), কিন্তু বাস্তব পরিবেশ কখনোই বাধামুক্ত নয়। **Log-Distance Path-Loss Model** Friis-এর ফলাফলকে যেকোনো পরিবেশের জন্য সাধারণীকরণ করে, একটা **Path-Loss Exponent** `n` যোগ করে, যেটা বলে দেয় Free-Space Case-এর চেয়ে Loss কত দ্রুত জমা হচ্ছে:
+
+```text
+PL(d)[dB] = PL(d0) + 10·n·log10(d/d0)
+```
+
+যেখানে `PL(d0)` হলো একটা কাছাকাছি Reference দূরত্ব `d0`-এ (সাধারণত 1 m বা 1 km) মাপা বা হিসাব করা Path Loss, আর `n` মাপা তথ্য বা পরিবেশ-Table থেকে বসানো হয়। Free Space ঠিক `n = 2`-এর সাথে মেলে (উপরের Friis-এর d² সম্পর্কের সাথে মিলিয়ে); একটা এলোমেলো পরিবেশের প্রতিটা বাধা, Reflection আর Diffraction Loss `n`-কে আরও উপরে ঠেলে দেয়।
+
+<Definition term="Path-Loss Exponent">Path-Loss Exponent (n) হলো Log-Distance Path-Loss Model-এ সেই হার, যে হারে Received Signal Power দূরত্বের সাথে কমে, 10·log10(d/d0)-এর একটা Multiplier হিসেবে প্রকাশিত। Free Space-এ n = 2; এলোমেলো বা বাধাযুক্ত পরিবেশে n ক্রমশ বেশি হয়, কারণ Reflection, Diffraction আর Scattering Loss শুধু জ্যামিতিক বিস্তারের চেয়ে দ্রুত দূরত্বের সাথে জমা হয়।</Definition>
+
+| পরিবেশ | সাধারণ Path-Loss Exponent (n) |
+|---|---|
+| Free Space | 2.0 |
+| খোলা গ্রামীণ এলাকা | 2.0 – 2.5 |
+| Suburban এলাকা | 2.5 – 3.0 |
+| Urban এলাকা (Macrocell) | 2.7 – 3.5 |
+| Shadowed / ঘন Urban | 3.0 – 5.0 |
+| Indoor, Line-of-Sight (একই ঘর/করিডোর) | 1.6 – 1.8 |
+| Indoor, বাধাযুক্ত (মাঝে দেয়াল, তলা) | 4.0 – 6.0 |
+
+Indoor বাধাযুক্ত Case Free Space-এর Exponent-কে তিনগুণ পর্যন্ত ছাড়িয়ে যেতে পারে — এই কারণেই In-Building Coverage একটা এমন Engineering মাথাব্যথা যা কখনো শেষ হয় না — প্রতিটা অতিরিক্ত দেয়াল বা তলা কোনো নির্দিষ্ট dB শাস্তি নয়, বরং Loss-per-Distance সম্পর্কটাকেই বাড়িয়ে দেয়।
+
+## Signal Coverage এবং Link Budget
+
+একটা নির্দিষ্ট দূরত্ব আর পরিবেশের জন্য Path Loss জানা হয়ে গেলে, ব্যবহারিক ডিজাইন প্রশ্নটা হয়: Received Signal কি Receiver-এর Decode করার জন্য যথেষ্ট শক্তিশালী? এই প্রশ্নের উত্তর দেয় একটা **Link Budget**, যা Transmitter থেকে Receiver পর্যন্ত Signal-এর প্রতিটা Gain আর Loss যোগ করে, আর ফলাফলটাকে Receiver-এর সর্বনিম্ন ব্যবহারযোগ্য Signal Level-এর সাথে তুলনা করে।
+
+<Definition term="Link Budget">Link Budget হলো একটা Radio Signal-এর Transmitter থেকে Receiver পর্যন্ত যাওয়ার পথে ঘটা প্রতিটা Gain আর Loss-এর হিসাব — Transmit Power, Antenna Gain, Cable/Connector Loss আর Path Loss — যা ব্যবহার করে Received Signal Power আগাম বলা হয় আর সেটাকে Receiver-এর Sensitivity-র সাথে তুলনা করে দেখা হয় Link নির্ভরযোগ্যভাবে কাজ করবে কিনা।</Definition>
+
+**Cell Edge** হলো একটা Cell-এর সীমানা, যেখানে Link Budget সবচেয়ে টানটান থাকে — Base Station থেকে সবচেয়ে দূরের সেই বিন্দু, যেখানেও Link গ্রহণযোগ্য মানে Close করবে বলে আশা করা হয়। Coverage Planning মূলত Base-Station Spacing এমনভাবে বেছে নেওয়া, যাতে সবচেয়ে খারাপ Cell-Edge Link Budget-এও একটা Positive Margin থাকে। <Bn>লিংক বাজেট মানে ট্রান্সমিটার থেকে রিসিভার পর্যন্ত সিগন্যালের সব লাভ ও ক্ষতির হিসাব করে দেখা, শেষ পর্যন্ত সিগন্যাল যথেষ্ট শক্তিশালী থাকবে কিনা।</Bn>
+
+একটা Base-Station-থেকে-Handset Downlink-এর জন্য **Worked উদাহরণ — মৌলিক Link Budget**:
+
+| Quantity | মান |
+|---|---|
+| Transmit Power (Pt) | 43 dBm (≈ 20 W) |
+| Transmit Antenna Gain (Gt) | 15 dBi |
+| Cable/Connector Loss | 2 dB |
+| Path Loss (Cell Edge-এ, Log-Distance Model থেকে) | 130 dB |
+| Receive Antenna Gain (Gr, Handset) | 0 dBi |
+| **Received Power** | **43 + 15 − 2 − 130 + 0 = −74 dBm** |
+| Receiver Sensitivity | −104 dBm |
+| **Link Margin** | **−74 − (−104) = 30 dB** |
+
+একটা Positive Link Margin (এখানে 30 dB) মানে Signal Receiver-এর দরকারি সর্বনিম্ন Level-এর চেয়ে যথেষ্ট উপরে পৌঁছায়, আর উপরের সহজ Model-এ যা ধরা পড়েনি সেই Fading আর Interference-এর জন্য কিছুটা অতিরিক্ত জায়গা থেকে যায়। একটা Negative Margin মানে Link সেই দূরত্বে নির্ভরযোগ্যভাবে Close করবে না, আর তখন হয় Base-Station-এর ঘনত্ব বাড়াতে হবে অথবা Transmit Power/Antenna Gain উন্নত করতে হবে।
+
+## বাস্তব উদাহরণ
+
+একটা Mobile Operator ঢাকা–চট্টগ্রাম হাইওয়ে বরাবর 900 MHz GSM Coverage পরিকল্পনা করছে, যেখানে খরচ বাঁচিয়ে Tower বসাতে হবে, কিন্তু কোথাও Dead Zone রাখা যাবে না। প্রায় n = 2.5-এর একটা Suburban/খোলা-রাস্তার Exponent নিয়ে Log-Distance Model ব্যবহার করে, Planner-রা সম্ভাব্য Cell-Edge দূরত্বে (ধরো, 8 km) Path Loss হিসাব করেন আর সেটা উপরের মতো একটা Link Budget-এ বসান, আসল Tower-এর Transmit Power, Antenna Gain, আর Handset-এর নির্ধারিত Sensitivity ব্যবহার করে। 8 km-এ Margin Negative এলে, সমাধান হলো Tower Spacing কমানো অথবা Antenna Height বাড়ানো (Line-of-Sight জ্যামিতি উন্নত করে) — ঠিক এই অধ্যায়ের Free-Space-Loss আর Log-Distance হিসাবগুলোই, শুধু বড় আকারে, পুরো একটা করিডোর জুড়ে করা হয়।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Air Interface হলো Device আর Network-এর মধ্যেকার পূর্ণ Physical-Layer নিয়মের বই: Frequency Band, Modulation, Duplexing (FDD/TDD) আর Multiple-Access Scheme।
+- FDD Uplink/Downlink-কে Frequency দিয়ে ভাগ করে (একসাথে, Paired Spectrum দরকার); TDD সময় দিয়ে ভাগ করে (শুধু একটা Band দরকার, Asymmetric Traffic-এর জন্য বেশি নমনীয়)।
+- Reflection (বড় সমতল পৃষ্ঠ), Diffraction (ধারালো কিনারার চারপাশে বেঁকে যাওয়া) আর Scattering (রুক্ষ/ছোট পৃষ্ঠ) — এই তিনটা Mechanism আসলে Radio Wave কীভাবে চলে তা আকার দেয়।
+- Free-Space Path Loss দূরত্ব আর Frequency দুটোরই Square-এর সাথে বাড়ে (FSPL(dB) = 20log10(d) + 20log10(f) + 32.44, d in km, f in MHz) — Spherical Energy ছড়িয়ে পড়া আর উঁচু Frequency-তে Wavelength ছোট হয়ে যাওয়ার সরাসরি ফল।
+- Log-Distance Model Free Space-কে একটা Path-Loss Exponent n দিয়ে সাধারণীকরণ করে: Free Space-এ n = 2, Urban এলাকায় বেড়ে 2.7–3.5, বাধাযুক্ত Indoor-এ 4–6।
+- একটা Link Budget Transmit Power, Antenna Gain আর Loss-কে Path Loss আর Receiver Sensitivity-র বিপরীতে যোগ করে একটা Margin বের করে; Cell Edge হলো সেই বিন্দু যেখানে সেই Margin সবচেয়ে টানটান।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Air Interface-কে শুধু "ব্যবহৃত Frequency" ভেবে বসা — এটা Modulation, Duplexing আর Multiple Access-ও পুরোপুরি নির্ধারণ করে।
+- FDD আর TDD গুলিয়ে ফেলা — FDD-তে দুইটা আলাদা Paired Frequency Band একসাথে ব্যবহার হয়; TDD-তে শুধু একটা Band লাগে, সময়ে পালা করে।
+- Diffraction-কে "Signal বাধার ভেতর দিয়ে চলে যাওয়া" বলে বর্ণনা করা — এটা একটা ধারালো কিনারার চারপাশে বেঁকে যায়, শক্ত বাধা ভেদ করে যায় না।
+- ভুলে যাওয়া যে Free-Space Path Loss ইতিমধ্যেই একটা পুরোপুরি পরিষ্কার Line of Sight ধরে নেয় — বাস্তব পরিবেশ Path-Loss Exponent-এর মাধ্যমে সবসময় এর উপর আরও Loss যোগ করে।
+- Friis-এর সম্পর্ক উল্টে ফেলা — Path Loss দূরত্ব আর Frequency-র সাথে বাড়ে (খারাপ হয়), কমে না।
+- একটা Urban বা Indoor হিসাবে Free Space-এর n = 2 ব্যবহার করা — সবসময় Path-Loss Exponent-কে আসল পরিবেশের সাথে মেলাতে হবে।
+- Link-Budget হিসাবে Cable/Connector Loss আর দুইটা Antenna Gain যোগ করতে ভুলে যাওয়া — যেকোনো Term বাদ পড়লে একটা মিথ্যা Optimistic Margin পাওয়া যায়।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- **Air Interface** = Frequency Band + Modulation + Duplexing (FDD/TDD) + Multiple Access।
+- **FDD**: আলাদা Frequency, একসাথে। **TDD**: একটা Frequency, সময়ে ভাগ করা।
+- **Reflection** = বড় সমতল পৃষ্ঠে বাউন্স। **Diffraction** = ধারালো কিনারার চারপাশে বেঁকে যাওয়া (Shadow-Zone Coverage)। **Scattering** = রুক্ষ/ছোট বস্তুতে অনেক দুর্বল দিকে ছড়িয়ে যাওয়া।
+- **FSPL(dB) = 20log10(d) + 20log10(f) + 32.44** (d in km, f in MHz) — Loss d² আর f²-এর সাথে বাড়ে।
+- **Log-Distance Model**: PL(d) = PL(d0) + 10·n·log10(d/d0); n = 2 Free Space, ~2.7–3.5 Urban, 4–6 বাধাযুক্ত Indoor।
+- **Link Budget**: Received Power = Pt + Gt − Loss + Gr − Path Loss; Margin = Received Power − Receiver Sensitivity। Cell Edge = সবচেয়ে টানটান-Margin বিন্দু।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই Subject-এর কোনো স্থানীয়ভাবে পাওয়া Past Paper বা Official Suggestion Sheet নেই, তাই এই অধ্যায়ের বিষয়বস্তু Transcribed Exam Material থেকে নয়, বরং প্রমিত Wireless-Communications Reference থেকে সংকলিত — নিচের প্রশ্নটাকে একটা Official Past Question হিসেবে নয়, বরং কী ধরনের প্রশ্ন আসতে পারে তার একটা Practice নির্দেশনা হিসেবে ধরো। সম্ভাব্য পরীক্ষার কোণ: Air Interface সংজ্ঞায়িত করা আর এর ডিজাইন সিদ্ধান্তগুলো তালিকাভুক্ত করা; উদাহরণসহ Reflection, Diffraction আর Scattering ব্যাখ্যা করা; Friis Equation Numerically প্রয়োগ বা Derive করা; Path-Loss Exponent পরিবেশভেদে কেন বদলায় তা সাধারণ মানের Table-সহ ব্যাখ্যা করা; আর গোড়া থেকে শেষ পর্যন্ত একটা Link-Budget হিসাব করে দেখানো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of standard wireless-communications coursework">
+তিনটা মৌলিক Radio Propagation Mechanism — Reflection, Diffraction আর Scattering — প্রতিটার একটা বাস্তব উদাহরণসহ ব্যাখ্যা করো। একটা Base Station 43 dBm-এ, 15 dBi Gain-এর একটা Antenna আর 2 dB Cable Loss দিয়ে Transmit করে; Cell Edge-এ Free-Space Path Loss (900 MHz, 5 km) Friis Equation ব্যবহার করে হিসাব করা হয়েছে। Handset-এর Receive Antenna Gain যদি 0 dBi হয় আর Sensitivity −104 dBm হয়, তাহলে Received Power আর Link Margin হিসাব করো, আর বলো Link Close করে কিনা।
+
+**উত্তরের রূপরেখা:** Reflection (বড় সমতল পৃষ্ঠে বাউন্স, যেমন একটা Building-এর দেয়াল), Diffraction (একটা ধারালো কিনারার চারপাশে বেঁকে Shadow Zone-এ ঢোকা, যেমন একটা Building-এর পেছনে) আর Scattering (রুক্ষ/ছোট বস্তুতে অনেক দুর্বল পথে ছড়িয়ে যাওয়া, যেমন গাছপালা) সংজ্ঞায়িত করো। হিসাব করো FSPL(dB) = 20log10(5) + 20log10(900) + 32.44 ≈ 105.5 dB। Received Power = 43 + 15 − 2 − 105.5 + 0 = −49.5 dBm। Margin = −49.5 − (−104) = 54.5 dB, একটা স্বস্তিদায়ক Positive Margin, তাই Link অতিরিক্ত Fading/বাধার Loss-এর জন্য যথেষ্ট জায়গা নিয়েই Close করে।
+</QuestionCard>

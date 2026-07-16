@@ -1,0 +1,191 @@
+---
+title: WiMAX এবং উদীয়মান Wireless Standard
+slug: wimax-and-emerging-wireless-standards
+order: 8
+description: Wi-Fi-র বাইরে — WiMAX-এর Metropolitan-স্কেল Broadband Access, MIH দিয়ে ভিন্ন ধরনের নেটওয়ার্ক জুড়ে Seamless Handover, আলো-ভিত্তিক Visible Light Communication, 60 GHz High-Rate WPAN, আর Bluetooth-এর Piconet মডেল, শেষে এই Subject-এ কভার হওয়া প্রতিটা Wireless Standard-এর একটা পূর্ণ তুলনা দিয়ে সমাপ্তি।
+objectives:
+  - IEEE 802.16 (WiMAX) কোন সমস্যা সমাধান করে আর Range ও Scale-এ এটা WLAN থেকে কীভাবে আলাদা তা ব্যাখ্যা করতে পারা
+  - একটা Conceptual স্তরে Fixed আর Mobile WiMAX-কে আলাদা করতে পারা
+  - IEEE 802.21 (MIH) কোন Seamless-Handover সমস্যা সমাধান করে আর এটা কীভাবে একটা সাধারণ Cross-Network Framework দেয় তা ব্যাখ্যা করতে পারা
+  - Visible Light Communication (IEEE 802.15.7)-এর ধারণা, এর সুবিধা আর সীমাবদ্ধতা ব্যাখ্যা করতে পারা
+  - IEEE 802.15.3c / WiMedia-কে একটা 60 GHz High-Rate WPAN প্রযুক্তি হিসেবে বর্ণনা করতে আর এটা কী কাজে ব্যবহৃত হয় তা বলতে পারা
+  - Master/Slave ভূমিকাসহ Bluetooth-এর Piconet আর Scatternet গঠন ব্যাখ্যা করতে পারা
+  - WPAN, WLAN, WiMAX আর Cellular WWAN Standard-গুলোকে একটা তুলনামূলক Range/Speed/Use-Case স্কেলে বসাতে পারা
+prerequisites:
+  - Wireless LAN এবং Mobile Ad Hoc Network
+  - GSM, CDMA, ও Mobile Wide Area Network
+tags: [wimax, ieee-802.16, mih, ieee-802.21, visible-light-communication, li-fi, ieee-802.15.7, ieee-802.15.3c, wimedia, 60ghz, bluetooth, piconet, scatternet, wireless-home-networking]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard wireless communications references (Molisch; Glisic) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610205
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+এটা এই Subject-এর শেষ অধ্যায়, আর এটা ইচ্ছাকৃতভাবে দৃষ্টিভঙ্গিটা বড় করে দেয়। আগের প্রতিটা অধ্যায় Wireless Stack-এর একটা করে Layer আলাদাভাবে পরীক্ষা করেছে — Propagation, Medium Access, Cellular WAN, Wireless LAN। বাস্তব Deployment গুলো, তবে, ক্রমশই এই Standard-গুলোর বেশ কয়েকটাকে একসাথে জুড়ে দেয়: একটা Phone যা Call চলাকালীন Wi-Fi থেকে Cellular-এ Hand Over করে, একটা বাড়ি যেখানে Wi-Fi আর Bluetooth পাশাপাশি চলে, একটা Operator যে WiMAX দিয়ে এমন একটা এলাকায় পৌঁছায় যেখানে কোনো Cable কখনো যাবে না। এই অধ্যায় কভার করে WiMAX (Metropolitan-স্কেল Broadband Wireless), IEEE 802.21 (*ভিন্ন* ধরনের নেটওয়ার্ক জুড়ে Handover, একই ধরনের AP-র মধ্যে নয়), Visible Light Communication (RF-এর জায়গায় আলো নিজেই), High-Rate 60 GHz WPAN, আর Bluetooth — তারপর এই পুরো Subject-এর প্রতিটা Standard-কে একটা তুলনা Table-এ বসিয়ে শেষ করে, কারণ পুরো কোর্স জুড়ে একটা "তোমার Standard-গুলো জানো" প্রশ্ন ঠিক এমনই একটা Capstone প্রশ্ন, যার জন্য একটা শেষ অধ্যায় তোমাকে প্রস্তুত করা উচিত।
+
+## সহজ ভাষায়
+
+আগের অধ্যায়ের Wi-Fi আরামসে একটা Room বা Building Cover করে। WiMAX একই Broadband ধারণা — Shared Radio Spectrum, একটা Access Point, একটা MAC Layer — শুধু একটা গোটা পাড়া বা শহর Cover করার মতো টেনে লম্বা করা, একদম সরাসরি লক্ষ্য রেখে যেখানে কোনো Cable বা DSL Line নেই সেখানে সেটা প্রতিস্থাপন করার। MIH (802.21) সম্পূর্ণ ভিন্ন একটা সমস্যা সমাধান করে: "আমি কীভাবে Connect করি" নয়, বরং "এক *ধরনের* নেটওয়ার্ক থেকে আরেক ধরনের নেটওয়ার্কে বদলানোর সময় আমি কীভাবে একটা Active Call বা Session জীবিত রাখি" — যেমন Wi-Fi থেকে Cellular — এমন একটা জিনিস যা সাধারণ Wi-Fi Roaming (একই নেটওয়ার্কের AP-র মধ্যে নড়া)-কে কখনো সামলাতে হয়নি। Visible Light Communication এই অধ্যায়ের সবচেয়ে সাহসী পদক্ষেপ নেয়: Radio Wave একদমই নয়, বরং একটা LED-কে মানুষের চোখে ধরা পড়ার চেয়ে দ্রুত জ্বালানো-নেভানো করে Data বহন করা, মূলত Room Lighting-কেই একটা Wireless নেটওয়ার্কে পরিণত করা। 60 GHz WPAN আর WiMedia WiMAX-এর একদম বিপরীত চরম নেয় — অত্যন্ত কম Range, কিন্তু অত্যন্ত বেশি Speed, যথেষ্ট Uncompressed HD Video Air-এর মধ্য দিয়ে পাঠানোর জন্য। আর Bluetooth থেকে যায় প্রতিদিনের সেই উদাহরণ, যা প্রায় প্রতিটা পাঠকই ইতিমধ্যে ব্যবহার করেন: দুই বা তার বেশি Device, একটা "Master" হিসেবে বাকিদের "Slave" হিসেবে সমন্বয় করে, একটা ছোট সাময়িক নেটওয়ার্ক বানায় যাকে Piconet বলা হয়। <Bn>WiMAX হলো Wi-Fi-এর ধারণাকে পুরো একটি শহর বা এলাকা জুড়ে বিস্তৃত করা, যেখানে তার (cable) বা DSL সংযোগের বিকল্প হিসেবে ব্যবহার করা যায়। অন্যদিকে MIH সমাধান করে ভিন্ন ধরনের নেটওয়ার্কের মধ্যে (যেমন Wi-Fi থেকে cellular) সংযোগ বিচ্ছিন্ন না করে হ্যান্ডওভার করার সমস্যা।</Bn>
+
+## IEEE 802.16: WiMAX
+
+<Definition term="WiMAX">WiMAX (Worldwide Interoperability for Microwave Access), IEEE 802.16 হিসেবে Standardize করা, হলো একটা Broadband Wireless Access প্রযুক্তি, যা Metropolitan-স্কেল দূরত্ব (কিলোমিটার, কয়েক দশ মিটার নয়) Cover করার জন্য ডিজাইন করা, যা Cable বা DSL-এর মতো Wired Broadband-এর একটা Wireless "Last Mile" বিকল্প দেয়, Fixed (802.16-2004, স্থির Subscriber সাইটের জন্য) আর Mobile (802.16e, Base Station-এর মধ্যে Handoff সাপোর্ট করে) — দুই Variant-এই।</Definition>
+
+WiMAX যে সমস্যাটার দিকে লক্ষ্য রাখে সেটা নির্দিষ্ট আর বাস্তবসম্মত: এমন Subscriber-দের কাছে পৌঁছানো — বাড়ি, অফিস, পুরো গ্রামীণ এলাকা — যেখানে নতুন তামার তার বা Fibre বসানো খরচবহুল বা অবাস্তব, একটা WLAN-এর কম Range মেনে না নিয়েই। একটা WiMAX Base Station, ধারণাগতভাবে একটা Cellular Tower-এর মতো, কয়েক কিলোমিটার দূরের Subscriber-দের সেবা দিতে পারে, যেখানে একটা Wi-Fi AP-র সাধারণ Range মাত্র কয়েক দশ থেকে প্রায় একশো মিটার। এটাই Wi-Fi-এর তুলনায় WiMAX-এর সংজ্ঞায়িত Trade-Off: অনেক বেশি Range আর একটা Licensed-বা-হালকাভাবে-Licensed Spectrum মডেল, যা Operator-স্তরের Broadband সেবার লক্ষ্যে, বিনিময়ে একটা Consumer Wi-Fi AP-র সরলতা আর প্রায়-শূন্য Deployment খরচ হারিয়ে।
+
+**Fixed WiMAX** (মূল 802.16-2004 Amendment-এর উপর ভিত্তি করে) স্থির Subscriber Installation-কে লক্ষ্য করে — একটা বাড়ি বা ব্যবসার ছাদে একটা Antenna, অনেকটা একটা DSL বা Cable Modem-এর Wireless সমতুল্য হিসেবে কাজ করে, Subscriber Terminal নড়বে এমন কোনো প্রত্যাশা ছাড়াই। **Mobile WiMAX** (802.16e) Subscriber Mobility আর Base Station-এর মধ্যে Handoff-এর সাপোর্ট যোগ করেছে, একই Broadband-Access ধারণাটাকে একটা চলমান Device পর্যন্ত প্রসারিত করে, ধারণাগতভাবে Cellular Mobile Broadband যা আগে থেকেই দিয়েছিল তার দিকে একটা সেতু বানিয়ে। পরীক্ষার জন্য, মূল পার্থক্যটা সহজ: Fixed WiMAX একটা স্থির Endpoint ধরে নেয় (Wireless Last-Mile Access); Mobile WiMAX একটা চলমান Endpoint-এর জন্য Handoff সাপোর্ট যোগ করে, বিনিময়ে অতিরিক্ত Protocol জটিলতা নিয়ে।
+
+এই Subject-এর অন্যান্য Standard-এর তুলনায় WiMAX-এর অবস্থান একটা মাত্র তুলনায় সবচেয়ে স্পষ্ট হয়:
+
+| প্রযুক্তি | সাধারণ Range | সাধারণ Speed Class | সাধারণ Mobility সাপোর্ট |
+|---|---|---|---|
+| WPAN (IEEE 802.15 / Bluetooth) | কয়েক মিটার | কম থেকে মাঝারি | মূলত স্থির অথবা খুবই স্থানীয় নড়াচড়া |
+| WLAN (IEEE 802.11 / Wi-Fi) | কয়েক দশ থেকে ~100 মিটার | মাঝারি থেকে খুব বেশি (Amendment অনুযায়ী) | একটা ESS-এর মধ্যে স্থানীয় Roaming |
+| WiMAX (IEEE 802.16) | কিলোমিটার (Metropolitan স্কেল) | বেশি, অনেক Subscriber জুড়ে Shared | Fixed WiMAX: কোনোটাই না; Mobile WiMAX: Base Station-এর মধ্যে Handoff |
+| Cellular WWAN (GSM/CDMA ও পরবর্তী) | প্রতি Cell-এ কিলোমিটার, Cell Handoff দিয়ে City/Country-জুড়ে | Generation অনুযায়ী ভিন্ন (2G/2.5G/3G, আগের WAN অধ্যায়ের মতো) | Operator-এর গোটা নেটওয়ার্ক জুড়ে সম্পূর্ণ Mobility, Seamless Handoff-সহ |
+
+মনে রাখার মতো Pattern: WPAN থেকে WWAN পর্যন্ত Range বাড়ার সাথে সাথে, নেটওয়ার্কে সাধারণত ক্রমান্বয়ে বেশি Infrastructure (Base Station, Backhaul, Licensed Spectrum) আর ক্রমান্বয়ে আরও পরিশীলিত Mobility Management দরকার হয় — WiMAX ইচ্ছাকৃতভাবে WLAN আর পূর্ণ Cellular WWAN-এর মাঝখানে বসে, দুই Axis-এই।
+
+## IEEE 802.21: Media Independent Handover (MIH)
+
+একই ESS-এর দুইটা Wi-Fi AP-র মধ্যে Roam করা একটা Phone (আগের অধ্যায়ের বিষয়) তুলনামূলকভাবে সহজ একটা সমস্যা সমাধান করছে: দুইটা AP-ই একই Protocol বলে, আর Distribution System আগে থেকেই জানে কীভাবে একটা Association একটা থেকে আরেকটাতে সরাতে হয়। একটা সত্যিকারের কঠিন সমস্যা তখন দেখা দেয় যখন একটা Device-কে সম্পূর্ণ *ভিন্ন ধরনের* নেটওয়ার্কের মধ্যে নড়তে হয় — ধরো, একজন ব্যবহারকারী একটা ভবনের Coverage থেকে বেরিয়ে গেলে একটা Wi-Fi Connection ছেড়ে দিয়ে তার বদলে একটা Cellular Connection নেওয়া, আদর্শভাবে একটা Active Voice Call বা Video Stream বাধাগ্রস্ত না করেই। 802.11 বা Cellular Standard-এ তৈরি হওয়া সাধারণ Handover Mechanism-এর একে অপরের সাথে কথা বলার কোনো Shared ভাষা নেই, কারণ এগুলো কখনো সেভাবে ডিজাইনই করা হয়নি।
+
+<Definition term="MIH">Media Independent Handover (MIH), IEEE 802.21 হিসেবে Standardize করা, হলো এমন একটা Framework যা বিভিন্ন ধরনের Access নেটওয়ার্কের (উদাহরণস্বরূপ, Wi-Fi আর Cellular) মধ্যে একটা Active Session-এর Seamless Handover সাপোর্ট করার জন্য একটা সাধারণ, নেটওয়ার্ক-প্রযুক্তি-স্বাধীন Service-এর সেট দেয়, উপরের-Layer-এর Mobility-Management Software-কে একটা সামঞ্জস্যপূর্ণ উপায় দিয়ে — যা দিয়ে যেকোনো দিকে যেকোনো নির্দিষ্ট Radio প্রযুক্তি জড়িত থাকুক না কেন, একটা Handover আবিষ্কার, প্রস্তুত আর সম্পাদন করা যায়।</Definition>
+
+MIH Wi-Fi বা Cellular-এর নিজস্ব Link-Layer Handover Mechanism প্রতিস্থাপন বা পুনর্ডিজাইন করে না; বরং এটা তাদের উপরে একটা Layer হিসেবে বসে, তিনটা বড় ধরনের Service দিয়ে: **Media Independent Event Service**, যা Link-Layer পরিস্থিতি (যেমন একটা Wi-Fi Signal দুর্বল হয়ে যাওয়া) উপরের Layer-এ একটা Standard উপায়ে জানায়, নিচের প্রযুক্তি যাই হোক না কেন; **Media Independent Command Service**, যা উপরের-Layer-এর Mobility Software-কে একটা নির্দিষ্ট Link (Wi-Fi, Cellular, বা অন্য কিছু)-কে একটা Handover-এর জন্য প্রস্তুত হতে বা সেটা সম্পাদন করতে নির্দেশ দিতে দেয়; আর **Media Independent Information Service**, যা এলাকার উপলব্ধ নেটওয়ার্ক সম্পর্কে তথ্য দেয় (কোন কোন প্রযুক্তি, কোন কোন Operator) যাতে ঠিক করা যায় *কোথায়* Handover করতে হবে। নামের "Independent" শব্দটাই পরীক্ষার জন্য গুরুত্বপূর্ণ ধারণা: MIH-এর Service একবারই সংজ্ঞায়িত করা, এমনভাবে যা Handover-এর দুই দিকের কোন নির্দিষ্ট Radio প্রযুক্তি নিচে আছে তার উপর নির্ভর করে না।
+
+<Mermaid caption="A device with an active voice/data session hands over from a Wi-Fi access point to a cellular tower as it moves out of Wi-Fi range; the MIH framework provides the common event, command, and information services that let the device's mobility software manage this cross-technology handover while the session continues uninterrupted." chart={`flowchart LR
+  subgraph Before["Before handover"]
+    Dev1["Mobile device<br/>(active session)"] -->|"connected via Wi-Fi"| AP["Wi-Fi Access Point"]
+  end
+
+  subgraph MIHLayer["IEEE 802.21 MIH framework"]
+    Event["Event Service<br/>(link getting weak)"]
+    Cmd["Command Service<br/>(prepare / execute handover)"]
+    Info["Information Service<br/>(what networks are nearby)"]
+  end
+
+  subgraph After["After handover"]
+    Dev2["Mobile device<br/>(same session, continued)"] -->|"connected via cellular"| Tower["Cellular Tower"]
+  end
+
+  AP -.-> MIHLayer
+  MIHLayer -.-> Tower
+  Before --> MIHLayer --> After`} />
+
+MIH-এর মতো একটা Framework ছাড়া, Cross-Technology Handover মানে সাধারণত Active Session সোজা বন্ধ হয়ে যায় আর নতুন নেটওয়ার্কে একদম শুরু থেকে আবার তৈরি করতে হয় — একটা Casual Data Browse-এর জন্য গ্রহণযোগ্য, কিন্তু একটা Live Call বা একটা Video Stream-এর জন্য বিরক্তিকর। MIH-এর অবদান হলো সেই Plumbing (Event, Command, Information) Standardize করা, যা Mobility-Management Software-কে সেই Transition-টা Seamless করতে দেয়, ঠিক কোন দুইটা নির্দিষ্ট প্রযুক্তি জড়িত তা নির্বিশেষে।
+
+## IEEE 802.15.7: Visible Light Communication (VLC)
+
+<Definition term="Visible Light Communication (VLC)">Visible Light Communication (VLC), IEEE 802.15.7 হিসেবে Standardize করা, হলো এমন একটা Wireless যোগাযোগ কৌশল যা একদম Radio Frequency-এর বদলে Transmission Medium হিসেবে Visible Light ব্যবহার করে — সাধারণত LED থেকে, মানুষের চোখে ধরা পড়ার চেয়ে অনেক দ্রুত Modulate করা — যা সাধারণ আলোর উৎসকে একই সাথে Lighting দেওয়া আর Data বহন করার সুযোগ দেয় (এই Application-কে প্রায়ই "Li-Fi" বলা হয়)।</Definition>
+
+VLC-এর মূল ধারণা এই Subject-এর অন্য যেকোনো প্রযুক্তির চেয়ে সত্যিকারভাবেই আলাদা: এটা Data বহন করে Visible Light-এর তীব্রতা দ্রুত পরিবর্তন করে, বেশিরভাগ সময় Illumination-এর জন্য আগে থেকেই থাকা একটা LED থেকে, একদমই কোনো Radio Carrier Modulate না করে। Receiver একটা Photodetector, যা এই তীব্রতার পরিবর্তনগুলো Sense করে আর সেগুলোকে আবার Data-তে Decode করে, যখন মানুষের চোখে আলোটা তখনও স্থির আর সাধারণ Lighting-এর জন্য কার্যকর দেখায়, কারণ Modulation মানুষের দৃষ্টিশক্তির ঝিকিমিকি ধরার ক্ষমতার চেয়ে অনেক দ্রুত ঘটে।
+
+VLC এই Subject-এর জন্য দুইটা নির্দিষ্ট কারণে আকর্ষণীয়, দুটোই পরীক্ষার জন্য সুনির্দিষ্টভাবে বলার মতো:
+
+- **বিশাল, Unlicensed Spectrum।** Visible-Light Spectrum সব Licensed আর Unlicensed RF Spectrum একসাথে মিলিয়েও তার চেয়ে বহুগুণ চওড়া, আর যোগাযোগের জন্য এটা ব্যবহার করতে কোনো Spectrum Licensing-ই লাগে না — এই Subject-এ কভার করা প্রতিটা RF-ভিত্তিক Standard-এর তুলনায় একেবারে ভিন্ন একটা Resource-স্বল্পতার ছবি।
+- **কোনো দিকেই কোনো RF Interference নেই।** VLC কোনো RF Interference ঘটায়ও না, ভোগেও না, কারণ এটা একদমই Radio Spectrum ব্যবহার করে না — RF-সংবেদনশীল পরিবেশে (Hospital, বিমানের Cabin) সত্যিকার অর্থেই কাজে লাগে, যেখানে RF Transmission সীমাবদ্ধ বা অবাঞ্ছিত, আর সেই সব পরিবেশেও যেগুলো ইতিমধ্যে RF Traffic-এ ভিড়াক্রান্ত (উদাহরণস্বরূপ, ভিড়যুক্ত 2.4 GHz Band)।
+
+VLC-এর সীমাবদ্ধতা সরাসরি Radio-এর বদলে Light ব্যবহার করার ফলাফল: এটা মূলত **Line-of-Sight**-নির্ভর (বা বেশিরভাগ ক্ষেত্রে Surface থেকে দুর্বলভাবে Reflect করে), তাই একটা Receiver যদি Transmitting Light Source দিয়ে আলোকিত না হয় — একটা দেয়াল, একটা বন্ধ দরজা দিয়ে আটকানো কিছু, বা শুধু অন্য একটা Room-এ থাকা — সেটা Signal মোটেও Receive করতে পারে না, RF-এর মতো নয়, যা কিছুটা হলেও প্রতিদিনের অনেক বাধার মধ্য দিয়ে Penetrate করে। VLC আলোর উৎস চালু থাকা আর কার্যকরভাবে দিক নির্দেশিত থাকার উপরও স্বভাবতই নির্ভরশীল; একটা VLC "নেটওয়ার্ক" মূলত কাজ করা বন্ধ করে দেয় ঠিক যে মুহূর্তে Room-এর আলো নিভিয়ে দেওয়া হয়, যা এই কোর্সের কোনো RF-ভিত্তিক Standard-এর জন্য একটা সীমাবদ্ধতা নয়।
+
+## IEEE 802.15.3c এবং WiMedia: High-Rate 60 GHz WPAN
+
+যেখানে 802.15.7 সম্পূর্ণ ভিন্ন একটা Medium নিয়ে পরীক্ষা করে, সেখানে **IEEE 802.15.3c** Radio-এর মধ্যেই থেকে যায় কিন্তু **60 GHz**-এর কাছাকাছি একটা খুব বেশি, বেশিরভাগ Unlicensed Band-এ পৌঁছায়, বিশেষভাবে খুব কম Range-এ খুব বেশি Data Rate সাপোর্ট করার জন্য — WiMAX-এর "যতটা সম্ভব বেশি Range" ডিজাইন-লক্ষ্যের একদম বিপরীত Trade-Off। 60 GHz-এ, বিশাল Bandwidth পাওয়া যায় (Multi-Gigabit-Per-Second Link সাপোর্ট করে), কিন্তু Signal-টা দূরত্ব আর সাধারণ বাধা দিয়েও ভারীভাবে Attenuate হয় (এমনকি সেই Frequency-তে Oxygen Absorption দিয়েও কিছুটা Attenuate হয়), তাই বাস্তব Link সাধারণত একটা মাত্র Room-এর মধ্যে সীমাবদ্ধ থাকে আর প্রায়ই একটা মোটামুটি সরাসরি বা কাছাকাছি-Line-of-Sight পথের দরকার হয়।
+
+এই সমন্বয়ের (অত্যন্ত বেশি Throughput, অত্যন্ত কম Range) স্বাভাবিক Application হলো একটা Room-এর মধ্যে Uncompressed বা হালকাভাবে Compressed High-Definition Video আর অন্যান্য Bulk Data-র Wireless Delivery: একটা Media Player থেকে একটা Television-এ একটা Wireless HDMI-স্টাইলের Link, অথবা কাছাকাছি রাখা Device-গুলোর মধ্যে দ্রুত Device-থেকে-Device File Transfer। **WiMedia** বোঝায় একটা Industry Alliance আর সংশ্লিষ্ট একটা Ultra-Wideband-ভিত্তিক পদ্ধতি, যা একই রকম High-Rate, Short-Range WPAN লক্ষ্য নিয়ে গড়ে উঠেছিল, ঐতিহাসিকভাবে High-Speed Wireless USB আর একই রকম খুব-কম-Range, খুব-বেশি-Throughput Application-এর জন্য একটা সম্ভাব্য Physical Layer হিসেবে অন্বেষণ করা হয়েছিল। এই পরীক্ষার জন্য, মনে রাখার মূল বিষয়টা হলো Trade-Off-টা নিজেই — 60 GHz WPAN Standard Range-এর বিনিময়ে চরম Throughput নেয়, Short-Range, High-Bandwidth Application-এর লক্ষ্যে যেমন Wireless HD Video — গভীর Protocol খুঁটিনাটি নয়।
+
+## Wireless Home Networking
+
+একটা আধুনিক বাড়ি খুব কমই শুধু একটা Wireless প্রযুক্তি চালায়; এটা সাধারণত এই Subject আর আগের Subject থেকে বেশ কয়েকটা একসাথে Layer করে চালায়, প্রতিটা সেই কাজের জন্য যেটার জন্য এটা সবচেয়ে উপযুক্ত। Wi-Fi (802.11) সাধারণ-উদ্দেশ্যের LAN Backbone দেয় — Laptop, Phone আর Smart TV-র জন্য Internet Access। Bluetooth (নিচে) Personal Accessory যোগ করে — Headphone, একটা Fitness Tracker, একটা Smartwatch — সরাসরি একটা Phone-এর সাথে, বাড়ির Wi-Fi নেটওয়ার্ক একদম না লাগিয়েই। বৃহত্তর 802.15 ছাতার নিচের কম-Power WPAN Variant গুলো ক্রমশই Smart-Home Device — Sensor, Light Switch, Door Lock — সংযুক্ত করে, যেগুলোকে মাস বা বছর ধরে একটা ছোট Battery-তে চলতে হয় আর তাই Wi-Fi-এর তুলনামূলক বেশি Power খরচ বহন করতে পারে না। এদের কেউই অন্যদের প্রতিস্থাপন করে না; একটা ভালো-ডিজাইন করা Smart Home শুধু প্রতিটা Device-এর Range, Speed আর Power Budget-এর জন্য সঠিক Standard বেছে নেয়, যা ঠিক সেই Range/Speed/Power Trade-Off, যেটাতে এই Subject বারবার ফিরে এসেছে।
+
+## Bluetooth প্রযুক্তি
+
+<Definition term="Bluetooth">Bluetooth হলো একটা স্বল্প-Range, কম-Power Wireless প্রযুক্তি (IEEE 802.15 পরিবারের মধ্যে 802.15.1 হিসেবে Standardize করা, আর এখন Bluetooth Special Interest Group দ্বারা স্বাধীনভাবে রক্ষণাবেক্ষণ করা), যা ছোট Personal-Area নেটওয়ার্ক Ad Hoc-ভাবে গঠনের জন্য ডিজাইন করা; Device গুলো গতিশীলভাবে একটা Piconet বানায়, একটা Device Master হিসেবে আর সর্বোচ্চ সাতটা সক্রিয় Device Slave হিসেবে কাজ করে, সাধারণত Audio Streaming, Peripheral Connection আর কম-Power IoT Link-এ ব্যবহৃত হয়।</Definition>
+
+Bluetooth, ব্যবহারিকভাবে বলতে গেলে, সেই WPAN প্রযুক্তি যা প্রায় প্রতিটা পাঠকই ইতিমধ্যে মালিক আর প্রতিদিন ব্যবহার করেন, আর এটা বিশেষভাবে তৈরি Spontaneous, স্বল্প-Range, কম-Power Ad Hoc Connection-এর জন্য — একটা Phone-কে একটা Headset-এর সাথে Pair করা, একটা Laptop-কে একটা Mouse-এর সাথে, একটা Fitness Tracker-কে একটা Phone-এর সাথে — একটা স্থায়ী, বড়-স্কেল নেটওয়ার্ক বানানোর জন্য নয়।
+
+<Definition term="Piconet">একটা Piconet হলো Bluetooth-এর মৌলিক নেটওয়ার্ক Unit: একটা Master Device সর্বোচ্চ সাতটা সক্রিয় Slave Device সমন্বয় করে, সবাই Master-এর Clock আর Frequency-Hopping ক্রম Share করে, আর Master নিয়ন্ত্রণ করে কখন প্রতিটা Slave Transmit করতে পারবে।</Definition>
+
+একটা **Piconet** তখনই গঠিত হয় যখন একটা Bluetooth Device (**Master**) একটা বা একাধিক কাছাকাছি Device (**Slave**)-এর সাথে Connection স্থাপন করে; Master-এর Clock আর Frequency-Hopping Pattern পুরো Piconet নিয়ন্ত্রণ করে, আর এর মধ্যে সব যোগাযোগ Master দ্বারা Schedule করা হয় — একটা Slave সরাসরি আরেকটা Slave-কে Transmit করে না, শুধু Master-এর কাছে আর সেখান থেকে। যেকোনো Bluetooth Device Master বা Slave — যেকোনো একটা হিসেবে কাজ করতে পারে, নির্ভর করে কোনটা Connection শুরু করেছে তার উপর, তাই এই ভূমিকাগুলো Piconet কীভাবে গঠিত হয়েছে তার একটা Function, কোনো স্থায়ী Hardware পার্থক্য নয়।
+
+একাধিক Piconet একই ফিজিক্যাল এলাকায় Overlap করতে পারে, আর একটা Device যেটা একসাথে একাধিক Piconet-এর সদস্য — একটাতে Slave হিসেবে আর অন্যটাতে Master বা Slave হিসেবে কাজ করে — সেগুলোকে একসাথে জুড়ে একটা বড় গঠন বানায়, যাকে বলা হয় একটা **Scatternet**, যা Bluetooth নেটওয়ার্ক গুলোকে একটা মাত্র Piconet-এর সাত-সক্রিয়-Slave সীমার বাইরেও প্রসারিত হতে দেয়, যদিও এর বিনিময়ে সেই Bridge করা Device-কে তার মনোযোগ (আর Clock Synchronization) সেই Piconet-গুলোর মধ্যে ভাগ করতে হয়, যেগুলোর এটা সদস্য।
+
+<Mermaid caption="A piconet is one master coordinating up to seven active slaves; a scatternet forms when one device participates in two overlapping piconets, bridging them together." chart={`flowchart TB
+  subgraph Piconet1["Piconet 1"]
+    M1["Master 1"] --> S1a["Slave A"]
+    M1 --> S1b["Slave B"]
+    M1 --> Bridge["Bridge device<br/>(slave in Piconet 1)"]
+  end
+
+  subgraph Piconet2["Piconet 2"]
+    M2["Master 2"] --> Bridge
+    M2 --> S2a["Slave C"]
+  end
+
+  Bridge -."member of both<br/>(forms a scatternet)".-> M1`} />
+
+Bluetooth-এর সাধারণ ব্যবহার সরাসরি এর স্বল্প-Range, কম-Power আর Ad Hoc গঠন থেকে আসে: Wireless Audio (Headphone, Speaker), Wireless Peripheral (Keyboard, Mouse, Game Controller), Hands-Free গাড়ির Link, Fitness আর Health Wearable, আর ক্রমশই, কম-Power IoT Device Connection — ঠিক সেই WPAN ভূমিকা, যেখানে এই Subject আর আগের অধ্যায় এটাকে বসিয়েছিল, 802.15.7-এর VLC আর 802.15.3c-এর 60 GHz Link-এর পাশাপাশি একই স্বল্প-Range WPAN পরিবারের আরও সদস্য হিসেবে, প্রতিটাই Range/Speed/Power Trade-Off-এর একটা ভিন্ন বিন্দুর জন্য বিশেষায়িত।
+
+## বাস্তব উদাহরণ
+
+ঢাকায় বাসায় একটা সন্ধ্যা এই Subject-এর প্রায় প্রতিটা Standard-ই ছুঁয়ে যায়। একজন বাসিন্দার Phone বাড়ির Wi-Fi নেটওয়ার্কে (802.11) সাধারণ Internet Access-এর জন্য যুক্ত হয় — একটা সাধারণ Infrastructure-Mode BSS। রান্না করার সময়, একই Phone রান্নাঘরে একটা Bluetooth Speaker-এ Music Stream করে, Phone-কে Master হিসেবে রেখে একটা ছোট Piconet বানায়। হাঁটতে বেরিয়ে, Phone-এর Active Voice Call Wi-Fi ছেড়ে Cellular নেটওয়ার্ক ধরার সময়েও Seamless-ভাবে চলতে থাকে — ঠিক সেই ধরনের Cross-Technology Continuity, যেটার জন্য IEEE 802.21-এর MIH Framework ডিজাইন করা — আগের অধ্যায়ে কভার করা GSM/CDMA-থেকে-উদ্ভূত Cellular Infrastructure-এর উপর ভর করে। কাছের একটা পাড়ায় যেখানে কোনো Fixed Broadband নেই, একটা ছোট ISP ছাদের Antenna থেকে Fixed WiMAX দিয়ে বাড়ির Internet পৌঁছে দেয়, এমন সব বাড়িতে যেখানে একটা Cable Operator কখনো তার বিছায়নি। আর একটা বিশ্ববিদ্যালয়ের Research Lab-এ, শিক্ষার্থীরা একটা VLC Link নিয়ে পরীক্ষা করেন — একটা LED Desk Lamp একই সাথে একটা কম-Power Data Link হিসেবে কাজ করে একটা কাছের Laptop-এর Photodetector-সজ্জিত Receiver-এর সাথে, একই ছোট Room-এ একটা Laptop থেকে একটা Monitor-এ Uncompressed Video Wireless-ভাবে Stream করা একটা 60 GHz WPAN Demo-র পাশাপাশি — ছয়টা ভিন্ন Wireless Standard, প্রতিটাই বেছে নেওয়া হয়েছে যে নির্দিষ্ট Range, Speed আর Power Trade-Off-এর জন্য এটা ডিজাইন করা হয়েছিল সেটার জন্য।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- WiMAX (IEEE 802.16) Metropolitan-স্কেল দূরত্বে Broadband Wireless Access দেয়, একটা Wireless "Last Mile" বিকল্প হিসেবে Cable বা DSL-এর কাজ করে; Fixed WiMAX স্থির Subscriber-দের সেবা দেয়, Mobile WiMAX (802.16e) চলমান Subscriber-দের জন্য Handoff সাপোর্ট যোগ করে।
+- WiMAX প্রধানত Scale-এ WLAN থেকে আলাদা: কিলোমিটার Range আর Operator-স্তরের Infrastructure, Wi-Fi-এর কয়েক-দশ-মিটার, কম-Deployment-খরচ মডেলের তুলনায়।
+- IEEE 802.21 (MIH) *ভিন্ন ধরনের* নেটওয়ার্কের (যেমন, Wi-Fi থেকে Cellular) মধ্যে Seamless Handover সমাধান করে, নিচের নির্দিষ্ট Radio প্রযুক্তি থেকে স্বাধীন সাধারণ Event, Command আর Information Service দিয়ে।
+- IEEE 802.15.7 (VLC) RF-এর বদলে Modulated Visible Light (সাধারণত LED) Transmission Medium হিসেবে ব্যবহার করে — বিশাল Unlicensed Spectrum আর কোনো RF Interference নেই, কিন্তু কঠোরভাবে Line-of-Sight আর আলোর উৎস চালু থাকার উপর নির্ভরশীল।
+- IEEE 802.15.3c আর WiMedia খুব কম Range-এ খুব বেশি Data Rate-এর জন্য 60 GHz Band ব্যবহার করে — WiMAX-এর একদম বিপরীত Trade-Off — একটা Room-এ Wireless HD Video-র মতো Application-এর জন্য উপযুক্ত।
+- Wireless Home Network সাধারণত বেশ কয়েকটা Standard একসাথে Layer করে (LAN Backbone-এর জন্য Wi-Fi, Personal Accessory-র জন্য Bluetooth, Smart-Home Sensor-এর জন্য কম-Power WPAN Variant), প্রতিটা তার নিজের Range/Speed/Power Profile-এর জন্য বেছে নেওয়া।
+- Bluetooth একটা Piconet বানায় — একটা Master সর্বোচ্চ সাতটা সক্রিয় Slave সমন্বয় করে, Master-এর Clock আর Frequency-Hopping ক্রম Share করে — আর একাধিক Overlap করা Piconet, একটা Shared Device দিয়ে জোড়া লাগিয়ে একটা Scatternet বানায়।
+- পুরো Subject জুড়ে, Range/Speed/Power মোটামুটি একসাথে Trade-Off করে: WPAN (Bluetooth/802.15) সবচেয়ে কম-Range/কম-Power, WLAN (Wi-Fi/802.11) Room/Building-স্কেল, WiMAX (802.16) Metropolitan-স্কেল, আর Cellular WWAN (GSM/CDMA) City/Country-স্কেল, সবচেয়ে বেশি Infrastructure নিয়ে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- WiMAX-কে "শুধু দ্রুততর Wi-Fi" বলে বর্ণনা করা, একটা মৌলিকভাবে ভিন্ন Scale (Metropolitan, Operator-স্তরের Access) আর উদ্দেশ্যের (Wireless Last-Mile Broadband) জন্য ডিজাইন করা একটা প্রযুক্তি না ভেবে।
+- একই ESS-এর AP-দের মধ্যে সাধারণ Wi-Fi Roaming (একই প্রযুক্তি, সাধারণ 802.11 Handover)-কে MIH (802.21) যা সমাধান করে তার সাথে গুলিয়ে ফেলা — সত্যিকারের ভিন্ন নেটওয়ার্ক প্রযুক্তির (যেমন, Wi-Fi থেকে Cellular) মধ্যে Handover।
+- VLC/Li-Fi-কে সাধারণ-উদ্দেশ্যের Networking-এর একটা পূর্ণ RF প্রতিস্থাপন মনে করা — এর কঠোর Line-of-Sight প্রয়োজনীয়তা আর আলো চালু থাকার নির্ভরতা এটাকে যেখানেই RF-এর বাধা-Penetrate করার আর সবসময়-চালু থাকার প্রকৃতি দরকার সেখানে অনুপযুক্ত করে তোলে।
+- এই অধ্যায়ের দুইটা খুব ভিন্ন WPAN "চরম"-কে গুলিয়ে ফেলা — 802.15.7 (VLC, আলো ব্যবহার করে, মাঝারি Rate, বিশাল Unlicensed Spectrum) বনাম 802.15.3c/WiMedia (60 GHz-এ RF, খুব বেশি Rate, খুব কম Range) — এরা ভিন্ন সমস্যা সমাধান করে, একই সমস্যার Variation নয়।
+- একটা Bluetooth Piconet-এ Master আর Slave-কে স্থায়ী Hardware ভূমিকা মনে করা, কোন Device Connection শুরু করেছে তার Function হিসেবে না দেখে।
+- একটা মাত্র Piconet-এর সাত-সক্রিয়-Slave সীমা ভুলে যাওয়া, আর এটা যে একটা Scatternet (একটা বড় Piconet নয়) দিয়েই Bluetooth সেই সীমার বাইরে প্রসারিত হয়, একটা Device দিয়ে যেটা একাধিক Piconet-এর সদস্য।
+- পুরো-কোর্সের তুলনায়, Range, Mobility সাপোর্ট আর Power একসাথে বিবেচনা না করে শুধু Speed দিয়ে Standard-গুলো Rank করা — WiMAX Total Throughput-এ Bluetooth-এর চেয়ে দ্রুততর হতে পারে তবুও এর একদম ভিন্ন Range আর Infrastructure প্রয়োজনীয়তার কারণে এটা সম্পূর্ণ ভিন্ন উদ্দেশ্যে কাজ করে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- WiMAX (802.16): Metropolitan-স্কেল Broadband Wireless Access, Wireless "Last Mile"; Fixed (স্থির) বনাম Mobile (802.16e, Handoff সাপোর্ট)।
+- MIH (802.21): ভিন্ন ভিন্ন নেটওয়ার্ক প্রযুক্তি জুড়ে (যেমন Wi-Fi থেকে Cellular) Seamless Handover-এর জন্য সাধারণ Framework (Event/Command/Information Service)।
+- VLC (802.15.7): Modulated Visible Light (LED) দিয়ে Data, "Li-Fi"; বিশাল Unlicensed Spectrum, কোনো RF Interference নেই, কিন্তু শুধু Line-of-Sight আর আলো-নির্ভর।
+- 802.15.3c / WiMedia: 60 GHz, খুব বেশি Rate, খুব কম Range — Wireless HD Video আর একই রকম Bulk Short-Range Link; WiMAX-এর বিপরীত Trade-Off।
+- Wireless Home Networking: Wi-Fi (LAN Backbone) + Bluetooth (Personal Accessory) + কম-Power WPAN (Smart-Home Sensor), প্রতিটা তার নিজের Range/Speed/Power জায়গার জন্য উপযুক্ত।
+- Bluetooth: Piconet = 1 Master + সর্বোচ্চ 7 সক্রিয় Slave, Shared Clock/Hopping ক্রম; Scatternet = একটা Shared Device দিয়ে জোড়া লাগানো Overlapping Piconet।
+- কোর্স-জুড়ে Range/Power ক্রম: WPAN (Bluetooth/802.15) < WLAN (Wi-Fi/802.11) < WiMAX (802.16) < Cellular WWAN (GSM/CDMA), মোটামুটি, Speed আর Mobility সাপোর্ট প্রতিটার মধ্যে Generation/Amendment অনুযায়ী পরিবর্তিত হয়।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই Subject-এর কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, তাই এই অংশ আর নিচের Practice প্রশ্নগুলো একটা Transcribed পরীক্ষার প্রশ্ন নয়, বরং প্রত্যাশিত Pattern নির্দেশ করে। Outline-এর "IEEE 802.16: WiMAX, IEEE 802.21: MIH, IEEE 802.15.7: Visible Light Communication, IEEE 802.15.3c: High rate WPAN, WiMedia, Wireless Home Networking, Concepts of Bluetooth Technology" অংশের ভিত্তিতে আশা করো: (১) WiMAX-এর একটা সংজ্ঞা/উদ্দেশ্য প্রশ্ন আর এটা Scale-এ WLAN থেকে কীভাবে আলাদা; (২) MIH কোন সমস্যা সমাধান করে আর কেন সাধারণ Wi-Fi Handover Mechanism এর জন্য যথেষ্ট নয় তার উপর একটা প্রশ্ন; (৩) RF-ভিত্তিক Wireless-এর তুলনায় VLC-এর সুবিধা আর সীমাবদ্ধতার উপর একটা প্রশ্ন; (৪) Bluetooth-এর Piconet/Scatternet গঠন আর Master/Slave ভূমিকার উপর একটা প্রশ্ন; আর, যেহেতু এটা এই Subject-এর শেষ অধ্যায়, সম্ভবত (৫) একাধিক অধ্যায় জুড়ে একটা বিস্তৃত Compare-the-Standards প্রশ্ন — নিচের কোর্স-জুড়ে তুলনা Table-টা [Wireless LAN এবং Mobile Ad Hoc Network](/bn/subject/610205/wireless-lan-and-manet/) আর [GSM, CDMA, ও Mobile Wide Area Network](/bn/subject/610205/gsm-cdma-and-mobile-wan/)-এর সমতুল্য Table-গুলোর সাথে মিলিয়ে রিভাইজ করো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU syllabus-based papers">
+(a) IEEE 802.16 (WiMAX) কোন সমস্যা সমাধান করে তা ব্যাখ্যা করো, আর Range ও Scale-এ এটা IEEE 802.11 (WLAN) থেকে কীভাবে আলাদা তা ব্যাখ্যা করো। (4)
+
+(b) IEEE 802.21 (MIH) কোন সমস্যা সমাধান করে তা ব্যাখ্যা করো, আর কেন সাধারণ WLAN Roaming (একই নেটওয়ার্কের Access Point-এর মধ্যে নড়া) ইতিমধ্যেই এটা সমাধান করে না তা ব্যাখ্যা করো। (4)
+
+**উত্তরের রূপরেখা:** (a) WiMAX Metropolitan-স্কেল দূরত্বে (কিলোমিটার) Broadband Wireless Access দেয়, একটা Wireless "Last Mile" বিকল্প হিসেবে কাজ করে Wired Broadband (Cable/DSL)-এর, যেখানে তার বসানো অবাস্তব; একটা Wi-Fi AP-র কয়েক-দশ-মিটার Range আর কম-খরচ Consumer Deployment-এর বিপরীতে, একটা WiMAX Base Station অনেক বড় এলাকায় Subscriber-দের সেবা দেয় Operator-স্তরের Infrastructure দিয়ে, Fixed (স্থির Subscriber) বা Mobile (802.16e, Handoff-সাপোর্ট করা) Variant-এ। (b) MIH সত্যিকারের *ভিন্ন* নেটওয়ার্ক প্রযুক্তির (যেমন, Wi-Fi থেকে Cellular) মধ্যে একটা Active Session-এর Seamless Handover সমাধান করে, শুধু একই প্রযুক্তির AP-দের মধ্যে নয়; সাধারণ WLAN Roaming শুধু একটা Protocol বলা একটা Distribution System-এর মধ্যেই কাজ করে, তাই এর Cellular-এর মতো একটা অসম্পর্কিত প্রযুক্তিতে Hand Off করার কোনো Mechanism নেই। MIH সাধারণ, প্রযুক্তি-স্বাধীন Event, Command আর Information Service দেয়, যা Mobility-Management Software-কে একটা দুর্বল হয়ে যাওয়া Link শনাক্ত করতে, একটা লক্ষ্য নেটওয়ার্ক প্রস্তুত করতে, আর ঠিক কোন দুইটা নির্দিষ্ট প্রযুক্তি জড়িত তা নির্বিশেষে Handover সম্পাদন করতে দেয়।
+</QuestionCard>
+
+<QuestionCard provenance="practice" marks={7} source="Practice question in the style of NU syllabus-based papers">
+Bluetooth-এর Piconet আর Scatternet ধারণা ব্যাখ্যা করো, আর Visible Light Communication (802.15.7)-কে Radio-ভিত্তিক WPAN প্রযুক্তির সাথে সুবিধা ও সীমাবদ্ধতার দিক থেকে সংক্ষেপে তুলনা করো।
+
+**উত্তরের রূপরেখা:** একটা Bluetooth Piconet একটা Master Device দিয়ে গঠিত হয় যেটা সর্বোচ্চ সাতটা সক্রিয় Slave Device সমন্বয় করে, সবাই Master-এর Clock আর Frequency-Hopping ক্রমে Synchronize করা, Master সব Transmission Schedule করে; একটা Scatternet তখন গঠিত হয় যখন একটা Device একই সাথে একাধিক Piconet-এ অংশগ্রহণ করে (একটাতে Slave হিসেবে, অন্যটাতে Master বা Slave হিসেবে), Piconet-গুলোকে একটা মাত্র Piconet-এর সাত-Slave সীমার বাইরেও জুড়ে দেয়। RF-ভিত্তিক WPAN-এর তুলনায় VLC-এর সুবিধা হলো একটা বিশাল, সম্পূর্ণ Unlicensed Spectrum আর RF Interference থেকে/এর প্রতি প্রতিরোধ ক্ষমতা, যা RF-সীমাবদ্ধ বা RF-ভিড়াক্রান্ত পরিবেশে কাজে লাগে; এর সীমাবদ্ধতা হলো এটা শুধু Line-of-Sight-এই কাজ করে (দেয়াল বা বাধা দিয়ে আটকানো যায়, RF-এর মতো নয় যা কিছুটা হলেও অনেক বাধার মধ্য দিয়ে Penetrate করে) আর আলোর উৎস বন্ধ থাকলে কাজ করা বন্ধ করে দেয়, এমন সীমাবদ্ধতা যা Bluetooth-এর মতো RF-ভিত্তিক WPAN প্রযুক্তির নেই।
+</QuestionCard>

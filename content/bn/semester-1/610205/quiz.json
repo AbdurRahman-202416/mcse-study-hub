@@ -1,0 +1,757 @@
+[
+  {
+    "id": "610205-quiz-001",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "একটা Air Interface ডিজাইন করার সময় ইঞ্জিনিয়াররা যে চারটা পরস্পর-নির্ভরশীল সিদ্ধান্ত নেন, তার মধ্যে নিচের কোনটা পড়ে না?",
+    "options": [
+      "Frequency Band বাছাই",
+      "Modulation Scheme নির্ধারণ",
+      "Duplexing পদ্ধতি (FDD/TDD) বাছাই",
+      "Antenna প্রস্তুতকারী প্রতিষ্ঠান বাছাই"
+    ],
+    "answerIndex": 3,
+    "answerText": "Antenna প্রস্তুতকারী প্রতিষ্ঠান বাছাই",
+    "explanation": "Air Interface নির্ধারিত হয় Frequency Band, Modulation, Duplexing আর Multiple Access Scheme দিয়ে — কোন কোম্পানি Antenna Hardware বানাচ্ছে সেটা Air Interface Specification-এর অংশ নয়।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-002",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: FDD-তে Uplink আর Downlink-এর জন্য একটামাত্র Unpaired Frequency Band লাগে, আর TDD-তে দুইটা আলাদা Paired Band লাগে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "আসলে উল্টো — FDD-তে একটা Paired Band দরকার (Uplink আর Downlink-এর জন্য দুইটা আলাদা Frequency একসাথে ব্যবহার হয়), আর TDD-তে শুধু একটা Unpaired Band লাগে, সময়ে ভাগ করে Uplink/Downlink পালা করে।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-003",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "একটা ছাদের কিনারার মতো ধারালো বাধার চারপাশে Radio Wave বেঁকে গিয়ে, সরাসরি Line of Sight না থাকা একটা Receiver পর্যন্তও Signal পৌঁছে দেয় — এই Mechanism-কে বলে ____।",
+    "answerText": "Diffraction",
+    "explanation": "Diffraction নির্দিষ্টভাবে একটা ধারালো কিনারার চারপাশে বেঁকে যাওয়া, যা Reflection (বড় সমতল পৃষ্ঠে বাউন্স) আর Scattering (ছোট/রুক্ষ পৃষ্ঠে ছড়িয়ে পড়া) থেকে আলাদা।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-004",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একটা Radio Wave গাছপালা বা রুক্ষ টেক্সচারের দেয়ালে আঘাত করে, আর এর Energy একসাথে অনেক দুর্বল দিকে ছড়িয়ে পড়ে — এটা কোন Propagation Mechanism চিত্রিত করে?",
+    "options": [
+      "Reflection",
+      "Diffraction",
+      "Scattering",
+      "Refraction"
+    ],
+    "answerIndex": 2,
+    "answerText": "Scattering",
+    "explanation": "Scattering ঘটে যখন Wave তার Wavelength-এর তুলনায় ছোট বস্তু বা রুক্ষ পৃষ্ঠে আঘাত করে, Energy একটা পরিষ্কার পথের বদলে অনেক দুর্বল দিকে অল্প Amplitude নিয়ে ছড়িয়ে দেয়।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-005",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "600 MHz Frequency-র একটা Signal 2 km দূরত্ব পার হলে Free-Space Path Loss (FSPL) কত হবে, FSPL(dB) = 20log10(d) + 20log10(f) + 32.44 (d in km, f in MHz) ব্যবহার করে হিসাব করো।",
+    "answerText": "প্রায় 94.0 dB",
+    "explanation": "20log10(2) = 6.02 dB; 20log10(600) = 20x2.778 = 55.56 dB; মোট = 6.02 + 55.56 + 32.44 = 94.02 dB।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-006",
+    "type": "short",
+    "difficulty": "hard",
+    "prompt": "এক-দুই বাক্যে ব্যাখ্যা করো, Free-Space Path Loss কেন দূরত্বের Square-এর সাথে বাড়ে।",
+    "answerText": "কারণ দূরত্ব বাড়ার সাথে সাথে Transmitted Power একটা ক্রমশ বড় Sphere জুড়ে ছড়িয়ে পড়ে (একটা জ্যামিতিক বিস্তার প্রভাব)।",
+    "explanation": "দূরত্ব দ্বিগুণ হলে, একই Transmitted Power চারগুণ পৃষ্ঠক্ষেত্রের একটা Sphere জুড়ে ছড়িয়ে পড়ে, তাই Received Power চার ভাগের এক ভাগে নেমে যায় — দূরত্ব দ্বিগুণ হওয়ায় প্রতিবার 6 dB Loss, যা Friis সম্পর্কের d^2 Term-এর সাথে মেলে।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-007",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Log-Distance Path-Loss Model-এ, আদর্শ Free Space-এর জন্য Path-Loss Exponent (n)-এর মান কত?",
+    "options": [
+      "1.0",
+      "1.5",
+      "2.0",
+      "4.0"
+    ],
+    "answerIndex": 2,
+    "answerText": "2.0",
+    "explanation": "Free Space ঠিক n = 2-এর সাথে মেলে, Friis-এর d^2 সম্পর্ক অনুযায়ী; বাধাযুক্ত পরিবেশে n আরও বেড়ে যায় (বাধাযুক্ত Indoor-এ 4-6 পর্যন্ত)।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-008",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: একটা Indoor, বাধাযুক্ত পরিবেশে (Transmitter-Receiver-এর মাঝে দেয়াল-তলা থাকলে) সাধারণত Free Space-এর চেয়ে কম Path-Loss Exponent দেখা যায়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "উল্টো — বাধাযুক্ত Indoor পরিবেশে Exponent বেশি হয় (সাধারণত 4.0-6.0), Free Space-এর n=2-এর চেয়ে, কারণ প্রতিটা অতিরিক্ত দেয়াল/তলা Loss-per-Distance সম্পর্ককে আরও বাড়িয়ে দেয়।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-009",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "একটা Link Budget হিসাবে Received Power পাওয়া গেছে -95 dBm, আর Receiver Sensitivity -100 dBm। Link কি Close করে, আর Margin কত?",
+    "answerText": "হ্যাঁ, Link 5 dB Margin নিয়ে Close করে।",
+    "explanation": "Margin = Received Power - Sensitivity = -95 - (-100) = 5 dB। একটা Positive Margin মানে Link Close করে, যদিও 5 dB বেশ টানটান একটা Margin, বাড়তি Fading-এর জন্য খুব একটা জায়গা থাকে না।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-010",
+    "type": "broad",
+    "difficulty": "medium",
+    "prompt": "'Link Budget' কী তা সংজ্ঞায়িত করো, আর Coverage Planning-এ 'Cell Edge'-এর ভূমিকা ব্যাখ্যা করো।",
+    "answerText": "Link Budget হলো Transmitter থেকে Receiver পর্যন্ত সব Gain আর Loss যোগ করে Received Power বনাম Sensitivity আগাম বলে দেওয়া; Cell Edge হলো সবচেয়ে দূরের সেই বিন্দু যেখানেও Link Close করবে বলে আশা করা হয়।",
+    "explanation": "Cell Edge-এই Link Budget সবচেয়ে টানটান থাকে — Coverage Planning মানে Base-Station Spacing এমনভাবে বাছাই করা যাতে সবচেয়ে খারাপ Cell-Edge Link Budget-এও একটা Positive Margin থাকে।",
+    "chapterSlug": "air-interface-and-propagation"
+  },
+  {
+    "id": "610205-quiz-011",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Multipath Propagation ঘটে যখন Receiver একই Signal-এর একাধিক Copy পায়, যেগুলো একে অপরের থেকে আলাদা হয় প্রধানত—",
+    "options": [
+      "শুধু Amplitude-এ",
+      "শুধু Frequency-তে",
+      "Delay, Phase আর Amplitude-এ",
+      "শুধু Modulation Type-এ"
+    ],
+    "answerIndex": 2,
+    "answerText": "Delay, Phase আর Amplitude-এ",
+    "explanation": "প্রতিটা Multipath Copy আলাদা দৈর্ঘ্যের একটা পথ পার হয়ে আসে, তাই আলাদা Delay নিয়ে পৌঁছায়, ফলে Phase আর Amplitude-ও আলাদা হয়ে যায় Receiver-এ।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-012",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: Transmitter আর Receiver-এর মাঝে একটা প্রবল Line-of-Sight পথ থাকলে Rayleigh Fading প্রযোজ্য হয়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Rayleigh Fading প্রযোজ্য হয় যখন কোনো প্রবল Line-of-Sight পথ থাকে না (শুধু Scattered Component); প্রবল LOS পথ থাকলে বরং Rician Fading Model লাগে।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-013",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "Rician Fading Model-এ K-Factor অসীমের দিকে গেলে, Channel-টা একটা ____ Channel-এ পরিণত হয়।",
+    "answerText": "Non-Fading (শুধু Line-of-Sight / AWGN-Only)",
+    "explanation": "খুব উঁচু K-Factor মানে LOS Component সম্পূর্ণভাবে যেকোনো Scattered Energy-কে ছাপিয়ে যায়, তাই Channel এমন আচরণ করে যেন কোনো Fading-ই নেই — শুধু একটা প্রবল সরাসরি পথ আর সামান্য Background Noise।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-014",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Fast Fading (Multipath-চালিত) আর Slow Fading (Shadowing)-এর মূল পার্থক্য কোথায়?",
+    "options": [
+      "Fast Fading বড় বাধার কারণে হয়, Slow Fading Multipath-এর কারণে হয়",
+      "Fast Fading একটা Wavelength-এর ভগ্নাংশ/মিলিসেকেন্ডে বদলায়, Slow Fading কয়েক দশ/শত মিটার দূরত্বে বদলায়",
+      "দুটো আসলে একই ঘটনা, শুধু নাম আলাদা",
+      "Slow Fading শুধু Indoor পরিবেশে ঘটে"
+    ],
+    "answerIndex": 1,
+    "answerText": "Fast Fading একটা Wavelength-এর ভগ্নাংশ/মিলিসেকেন্ডে বদলায়, Slow Fading কয়েক দশ/শত মিটার দূরত্বে বদলায়",
+    "explanation": "Fast Fading সরাসরি Multipath Interference-এর কারণে খুব ছোট দূরত্ব/সময়ে ঘটে; Slow Fading (Shadowing) হলো Mobile বড় বাধার পেছনে চলে গেলে Average Signal Level-এর অনেক ধীরে বদলানো।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-015",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "একটা Channel-এর RMS Delay Spread 5 microsecond। Bc ~ 1/(5.sigma_tau) ব্যবহার করে Coherence Bandwidth হিসাব করো।",
+    "answerText": "40 kHz",
+    "explanation": "Bc ~ 1/(5 x 5e-6) = 1/(2.5e-5) = 40,000 Hz = 40 kHz।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-016",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: বড় Delay Spread মানে বড় Coherence Bandwidth।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Delay Spread আর Coherence Bandwidth একে অপরের বিপরীত সম্পর্কে থাকে — বড় Delay Spread মানে ছোট Coherence Bandwidth, কারণ Bc ~ 1/(5.sigma_tau)।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-017",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "একটা সিস্টেমের Bandwidth 250 kHz, আর Channel-এর Coherence Bandwidth 100 kHz। এটা কি Flat Fading নাকি Frequency-Selective Fading, আর Receiver-এর কী দরকার হতে পারে?",
+    "answerText": "Frequency-Selective Fading; Receiver-এর একটা Equalizer দরকার (অথবা Bc-র চেয়ে সরু OFDM Subcarrier)।",
+    "explanation": "যেহেতু System Bandwidth (250 kHz) Coherence Bandwidth (100 kHz)-কে ছাড়িয়ে গেছে, Spectrum-এর ভিন্ন অংশ আলাদাভাবে Fade করে, ফলে যথেষ্ট ISI হয় যদি না এটা Compensate করা হয়।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-018",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "একটা Mobile 72 km/h বেগে সরাসরি একটা Base Station-এর দিকে চলছে, যা 900 MHz-এ Transmit করছে। সর্বোচ্চ Doppler Shift হিসাব করো।",
+    "answerText": "প্রায় 60 Hz",
+    "explanation": "v = 72 km/h = 20 m/s; lambda = c/f = 3x10^8 / 900x10^6 = 0.333 m; f_d(max) = v/lambda = 20/0.333 ~ 60 Hz।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-019",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Doppler Shift সর্বোচ্চ হয় যখন Mobile চলে—",
+    "options": [
+      "Base Station-এর দিকের সাথে Perpendicular দিকে",
+      "সরাসরি Base Station-এর দিকে অথবা তার থেকে দূরে",
+      "একটা এলোমেলো দিকে",
+      "Doppler Shift দিক নির্বিশেষে সবসময় একই থাকে"
+    ],
+    "answerIndex": 1,
+    "answerText": "সরাসরি Base Station-এর দিকে অথবা তার থেকে দূরে",
+    "explanation": "f_d = (v.cos theta)/lambda সর্বোচ্চ হয় theta = 0 deg (দিকে) বা 180 deg (দূরে) হলে, যেখানে |cos theta| = 1, আর শূন্য হয় Perpendicular (theta = 90 deg) দিকে চললে।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-020",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "Coherence Bandwidth-এর Time-Domain সমতুল্য, যা বলে দেয় Channel-এর Fading কতক্ষণ প্রায় স্থির থাকে, তাকে বলে ____।",
+    "answerText": "Coherence Time",
+    "explanation": "Coherence Time (Tc ~ 0.423/f_d(max)) হলো Coherence Bandwidth-এর Time-Domain সমতুল্য — একটা ছোট Coherence Time মানে Channel দ্রুত বদলায়, ফলে বারবার নতুন করে Estimate করতে হয়।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-021",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "Mobile Radio Network ডিজাইনে Deterministic হিসাবের বদলে Statistical Channel Model কেন বেশি পছন্দ করা হয়, ব্যাখ্যা করো।",
+    "answerText": "Mobile পরিবেশ প্রতিটা মুহূর্তে হুবহু হিসাব করার জন্য অনেক বেশি বিশাল, জটিল আর ক্রমাগত বদলাতে থাকে।",
+    "explanation": "ভবন, গাছপালা, গাড়ি আর Mobile নিজেই সবসময় বদলাতে থাকে, তাই ইঞ্জিনিয়াররা Channel Behaviour-কে Statistically বর্ণনা করেন (Fade-Depth Distribution, পরিবেশভেদে সাধারণ Delay Spread) — বহু পরিমাপের ভিত্তিতে, একটা নির্দিষ্ট জ্যামিতিক হিসাবের বদলে।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-022",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "কোন Simulation পদ্ধতি Deterministic আর Site-Specific, যা আসল একটা 3D মানচিত্রের মধ্য দিয়ে Ray Trace করে?",
+    "options": [
+      "Statistical Channel Simulator",
+      "Ray-Tracing Simulator",
+      "Clarke's/Jakes' Model",
+      "Tapped-Delay-Line Model"
+    ],
+    "answerIndex": 1,
+    "answerText": "Ray-Tracing Simulator",
+    "explanation": "Ray-Tracing Simulator Deterministic আর Site-Specific — একটা বিস্তারিত 3D মানচিত্রের মধ্য দিয়ে Radio Ray কীভাবে Reflect/Diffract/Scatter হয় তা Trace করে — নির্ভুল কিন্তু Computationally ভারী।",
+    "chapterSlug": "multipath-doppler-and-channel-modeling"
+  },
+  {
+    "id": "610205-quiz-023",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "কোন Multiple Access Scheme উপলব্ধ Spectrum-কে সরু, Non-Overlapping Frequency Channel-এ ভাগ করে?",
+    "options": [
+      "TDMA",
+      "FDMA",
+      "CDMA",
+      "CSMA"
+    ],
+    "answerIndex": 1,
+    "answerText": "FDMA",
+    "explanation": "FDMA (Frequency Division Multiple Access) Spectrum-কে সরু Non-Overlapping Frequency Channel-এ ভাগ করে, প্রতিটা Channel পুরো Call-এর সময়কাল জুড়ে স্থায়ীভাবে একজন User-কে বরাদ্দ করে।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-024",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: TDMA-তে User-রা একটা Frequency Channel ভাগ করে নেয়, Time Slot-এ পালা করে Transmit করে।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "TDMA সময়কে ছোট Slot-এর পুনরাবৃত্ত Frame-এ ভাগ করে; প্রতিটা User একটা Shared Frequency Channel-এ শুধু নিজের Slot-এ Transmit করে।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-025",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "CDMA-তে, একটা Receiver তার কাঙ্ক্ষিত User-এর Signal উদ্ধার করে Received Composite Signal-কে সেই User-এর নির্দিষ্ট Spreading Code দিয়ে ____ করে।",
+    "answerText": "Correlate",
+    "explanation": "Receiver Received Composite Signal-কে মিলে যাওয়া Code দিয়ে Correlate করে; অন্য User-দের Contribution, ভিন্ন প্রায়-Orthogonal Code দিয়ে Spread হওয়ায়, Spread-ই থেকে যায় আর Noise-এর মতো দেখায়।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-026",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Pure ALOHA-র সর্বোচ্চ তাত্ত্বিক Throughput কত?",
+    "options": [
+      "প্রায় 18%",
+      "প্রায় 37%",
+      "প্রায় 50%",
+      "প্রায় 100%"
+    ],
+    "answerIndex": 0,
+    "answerText": "প্রায় 18%",
+    "explanation": "S = G.e^(-2G), G=0.5-এ Maximize হয়ে S ~ 1/(2e) ~ 18.4% দেয়, Pure ALOHA-র দুই-Frame-Time Vulnerable Period-এর কারণে।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-027",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "Slotted ALOHA-তে কোন Offered Load G-তে Throughput Maximize হয়, আর ফলাফল সর্বোচ্চ Throughput কত (Formula আর আনুমানিক মান)?",
+    "answerText": "G = 1; S = G.e^(-G) = e^(-1) ~ 37%",
+    "explanation": "Slotted ALOHA-র Throughput Formula S = G.e^(-G) G=1-এ Maximize হয়, S = 1/e ~ 0.368, অর্থাৎ প্রায় 37% দেয় — Pure ALOHA-র সর্বোচ্চ 18%-এর প্রায় দ্বিগুণ।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-028",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: CSMA Wireless নেটওয়ার্কে Collision সম্পূর্ণভাবে দূর করে দেয়, কারণ Station-রা সবসময় Transmit করার আগে Channel Sense করে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Propagation Delay আর Hidden-Terminal Problem (দুইটা Station একে অপরের Range-এর বাইরে কিন্তু দুজনই একটা সাধারণ Receiver-এর Range-এর ভেতরে) থাকার কারণে CSMA Wireless-এ Collision কমায়, কিন্তু পুরোপুরি দূর করে না।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-029",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "একটা Wireless সিস্টেমকে ধারাবাহিক Voice Call আর Bursty Data দুটোই বহন করতে হয়। একটা Pure Fixed-Assignment Scheme Data Traffic-এর জন্য কেন অদক্ষ হবে?",
+    "answerText": "একটা Device-এর জন্য একটা নির্দিষ্ট Channel/Slot Reserve রাখা, যেটা মাঝেমধ্যে শুধু একটা ছোট Burst পাঠায়, বেশিরভাগ সময় অলস পড়ে থাকা Capacity নষ্ট করে।",
+    "explanation": "Fixed Assignment আগে থেকেই Resource Reserve রাখে, আসল ব্যবহার নির্বিশেষে; Bursty Data হলে সেই Reservation বেশিরভাগ সময় অলস থাকবে, তাই Random Access বা Hybrid Scheme Data Traffic-এর জন্য বেশি উপযুক্ত।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-030",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "PRMA-এর পূর্ণরূপ কী, আর এটা কোন ধরনের Access Scheme?",
+    "answerText": "Packet Reservation Multiple Access; এটা একটা Reservation-ভিত্তিক Hybrid Scheme, যা Random Access (Slot দখল করতে) আর Fixed Assignment (সেটা ধরে রাখতে) একসাথে মেলায়।",
+    "explanation": "PRMA-তে Station-রা Slotted-ALOHA-স্টাইলে একটা TDMA Slot দখলের জন্য Contend করে, তারপর Traffic চলাকালীন Contention-Free সেটা ধরে রাখে, শেষ হলে ছেড়ে দেয়।",
+    "chapterSlug": "wireless-medium-access"
+  },
+  {
+    "id": "610205-quiz-031",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "কোন Wireless Topology-তে সব Traffic একটা কেন্দ্রীয় Base Station বা Access Point-এর মধ্য দিয়ে যায়?",
+    "options": [
+      "Ad Hoc Topology",
+      "Infrastructure-Based Topology",
+      "শুধু Mesh Topology",
+      "Peer-to-Peer Topology"
+    ],
+    "answerIndex": 1,
+    "answerText": "Infrastructure-Based Topology",
+    "explanation": "Infrastructure-Based (Star) Topology প্রতিটা Device-এর Traffic একটা নির্দিষ্ট কেন্দ্রীয় Point-এর মধ্য দিয়ে পাঠায়, Ad Hoc Topology-র বিপরীতে যেখানে Device-রা সরাসরি যোগাযোগ করে।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-032",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: একটামাত্র অত্যন্ত High-Power একটা টাওয়ার দিয়ে পুরো শহর ঢেকে দিলে, Frequency Reuse-সহ অনেক ছোট Cell-এর চেয়ে বেশি Capacity পাওয়া যায়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "একটা বিশাল টাওয়ার একটা কঠিন Capacity সীমায় ধাক্কা খায় — পুরো শহরজুড়ে ততগুলোই একসাথে Call বহন করা যায় যতগুলো Channel সেই Band-এ আছে। Frequency Reuse-সহ অনেক ছোট Cell Cell-সংখ্যার সাথে Capacity বাড়ায়।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-033",
+    "type": "fillblank",
+    "difficulty": "medium",
+    "prompt": "N = i^2 + ij + j^2 মেটায় এমন ক্লাসিক শিক্ষামূলক Cluster Size N = ____।",
+    "answerText": "7",
+    "explanation": "N = 7 আসে i=2, j=1 থেকে (4+2+1=7) — Capacity-র জন্য যথেষ্ট ছোট, বাস্তবসম্মত Co-Channel ব্যবধানের জন্য যথেষ্ট বড়।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-034",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Frequency Reuse Factor কীভাবে সংজ্ঞায়িত হয়?",
+    "options": [
+      "N",
+      "1/N",
+      "N-এর Square",
+      "C x N"
+    ],
+    "answerIndex": 1,
+    "answerText": "1/N",
+    "explanation": "যদি N সংখ্যক Cell-এর একটা Cluster একসাথে পুরো Channel-সেট ঠিক একবার ব্যবহার করে, তাহলে প্রতিটা Cell গড়ে C/N Channel পায় — Frequency Reuse Factor হলো 1/N।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-035",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "একটা Mobile কাঙ্ক্ষিত Signal পায় 5x10^-9 W, আর ছয়টা সমান-শক্তির Co-Channel Cell থেকে Interference অনুভব করে, প্রতিটা 4x10^-10 W অবদান রাখছে। dB-তে SIR হিসাব করো।",
+    "answerText": "প্রায় 3.19 dB",
+    "explanation": "I_total = 6x4x10^-10 = 2.4x10^-9 W। SIR(linear) = 5x10^-9/2.4x10^-9 = 2.083। SIR(dB) = 10log10(2.083) ~ 3.19 dB। পদ্ধতি: আগে সব Interferer-কে Linear Watt-এ যোগ করো, তারপর ভাগ করো, শেষে dB-তে রূপান্তর করো।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-036",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: Cluster Size N ছোট করলে সবসময় Capacity আর SIR দুটোই একসাথে উন্নত হয়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "N ছোট করলে প্রতি Cell-এ Capacity বাড়ে, কিন্তু Co-Channel Cell-গুলো কাছাকাছি চলে আসায় SIR খারাপ হয় — এটা একটা Tradeoff, একমুখী উন্নতি নয়।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-037",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Planning-এর উদ্দেশ্যে Cell-কে কেন Hexagon হিসেবে Idealize করা হয়?",
+    "answerText": "Hexagon কোনো ফাঁক বা Overlap ছাড়া একটা Plane-কে Tile করে, আর একটা Omnidirectional Antenna-র প্রায়-গোলাকার Coverage-এর কাছাকাছি একটা আকৃতি দেয়।",
+    "explanation": "আসল Coverage এলাকা অনিয়মিত; Hexagon শুধু Capacity আর Interference বিশ্লেষণের জন্য প্রমিত, সহজে-হ্যান্ডেল-করা মডেল।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-038",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "SIR, SNR থেকে আলাদা কারণ SIR কাঙ্ক্ষিত Signal-কে তুলনা করে—",
+    "options": [
+      "Thermal/Receiver Noise-এর সাথে",
+      "একই Frequency Reuse করা অন্য Cell থেকে আসা Co-Channel Interference-এর সাথে",
+      "Transmitter নিজের Power-এর সাথে",
+      "Cable Loss-এর সাথে"
+    ],
+    "answerIndex": 1,
+    "answerText": "একই Frequency Reuse করা অন্য Cell থেকে আসা Co-Channel Interference-এর সাথে",
+    "explanation": "SIR কাঙ্ক্ষিত Signal Power-কে একই Frequency Reuse করা অন্য Cell থেকে আসা Interference-এর সাথে তুলনা করে; SNR সেটা Thermal/Receiver Noise-এর সাথে তুলনা করে — ভিন্ন কারণের ভিন্ন রাশি।",
+    "chapterSlug": "wireless-topologies-and-cellular-fundamentals"
+  },
+  {
+    "id": "610205-quiz-039",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Cell Splitting মূলত কীভাবে Capacity বাড়ায়?",
+    "options": [
+      "একই Site-এ Directional Antenna যোগ করে",
+      "একটা যানজটপূর্ণ Cell-কে ছোট ছোট Cell-এ ভাগ করে, নতুন নিচু-Power Base Station বসিয়ে",
+      "বিদ্যমান Base Station-এর Transmit Power বাড়িয়ে",
+      "FDMA থেকে TDMA-তে পরিবর্তন করে"
+    ],
+    "answerIndex": 1,
+    "answerText": "একটা যানজটপূর্ণ Cell-কে ছোট ছোট Cell-এ ভাগ করে, নতুন নিচু-Power Base Station বসিয়ে",
+    "explanation": "Cell Splitting নিচু Power-এর নতুন Site যোগ করে, একই এলাকায় আরও ঘন Reuse সম্ভব করে; Sectoring-এর ক্ষেত্রে বরং একই Site রেখে Directional Antenna যোগ করা হয়।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-040",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: Cell Sectoring সাধারণত তিনটা Directional Antenna ব্যবহার করে, প্রতিটা প্রায় 120 Degree Cover করে।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "Standard Sectoring একটা Omnidirectional Antenna-র বদলে তিনটা (মাঝেমধ্যে ছয়টা) Directional Antenna বসায়, প্রতিটা একই Site থেকে একটা 120-Degree Sector Cover করে।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-041",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "কোনো Call এলে সর্বশেষ পরিচিত এলাকা জুড়ে একটা Locating Message Broadcast করার Mobility Function-কে বলে ____।",
+    "answerText": "Paging",
+    "explanation": "Paging হলো Location Management-এর দ্বিতীয় Sub-Task (Location Update-এর পাশাপাশি) — Call এলে Mobile ঠিক কোন Cell-এ আছে সেটা খুঁজে বের করে।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-042",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "কোন Handoff Style 'Make-Before-Break', যা সাধারণত CDMA সিস্টেমে দেখা যায়?",
+    "options": [
+      "Hard Handoff",
+      "Soft Handoff",
+      "Vertical Handoff",
+      "Intra-Cell Handoff"
+    ],
+    "answerIndex": 1,
+    "answerText": "Soft Handoff",
+    "explanation": "Soft Handoff Mobile-কে সাময়িকভাবে একাধিক Base Station-এর সাথে একসাথে সংযুক্ত রাখে, পুরনো Link ছাড়ার আগেই — CDMA-র জন্য স্বাভাবিক, যেখানে পাশের Cell-গুলো একই Frequency ভাগ করে আর Code দিয়ে User আলাদা হয়।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-043",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: Handoff তখনই Trigger হয় যখন Serving Cell-এর Signal একদম শূন্যে নেমে যায়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Handoff একটা Relative তুলনায় Trigger হয় — Serving Cell-এর Signal একটা নির্দিষ্ট Threshold-এর বেশি দুর্বল হয়ে গেলে পাশের Cell-এর তুলনায় — শূন্যে নেমে যাওয়া কোনো Absolute Drop-Out নয়।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-044",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Open-Loop Power Control, Closed-Loop Power Control থেকে আলাদা এই কারণে যে Open-Loop-এ—",
+    "options": [
+      "Base Station-এর Feedback Command ব্যবহার করা হয়",
+      "Mobile নিজেই একটা Received Beacon থেকে Path Loss আন্দাজ করে, কোনো Network Feedback ছাড়াই",
+      "শুধু CDMA সিস্টেমে ব্যবহার হয়",
+      "কোনো Path-Loss Estimation-ই লাগে না"
+    ],
+    "answerIndex": 1,
+    "answerText": "Mobile নিজেই একটা Received Beacon থেকে Path Loss আন্দাজ করে, কোনো Network Feedback ছাড়াই",
+    "explanation": "Open-Loop দ্রুত কিন্তু Coarse, কারণ Uplink/Downlink পথ ভিন্ন হয়; Closed-Loop-এ Base Station সরাসরি Received Signal মাপে আর স্পষ্ট Power Command পাঠায়।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-045",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "একজন আক্রমণকারী একটা বৈধ Cellular Link-এর একই Frequency-তে Interfering Signal পাঠিয়ে সেবা নষ্ট করার চেষ্টা করছে। এটা কোন Threat Category?",
+    "answerText": "Jamming",
+    "explanation": "Jamming হলো একই Frequency-তে Interfering Signal পাঠিয়ে সেবা খারাপ করা বা বন্ধ করে দেওয়া — সম্পূর্ণভাবে ঠেকানো কঠিন, কারণ যে কেউ Shared Spectrum-এ Transmit করতে পারে।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-046",
+    "type": "broad",
+    "difficulty": "hard",
+    "prompt": "SIM-এর Secret Key কেন কখনো Air Interface-এর ওপর দিয়ে সরাসরি পাঠানো হয় না?",
+    "answerText": "কারণ Challenge-Response Authentication Key-টা আসলে কখনো Vulnerable Broadcast Medium পার না করেই, শুধু একটা Response Compute করে Key থাকার প্রমাণ দেয়।",
+    "explanation": "Key যদি কখনো একবারও পাঠানো হতো, একজন Eavesdropper সেটা ধরে ফেললে Subscriber-এর পরিচয় চিরকালের জন্য Clone করতে পারত — তাই শুধু Computed Response পাঠানো হয়, Key কখনো নয়।",
+    "chapterSlug": "capacity-mobility-and-security"
+  },
+  {
+    "id": "610205-quiz-047",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "GSM আর্কিটেকচারে কোন Element একগুচ্ছ BTS পরিচালনা করে আর তাদের মধ্যে Handoff Coordinate করে?",
+    "options": [
+      "MSC",
+      "HLR",
+      "BSC",
+      "VLR"
+    ],
+    "answerIndex": 2,
+    "answerText": "BSC (Base Station Controller)",
+    "explanation": "BSC একগুচ্ছ BTS পরিচালনা করে, Radio Channel বরাদ্দ করে, আর নিজের অধীনে থাকা BTS-গুলোর মধ্যে Handoff Coordinate করে, উপরে MSC-এর সাথে সংযুক্ত থেকে।",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-048",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: GSM-এর Channel Access পদ্ধতি হলো TDMA-এর উপর CDMA বসানো।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "GSM-এর Channel Access আসলে FDMA-এর উপর TDMA বসানো — প্রথমে Spectrum Carrier Frequency-তে ভাগ হয় (FDMA), তারপর প্রতিটা Carrier 8টা Time Slot-এ ভাগ হয় (TDMA)।",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-049",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "CDMA-তে, কাছের একটা Transmitter-এর Signal স্বাভাবিকভাবেই দূরের একটা Transmitter-এর চেয়ে অনেক জোরালো এসে দূরেরটাকে চাপা দিয়ে ফেলতে পারে — এটাকে বলে ____ সমস্যা।",
+    "answerText": "Near-Far",
+    "explanation": "Near-Far Problem-এর কারণেই CDMA সিস্টেম দ্রুত, টাইট Closed-Loop Power Control-এর উপর নির্ভর করে, যাতে সবার Received Signal Strength দূরত্ব নির্বিশেষে মোটামুটি সমান থাকে।",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-050",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "IMT-2000-কে সবচেয়ে ভালোভাবে কীভাবে বর্ণনা করা যায়?",
+    "options": [
+      "একটা নির্দিষ্ট 3G Radio Technology",
+      "ITU-র একটা Umbrella Requirement Framework, যা একাধিক 3G Technology-কে মেটাতে হয়",
+      "CDMA2000-এর সমার্থক",
+      "একটা 2G Standard"
+    ],
+    "answerIndex": 1,
+    "answerText": "ITU-র একটা Umbrella Requirement Framework, যা একাধিক 3G Technology-কে মেটাতে হয়",
+    "explanation": "IMT-2000 একটামাত্র Technology নয় — এটা একটা Requirement Framework, যা CDMA2000, WCDMA/UMTS-সহ একাধিক আলাদা Technology-কে মেটানো হিসেবে গ্রহণ করা হয়েছে।",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-051",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: GPRS, GSM-এর Radio Access Network (BTS/BSC)-কে সম্পূর্ণ নতুন Hardware দিয়ে প্রতিস্থাপন করে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "GPRS GSM-এর বিদ্যমান BTS/BSC Radio Infrastructure-ই পুনর্ব্যবহার করে, শুধু আসল Circuit-Switched Core-এর পাশাপাশি একটা সমান্তরাল Packet-Switched Core (SGSN/GGSN) যোগ করে, Radio Network প্রতিস্থাপন করে না।",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-052",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "GPRS-এ কোন Core Network Element Mobile Operator-এর Packet Network-কে Internet-এর মতো External Network-এর সাথে সংযুক্ত করে?",
+    "answerText": "GGSN (Gateway GPRS Support Node)",
+    "explanation": "SGSN Mobile-এর সাথে Packet Delivery/Mobility সামলায়, আর GGSN হলো External Packet Network যেমন Internet-এর দিকে Gateway।",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-053",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "সীমিত সামর্থ্যের Mobile Device-এর জন্য WAP-এর হালকা Markup Language-এর নাম কী?",
+    "options": [
+      "HTML",
+      "WML",
+      "XML",
+      "CSS"
+    ],
+    "answerIndex": 1,
+    "answerText": "WML (Wireless Markup Language)",
+    "explanation": "WML পূর্ণ HTML-এর চেয়ে হালকা ছিল, ছোট স্ক্রিন, সীমিত Processing Power আর কম Bandwidth-এর জন্য ডিজাইন করা, যা ১৯৯০-এর শেষের/২০০০-এর শুরুর দিকের Handset-এ সাধারণ ছিল।",
+    "chapterSlug": "gsm-cdma-and-mobile-wan"
+  },
+  {
+    "id": "610205-quiz-054",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "IEEE 802.11 (Wi-Fi) Wired Ethernet-এর CSMA/CD-এর বদলে কোন Access Method ব্যবহার করে?",
+    "options": [
+      "TDMA",
+      "CSMA/CA",
+      "FDMA",
+      "ALOHA"
+    ],
+    "answerIndex": 1,
+    "answerText": "CSMA/CA",
+    "explanation": "Wireless Radio নিজে Transmit করার সময় একটা Collision Detect করতে পারে না (নিজের Signal যেকোনো ক্ষীণ আগত Signal-কে ছাপিয়ে যায়), তাই 802.11 Collision Detection-এর বদলে Collision Avoidance (Sense + Random Backoff + ACK) ব্যবহার করে।",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-055",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: 802.11a 5 GHz Band-এ চলে আর 802.11g-এর আগে প্রকাশিত হয়েছিল, যেটা 2.4 GHz-এ চলে।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "802.11a (5 GHz, 1999) 802.11g (2.4 GHz, 2003)-এর আগে এসেছে — Speed আর Band কালানুক্রমে সরল একটা লাইন মেনে চলে না, যা পরীক্ষায় সহজেই বিভ্রান্তির কারণ হয়।",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-056",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "Wireless-নির্দিষ্ট সেই সমস্যা, যেখানে দুইটা Station একে অপরকে শুনতে পায় না কিন্তু দুজনই একটা সাধারণ Receiver-এর কাছে পৌঁছাতে পারে, তাকে বলে ____ সমস্যা।",
+    "answerText": "Hidden-Node (Hidden Terminal)",
+    "explanation": "RTS/CTS Hidden-Node সমস্যা সমাধান করে, কারণ Receiver-এর CTS Reply, যেটা Hidden Station শুনতে পায়, সেটাকে Defer করতে বাধ্য করে, যদিও সে কখনো Sender-এর RTS শোনেনি।",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-057",
+    "type": "scenario",
+    "difficulty": "hard",
+    "prompt": "Station C, Station A-এর RTS শুনতে পায় না, কিন্তু Station B-এর CTS শুনতে পায়। C কী করে, আর এটা কীভাবে Hidden-Node সমস্যা সমাধান করে?",
+    "answerText": "C, B-এর CTS-এ ঘোষিত সময়কাল ধরে Transmission Defer করে, যদিও সে কখনো A-এর RTS শোনেনি — কারণ Receiver-এর নিজের Announcement সেখানকার Reception-এ বাধা দিতে পারে এমন প্রতিটা Station পর্যন্ত পৌঁছায়।",
+    "explanation": "এটাই ঠিক সেই Mechanism যা RTS/CTS-কে Hidden Node-এর জন্য কার্যকর করে তোলে: শুধু RTS নয়, CTS-ই Duration Field বহন করে যেটা কাছের Station-এর জন্য গুরুত্বপূর্ণ।",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-058",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একটা Extended Service Set (ESS) কীভাবে গঠিত হয়?",
+    "options": [
+      "একটা মাত্র AP আর তার সংযুক্ত Station দিয়ে",
+      "দুই বা ততোধিক Infrastructure BSS একটা সাধারণ Distribution System দিয়ে যুক্ত হয়ে",
+      "কোনো AP ছাড়া সরাসরি সংযুক্ত দুইটা Device দিয়ে",
+      "Router হিসেবে কাজ করা একটা MANET Node দিয়ে"
+    ],
+    "answerIndex": 1,
+    "answerText": "দুই বা ততোধিক Infrastructure BSS একটা সাধারণ Distribution System দিয়ে যুক্ত হয়ে",
+    "explanation": "ESS Station-দের একাধিক AP (প্রতিটা নিজের BSS)-এর মধ্যে Roam করতে দেয়, একই Logical Network-এ থেকে, সাধারণত একটা Wired Distribution System-এর মাধ্যমে।",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-059",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: একটা MANET-এ শুধু নির্দিষ্ট Relay Node-ই অন্য Node-এর Traffic Forward করে; সাধারণ Node শুধু নিজের Data সামলায়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "MANET-এর প্রতিটা Node-ই একসাথে Host আর Router হিসেবে কাজ করে — সাধারণ Node-ও অন্যদের Traffic Relay করে, কারণ এখানে কোনো নির্দিষ্ট Router Hardware বা Fixed Infrastructure নেই।",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-060",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Proactive আর Reactive MANET Routing Protocol-এর পার্থক্য এক বাক্যে করে বলো।",
+    "answerText": "Proactive Protocol সবসময় সব Node-এর দিকে Route বজায় রাখে; Reactive Protocol শুধু Traffic পাঠানোর দরকার হলেই একটা Route আবিষ্কার করে।",
+    "explanation": "Proactive সাথে সাথেই প্রস্তুত থাকে কিন্তু Idle থাকলেও Overhead খরচ করে; Reactive Overhead বাঁচায় কিন্তু প্রথম Packet পাঠাতে Delay যোগ করে — অনেকটা Fixed-Assignment-বনাম-Random-Access Tradeoff-এর মতো।",
+    "chapterSlug": "wireless-lan-and-manet"
+  },
+  {
+    "id": "610205-quiz-061",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "WiMAX (IEEE 802.16) মূলত কোন স্কেলের দূরত্বে Broadband Access দেওয়ার জন্য ডিজাইন করা?",
+    "options": [
+      "কয়েক মিটার (Personal Area)",
+      "কয়েক দশ মিটার থেকে একশো মিটার (ঘর/ভবন)",
+      "কিলোমিটার (Metropolitan Area)",
+      "শুধু একটা গাড়ির ভেতরে"
+    ],
+    "answerIndex": 2,
+    "answerText": "কিলোমিটার (Metropolitan Area)",
+    "explanation": "WiMAX Cable/DSL-এর একটা Wireless 'Last Mile' বিকল্প হিসেবে Metropolitan-স্কেলের দূরত্ব Target করে, যা একটা Wi-Fi AP-র কয়েক দশ মিটার Range থেকে অনেক বেশি।",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-062",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য না মিথ্যা: Fixed WiMAX (802.16-2004) একজন চলমান Subscriber-এর জন্য Base Station-এর মধ্যে Handoff সাপোর্ট করে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Fixed WiMAX স্থির (Stationary) Subscriber Installation Target করে; Mobile WiMAX (802.16e)-ই বরং একটা চলমান Endpoint-এর জন্য Handoff সাপোর্ট যোগ করে।",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-063",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "IEEE 802.21, যেটা ভিন্ন ভিন্ন Network Technology-র মধ্যে Handover-এর জন্য একটা সাধারণ Framework দেয়, সেটা ____ Acronym দিয়েও পরিচিত।",
+    "answerText": "MIH (Media Independent Handover)",
+    "explanation": "MIH Event, Command আর Information Service দেয়, যেগুলো Underlying Radio Technology থেকে স্বাধীন, যা Mobility Software-কে Cross-Technology Handover (যেমন Wi-Fi থেকে Cellular) সামলাতে দেয়।",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-064",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "RF Wireless-এর তুলনায় Visible Light Communication (VLC)-এর একটা প্রকৃত সীমাবদ্ধতা কোনটা?",
+    "options": [
+      "এর জন্য Licensed Spectrum লাগে",
+      "এটা যথেষ্ট RF Interference তৈরি করে",
+      "এটা কড়াভাবে Line-of-Sight, আলোর উৎস বন্ধ হলে কাজ করা বন্ধ হয়ে যায়",
+      "এটা উঁচু Data Rate অর্জন করতে পারে না"
+    ],
+    "answerIndex": 2,
+    "answerText": "এটা কড়াভাবে Line-of-Sight, আলোর উৎস বন্ধ হলে কাজ করা বন্ধ হয়ে যায়",
+    "explanation": "VLC RF-এর বদলে Modulated Visible Light ব্যবহার করে — একটা দেয়াল বা বন্ধ দরজায় আটকে যাওয়া Receiver এটা পায় না, আর পুরো Link পুরোপুরি আলোর উৎস চালু থাকার উপর নির্ভরশীল।",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  },
+  {
+    "id": "610205-quiz-065",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য না মিথ্যা: একটা Bluetooth Piconet-এ একটামাত্র Master-এর সাথে একসাথে সাতটার বেশি ACTIVE Slave Device সংযুক্ত থাকতে পারে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "একটা Piconet একটা Master এবং সর্বোচ্চ সাতটা Active Slave Device পর্যন্ত সীমাবদ্ধ; এই সীমা পার হতে হলে দুইটা Piconet-এর মধ্যে সেতুবন্ধনকারী একটা Device দিয়ে একটা Scatternet গঠন করতে হয়।",
+    "chapterSlug": "wimax-and-emerging-wireless-standards"
+  }
+]
