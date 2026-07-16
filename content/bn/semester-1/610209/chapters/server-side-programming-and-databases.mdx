@@ -1,0 +1,312 @@
+---
+title: সার্ভার-সাইড প্রোগ্রামিং ও ডাটাবেজ (Server-Side Programming and Databases)
+slug: server-side-programming-and-databases
+order: 4
+description: সার্ভারে চলা কোড কীভাবে ডাইনামিক রেসপন্স তৈরি করে, রিলেশনাল ডাটাবেজ কীভাবে সেই ডেটাকে পরস্পর-সংযুক্ত টেবিলে সাজায়, আর অ্যাপ্লিকেশন কোড কীভাবে ডাটাবেজের সাথে কথা বলে — সরাসরি SQL দিয়ে, অথবা পরোক্ষভাবে একটা ORM-এর মাধ্যমে।
+objectives:
+  - সার্ভার-সাইড প্রোগ্রামিং বলতে কী বোঝায় এবং এটা স্ট্যাটিক ফাইল সার্ভ করা থেকে কীভাবে আলাদা তা ব্যাখ্যা করতে পারা
+  - রিলেশনাল মডেল — টেবিল, রো, কলাম, প্রাইমারি কি, ফরেন কি — বর্ণনা করতে এবং একটা সাধারণ ER ডায়াগ্রাম পড়তে পারা
+  - একটা দুই-টেবিল স্কিমার উপর মৌলিক SQL SELECT, INSERT, UPDATE, DELETE, আর JOIN কোয়েরি লিখতে পারা
+  - নরমালাইজেশন ব্যাখ্যা করতে এবং কেন ডেটাকে একটা ফ্ল্যাট টেবিলে না রেখে একাধিক সম্পর্কিত টেবিলে ভাগ করা হয় তা বোঝাতে পারা
+  - Data Access Model — connect, execute, map results — কীভাবে অ্যাপ্লিকেশন কোড ডাটাবেজের সাথে কথা বলার সময় অনুসরণ করে তা ট্রেস করতে পারা
+  - একটা ORM আসলে কী করে এবং কেন এটার অস্তিত্ব দরকার তা ব্যাখ্যা করতে এবং raw SQL কলের সাথে সমতুল্য ORM কলের তুলনা করতে পারা
+prerequisites:
+  - ওয়েব ফান্ডামেন্টালস এবং HTTP
+tags: [server-side-programming, relational-database, sql, primary-key, foreign-key, normalization, data-access, orm, jdbc]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-engineering and database references following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+ব্রাউজারে দেখা প্রতিটা ডাইনামিক পেজ — একটা ব্যাংক ব্যালেন্স, একটা প্রোডাক্ট ক্যাটালগ, বন্ধুর টাইমলাইন — আগে থেকে কোনো ফাইলে বেক করা থাকে না; সার্ভারে চলা কোড সেটা তখনই তৈরি করে। এই অধ্যায় Syllabus-এর "Server Side Programming" অংশের অধীনে থাকা দুইটা ধারণা কভার করে: সার্ভারে কোড চলার মানে কী, আর সার্ভার-সাইড কোড প্রায় সবসময় যে রিলেশনাল ডাটাবেজের সাথে কথা বলে সেটা। দুটোই পরীক্ষার নিয়মিত বিষয় — SQL Syntax নিয়ে সরাসরি প্রশ্ন, Primary/Foreign Key চিহ্নিত করা, আর নিজের ভাষায় নরমালাইজেশন বা ORM ধারণা ব্যাখ্যা করা আশা করো।
+
+## সহজ ভাষায়
+
+একটা স্ট্যাটিক ওয়েবসাইট অনেকটা ফটোকপি করা লিফলেটের মতো: প্রতিটা ভিজিটর হুবহু একই পেজ পায়, কারণ সার্ভারের ডিস্কে থাকা ফাইলটাই আসলে রেসপন্স। সার্ভার-সাইড প্রোগ্রামিং অনেকটা কাউন্টারের পেছনে একজন কেরানি বসিয়ে রাখার মতো — একটা Request আসে, কেরানি (সার্ভার-সাইড কোড) জিনিসপত্র খুঁজে বের করে আর একটা কাস্টম উত্তর লেখেন, প্রায়ই একটা ফাইলিং ক্যাবিনেট থেকে তথ্য টেনে নিয়ে। সেই ফাইলিং ক্যাবিনেটটাই হলো ডাটাবেজ: এলোমেলো কাগজের এক স্তূপ নয়, বরং লেবেল-করা ড্রয়ার (টেবিল), প্রতিটাতে একই রকম ইনডেক্স কার্ড (রো) রাখা, যাদের একই ফিল্ড (কলাম) আছে, যেখানে এক ড্রয়ারের কার্ড অন্য ড্রয়ারের কার্ডকে নির্দেশ করতে পারে, তথ্য বারবার না লিখেই। SQL হলো সেই ভাষা যা দিয়ে তুমি কেরানিকে সেই ক্যাবিনেট সম্পর্কে নির্দেশ দাও: "আমাকে এটা এনে দাও," "এই নতুন কার্ডটা ফাইল করো," "ওই লাইনটা কেটে দাও।" ORM হলো একজন অনুবাদক, যাকে কিছু কেরানি ব্যবহার করেন যাতে তারা "customer object" আর "order object"-এর ভাষায় কথা বলতে পারেন, আর সে চুপচাপ পেছনে সেটাকে ফাইলিং-ক্যাবিনেট নির্দেশে রূপান্তর করে দেয়।
+
+<Bn>স্ট্যাটিক পেজ মানে একই ফটোকপি সবাইকে দেওয়া, আর সার্ভার-সাইড প্রোগ্রামিং মানে প্রতিটি অনুরোধের জন্য আলাদা করে উত্তর তৈরি করা — অনেক সময় ডাটাবেজ থেকে তথ্য নিয়ে। রিলেশনাল ডাটাবেজ হলো সুসংগঠিত ফাইলিং ক্যাবিনেট, যেখানে প্রতিটি টেবিল একটি নির্দিষ্ট ধরনের তথ্য রাখে এবং টেবিলগুলো একে অপরের সাথে সংযুক্ত থাকে।</Bn>
+
+## সার্ভার-সাইড প্রোগ্রামিং বলতে কী বোঝায়
+
+<Definition term="Server-Side Programming">সার্ভার-সাইড প্রোগ্রামিং মানে এমন কোড লেখা যা ওয়েব সার্ভারে execute হয় — ভিজিটরের ব্রাউজারে নয় — একটা Request প্রসেস করতে, সাধারণত ডেটা পড়তে বা লিখতে, আর ক্লায়েন্টের কাছে ফেরত পাঠানো HTTP Response (সাধারণত HTML, JSON, বা অন্য কোনো ডেটা ফরম্যাট) তৈরি করতে।</Definition>
+
+[Web Fundamentals and HTTP](/bn/subject/610209/web-fundamentals-and-http/) অধ্যায় থেকে মনে করো, একটা Web Server-এর মৌলিক কাজ হলো একটা HTTP Request গ্রহণ করা আর একটা HTTP Response ফেরত দেওয়া। সবচেয়ে সাধারণ সার্ভার এটা করে ডিস্ক থেকে একটা ফাইল পড়ে আর তার বাইট অপরিবর্তিতভাবে ফেরত দিয়ে — একটা **Static** Response। যে মুহূর্তে একটা পেজ ভিজিটর-ভেদে, সময়-ভেদে, বা সংরক্ষিত তথ্য-ভেদে (একটা Inbox, একটা Search Result, একটা Cart Total) আলাদা হতে হয়, তখন সার্ভারকে একটা স্থির ফাইল ফেরত দেওয়ার বদলে সেই Response বানাতে *কোড চালাতে* হয়। সেই কোডই সার্ভার-সাইড প্রোগ্রামিং, যা লেখা হয় PHP, Java (Servlet/JSP, পরে কভার হবে), Python, Ruby-র মতো ভাষায়, অথবা পরের অধ্যায়ে যেমন কভার হবে, Node.js-এ JavaScript দিয়ে।
+
+এর সবচেয়ে পুরনো পদ্ধতি ছিল **CGI (Common Gateway Interface)**, যে Standard-টা Syllabus সরাসরি নাম নিয়ে বলে: Web Server প্রতিটা Request-এর জন্য একটা External Program চালু করে, Environment Variable আর Standard Input দিয়ে Request-এর বিবরণ পাঠায়, আর সেই Program-এর Output-কে Response হিসেবে Stream করে ফেরত পাঠায়। আজকাল CGI সরাসরি খুব একটা ব্যবহার হয় না — আধুনিক সার্ভার তার বদলে একটা Language Runtime Embed করে রাখে — কিন্তু এটা যে চুক্তি প্রতিষ্ঠা করেছিল (Request ঢোকে, তৈরি করা Response বের হয়) সেটাই এখনো প্রতিটা আধুনিক সার্ভার-সাইড Framework হুবহু করে।
+
+| Static ফাইল সার্ভিং | সার্ভার-সাইড প্রোগ্রামিং |
+|---|---|
+| Response = ডিস্কে আগে থেকেই থাকা বাইট | Response = প্রতি Request-এ কোড চালিয়ে তৈরি |
+| প্রতিটা ভিজিটরের জন্য একই Response | Response ইউজার, ইনপুট, সংরক্ষিত ডেটা, সময় অনুযায়ী বদলাতে পারে |
+| Request চলাকালীন ডাটাবেজ পড়া/লেখা যায় না | নিয়মিতভাবে ডাটাবেজ পড়ে ও লেখে |
+| দ্রুত, কিন্তু নমনীয় নয় | নমনীয়, কিন্তু সাবধানে লিখতে ও সুরক্ষিত করতে হয় |
+
+সার্ভার-সাইড কোডের একটা টেকসই জায়গা দরকার যেখানে Request-গুলোর মধ্যে ডেটা রাখা যায় — একটা Server Process পুনরায় শুরু হতে পারে, আর একটা Browser Reload গতকালের Order হারিয়ে ফেলা উচিত নয়। সেই টেকসই সংরক্ষণাগারটাই প্রায় সবসময় একটা **Database**, আর পুরো Web Industry-তে যে ধরনটা প্রাধান্য পায়, এবং এই Syllabus যেটার উপর ফোকাস করে, সেটা হলো **Relational Database**।
+
+## রিলেশনাল ডাটাবেজ মডেল
+
+<Definition term="Relational Database">একটা Relational Database ডেটাকে টেবিলে (Relation-ও বলা হয়) সাজায়, যেখানে প্রতিটা টেবিলে একই রকম গঠনের Row থাকে, নির্দিষ্ট কিছু নামযুক্ত Column দিয়ে সংজ্ঞায়িত, আর টেবিলগুলোর মধ্যে সম্পর্ক প্রকাশ পায় একটা টেবিলের Column অন্য টেবিলের Identifying Column-কে নির্দেশ করার মাধ্যমে।</Definition>
+
+একটা **টেবিল (Table)** হলো একটা গ্রিড: প্রতিটা **Row** (বা *Record*) একটা আইটেম বোঝায় — একজন User, একটা Order — আর প্রতিটা **Column** (বা *Field*) সেই টেবিলের প্রতিটা Row-এর একটা Property বোঝায়, যেমন একটা নাম বা একটা দাম। প্রতিটা Row-কে অনন্যভাবে চেনার একটা উপায় দরকার।
+
+<Definition term="Primary Key">একটা Primary Key হলো একটা Column (অথবা কয়েকটা Column-এর সমষ্টি), যার মান একটা টেবিলের প্রতিটা Row-কে অনন্যভাবে চিহ্নিত করে — কোনো দুইটা Row একই Primary Key মান ভাগ করতে পারে না, আর এটা কখনো খালি (NULL) থাকতে পারে না।</Definition>
+
+<Definition term="Foreign Key">একটা Foreign Key হলো একটা টেবিলের একটা Column, যাতে অন্য একটা টেবিলের একটা Row-এর Primary Key মান রাখা থাকে, যা দুইটা Row-এর মধ্যে একটা সংযোগ তৈরি করে আর নিশ্চিত করে যে নির্দেশিত Row আসলেই বিদ্যমান।</Definition>
+
+দুইটা টেবিল নিয়ে একটা ছোট e-commerce Schema বিবেচনা করো: `Users` আর `Orders`। প্রতিটা Order হুবহু একজন User-এর, কিন্তু একজন User অনেক Order দিতে পারেন — একটা ধ্রুপদী **One-to-Many** সম্পর্ক।
+
+<Mermaid caption="Users আর Orders-এর মধ্যে One-to-Many সম্পর্ক: Orders.user_id একটা Foreign Key, যা Users-এর Primary Key, Users.id-কে নির্দেশ করে।" chart={`erDiagram
+    USERS ||--o{ ORDERS : places
+    USERS {
+        int id PK
+        string name
+        string email
+    }
+    ORDERS {
+        int id PK
+        int user_id FK
+        string product
+        decimal amount
+        date order_date
+    }
+`} />
+
+এই ডায়াগ্রাম পড়ার নিয়ম: `Users.id` হলো `Users`-এর Primary Key — প্রতি User-এর জন্য অনন্য। `Orders.user_id` একটা Foreign Key, যা ফিরে `Users.id`-কে নির্দেশ করে, তাই প্রতিটা Order Record ঠিক বলে দেয় কোন User সেটা দিয়েছেন, প্রতিটা Order Row-এ সেই User-এর নাম আর ইমেইল বারবার না লিখেই। `||--o{` Notation-টা পড়া হয় এভাবে: "একটা `Users` Row শূন্য-বা-তার-বেশি `Orders` Row-এর সাথে সম্পর্কিত।" এই আকৃতি — একটা "মালিক" Entity-র টেবিল, একটা "মালিকানাধীন" Entity-র টেবিল, Foreign Key দিয়ে যুক্ত — প্রায় প্রতিটা Relational Schema-র পেছনের প্যাটার্ন, যা তুমি পরীক্ষায় ডিজাইন করবে বা পড়বে।
+
+| Users |  |  |
+|---|---|---|
+| **id** | **name** | **email** |
+| 1 | Rahim Uddin | rahim@example.com |
+| 2 | Karima Begum | karima@example.com |
+
+| Orders |  |  |  |  |
+|---|---|---|---|---|
+| **id** | **user_id** | **product** | **amount** | **order_date** |
+| 101 | 1 | Keyboard | 1200.00 | 2026-01-04 |
+| 102 | 1 | Monitor | 8500.00 | 2026-02-11 |
+| 103 | 2 | Mouse | 450.00 | 2026-02-15 |
+
+লক্ষ্য করো, `Orders`-এর `user_id`, `Users`-এর `id`-এর মানগুলোই হুবহু আবার ব্যবহার করছে — সেই ভাগাভাগি করা মানই ডাটাবেজকে (আর SQL-এর `JOIN`-কে) একটা Order-কে আবার তার User-এর সাথে জুড়ে দিতে দেয়।
+
+## SQL-এর মূল বিষয়
+
+<Definition term="SQL">SQL (Structured Query Language) হলো একটা Relational Database-এ ডেটা সংজ্ঞায়িত, কোয়েরি আর পরিবর্তন করার জন্য Standard Declarative ভাষা।</Definition>
+
+এই অধ্যায়ের উদ্দেশ্যে SQL Statement মোটামুটি দুই ভাগে ভাগ করা যায়: যেগুলো ডেটা পড়ে (`SELECT`) আর যেগুলো ডেটা বদলায় (`INSERT`, `UPDATE`, `DELETE`)। নিচের সব উদাহরণ উপরের `Users`/`Orders` Schema-র উপর চলে।
+
+### টেবিল তৈরি করা
+
+```sql filename="schema.sql"
+CREATE TABLE Users (
+    id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL
+);
+
+CREATE TABLE Orders (
+    id INT PRIMARY KEY,
+    user_id INT NOT NULL,
+    product VARCHAR(100) NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    order_date DATE NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(id)
+);
+```
+
+`PRIMARY KEY` প্রতিটা টেবিলের জন্য `id`-কে অনন্য শনাক্তকারী হিসেবে চিহ্নিত করে। `FOREIGN KEY (user_id) REFERENCES Users(id)` সম্পর্কটা তৈরি করে: ডাটাবেজ এখন এমন কোনো Order Insert করতে অস্বীকার করবে, যার `user_id` `Users`-এর কোনো আসল Row-এর সাথে মেলে না।
+
+### SELECT — ডেটা পড়া
+
+```sql
+-- All columns, all rows
+SELECT * FROM Users;
+
+-- Specific columns, with a filter
+SELECT name, email FROM Users WHERE id = 1;
+
+-- Sorted and limited
+SELECT product, amount FROM Orders
+WHERE user_id = 1
+ORDER BY amount DESC
+LIMIT 5;
+```
+
+`WHERE` ঠিক করে দেয় কোন Row-গুলো যোগ্য; `ORDER BY` ফলাফল সাজায়; `LIMIT` কতগুলো Row ফেরত আসবে তার সীমা বেঁধে দেয়। এগুলোর কোনোটাই কোনো সংরক্ষিত ডেটা বদলায় না — `SELECT` সম্পূর্ণভাবে একটা Read।
+
+### JOIN — সম্পর্কিত টেবিল একসাথে করা
+
+```sql
+SELECT Users.name, Orders.product, Orders.amount
+FROM Orders
+JOIN Users ON Orders.user_id = Users.id
+WHERE Orders.amount > 1000;
+```
+
+এই কোয়েরিটাই দুই-টেবিল ডিজাইনের আসল সুফল বের করে আনে। `JOIN Users ON Orders.user_id = Users.id` ডাটাবেজকে বলে: প্রতিটা `Orders` Row-এর জন্য, মিলে যাওয়া `Users` Row খুঁজে বের করো আর দুটোকে একটা ফলাফল Row-এ জুড়ে দাও। ফলাফলটা স্বাভাবিকভাবে পড়া যায় — "রহিম উদ্দিন একটা Monitor কিনেছেন 8500.00-এ" — যদিও নামটা মাত্র একবার সংরক্ষিত আছে, `Users`-এ, `Orders`-এ কখনো কপি করা হয়নি।
+
+### INSERT — ডেটা যোগ করা
+
+```sql
+INSERT INTO Users (id, name, email)
+VALUES (3, 'Sultana Akter', 'sultana@example.com');
+
+INSERT INTO Orders (id, user_id, product, amount, order_date)
+VALUES (104, 3, 'Webcam', 2100.00, '2026-03-02');
+```
+
+প্রতিটা `INSERT` একটা নতুন Row যোগ করে। দ্বিতীয় Statement-টা তখনই সফল হয় যখন `user_id = 3` এখন `Users`-এ বিদ্যমান — এটাই Foreign Key Constraint-এর কাজ।
+
+### UPDATE — ডেটা পরিবর্তন করা
+
+```sql
+UPDATE Users
+SET email = 'rahim.uddin@example.com'
+WHERE id = 1;
+```
+
+`WHERE` Clause ছাড়া `UPDATE` টেবিলের **প্রতিটা** Row বদলে দেয় — বাস্তব জগতের সবচেয়ে সাধারণ আর সবচেয়ে ক্ষতিকর SQL ভুলগুলোর একটা, আর একটা প্রিয় পরীক্ষার Trap।
+
+### DELETE — ডেটা মুছে ফেলা
+
+```sql
+DELETE FROM Orders WHERE id = 103;
+```
+
+`UPDATE`-এর মতোই, শর্তহীন `DELETE FROM Orders` পুরো টেবিল খালি করে দেয়। ডাটাবেজ সাধারণত এমন একটা `Users` Row মুছতে বাধা দেয় যার এখনো মিলে যাওয়া `Orders` Row আছে, Foreign Key Guarantee রক্ষা করার জন্য, যদি না Schema-কে স্পষ্টভাবে Cascade করতে বলা হয়।
+
+## ডাটাবেজ ডিজাইন ও নরমালাইজেশন
+
+<Definition term="Normalization">Normalization হলো একটা ডাটাবেজের টেবিল ও কলামকে এমনভাবে সাজানোর প্রক্রিয়া, যাতে Redundant ডেটা কম করা যায় — একটা ফ্ল্যাট টেবিলে সবকিছু বারবার না লিখে, তথ্যকে Key দিয়ে সংযুক্ত আলাদা আলাদা সম্পর্কিত টেবিলে ভাগ করে।</Definition>
+
+কল্পনা করো `Users` আর `Orders`-এর ডেটা যদি একটা ফ্ল্যাট টেবিলে একসাথে রাখা হতো:
+
+| id | name | email | product | amount | order_date |
+|---|---|---|---|---|---|
+| 1 | Rahim Uddin | rahim@example.com | Keyboard | 1200.00 | 2026-01-04 |
+| 1 | Rahim Uddin | rahim@example.com | Monitor | 8500.00 | 2026-02-11 |
+| 2 | Karima Begum | karima@example.com | Mouse | 450.00 | 2026-02-15 |
+
+এই Unnormalized ডিজাইন প্রতিটা Order-এ রহিমের নাম আর ইমেইল বারবার লেখে। এই পুনরাবৃত্তি শুধু জায়গার অপচয় নয়, একটা Data-Integrity ঝুঁকিও: রহিম যদি তার ইমেইল বদলান, তাহলে অ্যাপ্লিকেশনকে তার প্রতিটা Row-এ সেটা বদলাতে হবে, আর একটাও বাদ পড়লে টেবিলটা নিজের সাথেই Contradictory হয়ে যায়। `Users` আর `Orders`-এ ভাগ করে, আগে দেখানো `user_id` Foreign Key দিয়ে যুক্ত করলে, এটা ঠিক হয়ে যায়: প্রতিটা User-এর তথ্য ঠিক **একটা** জায়গায় সংরক্ষিত থাকে, আর `Users`-এ একটা `UPDATE` স্বয়ংক্রিয়ভাবে সেই User-কে নির্দেশ করা প্রতিটা Order-এ প্রযোজ্য হয়ে যায়, কারণ Order কখনো সেই ডেটার একটা কপি সংরক্ষণই করে না।
+
+| ফ্ল্যাট টেবিলে সমস্যা | Users + Orders-এ ভাগ করলে সমাধান |
+|---|---|
+| প্রতিটা Order Row-এ রহিমের নাম/ইমেইল বারবার | `Users`-এ একবার সংরক্ষিত, `user_id` দিয়ে নির্দেশিত |
+| রহিমের ইমেইল বদলাতে অনেক Row বদলাতে হয় | `Users`-এ একটা Row বদলালেই চলে; প্রতিটা Order তখনও সেটাকেই নির্দেশ করে |
+| শূন্য Order-এর একজন User-কে একদমই উপস্থাপন করা যায় না | একটা `Users` Row যেকোনো `Orders` Row ছাড়াই স্বাধীনভাবে থাকতে পারে |
+| রহিমের শেষ Order মুছলে ভুলবশত তার Contact তথ্যও হারিয়ে যায় | User Record যেকোনো একটা Order থেকে স্বাধীন |
+
+এটাই Normalization-এর পেছনের মূল অন্তর্দৃষ্টি; আনুষ্ঠানিক ডাটাবেজ কোর্স নির্দিষ্ট নিয়মসহ ক্রমবাচক "Normal Form" (1NF, 2NF, 3NF) সংজ্ঞায়িত করে, কিন্তু এই Syllabus-এর জন্য পরীক্ষার-প্রাসঙ্গিক ধারণাটা সহজ: **যদি কোনো কিছু সম্পর্কে একটা তথ্য অনেক Row জুড়ে বারবার লেখা হচ্ছে, তাহলে সেটার সম্ভবত নিজের একটা আলাদা টেবিলে থাকা উচিত, একটা Key দিয়ে নির্দেশিত।**
+
+<Bn>নরমালাইজেশন মানে হলো একই তথ্য বারবার না লিখে, সেই তথ্যকে আলাদা টেবিলে একবার রাখা এবং key দিয়ে বাকি টেবিলগুলোর সাথে সংযুক্ত করা — যাতে একটি তথ্য পরিবর্তন করলে একবারই পরিবর্তন করতে হয়।</Bn>
+
+## Data Access Model
+
+সার্ভার-সাইড কোড কখনো সরাসরি একটা ডাটাবেজের ফাইল ছোঁয় না — প্রতিবার ডেটা দরকার হলে এটা একটা নির্দিষ্ট ধাপের ক্রম অনুসরণ করে, প্রযুক্তি JDBC (Java), একটা PHP ডাটাবেজ Extension, বা একটা Node.js Driver — যেটাই হোক না কেন, একই থাকে।
+
+<Steps>
+### ধাপ ১: একটা সংযোগ খোলা
+
+অ্যাপ্লিকেশন ডাটাবেজ সার্ভারে Authenticate করে (Host, Port, ডাটাবেজের নাম, Credential) আর একটা Live সংযোগ পায়। একটা সংযোগ খোলা তুলনামূলকভাবে ব্যয়বহুল, তাই বাস্তব অ্যাপ্লিকেশন প্রতি Request-এ নতুন করে একটা খোলার বদলে ইতিমধ্যে-খোলা সংযোগের একটা **Connection Pool** রেডি রাখে, পুনরায় ব্যবহারের জন্য।
+
+### ধাপ ২: একটা কোয়েরি তৈরি ও চালানো
+
+অ্যাপ্লিকেশন একটা SQL Statement তৈরি করে — আদর্শভাবে একটা **Parameterized Query**, যেখানে User-এর দেওয়া মানের জন্য Placeholder থাকে, সরাসরি ইনপুট SQL টেক্সটে বসিয়ে দেওয়ার বদলে — আর সেটাকে সংযোগের মধ্য দিয়ে চালানোর জন্য পাঠায়।
+
+### ধাপ ৩: ফলাফল গ্রহণ ও Map করা
+
+ডাটাবেজ একটা Result Set ফেরত দেয়: কোয়েরির সাথে মিলে যাওয়া Row আর Column। অ্যাপ্লিকেশন প্রতিটা Row-কে এমন একটা Data Structure-এ Map করে যা প্রোগ্রামের বাকি অংশ ব্যবহার করতে পারে — একটা Plain Object, একটা Array, অথবা একটা ORM দিয়ে হলে, একটা পুরোপুরি তৈরি Domain Object।
+
+### ধাপ ৪: সংযোগ ছেড়ে দেওয়া
+
+সংযোগটা বন্ধ করে দেওয়া হয়, অথবা, Production-এ বেশি সাধারণভাবে, পরের Request পুনরায় ব্যবহার করার জন্য Pool-এ ফেরত দেওয়া হয়।
+</Steps>
+
+ধাপ ৪ বাদ দেওয়া একটা ক্লাসিক বাস্তব বাগ: Pool একসময় ফাঁকা সংযোগ ফুরিয়ে ফেলে আর তার পরের প্রতিটা Request আটকে যায়, যদিও SQL নিজে কোনোভাবেই ভুল ছিল না।
+
+## Object-Relational Mapping (ORM)
+
+<Definition term="Object-Relational Mapping (ORM)">Object-Relational Mapping (ORM) হলো একটা কৌশল আর কিছু Tool-এর সমষ্টি, যা একটা Object-Oriented প্রোগ্রামের Object আর একটা Relational Database-এর Row-এর মধ্যে স্বয়ংক্রিয়ভাবে অনুবাদ করে, যা অ্যাপ্লিকেশন কোডকে সরাসরি SQL টেক্সট না লিখে Object আর Method Call দিয়ে কাজ করতে দেয়।</Definition>
+
+অ্যাপ্লিকেশন কোড, বিশেষ করে Object-Oriented ভাষায়, স্বাভাবিকভাবেই Object-এর ভাষায় চিন্তা করে: একটা `User` Object, যার একটা `.getOrders()` Method আছে, Row-এর একটা Raw টেবিল নয়। একটা Relational Database শুধু টেবিল, Row আর Key বোঝে। এই অমিলটাই — **Object-Relational Impedance Mismatch** — ঠিক সেই সমস্যা যেটা সমাধান করার জন্য ORM-এর অস্তিত্ব: এগুলো একজন প্রোগ্রামারকে `user.orders` লিখতে দেয় আর ORM নিঃশব্দে মিলে যাওয়া কোয়েরি তৈরি করে চালিয়ে দেয়, তারপর একটা Raw Result Set-এর বদলে আসল Object ফেরত দেয়।
+
+দুইভাবেই একজন User-এর Order আনা যাক:
+
+```sql filename="raw-sql-example.sql"
+-- Raw SQL: the developer writes and manages the query text directly
+SELECT Orders.id, Orders.product, Orders.amount
+FROM Orders
+WHERE Orders.user_id = 1;
+```
+
+```js filename="orm-example.js"
+// ORM (Prisma-style pseudocode): the developer calls a method on an object
+const user = await db.user.findUnique({
+  where: { id: 1 },
+  include: { orders: true },
+});
+
+console.log(user.orders); // an array of real Order objects, already mapped
+```
+
+দুটো Snippet-ই একই ডেটা ফেরত দেয়। Raw SQL সংস্করণে ডেভেলপারকে সঠিক Column-এর নাম জানতে হয়, নিজে হাতে `JOIN`/`WHERE` Logic লিখতে হয়, আর প্রতিটা Row-কে হাতে একটা ব্যবহারযোগ্য Object-এ Map করতে হয় (Data Access Model-এর ধাপ ৩, হাতে করা)। ORM সংস্করণে ডেভেলপার শুধু *কী* চান তা বর্ণনা করেন — "এই User-টা, তার Order-সহ" — নিজের Host ভাষার Syntax-এই, আর Library SQL তৈরি করে, একই Underlying সংযোগের উপর চালায়, আর Row-কে স্বয়ংক্রিয়ভাবে Object-এ Map করে দেয়। এটাই ORM-এর পুরো মূল্য: কম পুনরাবৃত্ত Mapping কোড, আর কোয়েরি যা অন্য একটা ভাষার Embed করা String-এর বদলে সাধারণ Object-Oriented কোডের মতো পড়া যায়।
+
+ORM Trade-off ছাড়া নয়: জটিল Reporting-এর জন্য তৈরি হওয়া SQL হাতে-Tune করা একটা কোয়েরির চেয়ে কম কার্যকর হতে পারে, আর যে ডেভেলপার নিচের SQL কখনো শেখেন না, তিনি শেষ পর্যন্ত একটা ধীর বা ভুল কোয়েরি নির্ণয় করতে পারবেন না — যে কারণে এই অধ্যায় প্রথমে Raw SQL কভার করে, তারপর ORM ধারণা।
+
+<Bn>ORM ব্যবহার করলে ডেভেলপারকে আর নিজে SQL লিখতে হয় না — শুধু অবজেক্টের মাধ্যমে কাজ করলেই ORM নিজে থেকে সঠিক SQL তৈরি করে চালিয়ে দেয় এবং ফলাফলকে অবজেক্টে রূপান্তর করে দেয়।</Bn>
+
+## বাস্তব উদাহরণ
+
+NU-অধিভুক্ত কলেজগুলোর একটা University Result-প্রকাশ ব্যবস্থা একটা `Students` টেবিল (roll, name, college_id) আর একটা `Results` টেবিল (roll একটা Foreign Key হিসেবে, subject_code, marks) রাখে। একজন শিক্ষার্থী তার Result চেক করলে এমন একটা কোয়েরি Trigger হয় যা সমতুল্য `SELECT subject_code, marks FROM Results WHERE roll = ?`-এর, যেখানে Roll নম্বর নিরাপদে একটা Parameter হিসেবে বসানো হয়; সার্ভার প্রতিটা Row-কে একটা Subject-Mark জোড়ায় Map করে আর সেটাকে একটা HTML টেবিল হিসেবে Render করে — সার্ভার-সাইড প্রোগ্রামিং, একটা Normalized Schema, আর Data Access Model, সব একটা Request-এই।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- সার্ভার-সাইড প্রোগ্রামিং মানে কোড প্রতিটা Request-এ সার্ভারে execute হয়ে একটা Response তৈরি করে — একটা Static ফাইল যা প্রতিটা ভিজিটরকে অপরিবর্তিতভাবে দেওয়া হয় তার বিপরীতে।
+- একটা Relational Database ডেটাকে Row আর Column-এর টেবিলে সাজায়; একটা Primary Key প্রতিটা Row-কে অনন্যভাবে চিহ্নিত করে, আর একটা Foreign Key একটা Row-কে অন্য টেবিলের একটা Row-এর সাথে যুক্ত করে।
+- `Users` আর `Orders`-কে `user_id` দিয়ে যুক্ত দুইটা টেবিলে ভাগ করলে প্রতিটা Order Row-এ প্রতিটা User-এর তথ্য বারবার লেখা এড়ানো যায়।
+- `SELECT` ডেটা পড়ে; `INSERT` Row যোগ করে; `UPDATE` আর `DELETE` Row পরিবর্তন/অপসারণ করে — দুটোই `WHERE` Clause ছাড়া বিপজ্জনক।
+- `JOIN` সম্পর্কিত টেবিলের Row-কে তাদের Key সম্পর্ক ব্যবহার করে একসাথে জোড়ে, যেমন `Orders.user_id`-কে `Users.id`-এর সাথে মিলিয়ে।
+- Normalization ভাগাভাগি করা তথ্যকে একটা Key দিয়ে নির্দেশিত নিজের একটা টেবিলে সরিয়ে, অনেক Row জুড়ে সেটা Duplicate করার বদলে, Redundant পুনরাবৃত্ত ডেটা কমায়।
+- Data Access Model হলো: একটা সংযোগ খোলা, একটা কোয়েরি চালানো, ফলাফল Map করা, সংযোগ ছেড়ে দেওয়া — প্রতিটা ডাটাবেজ Interaction এই ক্রম অনুসরণ করে।
+- একটা ORM অ্যাপ্লিকেশন কোডের Object আর ডাটাবেজের Row-এর মধ্যে স্বয়ংক্রিয়ভাবে অনুবাদ করে, Object-Relational Impedance Mismatch সমাধান করে আর হাতে-করা Mapping কোড কমায় — ঠিক কোন SQL তৈরি হচ্ছে তার উপর কিছুটা নিয়ন্ত্রণ হারানোর বিনিময়ে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Primary Key আর Foreign Key গুলিয়ে ফেলা — Primary Key *নিজের* টেবিলের একটা Row-কে অনন্যভাবে চিহ্নিত করে; একটা Foreign Key হলো এমন একটা Column যা *অন্য* একটা টেবিলের Primary Key-কে নির্দেশ করে।
+- `WHERE` Clause ছাড়া `UPDATE` বা `DELETE` লেখা, যা উদ্দিষ্ট একটার বদলে টেবিলের প্রতিটা Row-কে প্রভাবিত করে।
+- ধরে নেওয়া যে Normalization মানে "একটা বিশাল টেবিল" — এটা ঠিক তার উল্টো: পুনরাবৃত্তি সরাতে ডেটাকে ছোট, সম্পর্কিত টেবিলে ভাগ করা।
+- ভুলে যাওয়া যে একটা `JOIN`-এর একটা Condition দরকার (`ON Orders.user_id = Users.id`) — সেটা ছাড়া, ডাটাবেজ একটা টেবিলের প্রতিটা Row-কে অন্যটার প্রতিটা Row-এর সাথে জোড়া লাগিয়ে দেয় (একটা Cartesian Product)।
+- পরীক্ষায় Static ফাইল সার্ভিং আর সার্ভার-সাইড প্রোগ্রামিংকে একই জিনিস ধরা — মূল পার্থক্যটা হলো Response তৈরি করতে প্রতি Request-এ কোড চলে কিনা।
+- ধরে নেওয়া যে একটা ORM SQL বোঝার প্রয়োজনীয়তা মুছে দেয় — এটা নিচে SQL তৈরি করেই, আর একটা ধীর বা ভুল কোয়েরি নির্ণয় করতে সেই তৈরি হওয়া SQL পড়তেই হয়।
+- Data Access Model-এর "সংযোগ ছেড়ে দেওয়া" ধাপ বাদ দেওয়া, যা বাস্তব Traffic-এ Connection Pool ফুরিয়ে ফেলে, যদিও আলাদা আলাদা কোয়েরি ঠিকই থাকে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- সার্ভার-সাইড প্রোগ্রামিং = কোড প্রতি Request-এ সার্ভারে চলে একটা ডাইনামিক Response তৈরি করতে; Static সার্ভিং = সবাইকে একই ফাইল।
+- Relational Database = Row/Column-এর টেবিল; Primary Key = অনন্য Row-শনাক্তকারী; Foreign Key = অন্য টেবিলের Primary Key-কে নির্দেশ করা Column।
+- `Users` (id PK) + `Orders` (user_id FK → Users.id) হলো আদর্শ One-to-Many উদাহরণ।
+- SQL মূল বিষয়: `SELECT ... WHERE ...`, `INSERT INTO ... VALUES ...`, `UPDATE ... SET ... WHERE ...`, `DELETE FROM ... WHERE ...`, `JOIN ... ON ...`।
+- Normalization = পুনরাবৃত্ত ডেটাকে একটা Key দিয়ে নির্দেশিত নিজের টেবিলে ভাগ করা, একটা ফ্ল্যাট, Redundant টেবিলের বদলে।
+- Data Access Model: সংযোগ → কোয়েরি চালানো → ফলাফল Map করা → সংযোগ ছেড়ে দেওয়া।
+- ORM = অ্যাপ্লিকেশন Object আর ডাটাবেজ Row-এর মধ্যে স্বয়ংক্রিয়ভাবে অনুবাদ করে; Raw SQL-এর মতোই ফলাফল, কম হাতে-করা Mapping কোড, কোয়েরি নিয়ন্ত্রণে কিছুটা ছাড়।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই বিষয়ের জন্য এখনো কোনো Local Past Paper বা Suggestion Sheet নেই, তাই এই অধ্যায় — 610209-এর বাকি অংশের মতোই — Official NU Syllabus Outline-এর বিপরীতে প্রমিত Web-Engineering আর Database Reference থেকে তৈরি, Transcribed পরীক্ষার প্রশ্ন থেকে নয়। পরীক্ষার প্রশ্নে আশা করো: (a) একটা দেওয়া Schema-র উপর মৌলিক SQL Statement লিখতে বলা হবে, (b) একটা ডায়াগ্রামে Primary আর Foreign Key চিহ্নিত করতে বলা হবে, (c) একটা Before/After উদাহরণসহ Normalization ব্যাখ্যা করতে বলা হবে, আর (d) একটা ORM কী করে তা ব্যাখ্যা করতে বলা হবে। মুখস্থ থেকে `Users`/`Orders` JOIN কোয়েরি লেখার অনুশীলন করো — "একটা কোয়েরি লেখো" ধরনের প্রশ্নে পরীক্ষকরা এই প্যাটার্নটাই সবচেয়ে বেশি পুনরায় ব্যবহার করেন।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU database/SQL papers">
+`Users(id, name, email)` আর `Orders(id, user_id, product, amount, order_date)` টেবিল দেওয়া আছে, যেখানে `Orders.user_id` হলো `Users.id`-কে নির্দেশ করা একটা Foreign Key: (a) 'Karima Begum' নামের User-এর দেওয়া প্রতিটা Order-এর product আর amount তালিকাভুক্ত করার একটা SQL কোয়েরি লেখো, আর (b) কেন `user_id` ব্যবহার না করে সরাসরি User-এর নাম প্রতিটা `Orders` Row-এ সংরক্ষণ করা একটা খারাপ ডিজাইন-সিদ্ধান্ত হবে তা ব্যাখ্যা করো।
+
+**উত্তরের রূপরেখা:** (a) `SELECT Orders.product, Orders.amount FROM Orders JOIN Users ON Orders.user_id = Users.id WHERE Users.name = 'Karima Begum';`। (b) নামটা সরাসরি `Orders`-এ সংরক্ষণ করলে সেই User-এর দেওয়া প্রতিটা Order-এ সেটা Duplicate হয় (Unnormalized ডিজাইন); User-এর নাম বদলাতে হলে তার প্রতিটা Order Row বদলাতে হবে, কোনো একটা Row বাদ পড়লে অসামঞ্জস্যের ঝুঁকি থাকবে, যেখানে `Users`-এ এটা একবার সংরক্ষণ করে `user_id` দিয়ে নির্দেশ করলে একটা মাত্র সত্যের উৎস (Single Source of Truth) বজায় থাকে।
+</QuestionCard>

@@ -1,0 +1,255 @@
+---
+title: "আধুনিক ওয়েব ডেভেলপমেন্ট: JavaScript, TypeScript, React, আর Node.js"
+slug: modern-web-stack
+order: 5
+description: আজকের একজন কর্মরত ওয়েব ইঞ্জিনিয়ারের যেসব কোডিং স্ট্যান্ডার্ড জানা দরকার — JavaScript আর TypeScript, React দিয়ে Component-ভিত্তিক UI, আর Node.js দিয়ে সার্ভার-সাইড JavaScript — Syllabus-এর Server Side Programming ধারাকে আধুনিক করে তোলা।
+objectives:
+  - JavaScript-এর ওয়েবের ভাষা হিসেবে ভূমিকা ব্যাখ্যা করতে পারা — Client-Side থেকে শুরু করে এখন Full-Stack পর্যন্ত
+  - একটা সাধারণ JavaScript ফাংশনের সাথে তার TypeScript সমতুল্যের তুলনা করতে এবং Static Typing কী ধরনের ভুল ধরে তা ব্যাখ্যা করতে পারা
+  - Component-ভিত্তিক UI-এর মূল ধারণা ব্যাখ্যা করতে এবং useState ব্যবহার করে একটা ন্যূনতম React Component বানাতে পারা
+  - Node.js-এর Event Loop আর Non-Blocking I/O ব্যাখ্যা করতে এবং built-in http Module দিয়ে একটা ন্যূনতম HTTP Server বানাতে পারা
+  - সঠিক HTTP Status Code-সহ JSON ফেরত দেয় এমন একটা ছোট REST API Endpoint ডিজাইন করতে পারা
+  - Responsive UI ডিজাইনের পেছনের Mobile-First আর Flexible-Layout নীতি বলতে পারা
+prerequisites:
+  - Server-Side Programming and Databases
+  - Web Fundamentals and HTTP
+  - HTML/CSS and Web Standards
+tags: [javascript, typescript, react, nodejs, event-loop, rest-api, useState, http-module, responsive-design]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard modern web-development references following the NU syllabus outline (Server Side Programming clause)
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+Official Syllabus-এর "Server Side Programming" ধারাটা লেখা হয়েছিল PHP, JSP/Servlet, আর JDBC মাথায় রেখে, আর পরের একটা অধ্যায় ঠিক সেই ধ্রুপদী Stack-টাই কভার করে। এই অধ্যায় সেই একই ধারাকে আধুনিক করে তোলে: আজকের একজন কর্মরত ওয়েব ইঞ্জিনিয়ারের আসলে যে কোডিং স্ট্যান্ডার্ডগুলো জানা দরকার সেগুলো হলো JavaScript আর TypeScript, React-এর মতো Component-ভিত্তিক UI Framework, আর Node.js-এ চলা সার্ভার-সাইড JavaScript। এখানে প্রতিটা ধারণার পেছনে একটা আসল, চালানোর-উপযোগী কোড উদাহরণ আছে — এই বিষয়ের অন্য যেকোনো অধ্যায়ের চেয়ে বেশি — কারণ এগুলো হাতে-কলমে করার দক্ষতা, যা পরীক্ষায় ধারণাগতভাবে আসতে পারে, কিন্তু ইন্ডাস্ট্রি যাচাই করে কাজ-করা কোড লিখতে বলে।
+
+## সহজ ভাষায়
+
+JavaScript-এর জীবন শুরু হয়েছিল একমাত্র ভাষা হিসেবে যা ব্রাউজার চালাতে পারত, ক্লিক আর টাইপিং-এ Static পেজকে প্রতিক্রিয়াশীল করতে ব্যবহৃত হতো। সময়ের সাথে এটা একটা সার্ভার-সাইড Runtime (Node.js) পেয়ে যায়, যার মানে *একই* ভাষা এখন সেই Front End আর Back End দুটোই লিখতে পারে, যেখান থেকে ইউজার ডেটা পান — মাঝ-Stack-এ ভাষা বদলানোর আর দরকার নেই। TypeScript হলো JavaScript, একটা Safety Net যোগ করা — তুমি বলে দাও প্রতিটা Variable আর ফাংশন Parameter কী *ধরনের* মান হওয়ার কথা, আর কোড চলার আগেই, যেই তুমি সেই প্রতিশ্রুতি ভাঙো, সেটা তোমাকে ধরে ফেলে। React ইউজার ইন্টারফেস বানানোর পদ্ধতিটাই বদলে দেয়: কিছু বদলালেই হাতে করে একটা HTML Element খুঁজে বের করে বদলানোর বদলে, তুমি UI-টাকে বর্তমান State-এর একটা ফাংশন হিসেবে বর্ণনা করো — "count 5 হলে, সংখ্যা 5 দেখাও" — আর React স্বয়ংক্রিয়ভাবে স্ক্রিনকে সেই State-এর সাথে Sync রাখে। Node.js, JavaScript-এর ধীর কাজে কখনো Block না করার অভ্যাসটা (যেটা এটা ব্রাউজার Event সামলানো থেকে পেয়েছে) নিয়ে সেটাকে একটা সার্ভারে প্রয়োগ করে, যা একটা মাত্র Process-কে হাজার হাজার Pending নেটওয়ার্ক Request একসাথে সামলাতে দেয়, প্রতিটার জন্য আলাদা Thread ছাড়াই।
+
+<Bn>জাভাস্ক্রিপ্ট প্রথমে শুধু ব্রাউজারে চলত, এখন Node.js দিয়ে সার্ভারেও চলে — একই ভাষায় সামনের আর পেছনের দুই অংশই লেখা যায়। TypeScript হলো জাভাস্ক্রিপ্টের উপর একটি টাইপ-চেকিং স্তর, যা কোড চলার আগেই ভুল ধরিয়ে দেয়। React-এ UI কে "state-এর ফাংশন" হিসেবে বর্ণনা করা হয় — state বদলালে UI নিজে থেকেই আপডেট হয়ে যায়।</Bn>
+
+## JavaScript — ওয়েবের ভাষা
+
+<Definition term="JavaScript">JavaScript একটা Dynamically Typed Scripting ভাষা, যা মূলত তৈরি হয়েছিল Web Browser-এর ভেতরে চলার জন্য আর ইউজার যে পেজ দেখছেন সেটাকে পরিচালনা করার জন্য, যা আজ ব্রাউজারের বাইরেও চলে — সবচেয়ে উল্লেখযোগ্যভাবে সার্ভারে, Node.js-এর মাধ্যমে — যা এটাকে একটা পুরো Web Application-এর Stack জুড়ে ব্যবহারযোগ্য করে তোলে।</Definition>
+
+JavaScript-এর মূল আর এখনো সবচেয়ে দৃশ্যমান কাজ হলো **DOM Manipulation**: ব্রাউজার Render করা HTML Element পড়া আর বদলানো, Click বা Typing-এর মতো Event-এর প্রতিক্রিয়ায়। নিচেরটা সরাসরি যেকোনো ব্রাউজারে চলে আর কোনো Build Step বা Framework দরকার হয় না।
+
+```html filename="counter.html"
+<!DOCTYPE html>
+<html>
+<head><title>Click Counter</title></head>
+<body>
+  <p id="output">Clicks: 0</p>
+  <button id="clickButton">Click me</button>
+
+  <script>
+    let clickCount = 0;
+    const output = document.getElementById('output');
+    const button = document.getElementById('clickButton');
+
+    button.addEventListener('click', function () {
+      clickCount = clickCount + 1;
+      output.textContent = 'Clicks: ' + clickCount;
+    });
+  </script>
+</body>
+</html>
+```
+
+`document.getElementById('output')` `<p>` Element-এর একটা Reference নিয়ে আসে; `addEventListener('click', ...)` একটা ফাংশন Register করে যেটা Button ক্লিক হওয়ার প্রতিবার চলে; আর `output.textContent = ...` হলো আসল DOM Mutation — এটা পেজ Reload না করেই দৃশ্যমান টেক্সট নতুন করে লেখে। এই একই প্যাটার্ন — একটা Element বেছে নাও, একটা Event শোনো, DOM বদলাও — সেই ভিত্তি, যার উপর প্রতিটা JavaScript UI কৌশল, React-সহ, শেষ পর্যন্ত গড়ে ওঠে বা যেটাকে প্রতিস্থাপন করে।
+
+## TypeScript — Static Type-সহ JavaScript
+
+<Definition term="TypeScript">TypeScript হলো JavaScript-এর একটা Superset, যা Optional Static Type Annotation যোগ করে, কোড চলার আগে একটা Compiler দিয়ে যাচাই করা হয়, তারপর চালানোর জন্য সাধারণ JavaScript-এ Compile (Transpile) করা হয়।</Definition>
+
+JavaScript **Dynamically Typed** — একটা Variable আজ একটা সংখ্যা রাখতে পারে, কাল একটা String, আর ভাষাটা তোমাকে থামাবে না। এই নমনীয়তাই এমন বাগের একটা সাধারণ উৎস, যা শুধু তখনই দেখা যায় যখন সেই ভাঙা Code Path আসলেই চলে, কখনো কখনো Production-এ। TypeScript একটা Compiler যোগ করে যা কোড চলার **আগেই** Type যাচাই করে, পুরো একটা শ্রেণীর ভুল Run-Time-এর বদলে Write-Time-এই ধরে ফেলে — যেটা Code Editor-এ নিখুঁত Autocomplete আর Inline Documentation-এরও শক্তি জোগায়।
+
+```js filename="total-plain.js"
+// Plain JavaScript
+function calculateTotal(price, quantity) {
+  return price * quantity;
+}
+
+// This compiles and runs without any warning...
+const total = calculateTotal(10, "3");
+console.log(total); // "3033" (?!) — string concatenation happened, not multiplication
+```
+
+```ts filename="total-typed.ts"
+// TypeScript
+function calculateTotal(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+const total = calculateTotal(10, "3");
+// Compile error:
+// Argument of type 'string' is not assignable to parameter of type 'number'.
+```
+
+Plain JavaScript সংস্করণে, `calculateTotal(10, "3")` কল করলে চুপচাপ `10 * "3"` গুণ করে, আর যেহেতু `*` একটা সংখ্যাসূচক String-এর উপর তখনও একটা সংখ্যায় Coerce করে, উপরের নির্দিষ্ট উদাহরণটা আসলে `30` ফেরত দেয় — কিন্তু `"3 units"`-এর মতো একটা অ-সংখ্যাসূচক String দিলে, JavaScript happily `NaN` ফেরত দেয় কোনো Error ছাড়াই, আর তার চেয়েও খারাপ, `+`-ভিত্তিক ফাংশনে পাঠানো String Argument যোগ করার বদলে চুপচাপ জোড়া লেগে যায় (Concatenate)। যেভাবেই হোক, ভুল-টাইপের কলকে Compile হয়ে Ship হওয়া থেকে কিছুই আটকায় না। TypeScript সংস্করণ `price: number, quantity: number): number` Annotate করে, তাই একই ভুল কলটা **Compile Time-এই** প্রত্যাখ্যাত হয়, কোডটা কোনো ইউজারের কাছে পৌঁছানোর আগেই — এটাই সেই সুনির্দিষ্ট বাগ-শ্রেণী, যেটা ধরার জন্য TypeScript-এর অস্তিত্ব, আর যে কারণে বেশিরভাগ Professional JavaScript টিম এখন Default হিসেবে TypeScript লেখে।
+
+<Bn>TypeScript-এ ফাংশনের প্যারামিটারে টাইপ লিখে দিলে, ভুল টাইপের ভ্যালু দিয়ে কল করলে কোড রান হওয়ার আগেই কম্পাইলার এরর দেখায় — জাভাস্ক্রিপ্টে এই ভুল রান-টাইমে চুপচাপ ভুল ফলাফল দিয়ে দেয়।</Bn>
+
+| | Plain JavaScript | TypeScript |
+|---|---|---|
+| Type যাচাই | নেই — Type শুধু Runtime-এই জানা যায় | Compile Time-এই বলবৎ, চলার আগে |
+| ভুল-Type Argument | তবুও চলে, চুপচাপ ব্যর্থ হতে পারে বা `NaN` দিতে পারে | Compile ব্যর্থ হয়, স্পষ্ট Error বার্তাসহ |
+| Editor Autocomplete | সীমিত, আলগাভাবে Infer করা | নিখুঁত, Declare করা Type-এর ভিত্তিতে |
+| Runtime আচরণ | সরাসরি চলে | প্রথমে Plain JavaScript-এ Compile (Transpile) হয় |
+
+## Component-ভিত্তিক UI: React
+
+<Definition term="React Component">একটা React Component হলো একটা JavaScript ফাংশন, যা Input ডেটা (props) আর Internal State নেয়, আর Render করার UI-এর একটা বর্ণনা ফেরত দেয়; State বা Props বদলালেই React সেই ফাংশনটা আবার চালায় আর স্ক্রিন স্বয়ংক্রিয়ভাবে আপডেট করে।</Definition>
+
+Component-ভিত্তিক Framework আসার আগে, একটা Interactive পেজ বানানো মানে ছিল উপরের Click-Counter উদাহরণের মতো হাতে-লেখা DOM Manipulation কোড — Element বেছে নেওয়া, Listener Register করা, আর কিছু বদলালেই হাতে টেক্সট বদলানো। React-এর কেন্দ্রীয় ধারণাটা ভিন্ন: **UI-কে State-এর একটা ফাংশন হিসেবে বর্ণনা করো**, আর State বদলালে আসল DOM কীভাবে আপডেট করতে হবে সেটা Framework-কেই বের করতে দাও। Component-গুলো একটা Tree-তে Compose হয় — একটা পেজ ছোট, পুনর্ব্যবহারযোগ্য Component দিয়ে বানানো হয়, বড় Component-এর ভেতরে বসানো, ঠিক যেভাবে HTML Element একে অপরের ভেতরে বসে।
+
+```jsx filename="Counter.jsx"
+import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>Clicks: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Click me</button>
+    </div>
+  );
+}
+
+export default Counter;
+```
+
+`useState(0)` একটা State ঘোষণা করে — `count`, `0` থেকে শুরু — আর বর্তমান মান এবং একটা Setter ফাংশন, `setCount`, ফেরত দেয়। Button-এর `onClick` Handler-এর ভেতরে `setCount(count + 1)` কল করা সরাসরি DOM ছোঁয় না, যেভাবে আগে `output.textContent = ...` ছুঁয়েছিল; এর বদলে, এটা React-কে বলে যে State বদলেছে, আর React `Counter` ফাংশনটা আবার চালায় আর আসল DOM-এর শুধু সেই অংশগুলোই আপডেট করে যেগুলো আসলেই বদলানো দরকার। এটা একদম উপরের Plain-JavaScript উদাহরণের মতোই Click-Counter আচরণ, কিন্তু ডেভেলপার কখনো হাতে একটা Element বেছে নেন না বা একটা আপডেট Instruction লেখেন না — তারা শুধু বর্ণনা করেন UI-টা *বর্তমান* `count` দিয়ে কেমন দেখানো উচিত, আর React-ই সেই প্রতিশ্রুতি রক্ষা করে যখন `count` বদলায়।
+
+একটা পেজ সাধারণত এমন অনেক Component একসাথে বসিয়ে বানানো হয় — একটা `Counter` হয়তো একটা `Sidebar`-এর ভেতরে বসতে পারে, যেটা একটা `App`-এর ভেতরে বসে, ঠিক যেভাবে `<div>` Element প্লেইন HTML-এ একে অপরের ভেতরে বসে — বাস্তবে "Component-এর Tree-তে Compose হওয়া" মানে এটাই।
+
+## Node.js — সার্ভারে JavaScript
+
+<Definition term="Node.js">Node.js হলো Google Chrome-এর V8 Engine-এর উপর বানানো একটা JavaScript Runtime, যা ব্রাউজারের বাইরে JavaScript চালায়, সবচেয়ে সাধারণভাবে সার্ভার বানাতে, একটা Single-Threaded Event Loop আর Non-Blocking I/O ব্যবহার করে অনেকগুলো Concurrent সংযোগ কার্যকরভাবে সামলাতে।</Definition>
+
+<Definition term="Event Loop">Event Loop হলো সেই পদ্ধতি, যা Node.js (আর ব্রাউজার) একটা মাত্র Thread-এ Asynchronous কাজ সামলাতে ব্যবহার করে: একটা ধীর অপারেশন (যেমন একটা Database Query বা File Read) শেষ হওয়ার জন্য Block করে বসে থাকার বদলে, Runtime সেটার জন্য একটা Callback Register করে, বাকি Pending কাজে চলে যায়, আর সেই অপারেশন শেষ হয়ে ফলাফল প্রস্তুত হলে পরে সেই Callback চালায়।</Definition>
+
+একটা প্রথাগত সার্ভার মডেল প্রায়ই প্রতি Request-এ একটা Thread বরাদ্দ করে, তাই একটা ধীর Disk Read বা Database Call-এর জন্য অপেক্ষারত একটা Thread কিছুই না করে বসে থাকে, তবুও Memory খরচ করতে থাকে। Node.js এর বদলে একটা মাত্র Main Thread-এ JavaScript চালায়, আর যখনই এটা এমন একটা অপারেশনের মুখোমুখি হয় যা সাধারণত Block করত (একটা ফাইল পড়া, একটা Database Query করা, নেটওয়ার্কের জন্য অপেক্ষা করা), তখন এটা সেই অপারেশনটা হস্তান্তর করে আর সাথে সাথে অন্য Pending Request Process করতে চলে যায়। ধীর অপারেশনটা শেষ হলে, এর Callback Queue হয় আর Event Loop সেটাকে তার পালায় তুলে নেয়। এই কারণেই Node.js প্রতি সংযোগে একটা Thread ছাড়াই বিপুল সংখ্যক একসাথে চলা, I/O-ভারী সংযোগ ভালোভাবে সামলায় — এটা Parallel-এ বেশি কাজ করছে না, শুধু কখনো অপেক্ষা করে বসে থাকছে না।
+
+<Bn>Node.js একটিমাত্র থ্রেড দিয়ে চলে, কিন্তু ধীর কাজ (যেমন ডাটাবেজ কোয়েরি) শেষ হওয়ার জন্য বসে না থেকে অন্য অনুরোধ প্রক্রিয়া করতে চলে যায় — কাজ শেষ হলে event loop সেই কলব্যাক পরে চালায়। এভাবেই একটি থ্রেড হাজার হাজার সংযোগ সামলাতে পারে।</Bn>
+
+নিচে Node-এর Built-in `http` Module মাত্র ব্যবহার করে একটা সম্পূর্ণ, কাজ-করা HTTP Server — কোনো Framework নেই, কোনো External Dependency নেই:
+
+```js filename="server.js"
+const http = require('http');
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Welcome to the server!');
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Not Found');
+  }
+});
+
+server.listen(3000, () => {
+  console.log('Server running at http://localhost:3000/');
+});
+```
+
+`http.createServer` একটা Callback নেয় যেটা প্রতিটা আসা Request-এ একবার চলে, একটা Request Object (`req`) আর একটা Response Object (`res`) পায় — সরাসরি [Web Fundamentals and HTTP](/bn/subject/610209/web-fundamentals-and-http/)-এর Request/Response Cycle প্রতিফলিত করে। `req.url` আর `req.method` কোডকে কোন Path আর Verb Request করা হয়েছে তার উপর ভিত্তি করে Branch করতে দেয়; `res.writeHead(200, ...)` Status Code আর Header ঠিক করে; `res.end(...)` Body পাঠায় আর Response বন্ধ করে দেয়। এই ফাইলটা `node server.js` দিয়ে চালালে Port 3000-এ একটা আসল, কাজ-করা Web Server চালু হয়ে যায়।
+
+উপরের উদাহরণ যেভাবে একটা মাত্র `if` দিয়ে প্রতিটা Route-এর URL মেলানো, Method যাচাই আর Body Parsing হাতে লেখে, সেটা একটা অ্যাপ্লিকেশনে ডজন-ডজন Route হয়ে গেলে সামলানো অসম্ভব হয়ে যায়। Node-এর `http` Module-এর উপর বানানো Framework — সবচেয়ে উল্লেখযোগ্য Express — যোগ করে: Declarative Routing (`req.url` হাতে Parse করার বদলে `app.get('/users/:id', handler)`), Middleware Chain (Logging, Authentication, বা Route Handler চলার আগে একটা JSON Request Body Parse করার জন্য পুনর্ব্যবহারযোগ্য ফাংশন), আর গঠিত Error Handling। Framework Event Loop বা Underlying `http` Module প্রতিস্থাপন করে না — এটা ঠিক উপরে দেখানো একই Request/Response Mechanics-এর উপর একটা সুবিধার স্তর মাত্র।
+
+## একটা ন্যূনতম REST API Endpoint
+
+<Definition term="REST API">একটা REST API হলো একটা Web API, যা Resource (যেমন Users বা Orders) কে অনুমানযোগ্য URL-এ প্রকাশ করে, তাদের উপর কাজ করতে Standard HTTP Method (GET, POST, PUT, DELETE) ব্যবহার করে, আর Standard HTTP Status Code আর একটা Data Format যেমন JSON দিয়ে যোগাযোগ করে।</Definition>
+
+Raw `http` Server-কে Plain Text-এর বদলে JSON ফেরত দিতে বাড়ানো — আর HTTP অধ্যায়ে কভার করা Status Code পুনরায় ব্যবহার করে — দেখতে এমন:
+
+```js filename="api-server.js"
+const http = require('http');
+
+const users = [
+  { id: 1, name: 'Rahim Uddin' },
+  { id: 2, name: 'Karima Begum' },
+];
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/api/users' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(users));
+    return;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ error: 'Not Found' }));
+});
+
+server.listen(3000);
+```
+
+একটা `GET /api/users` Request HTTP Status `200 OK` ফেরত দেয় একটা JSON Array Body-সহ; অন্য যেকোনো Path `404 Not Found` ফেরত দেয় একটা JSON Error Body-সহ — HTTP অধ্যায়ে কভার করা একই Status Code, এখন সার্ভার-সাইড কোড ইচ্ছাকৃতভাবে বেছে নিচ্ছে প্রতিটা Request-এর ফলাফল বর্ণনা করতে, শুধু একটা ফাইল খোঁজার বর্ণনার বদলে। একটা আসল REST API আরও Resource আর Method যোগ করবে (`POST /api/users` একটা তৈরি করতে, `201 Created` ফেরত দিয়ে; `GET /api/users/5` একটা নির্দিষ্ট User আনতে, সেই id না থাকলে `404` ফেরত দিয়ে), কিন্তু প্যাটার্নটা — URL Resource চিহ্নিত করে, HTTP Method Action চিহ্নিত করে, Status Code আর JSON Body ফলাফল বর্ণনা করে — বদলায় না।
+
+## Responsive UI নীতি
+
+আধুনিক Layout-কে একই HTML আর CSS থেকে একটা ছোট ফোনের স্ক্রিন আর একটা বড় Desktop Monitor দুটোতেই কাজ করতে হয়, যেটা CSS অধ্যায়ে কভার করা Layout কৌশলের সাথে সেতুবন্ধন করে। বর্তমান চর্চায় দুটো নীতি প্রাধান্য পায়:
+
+- **Mobile-First ডিজাইন** — Desktop-এর জন্য ডিজাইন করে পরে Mobile-এ কোনোমতে গুঁজে দেওয়ার বদলে, সবচেয়ে ছোট স্ক্রিনের জন্য প্রথমে মূল CSS লেখো, তারপর Media Query দিয়ে ধাপে ধাপে বড় স্ক্রিনের জন্য Layout-এর জটিলতা যোগ করো।
+- **Flexible Layout** — নির্দিষ্ট Pixel Width-এর বদলে Relative Unit (`%`, `rem`, CSS Grid-এ `fr`, Flexbox-এ flex-grow) ব্যবহার করো, যাতে Component নির্দিষ্ট Width-এ ভেঙে না গিয়ে বিভিন্ন স্ক্রিন সাইজ জুড়ে মসৃণভাবে আকার বদলায়।
+
+এই দিক থেকে একটা React Component-এর Markup অন্য যেকোনো HTML-এর থেকে আলাদা কিছু নয় — CSS অধ্যায়ে কভার করা একই Mobile-First, Flexible-Layout CSS নিয়ম সরাসরি JSX Output-এ প্রযোজ্য, কারণ React শেষমেশ সাধারণ HTML Element-ই DOM-এ Render করে।
+
+## বাস্তব উদাহরণ
+
+একটা Ride-Sharing Startup-এর Booking পেজ React Component-এর একটা সেট দিয়ে বানানো (`MapView`, `FareEstimate`, `ConfirmButton`), একটা শীর্ষ-স্তরের `BookingPage` Component-এর ভেতরে Compose করা; "Confirm"-এ ক্লিক করলে `setState`-ধাঁচের কল দিয়ে State আপডেট হয়, যা React একটা পূর্ণ Page Reload ছাড়াই সাথে সাথে Fare Summary আবার Render করতে ব্যবহার করে। এর পেছনে, একটা Node.js সার্ভার `POST /api/bookings` প্রকাশ করে, যা আসা JSON Body যাচাই করে, একটা `Bookings` টেবিলে একটা নতুন Row লেখে (আগের অধ্যায়ে কভার করা একই Data Access Model ব্যবহার করে), আর `201 Created` আর নতুন Booking-এর JSON Representation দিয়ে সাড়া দেয়। পুরো Stack-টাই — Client UI আর Server API — একই ভাষা-পরিবার, JavaScript/TypeScript-এ লেখা, যা ঠিক এই অধ্যায়ের বোঝানো আধুনিক, Full-Stack চিত্রটাই।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- JavaScript মূলত শুধু ব্রাউজারে DOM Manipulation-এর জন্য চলত; Node.js একই ভাষাকে সার্ভার-সাইডেও চালায়, একটা Full-Stack JavaScript/TypeScript Codebase সম্ভব করে।
+- TypeScript JavaScript-এর উপর Static Type Checking যোগ করে, Type-Mismatch বাগ Runtime-এর বদলে Compile Time-এই ধরে, একটা Compile/Transpile ধাপের বিনিময়ে।
+- একটা React Component হলো State আর Props-এর একটা ফাংশন যা UI ফেরত দেয়; একটা State Setter (`useState`) কল করলে React স্বয়ংক্রিয়ভাবে আবার Render করে, হাতে-করা DOM Manipulation প্রতিস্থাপন করে।
+- Node.js একটা Single-Threaded Event Loop আর Non-Blocking I/O ব্যবহার করে, বেশি Thread সমান্তরালে চালানোর বদলে ধীর অপারেশনে কখনো Block না করে অনেক Concurrent সংযোগ সামলায়।
+- Node-এর Built-in `http` Module কোনো Framework ছাড়াই আসল Request সার্ভ করতে পারে; Express-ধাঁচের Framework একই Mechanics-এর উপর Declarative Routing, Middleware, আর গঠিত Error Handling যোগ করে।
+- একটা REST API Resource-কে অনুমানযোগ্য URL-এ প্রকাশ করে, তাদের উপর কাজ করতে HTTP Method ব্যবহার করে, আর সঠিক HTTP Status Code আর একটা JSON Body ফেরত দেয় — সরাসরি HTTP অধ্যায়ের Status Code পুনরায় ব্যবহার করে।
+- Responsive UI Mobile-First ডিজাইন (সবচেয়ে ছোট স্ক্রিন প্রথমে, তারপর Media Query) আর নির্দিষ্ট Pixel Width-এর বদলে Flexible, Relative-Unit Layout অনুসরণ করে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- JavaScript আর TypeScript-কে অসম্পর্কিত ভাষা ধরে নেওয়া — TypeScript হলো JavaScript-এর একটা Superset; প্রতিটা বৈধ JavaScript ফাইল প্রায় বৈধ TypeScript-এর কাছাকাছি, আর TypeScript আসলে চলার জন্য সবসময় Plain JavaScript-এ Compile হয়।
+- ধরে নেওয়া যে TypeScript-এর Type Check Runtime-এ হয় — এগুলো Compile Time-এই হয়; একবার JavaScript-এ Compile হয়ে গেলে, Type Annotation মুছে যায় আর কোনো Runtime সুরক্ষা দেয় না।
+- React-এ State সরাসরি Mutate করা (যেমন `count = count + 1`) Setter কল করার (`setCount(count + 1)`) বদলে — React শুধু তখনই আবার Render করতে জানে যখন Setter ফাংশন কল হয়।
+- Node.js-কে Multi-Threaded ভাবা কারণ এটা "একসাথে অনেক Request সামলায়" — এটা একটা Main Thread আর একটা Event Loop ব্যবহার করে; Concurrency আসে কখনো Block না করা থেকে, Parallel Thread থেকে নয়।
+- Express (বা অন্য একটা Framework)-কে Node.js নিজের সাথে গুলিয়ে ফেলা — Express একটা Library, Node-এর `http` Module-এর উপর বানানো, সেটার প্রতিস্থাপন নয়।
+- একটা Raw Node Server থেকে JSON ফেরত দেওয়ার সময় সঠিক `Content-Type` Header (যেমন `application/json`) সেট করতে ভুলে যাওয়া — এটা ছাড়া Client Response সঠিকভাবে Parse করতে ব্যর্থ হতে পারে।
+- ফলাফল যাই হোক না কেন প্রতিটা Response-এ `200 OK` ফেরত দেওয়া — একটা REST API-কে সেই Status Code ফেরত দেওয়া উচিত যেটা আসলে যা ঘটেছে তার সাথে মেলে (তৈরির জন্য `201`, না-পাওয়ার জন্য `404`, অবৈধ Input-এর জন্য `400`/`422` ইত্যাদি), HTTP অধ্যায়ে কভার করা Code-গুলো পুনরায় ব্যবহার করে।
+- CSS প্রথমে Desktop-এর জন্য ডিজাইন করা আর Mobile Support পরে যোগ করা — Mobile-First মানে ছোট-স্ক্রিন Layout-কেই Default হিসেবে লেখা আর বড় স্ক্রিনের জন্য জটিলতা স্তরে স্তরে যোগ করা।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- JavaScript: মূলত শুধু ব্রাউজারে, এখন Node.js দিয়ে Full-Stack। DOM Manipulation = Element বেছে নাও, Event শোনো, বদলাও।
+- TypeScript: JavaScript + Static Type, Compile Time-এই যাচাই, চলার জন্য JavaScript-এ Transpile। Runtime-এর আগেই Type-Mismatch বাগ ধরে।
+- React: State-এর একটা ফাংশন হিসেবে UI; Component হলো UI ফেরত দেওয়া ফাংশন, একটা Tree-তে Compose করা; `useState` বদলালে স্বয়ংক্রিয় Re-Render Trigger করে।
+- Node.js: Single-Threaded Event Loop, Non-Blocking I/O — বেশি Thread ব্যবহারের বদলে ধীর অপারেশনে Block না করে Concurrency সামলায়।
+- Node-এর `http` Module একাই আসল Request সার্ভ করতে পারে; Express-এর মতো Framework তার উপর Routing, Middleware, আর Error Handling যোগ করে।
+- REST API: অনুমানযোগ্য URL-এ Resource, Action-এর জন্য HTTP Method, ফলাফলের জন্য সঠিক HTTP Status Code + JSON Body।
+- Responsive UI: Mobile-First (সবচেয়ে ছোট স্ক্রিনই Default), নির্দিষ্ট Pixel Width-এর বদলে Flexible/Relative Unit।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই বিষয়ের জন্য এখনো কোনো Local Past Paper বা Suggestion Sheet নেই, তাই এই অধ্যায়টা Official Syllabus-এর "Server Side Programming" ধারার বিপরীতে প্রমিত আধুনিক Web-Development Reference থেকে তৈরি, Transcribed পরীক্ষার প্রশ্ন থেকে নয়। যেহেতু এই Material একটা পুরনো Syllabus ধারাকে বর্তমান Industry চর্চা দিয়ে হালনাগাদ করে, পরীক্ষার প্রশ্ন Conceptual হবে বলে আশা করো ("Event Loop ব্যাখ্যা করো," "TypeScript কী সমস্যা সমাধান করে," "একটা React Component কী") — কোনো নির্দিষ্ট Framework-এর হুবহু API পুনরুৎপাদন করতে বলার বদলে। Revision-এ ফোকাস করো *কেন* প্রতিটা প্রযুক্তির অস্তিত্ব আছে তা ব্যাখ্যা করতে পারায়, আর একটা ছোট Code Snippet (এই অধ্যায়েরগুলোর মতো) লাইন-বাই-লাইন Trace করতে প্রস্তুত থাকো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU modern-web-development papers">
+একজন Developer নিচের Plain JavaScript ফাংশনটা লেখেন: `function addTax(price, rate) { return price + rate; }`, যেখানে `rate`-কে সবসময় `0.05`-এর মতো একটা Decimal হওয়ার কথা। কেউ ভুল করে `addTax(100, "0.05")` কল করেন, একটা String পাঠিয়ে। (a) Plain JavaScript এই কলের সাথে কী করে, আর এটা কেন বিপজ্জনক? (b) ফাংশনটা TypeScript-এ আবার লেখো যাতে এই ভুলটা কোড চলার আগেই ধরা পড়ে, আর TypeScript কী Error রিপোর্ট করবে তা ব্যাখ্যা করো।
+
+**উত্তরের রূপরেখা:** (a) JavaScript `100 + "0.05"`-কে String Concatenation-এ Coerce করে, চুপচাপ উদ্দিষ্ট সাংখ্যিক ফলাফল `100.05`-এর বদলে `"1000.05"` ফেরত দেয় — কোনো Error তোলা হয় না, তাই বাগটা কোনো সনাক্তকরণ ছাড়াই Production পর্যন্ত পৌঁছাতে পারে। (b) `function addTax(price: number, rate: number): number { return price + rate; }` — এখন `addTax(100, "0.05")` কল করলে "Argument of type 'string' is not assignable to parameter of type 'number'"-এর মতো একটা Error দিয়ে Compile ব্যর্থ হয়, কোডটা কখনো চলার আগেই ভুলটা ধরে ফেলে।
+</QuestionCard>

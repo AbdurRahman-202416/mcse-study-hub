@@ -1,0 +1,240 @@
+---
+title: ওয়েব ফান্ডামেন্টালস এবং HTTP
+slug: web-fundamentals-and-http
+order: 1
+description: Client-Server মডেল, DNS Resolution আর HTTP-এর Request-Response Cycle কীভাবে একসাথে মিলে একটা ওয়েব পেজ পৌঁছে দেয়, আর CGI, Web Server-এর অপারেটিং মোড আর Logging কীভাবে এর সাথে যুক্ত।
+objectives:
+  - ইন্টারনেট থেকে ওয়েব-কে আলাদা করে তোলা Client-Server-Protocol সম্পর্কটা ব্যাখ্যা করতে পারা
+  - একটা HTTP Request আর Response Message-এর গঠন ফিল্ড ধরে ধরে বর্ণনা করতে পারা
+  - উদ্দেশ্য, Safety আর Idempotency অনুযায়ী HTTP Method-গুলো তুলনা করতে পারা
+  - HTTP Status Code-গুলোকে Family অনুযায়ী শ্রেণীবদ্ধ করতে এবং সবচেয়ে বেশি ব্যবহৃত কোডগুলোর অর্থ মনে রাখতে পারা
+  - HTTP-এর Statelessness ব্যাখ্যা করতে এবং Cookie ও Session কীভাবে সেটার সমাধান দেয় তা বলতে পারা
+  - CGI ঐতিহাসিকভাবে কোন সমস্যার সমাধান করেছিল এবং আধুনিক Web Server কেন অন্য Execution Model পছন্দ করে তা ব্যাখ্যা করতে পারা
+prerequisites: []
+tags: [http, client-server, dns, cgi, status-codes, statelessness, web-server, logging, web-application-engineering]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-engineering references (MDN Web Docs conventions; Casteleyn et al., Engineering Web Applications) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+প্রতিটা ওয়েব অ্যাপ্লিকেশন একই তিনটা ধারণার উপর দাঁড়িয়ে থাকে: একজন Client যে জিজ্ঞাসা করে, একজন Server যে উত্তর দেয়, আর একটা Protocol — HTTP — যা দুই পক্ষই মেনে চলতে রাজি। এই অধ্যায়ে দেখব একটা URL টাইপ করা আর একটা পেজ দেখার মাঝখানে আসলে কী ঘটে, একটা HTTP Message কীভাবে তৈরি হয়, কেন ওয়েব প্রতিটা Request-এর মাঝে তোমাকে "ভুলে যায়়", আর Server-গুলো কীভাবে প্রতি Request-এ নতুন একটা Process চালানো (CGI) থেকে আজকের Persistent, Event-Driven Engine-এ বিবর্তিত হলো। এই বিষয়ের পরের প্রায় প্রতিটা টপিক — Server-Side Programming, MVC, Security — এই Vocabulary-তে সাবলীলতা ধরে নেয়, আর এটা নিজেই Short-Answer আর Definition প্রশ্নের একটা নির্ভরযোগ্য উৎস।
+
+## সহজ ভাষায়
+
+"ইন্টারনেট" হলো বিশ্বব্যাপী তারের নেটওয়ার্ক — Router, Cable, Satellite Link — যা এক মেশিন থেকে আরেক মেশিনে Data নিয়ে যায়; ওয়েব আসার অনেক আগে থেকেই এটা Email আর File Transfer-এর জন্য কাজ করছিল। "ওয়েব" হলো সেই তারের নেটওয়ার্কের উপর তৈরি একটা অ্যাপ্লিকেশন: Document-এর একটা বিশাল, সংযুক্ত সংগ্রহ, যা Browser (Client) HTTP ব্যবহার করে Web Server থেকে টেনে আনে। প্রতিটা পেজ লোড আসলে একটা ছোট, বাঁধা-ধরা কথোপকথন: "আমাকে এই Resource-টা দাও," আর Server উত্তর দেয় "এই নাও" (অথবা "আমি পারছি না") — একটা কঠোর Grammar-সহ কথোপকথন, HTTP, যাতে যেকোনো Browser যেকোনো Server-এর সাথে কথা বলতে পারে, কে কাকে বানিয়েছে তা নির্বিশেষে। <Bn>ইন্টারনেট হলো বিশ্বব্যাপী তারের নেটওয়ার্ক, আর ওয়েব হলো সেই নেটওয়ার্কের উপর তৈরি একটি অ্যাপ্লিকেশন যা HTTP প্রোটোকল ব্যবহার করে ব্রাউজার ও সার্ভারের মধ্যে তথ্য আদান-প্রদান করে।</Bn>
+
+## ওয়েব বনাম ইন্টারনেট, আর একটা Request যে পথে যায়
+
+ইন্টারনেট হলো Infrastructure: Physical আর Logical Link, Router, আর সেই Addressing (IP) যা যেকোনো দুইটা মেশিনকে একে অপরকে খুঁজে পেতে দেয়। ওয়েব হলো একটা Service যা সেই Infrastructure-এর *উপর* চলে, তিনটা উপাদান একসাথে কাজ করে তৈরি — একটা **Client** যে Request করে, একটা **Server** যে Response দেয়, আর একটা **Protocol** যা দুইজনেই মেনে চলে। অন্য ইন্টারনেট অ্যাপ্লিকেশনগুলো (SMTP-এর মাধ্যমে Email, FTP-এর মাধ্যমে File Transfer) একই ইন্টারনেট Infrastructure ভাগ করে কিন্তু ভিন্ন Protocol আর ভিন্ন Client/Server ব্যবহার করে; "ওয়েব" মানে নির্দিষ্টভাবে HTTP-ভাষী Client আর Server, যারা সংযুক্ত, Addressable Resource আদান-প্রদান করে।
+
+Browser প্রথম Request পাঠানোর আগে, URL-এর মধ্যে থাকা মানুষের পড়ার-উপযোগী Hostname (`www.example.com`)-কে একটা সংখ্যাগত IP অ্যাড্রেসে রূপান্তর করতে হয়, যা করা হয় **Domain Name System (DNS)** ব্যবহার করে — ইন্টারনেটের বিতরণকৃত Address Book।
+
+<Mermaid caption="A browser loading a page: DNS resolves the hostname to an IP address, then the browser opens a connection and exchanges an HTTP request/response with the web server." chart={`sequenceDiagram
+  participant U as Browser (Client)
+  participant R as DNS Resolver
+  participant S as Web Server
+  U->>R: 1. Resolve www.example.com
+  R-->>U: 2. Return IP address (e.g. 93.184.216.34)
+  U->>S: 3. Open TCP connection to that IP
+  U->>S: 4. Send HTTP GET request
+  S-->>U: 5. Send HTTP response (status + headers + HTML)
+  Note over U,S: Browser parses HTML, then repeats steps 3-5 for CSS, JS, images
+`} />
+
+এরপর Browser ফেরত পাওয়া HTML Parse করে আর আরও বেশ কয়েকটা Request পাঠায় — প্রতিটা Stylesheet, Script, Image বা Font-এর জন্য একটা করে — প্রতিটাই একই connect-then-exchange প্যাটার্ন মেনে চলে। একটা "পেজ লোড" আসলে, ভেতরে ভেতরে, দশ-বারোটা আলাদা Client-Server-Protocol কথোপকথন।
+
+## Client-Server-Protocol ত্রিভুজ
+
+<Definition term="Client-Server Architecture">Client-Server Architecture হলো এমন একটা মডেল, যেখানে একটা Program (Client) একটা Service বা Resource-এর জন্য Request শুরু করে, আর একটা আলাদা Program (Server) সেই Request-গুলো শোনে এবং পূরণ করে, দুইজনই একটা সম্মত Protocol ব্যবহার করে নেটওয়ার্কের মাধ্যমে যোগাযোগ করে। ওয়েবে, Browser হলো Client, আর Web Server Software (Apache, Nginx, IIS) হলো Server।</Definition>
+
+তিনটা ভূমিকাই উপস্থিত থাকতেই হবে, আর প্রতিটাকেই স্বাধীনভাবে বদলানো যায়, যতক্ষণ তাদের মধ্যেকার চুক্তি বহাল থাকে:
+
+- **Client** — সাধারণত একটা Browser, তবে Mobile App, Command-Line Tool (`curl`), অথবা একটা Server যখন Client হিসেবে আরেকটা Server-কে Call করে (আধুনিক API-তে সাধারণ ঘটনা), সেটাও হতে পারে।
+- **Server** — একটা Port-এ (HTTP-এর জন্য 80, HTTPS-এর জন্য 443) শোনা Software যা সংযোগ গ্রহণ করে, Request Interpret করে, আর Response ফেরত পাঠায়; এটা সরাসরি Static File পরিবেশন করতে পারে অথবা কাজ একটা Application-এর কাছে হস্তান্তর করতে পারে।
+- **Protocol** — HTTP, সেই ভাগ করা Grammar যা ঠিক কীভাবে একটা Request আর Response Format হতে হবে তা নির্ধারণ করে, যাতে যেকোনো Conforming Client আর Server একে অপরকে বুঝতে পারে, তাদের কখনো একসাথে Design করা না হলেও।
+
+এই আলাদা করে রাখাই ওয়েবকে বিশ্বব্যাপী Scale করতে দিয়েছে: এক কোম্পানির একটা Browser সম্পূর্ণ ভিন্ন একটা কোম্পানির Server-এর সাথে কথা বলতে পারে, ভিন্ন OS-এ, ভিন্ন ভাষায়, কারণ দুইজনকেই শুধু HTTP-এর ব্যাপারে একমত হতে হয়।
+
+## একটা HTTP Request আর Response-এর গঠন
+
+<Definition term="HTTP">HTTP (HyperText Transfer Protocol) হলো Application-Layer Protocol যা নির্ধারণ করে Web Client আর Server কীভাবে Message আদান-প্রদান করে — একটা Request যা একটা Resource-এর উপর কোনো Action চায়, আর একটা Response যা ফলাফল রিপোর্ট করে — আর এটাই সেই মূল Protocol যা ইন্টারনেটের উপর "ওয়েব"-কে সম্ভব করে তোলে।</Definition>
+
+একটা HTTP Request-এর চারটা অংশ থাকে: একটা **Request Line** (Method, Path, Version), **Header** (প্রতি লাইনে একটা করে), একটা ফাঁকা লাইন, আর একটা ঐচ্ছিক **Body**। একটা Browser যেমন একটা আসল, সম্পূর্ণ Request পাঠাতে পারে:
+
+```http
+GET /articles/web-basics HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Accept: text/html,application/xhtml+xml
+Accept-Language: en-US,en;q=0.9
+Connection: keep-alive
+Cookie: session_id=a1b2c3d4e5
+```
+
+- `GET /articles/web-basics HTTP/1.1` — **Request Line**: Method, Path, HTTP Version।
+- `Host` — এই Server-এর কোন Website-টা চাই (একটা Server অনেকগুলো Host করতে পারে); HTTP/1.1ে থেকে বাধ্যতামূলক।
+- `User-Agent`, `Accept`, `Accept-Language` — Client Software-এর পরিচয় আর Content/Language Preference।
+- `Cookie` — Server আগে এই Client-কে যা Store করে আবার পাঠাতে বলেছিল (নিচে Statelessness দেখো)।
+- এখানে কোনো Body নেই — একটা `GET` চিরাচরিতভাবে কোনো Body বহন করে না।
+
+Response একই আকৃতি প্রতিফলিত করে — একটা **Status Line**, Header, একটা ফাঁকা লাইন, তারপর একটা Body:
+
+```http
+HTTP/1.1 200 OK
+Date: Tue, 14 Jul 2026 10:15:32 GMT
+Server: nginx/1.24.0
+Content-Type: text/html; charset=UTF-8
+Content-Length: 4271
+Set-Cookie: session_id=a1b2c3d4e5; Path=/; HttpOnly
+Connection: keep-alive
+
+<!DOCTYPE html>
+<html>
+<head><title>Web Basics</title></head>
+<body><h1>Introduction to the Web</h1>...</body>
+</html>
+```
+
+- `HTTP/1.1 200 OK` — **Status Line**: Version, সংখ্যাগত Status Code, মানুষের পড়ার-উপযোগী Reason Phrase।
+- `Content-Type` / `Content-Length` — Body কীভাবে বোঝা উচিত, আর তার আকার Byte-এ।
+- `Set-Cookie` — Browser-কে এই মান Store করে ভবিষ্যতের এই Site-এর Request-গুলোতে `Cookie` হিসেবে আবার পাঠাতে বলে।
+- ফাঁকা লাইনটার পর, **Body** — সেই HTML Document যেটা Browser Render করবে।
+
+## HTTP Method-গুলো
+
+প্রতিটা HTTP Request একটা **Method** ঘোষণা করে, যা Path-এ উল্লেখিত Resource-এর উপর কী ধরনের Action করতে চাওয়া হচ্ছে তা বলে। Method নিয়ে সঠিকভাবে চিন্তা করতে দুইটা বৈশিষ্ট্য গুরুত্বপূর্ণ: **Safety** (এটা Server-এ কিছু বদলায় কি?) আর **Idempotency** (একই Request যতবারই পুনরাবৃত্তি করা হোক না কেন, Server-কে ঠিক একবার করার মতোই একই State-এ রেখে যায় কি?)।
+
+| Method | উদ্দেশ্য | সাধারণত Body থাকে? | Safe (Server-এ কোনো পরিবর্তন নেই)? | Idempotent? |
+|---|---|---|---|---|
+| GET | একটা Resource Retrieve করা | না | হ্যাঁ | হ্যাঁ |
+| POST | Data জমা দেওয়া, সাধারণত একটা নতুন Resource তৈরি করে | হ্যাঁ | না | না |
+| PUT | একটা পরিচিত URL-এ একটা Resource সম্পূর্ণভাবে Replace করা | হ্যাঁ | না | হ্যাঁ |
+| PATCH | একটা Resource আংশিকভাবে Update করা | হ্যাঁ | না | না (সাধারণভাবে) |
+| DELETE | একটা Resource সরিয়ে ফেলা | সাধারণত না | না | হ্যাঁ |
+
+`PUT` Idempotent, কারণ একই Replacement Data দুইবার পাঠালেও Resource শেষ পর্যন্ত একই State-এ থাকে; `POST` তা নয়, কারণ একই "নতুন Order তৈরি করো" Request দুইবার জমা দিলে সাধারণত দুইটা Order তৈরি হয়ে যায়। `DELETE` Idempotent, কারণ ইতিমধ্যে Delete হয়ে যাওয়া একটা Resource আবার Delete করলেও সেটা Delete-ই থাকে, যদিও দ্বিতীয়বার Call করলে ভিন্ন একটা Status Code ফেরত আসতে পারে। এটা বাস্তবে গুরুত্বপূর্ণ: Browser আর Proxy Network ব্যর্থ হলে চুপচাপ Safe/Idempotent Request আবার চেষ্টা করতে পারে, কিন্তু কখনোই একটা `POST` স্বয়ংক্রিয়ভাবে আবার পাঠাতে পারবে না।
+
+## HTTP Status Code
+
+<Definition term="HTTP Status Code">একটা HTTP Status Code হলো প্রতিটা HTTP Response-এর প্রথম লাইনে থাকা একটা তিন-অঙ্কের সংখ্যা, যা এর প্রথম Digit অনুযায়ী পাঁচটা Family-তে ভাগ করা, আর যেটা Client-কে তার Request-এর ফলাফল জানায় — Success, Redirection, একটা Client-Side ভুল, অথবা একটা Server-Side ব্যর্থতা।</Definition>
+
+| Family | অর্থ |
+|---|---|
+| 1xx | তথ্যমূলক — Request পাওয়া গেছে, একটা সাময়িক Response (Application কোড সাধারণত সরাসরি দেখে না) |
+| 2xx | সফল — Request পাওয়া গেছে, বোঝা গেছে, আর গ্রহণ করা হয়েছে |
+| 3xx | Redirection — Request সম্পূর্ণ করতে আরও Action দরকার, সাধারণত একটা ভিন্ন URL Fetch করা |
+| 4xx | Client Error — Request বিকৃত ছিল অথবা অনুমতি ছিল না |
+| 5xx | Server Error — একটা বৈধ Request পূরণ করতে Server ব্যর্থ হয়েছে |
+
+কিছু নির্দিষ্ট Code এত ঘন ঘন আসে যে প্রতিটা Web Engineer-এর সেগুলো দেখামাত্র চেনা উচিত:
+
+| Code | Family | কখন দেখা যায় |
+|---|---|---|
+| 200 OK | 2xx | ডিফল্ট "সবকিছু ঠিকঠাক" Code; Body-তে ফলাফল থাকে |
+| 301 Moved Permanently | 3xx | Resource স্থায়ীভাবে সরে গেছে; Client/Search Engine-এর নতুন URL-এ Update হওয়া উচিত |
+| 302 Found | 3xx | Resource সাময়িকভাবে অন্য কোথাও আছে (যেমন Login-পরবর্তী Redirect); পুরনো URL পরের বার আবার ব্যবহৃত হয় |
+| 400 Bad Request | 4xx | বিকৃত Request — অবৈধ Syntax, অনুপস্থিত Field, Parse-অযোগ্য JSON |
+| 401 Unauthorized | 4xx | Authentication অনুপস্থিত অথবা প্রত্যাখ্যাত |
+| 403 Forbidden | 4xx | পরিচয় শনাক্ত হয়েছে কিন্তু অনুমতি নেই, Credential যাই হোক না কেন |
+| 404 Not Found | 4xx | এই Path-এ কোনো Resource নেই — ভুল URL, Delete হওয়া পেজ, ভুল Route |
+| 500 Internal Server Error | 5xx | Server-Side ত্রুটি — Unhandled Exception, ভেঙে পড়া DB Connection — একটা অন্যথায় বৈধ Request-এ |
+
+401 বনাম 403 একটা প্রচলিত গোলমাল: 401 মানে "তুমি কে আমি জানি না" (Login করে ঠিক করা যায়); 403 মানে "তুমি কে আমি জানি, তবুও তোমার অনুমতি নেই।"
+
+## Statelessness, Cookie, আর Session
+
+<Definition term="Statelessness">Statelessness হলো HTTP-এর সেই সংজ্ঞায়িত বৈশিষ্ট্য, যেখানে Server প্রতিটা Request-কে সম্পূর্ণ স্বাধীন হিসেবে ধরে — একই Client-এর আগের কোনো Request-এর কোনো স্মৃতি এটা রাখে না। প্রতিটা Request-এ Server-এর প্রক্রিয়া করার জন্য দরকারি সব তথ্য বহন করতে হয়; এক Request থেকে পরের Request-এ কিছুই আপনাআপনি মনে রাখা হয় না।</Definition>
+
+Statelessness Server-কে সরল আর Scalable রাখে — একটা Pool-এর যেকোনো Server "এই Client গতবার কী করেছিল" তার কোনো Shared Memory ছাড়াই যেকোনো Request সামলাতে পারে — কিন্তু বাস্তব Application-এর কিছু জিনিস মনে রাখা দরকার: তুমি যে Login করেছ, তোমার Cart-এ কী আছে। দুইটা পারস্পরিক-সহযোগী Mechanism এই ফাঁক পূরণ করে:
+
+- **Cookie** — ছোট Key-Value জোড়া, যা Server Browser-কে Store করতে বলে (`Set-Cookie`) আর Browser স্বয়ংক্রিয়ভাবে প্রতিটা পরের Request-এ আবার পাঠায় (`Cookie` Header) — এমনিতে Stateless Request-এর ভেতর দিয়ে ভ্রমণ করা শুধু Data।
+- **Session** — Client-কে সরাসরি অর্থবহ Data বিশ্বাস করে দেওয়ার বদলে, Server একটা এলোমেলো **Session ID** তৈরি করে, আসল State নিজেই সেই ID দিয়ে সাজিয়ে Store করে, আর Client-কে শুধু একটা Cookie-এর মাধ্যমে সেই ID দেয়। পরের প্রতিটা Request সেই ID নিয়ে আসে, যা Server-কে "এটা কার State" খুঁজে বের করতে দেয় — একটা Stateless Protocol-এ ধারাবাহিকতার নকল তৈরি করে।
+
+<Bn>HTTP নিজে থেকে কিছু মনে রাখে না — প্রতিটি রিকোয়েস্ট আলাদা। কুকি এবং সেশন ব্যবহার করে সার্ভার একজন নির্দিষ্ট ব্যবহারকারীকে চিনতে পারে, কারণ ব্রাউজার প্রতিবার একই session ID পাঠায়।</Bn>
+
+## CGI: Server প্রথমবার কীভাবে Dynamic Content তৈরি করত
+
+<Definition term="CGI">Common Gateway Interface (CGI) হলো এমন একটা Specification যা একটা Web Server-কে একটা Request-এর জবাবে একটা External Program চালাতে দেয়, Environment Variable আর Standard Input-এর মাধ্যমে Request Data পাঠায়, আর সেই Program-এর Standard Output-কে HTTP Response হিসেবে ফেরত দেয় — Dynamic Web Content-এর সবচেয়ে প্রথম প্রমিত Mechanism।</Definition>
+
+শুরুর দিকের Web Server শুধু Disk থেকে Static File পরিবেশন করত। CGI পরের স্বাভাবিক সমস্যাটার সমাধান দিল: একটা Server কীভাবে *Code* চালাবে — একটা জমা দেওয়া Form প্রক্রিয়া করতে, একটা Database Query করতে, প্রতি Request-এ ভিন্ন একটা পেজ তৈরি করতে — প্রতিটা Vendor নিজের মতো একটা বেমানান Mechanism উদ্ভাবন না করেই? এই Specification-টা সেই চুক্তিকে প্রমিত করল: Server Request Method, Query String আর Header-গুলো Environment Variable হিসেবে পাঠায়, যেকোনো Request Body Program-এর Standard Input-এ খাওয়ায়, Program চালু করে (Perl, C, একটা Shell Script), আর সেটা Standard Output-এ যা লেখে তা Client-এর কাছে Response Body হিসেবে পাঠায়।
+
+CGI মূলত পুরনো হয়ে গেছে কারণ এটা *কীভাবে* চলে: একটা সাধারণ CGI Server প্রতিটা Request-এর জন্য সম্পূর্ণ নতুন একটা OS Process তৈরি করে আর সেই Request শেষ হলে সেটা ভেঙে ফেলে। Process তৈরি করা (fork/exec) ব্যয়বহুল — একটা Interpreter Load করা, একটা Database-এর সাথে সংযুক্ত হওয়া — যা হাজার হাজার User-এর Load-এ বারবার শুরু থেকে করতে হয়। আধুনিক পদ্ধতিগুলো বরং Application-কে Persistently চালু রাখে আর প্রতিটা Request-কে সস্তা একটা Unit of Work হিসেবে সামলায় — একটা Thread, Coroutine বা Callback — সেই ইতিমধ্যে-চলমান Process-এর ভেতরে (`mod_php`, Application Server, Node.js, Servlet Container)। CGI-এর মূল ধারণা — একটা External Program যা Dynamic Output তৈরি করে — ধারণাগতভাবে টিকে আছে; শুধু "প্রতি Request-এ একটা নতুন Process"-এর খরচটাই বাদ দেওয়া হয়েছে।
+
+## Web Server-এর অপারেটিং মোড
+
+একটা Web Server ভেতরে ভেতরে অনেকগুলো একসাথে চলা Connection কীভাবে সামলায়, সেটা একটা Design সিদ্ধান্ত যার আসল Performance-এর ফলাফল আছে, আর Syllabus মূল Strategy-গুলোর সম্পর্কে একটা Conceptual পরিচিতি আশা করে:
+
+| Model | Concurrency কীভাবে সামলায় | উদাহরণ | Trade-off |
+|---|---|---|---|
+| Process-per-request | প্রতি Request/Connection-এ নতুন OS Process | Apache "prefork" MPM | শক্তিশালী Isolation কিন্তু Memory-ভারী, বেশি Context-Switch খরচ |
+| Thread Pool | Process-এর একটা Pool, প্রতিটা অনেক Thread চালায়, প্রতি Connection-এ একটা Thread | Apache "worker"/"event" MPM | prefork-এর চেয়ে কম Memory (Thread-গুলো Memory ভাগ করে) কিন্তু একটা Thread-এর Bug পুরো Process ঝুঁকিতে ফেলে |
+| Event-Driven | কয়েকটা Worker Process, প্রতিটা একটা Non-Blocking Event Loop যা অনেক Connection একসাথে সামলায় | Nginx | উচ্চ Concurrency, মাঝারি Memory, কিন্তু Handler Code Loop-কে Block করা এড়াতেই হবে |
+
+Apache-র prefork Model সেই যুগকে প্রতিফলিত করে যখন অনেক Request Non-Thread-Safe Module চালাত আর কাঁচা Concurrency-এর চেয়ে Process Isolation-কেই বেশি গুরুত্ব দেওয়া হতো; Nginx পরে তৈরি হয়েছিল "C10K সমস্যা"-র জবাব দিতে — দশ হাজারের-বেশি একসাথে চলা Connection দক্ষভাবে পরিবেশন করা — প্রতি Connection-এ আলাদা একটা Thread/Process এড়িয়ে। অনেক Production Stack দুটোই মিশিয়ে ব্যবহার করে: Nginx-কে Connection আর Static File-এর জন্য একটা Event-Driven সামনের দরজা হিসেবে রেখে, Dynamic Request-গুলো একটা Application Server-এর নিজস্ব Thread/Process Pool-এ Proxy করে পাঠায়।
+
+## Server Logging
+
+একটা Web Server যে প্রতিটা Request সামলায় তা সাধারণত দুইটা আলাদা Log-এ রেকর্ড হয়:
+
+- **Access Log** — প্রতি Request-এ একটা লাইন: Client IP, Timestamp, Method আর Path, Status Code, পাঠানো Byte, প্রায়ই Referrer আর User-Agent সহ ("Common"/"Combined Log Format" রীতি অনুযায়ী)।
+- **Error Log** — Server-Level সমস্যা: Startup/Configuration Error, Module Crash, Application-Level Exception বা Stack Trace।
+
+Logging দুইটা কারণে গুরুত্বপূর্ণ। **Debugging**: যখন একজন User রিপোর্ট করেন "পেজটা ভেঙে গেছে," Access Log নিশ্চিত করে ঠিক কোন Request তিনি করেছিলেন আর কী Status ফেরত এসেছিল, আর Error Log-এ সাধারণত Stack Trace থাকে — Log ছাড়া, মাঝেমধ্যে ঘটা একটা Bug আবার তৈরি করা শুধু আন্দাজ। **Security**: Access Log অপব্যবহার শনাক্ত করার কাঁচামাল — এক IP থেকে Request-এর ঢল, বারবার ব্যর্থ Login, অথবা Automated Scanning-এর সাথে মিলে যাওয়া URL প্যাটার্ন — এগুলো সব অন্য কোনো System খেয়াল করার অনেক আগেই প্যাটার্ন হিসেবে দৃশ্যমান।
+
+## বাস্তব উদাহরণ
+
+ঢাকায় সদর দপ্তরের একটা বিশ্ববিদ্যালয় Admissions Portal নতুন একটা Intake-এর জন্য চালু হয় আর সন্ধ্যার Peak সময়ে হামাগুড়ি দিয়ে চলতে থাকে, অনেক আবেদনকারী Submit করার সময় 500 Internal Server Error পেজ দেখেন। Operations টিম Access Log টেনে দেখে হাজার হাজার `POST /apply` Request প্রতিটা কয়েক সেকেন্ড করে সময় নিচ্ছে, ঠিক Traffic Peak-এর সময় 500-এর সাথে জড়ো হয়ে; Error Log দেখায় একই Script প্রতিবার শুরু থেকে আবার Initialize হচ্ছে। মূল কারণ: Form Handler-টা একটা পুরনো CGI Script, তাই প্রতিটা Submission-এ একদম নতুন একটা Interpreter Process Fork হয় আর শূন্য থেকে Database-এর সাথে আবার সংযুক্ত হয়, আর Server (Apache prefork MPM) Load-এর নিচে বাড়তি Worker Process ফুরিয়ে ফেলে। সমাধানটা এই অধ্যায়েরই সরাসরি প্রতিফলন: Handler-কে একটা Persistently চলা Application Process-এ স্থানান্তর করা, আর সামনে একটা Event-Driven Reverse Proxy (Nginx) বসানো যা সস্তায় Connection-এর ঢল শুষে নেয় — এরপর Latency কমে যায় আর 500 উধাও হয়ে যায়, আর `Set-Cookie`-ভিত্তিক Session প্রতিটা আবেদনকারীর চলমান Form-কে একটা Multi-Page Form-এর প্রয়োজনীয় একাধিক Request জুড়ে সঠিকভাবে সংযুক্ত রাখে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- ইন্টারনেট = নেটওয়ার্ক; ওয়েব = তার উপর একটা HTTP-ভিত্তিক Application, Client-Server-Protocol ত্রিভুজ থেকে তৈরি।
+- কোনো HTTP আদান-প্রদানের আগেই DNS Hostname-কে IP-তে Resolve করে; একটা পেজ লোড অনেকগুলো Request/Response Cycle ট্রিগার করে।
+- Request = Request Line + Header + ফাঁকা লাইন + ঐচ্ছিক Body; Response = Status Line + Header + ফাঁকা লাইন + Body।
+- Method-গুলোর মধ্যে পার্থক্য: Safety (Server-এ কোনো পরিবর্তন নেই) আর Idempotency (পুনরাবৃত্তি নিরাপদ) — GET/PUT/DELETE Idempotent, POST নয়; শুধু GET/HEAD Safe।
+- Status Family: 1xx তথ্যমূলক, 2xx সফল, 3xx Redirect, 4xx Client Error, 5xx Server Error; 200/301/302/400/401/403/404/500 জেনে রাখো।
+- HTTP Stateless; Cookie Data Client-Side বহন করে, Session আসল State Server-Side রাখে, একটা Cookie-বাহিত Session ID দিয়ে চিহ্নিত।
+- CGI প্রতি Request-এ একটা External Program চালায়; মূলত পুরনো হয়ে গেছে কারণ প্রতি Request-এ নতুন একটা OS Process Scale করে না।
+- Server Mode: Process-per-request (Apache prefork), Thread Pool (Apache worker), Event-Driven (Nginx) — Isolation বনাম Concurrency Trade-off।
+- Access Log = প্রতিটা Request (Debugging + Security); Error Log = Server/Application ব্যর্থতা।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- "ইন্টারনেট" আর "ওয়েব"-কে একই অর্থে ব্যবহার করা — ইন্টারনেট হলো নেটওয়ার্ক; ওয়েব হলো তার উপর চলা একটা HTTP-ভিত্তিক Application।
+- ভুলে যাওয়া যে DNS Resolution HTTP Request-এর আগে ঘটে, HTTP-এরই একটা অংশ হিসেবে নয়।
+- দাবি করা যে GET কখনো Server State প্রভাবিত করতে পারে না — সেই Safety একটা Design Convention, HTTP নিজে প্রয়োগ করা কোনো প্রযুক্তিগত Guarantee নয়।
+- "Safe" আর "Idempotent" গুলিয়ে ফেলা — GET দুটোই; PUT আর DELETE Idempotent কিন্তু Safe নয় (তারা Server State বদলায়)।
+- 401 আর 403 গুলিয়ে ফেলা — 401 মানে Credential অনুপস্থিত/অবৈধ (Login করে ঠিক করা যায়); 403 মানে শনাক্ত হওয়া Client-এরও অনুমতি নেই।
+- HTTP-কে "Cookie-এর কারণে Stateful" বলে বর্ণনা করা — HTTP Stateless-ই থাকে; Cookie/Session একটা Application-Level সমাধান, কোনো Protocol বৈশিষ্ট্য নয়।
+- বলা যে CGI "পুরনো তাই এটা ভাঙা" — এটা অপছন্দ করা হয় প্রতি Request-এ একটা Process-এর Performance খরচের জন্য, ভুল Output তৈরি করার জন্য নয়।
+- ধরে নেওয়া যে Nginx-এর Event-Driven Model সবসময় ভালো — প্রতিটা Workload এতে উপকৃত হয় না, আর Stack প্রায়ই Event-Driven আর Thread/Process Model দুটোই মিশিয়ে ব্যবহার করে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- ওয়েব = Client + Server + Protocol (HTTP), ইন্টারনেটের উপর চলে; DNS প্রথমে Hostname-কে IP-তে Resolve করে।
+- HTTP Request: Request Line + Header + ফাঁকা লাইন + ঐচ্ছিক Body। HTTP Response: Status Line + Header + ফাঁকা লাইন + Body।
+- Method: GET (Safe, Idempotent), POST (কোনোটাই না), PUT (Idempotent, Safe নয়), PATCH (সাধারণত কোনোটাই না), DELETE (Idempotent, Safe নয়)।
+- Status Family: 1xx তথ্যমূলক, 2xx সফল, 3xx Redirect, 4xx Client Error, 5xx Server Error। 200/301/302/400/401/403/404/500 জেনে রাখো।
+- Statelessness: Request-এর মাঝে কোনো স্মৃতি নেই। Cookie Data Client-Side বহন করে; Session আসল State Server-Side রাখে, একটা Cookie-বাহিত Session ID দিয়ে চিহ্নিত।
+- CGI: Server Dynamic Content-এর জন্য প্রতি Request-এ একটা External Program চালায়; মূলত পুরনো হয়ে গেছে কারণ Scale-এ প্রতি Request-এ নতুন একটা Process Fork করা ব্যয়বহুল।
+- Server Mode: Process-per-request (Apache prefork), Thread Pool (Apache worker), Event-Driven (Nginx) — Isolation বনাম Memory/Concurrency Trade-off।
+- Logging: Access Log = প্রতিটা Request (Debugging + Security); Error Log = Server/Application ব্যর্থতা।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় Syllabus Outline-এর দুইটা পুরো ধারা কভার করে — "Introduction to Web and Web Application, Web Essential: Client, Server and Protocols" আর "HTTP Request and Response Message, Web Application, CGI, Web Server Mode, Logging"। একটা Definitional প্রশ্ন (Client-Server-Protocol মডেল) আর একটা Structural প্রশ্ন (একটা HTTP Request/Response লেবেল করা, অথবা Status Code Family ব্যাখ্যা করা) আশা করো; CGI-এর উদ্দেশ্য/সীমাবদ্ধতা ব্যাখ্যা করতে আর Web Server Mode তুলনা করতে প্রস্তুত থাকো। যেহেতু 610209 বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং প্রত্যাশিত প্যাটার্নের একটা Practice নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU web-engineering papers">
+ওয়েবের Client-Server-Protocol মডেল ব্যাখ্যা করো। একটা লেবেলযুক্ত উদাহরণসহ একটা HTTP Request আর Response Message-এর গঠন বর্ণনা করো। HTTP-কে Stateless বলার অর্থ কী, আর Cookie আর Session কীভাবে এটার সমাধান দেয়?
+
+**উত্তরের রূপরেখা:** Client-Server-Protocol ত্রিভুজ সংজ্ঞায়িত করো (Client হিসেবে Browser, Server হিসেবে Web Server Software, শেয়ার্ড Protocol হিসেবে HTTP), লক্ষ্য করো যে ওয়েব ইন্টারনেটের সাথে অভিন্ন না হয়ে তার উপর চলে। বাধ্যতামূলক `Host` Header আর একটা Status Line উদাহরণসহ একটা Request (Method/Path/Version, Header, ফাঁকা লাইন, ঐচ্ছিক Body) আর Response (Status Line, Header, ফাঁকা লাইন, Body) দেখাও। Statelessness সংজ্ঞায়িত করো (Server Request-গুলোর মাঝে কোনো স্মৃতি রাখে না) আর Cookie (প্রতি Request-এ আবার পাঠানো Client-Store করা Data) বনাম Session (একটা Cookie-বাহিত Session ID দিয়ে চিহ্নিত Server-Side State) ব্যাখ্যা করো, মানসম্মত সমাধান হিসেবে।
+</QuestionCard>

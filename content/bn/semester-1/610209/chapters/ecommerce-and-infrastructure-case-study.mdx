@@ -1,0 +1,215 @@
+---
+title: E-Commerce Payment Systems ও Web Application Infrastructure — Capstone Case Study
+slug: ecommerce-and-infrastructure-case-study
+order: 10
+description: ক্যাপস্টোন অধ্যায় — অনলাইন কার্ড পেমেন্ট আসলে কীভাবে প্রবাহিত হয়, Merchant-রা কেন একটা Payment Gateway ব্যবহার করে, bKash-এর মতো Mobile Financial Services, আর একটা সম্পূর্ণ শপিং-কার্ট-থেকে-চেকআউট Case Study যা HTTP, HTML/CSS, ডাটাবেজ, DAO, MVC, আর Security-কে একটা চলমান সিস্টেমে একসাথে বেঁধে দেয়।
+objectives:
+  - একটা অনলাইন কার্ড পেমেন্টে জড়িত চরিত্রগুলোর নাম বলতে এবং তাদের মধ্য দিয়ে একটা Transaction-এর গতিপথ বর্ণনা করতে পারা
+  - Merchant-রা কেন সরাসরি কার্ড নম্বর সামলানোর বদলে একটা Payment Gateway ব্যবহার করে তা ব্যাখ্যা করতে পারা
+  - সাধারণ Web Payment মডেল বর্ণনা করতে পারা, যার মধ্যে আছে Card Payment, Digital Wallet, আর বাংলাদেশ-প্রাসঙ্গিক Mobile Financial Services
+  - একটা সম্পূর্ণ শপিং-কার্ট-থেকে-চেকআউট Flow ধাপে ধাপে অনুসরণ করতে পারা, প্রতিটা ধাপ কোন আগের অধ্যায়ের ধারণার উপর নির্ভর করে তা চিহ্নিত করতে পারা
+  - E-Commerce সিস্টেম হোস্ট করার Infrastructure পছন্দ হিসেবে PHP আর J2EE-র তুলনা করতে পারা
+prerequisites:
+  - Web Fundamentals ও HTTP
+  - HTML/CSS ও Web Standards
+  - Server-Side Programming ও Databases
+  - Design Patterns ও Layered Architecture
+  - JSP, Servlet, PHP, ও JDBC
+  - Web Application Security
+  - Privacy, Access Control, ও Web Law
+tags: [ecommerce, payment-gateway, pci-dss, mobile-financial-services, bkash, case-study, php, j2ee, capstone, infrastructure]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard e-commerce and web-infrastructure references following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+এটা 610209-এর **Capstone অধ্যায়**। [Web Fundamentals ও HTTP](/bn/subject/610209/web-fundamentals-and-http/) থেকে শুরু করে এখন পর্যন্ত যা কিছু পড়া হয়েছে — Request/Response Cycle, HTML/CSS Rendering, Relational Database, DAO ও MVC প্যাটার্ন, JDBC, TLS, SQL-Injection প্রতিরোধ, আর Privacy-সচেতন Data Handling — সবকিছুই একটা মাত্র ধরনের সিস্টেমের দিকে এগিয়ে যাচ্ছিল: এমন একটা অনলাইন Store যা একজন প্রকৃত গ্রাহকের টাকা নিরাপদে নেয়। এই অধ্যায়ে অনেক নতুন Theory যোগ হচ্ছে না; বরং এটা একটা অনলাইন Payment-এ জড়িত চরিত্রগুলোর নাম বলে, Payment Processing কেন ইচ্ছাকৃতভাবে একজন Specialist-এর হাতে তুলে দেওয়া হয় তা ব্যাখ্যা করে, তারপর একটা ছোট্ট Order-কে এই বিষয়ে কভার করা প্রতিটা Layer দিয়ে ধাপে ধাপে হাঁটিয়ে নিয়ে যায়, যাতে পুরো Syllabus নয়টা আলাদা Topic না মনে হয়ে একটা সুসংগত সিস্টেম মনে হয়।
+
+## সহজ ভাষায়
+
+একটা E-Commerce Checkout হলো এই বিষয়ের একমাত্র জায়গা, যেখানে আগের প্রতিটা অধ্যায়ের ধারণা *একই সাথে*, একই Request-এ ঠিকভাবে কাজ করতে হয়। HTML ঠিকমতো Render হলেও যদি Database Schema ভুল হয়, Product Page ফাঁকা দেখাবে। Database ঠিক থাকলেও যদি SQL স্ট্রিং জোড়া দিয়ে বানানো হয়, সাইটটা একটা সাজানো Username-এর দূরত্বে একটা Breach-এর মুখোমুখি। বাকি সবকিছু ঠিক থাকলেও যদি সংযোগটা HTTPS-এর উপর না হয়, একটা কার্ড নম্বর পথে পড়া যেতে পারে। ঠিক এই কারণেই একটা Industry পর্যায়েও একটা Payment Gateway থাকে — এটা একজন Merchant-কে একটা দারুণ Store বানাতে দেয়, শুধু একটা অংশের (কার্ড নম্বর) জন্য একটা ব্যাংক-মানের Security Specialist হয়ে ওঠার দরকার ছাড়াই, যেখানে একটা ভুল বিপর্যয়কর। <Bn>ই-কমার্স চেকআউট হলো এমন একটা জায়গা যেখানে এই বিষয়ের প্রতিটি আগের অধ্যায়ের ধারণা একসাথে সঠিকভাবে কাজ করতে হয় — HTTP, HTML/CSS, ডাটাবেজ, DAO/MVC প্যাটার্ন, এবং নিরাপত্তা, সব একসাথে।</Bn>
+
+## অনলাইন পেমেন্টে জড়িত চরিত্রগুলো
+
+<Definition term="E-Commerce">E-Commerce হলো ইন্টারনেটের মাধ্যমে পণ্য বা সেবা কেনাবেচা, সেই সাথে সেইসব সিস্টেম — Product Catalog, Shopping Cart, Checkout Flow, আর Payment Processing — যা এই লেনদেনটা সম্ভব করে তোলে।</Definition>
+
+একটা ওয়েবসাইটে একটা কার্ড Payment কোনো দুই-পক্ষের কথোপকথন নয়, গ্রাহক আর Merchant-এর মধ্যে; এটা বেশ কয়েকটা আলাদা প্রতিষ্ঠানের মধ্য দিয়ে যায়, প্রতিটার একটা নির্দিষ্ট ভূমিকা আছে:
+
+- **Customer (গ্রাহক)** — যে ব্যক্তি টাকা দিচ্ছে, একটা কার্ড বা অন্য কোনো Payment Instrument ব্যবহার করে।
+- **Merchant** — যে ব্যবসা পণ্য বিক্রি করছে, ওয়েবসাইট/Checkout Page চালাচ্ছে।
+- **Payment Gateway** — একটা টেকনিক্যাল মধ্যস্থতাকারী, যা Merchant-এর Checkout Page থেকে Payment তথ্য নিয়ে Authorization-এর জন্য নিরাপদে ফরওয়ার্ড করে (নিচে বিস্তারিত সংজ্ঞায়িত)।
+- **Acquiring Bank** — Merchant-এর নিজের Bank, যেটা Merchant-এর পক্ষে টাকা গ্রহণ করে আর Card Network-এ Authorization Request শুরু করে।
+- **Card Network** — সেই Scheme যা Bank-দের মধ্যে Transaction রুট করে (Visa, Mastercard আর এর মতো), Request চলাচলের জন্য Rail সরবরাহ করে।
+- **Issuing Bank** — গ্রাহকের নিজের Bank, যেটা আসলে গ্রাহকের Account আর Card Limit-এর বিপরীতে Transaction Approve বা Decline করে।
+
+<Mermaid caption="A simplified card-payment authorization flow — the merchant never touches the raw card number directly once the gateway is in place; every hop after the gateway is bank-to-bank communication." chart={`sequenceDiagram
+    participant Cu as Customer
+    participant Me as Merchant Checkout
+    participant PG as Payment Gateway
+    participant AB as Acquiring Bank
+    participant CN as Card Network
+    participant IB as Issuing Bank
+    Cu->>Me: Submits card details / confirms payment
+    Me->>PG: Forwards payment request (merchant does not store the card number)
+    PG->>AB: Sends authorization request
+    AB->>CN: Routes transaction to the card network
+    CN->>IB: Requests authorization from the customer's bank
+    IB-->>CN: Approve or decline
+    CN-->>AB: Approve or decline
+    AB-->>PG: Approve or decline
+    PG-->>Me: Payment result
+    Me-->>Cu: Order confirmation or decline message`} />
+
+গ্রাহক তার কার্ড Submit করার পর প্রতিটা Arrow-ই একটা Machine-to-Machine বিনিময়, সাধারণত এক-দুই সেকেন্ডের মধ্যে শেষ হয় — গ্রাহক শুধু শেষ Confirmation বা Decline-টাই দেখতে পায়।
+
+## Merchant-রা কেন একটা Payment Gateway ব্যবহার করে
+
+<Definition term="Payment Gateway">একটা Payment Gateway হলো এমন একটা Service, যা Merchant-এর Checkout Page থেকে Payment তথ্য নেয় আর Authorization-এর জন্য নিরাপদে Acquiring Bank-এ পাঠিয়ে দেয়, যাতে Merchant-এর নিজের Server-কে কখনো কাঁচা কার্ড নম্বর গ্রহণ, প্রসেস, বা Store করতে না হয়।</Definition>
+
+নীতিগতভাবে একজন Merchant নিজেই একটা Checkout Form বানাতে পারতো যা কার্ড নম্বর সরাসরি নিজের Server-এ পাঠায়, তারপর নিজেই Acquiring Bank-এর সাথে সরাসরি কথা বলতো। প্রায় কেউই এটা করে না, দুইটা কাছাকাছি সম্পর্কিত কারণে:
+
+1. **PCI-DSS Compliance-এর বোঝা।**
+
+<Definition term="PCI-DSS">PCI-DSS (Payment Card Industry Data Security Standard) হলো একগুচ্ছ Security প্রয়োজনীয়তা, যা কার্ড Data Store, Process, বা Transmit করা যেকোনো প্রতিষ্ঠানকে মেনে চলতে হয় — Network Security, Encryption, Access Control, আর নিয়মিত Auditing কভার করে। কাঁচা কার্ড নম্বর স্পর্শ করা যেকোনো সিস্টেম এর আওতায় পড়ে।</Definition>
+
+   PCI-DSS মেনে চলা ব্যয়বহুল আর ক্রমাগত চলতে থাকা একটা কাজ — নিয়মিত Security Audit, কড়া Network Segmentation, আর অবিরাম Monitoring — কারণ এই Standard, কাঁচা কার্ড নম্বর সামান্য সময়ের জন্যও ধরে রাখা যেকোনো সিস্টেমকেই High-Risk হিসেবে গণ্য করে। একটা Gateway এমন একজন Specialist বানায়, যার পুরো ব্যবসাই এই Standard মেনে চলা; কার্ড Entry-কে Gateway-র নিজস্ব Hosted Form বা Embedded Widget দিয়ে রুট করলে, Merchant-এর Server প্রায়ই কাঁচা কার্ড নম্বর একেবারেই দেখতে পায় না, যা তার নিজের Compliance Scope নাটকীয়ভাবে ছোট করে দেয়।
+
+2. **Security।** সবচেয়ে ভালো উদ্দেশ্য নিয়েও, একজন Merchant-এর নিজের E-Commerce Codebase ঠিক সেই ধরনের Application, যা এই বিষয়ে সবেমাত্র দুইটা অধ্যায় ধরে দেখানো হয়েছে যে Bug থাকতে পারে — একটা সাধারণ Product Page-এ একটা SQL-Injection বা XSS ত্রুটি খারাপ; একই ধরনের ত্রুটি এমন একটা সিস্টেমে, যেটা কাঁচা কার্ড নম্বরও Store করে, বিপর্যয়কর। একজন Specialist Gateway সবচেয়ে বেশি-Risk-এর Data-কে একটা শক্তিশালী জায়গায় কেন্দ্রীভূত করে রাখে, প্রতিটা Merchant-এর নিজে-তৈরি Checkout Code জুড়ে ছড়িয়ে না দিয়ে।
+
+ঠিক এই কারণেই এই অধ্যায়ের পরের Case Study-তে Merchant-এর নিজের Database কখনোই একটা কার্ড নম্বর Store করে না — শুধু একটা Order Reference আর Gateway থেকে ফিরে আসা একটা Payment Status Store করে।
+
+## সাধারণ Payment মডেল
+
+উপরে বর্ণিত Gateway-র মাধ্যমে Process হওয়া প্রথাগত Card Payment ছাড়াও, একটা আধুনিক E-Commerce সিস্টেম সাধারণত একসাথে বেশ কয়েকটা Payment মডেল সাপোর্ট করে:
+
+- **Card Payment** — Debit বা Credit Card, উপরে বর্ণিত Flow দিয়ে Authorize হয়।
+- **Digital Wallet** — একটা Stored-Value বা Linked-Card Wallet (যেমন একটা Phone-ভিত্তিক Wallet App), যা Wallet Provider-এর নিজের App-এ Bank-এর সাথে Authentication সামলায়, তারপর Merchant-কে কাঁচা কার্ড তথ্যের বদলে একটা Confirmation Token দিয়ে দেয়।
+- **Mobile Financial Services (MFS)** — বাংলাদেশে বিশেষভাবে, bKash, Nagad, আর Rocket-এর মতো Service একজন গ্রাহককে তার ফোন নম্বরের সাথে যুক্ত একটা Mobile-Money Account থেকে সরাসরি Pay করতে দেয়, কোনো Bank কার্ড ছাড়াই। স্থানীয় E-Commerce বাজারে এগুলো ভীষণ গুরুত্বপূর্ণ, কারণ বাংলাদেশে জনসংখ্যার বড় একটা অংশের জন্য Mobile-Money-র প্রসার Card মালিকানার চেয়ে অনেক বেশি, যা MFS Integration-কে অনেক স্থানীয় Online Store-এর জন্য একটা ঐচ্ছিক বাড়তি সুবিধা নয়, বরং একটা বাস্তব প্রয়োজনীয়তা বানিয়ে দেয়।
+
+<Definition term="Mobile Financial Services (MFS)">Mobile Financial Services হলো এমন Payment সিস্টেম, যা বাংলাদেশে (bKash, Nagad, Rocket আর এর মতো) খুবই প্রকট, আর একজন গ্রাহককে কোনো প্রথাগত Bank কার্ড না থাকলেও, তার ফোন নম্বরের সাথে যুক্ত একটা Mobile-Money Account থেকে সরাসরি টাকা পাঠাতে, গ্রহণ করতে, আর পণ্যের দাম দিতে দেয়। একটা MFS Transaction-এ সাধারণত গ্রাহক তার Mobile App-এ একটা PIN দিয়ে অথবা একটা USSD/SMS Flow দিয়ে Payment নিশ্চিত করে, তারপর MFS Provider Merchant-এর সিস্টেমকে Success বা Failure জানিয়ে দেয় — স্থাপত্যগতভাবে একটা Payment Gateway-র সাথে খুবই মিল, শুধু একটা কার্ডের বদলে একটা Mobile-Money Account-এর বিপরীতে Settle হয়।</Definition>
+
+<Bn>বাংলাদেশে অনেক গ্রাহকের কার্ড নেই, কিন্তু মোবাইল ফোন আছে — তাই bKash-এর মতো Mobile Financial Services (MFS) স্থানীয় ই-কমার্সে কার্ড পেমেন্টের চেয়ে বেশি ব্যবহৃত হয়। স্থাপত্যগতভাবে এটি পেমেন্ট গেটওয়ের মতোই কাজ করে, শুধু ব্যাংক কার্ডের বদলে মোবাইল অ্যাকাউন্টের বিপরীতে টাকা সেটেল করে।</Bn>
+
+Merchant-এর Application-Architecture-এর দৃষ্টিকোণ থেকে, নিচের Case Study-তে এই তিনটা মডেলই একই কাঠামোগত ভূমিকা পালন করে: Checkout Page একটা External Payment Step-এর কাছে দায়িত্ব হস্তান্তর করে, আর Application একটা Pass/Fail ফলাফলের জন্য অপেক্ষা করে সেটা Record করে — নির্দিষ্ট Provider (একটা Card Gateway, একটা Wallet, বা bKash) Integration-এর খুঁটিনাটি বদলায়, কিন্তু Flow-র সামগ্রিক গঠন বদলায় না।
+
+## Case Study — শপিং কার্ট থেকে চেকআউট
+
+এখানেই পুরো বিষয়টা একসাথে মিলিত হয়। একটা ছোট্ট Online Bookstore-এর "এই বইটা কেনো" Flow এখন পর্যন্ত কভার করা প্রতিটা Layer-কে, শুরু থেকে শেষ পর্যন্ত, স্পর্শ করে।
+
+<Mermaid caption="The full checkout stack for the case study — each numbered layer is exactly the topic covered in the chapter noted alongside it." chart={`flowchart TD
+  A["1. Browser sends HTTP GET for the product page"] --> B["2. Server renders HTML/CSS product page"]
+  B --> C["3. Product and order data modeled in a relational database"]
+  C --> D["4. A DAO (Data Access Object) queries the database"]
+  D --> E["5. A Servlet/PHP Controller applies business logic, following MVC"]
+  E --> F["6. Entire exchange runs over HTTPS (TLS handshake completed first)"]
+  F --> G["7. Checkout form input is validated server-side; SQL uses parameterized queries"]
+  G --> H["8. Payment handed off to a gateway/MFS provider; result recorded"]
+  H --> I["9. Stored customer/payment data respects the site's privacy policy"]`} />
+
+<Steps>
+
+### ধাপ ১ — Browser Product Page Request করে (HTTP)
+
+গ্রাহক একটা বইয়ের Link-এ ক্লিক করে, আর Browser সেই Product-এর URL-এর জন্য একটা HTTP `GET` Request পাঠায়, ঠিক যেমনটা [Web Fundamentals ও HTTP](/bn/subject/610209/web-fundamentals-and-http/)-এ কভার করা হয়েছে। Server-এর Response একটা HTTP Response, যা একটা HTML Document আর একটা Status Code বহন করে — বইটা থাকলে `200 OK`, না থাকলে `404 Not Found`।
+
+### ধাপ ২ — HTML/CSS থেকে Page Render হয়
+
+Response Body একটা HTML Document, যেটা CSS দিয়ে Style করা, [HTML/CSS ও Web Standards](/bn/subject/610209/html-css-and-web-standards/)-এ কভার করা Standard অনুসরণ করে — বইয়ের Title, দাম, Cover Image, আর একটা "Add to Cart" Button/Form সবই Markup আর Styling, Browser-এর দৃষ্টিকোণ থেকে এখনো Database-নির্দিষ্ট কিছু নয়।
+
+### ধাপ ৩ — Product ও Order তথ্য একটা Relational Database-এ থাকে
+
+সেই Page-এর পেছনে, বইয়ের Title, দাম, আর Stock Count একটা Relational Database-এর Row, যা [Server-Side Programming ও Databases](/bn/subject/610209/server-side-programming-and-databases/)-এর Normalization আর Schema নীতি দিয়ে ডিজাইন করা — একটা `products` Table, একটা `orders` Table, আর তাদের যুক্তকারী একটা `order_items` Table, Duplicate করা Data-র বদলে Foreign Key দিয়ে সম্পর্কিত।
+
+### ধাপ ৪ — একটা DAO সেই Data অ্যাক্সেস করে
+
+Application Code যেখানেই কোনো Product লাগে সেখানে সরাসরি কাঁচা SQL লেখে না; এটা একটা Data Access Object দিয়ে যায়, যে Pattern [Design Patterns ও Layered Architecture](/bn/subject/610209/design-patterns-and-layered-architecture/)-এ কভার করা — একটা `ProductDao`, যার `findById(productId)`-এর মতো একটা Method আসল SQL আর JDBC Call-গুলোকে একটা পরিষ্কার Method Signature-এর পেছনে লুকিয়ে রাখে, যাতে বাকি Application কখনো সরাসরি Database-এর খুঁটিনাটির উপর নির্ভর না করে।
+
+### ধাপ ৫ — একটা Servlet/PHP Controller MVC অনুসরণ করে Business Logic প্রয়োগ করে
+
+গ্রাহক যখন "Add to Cart" বা "Checkout"-এ ক্লিক করে, সেই Request একটা Controller সামলায় — J2EE Stack-এ একটা Servlet, অথবা PHP-তে একটা Controller হিসেবে কাজ করা একটা Script, যেমনটা [JSP, Servlet, PHP, ও JDBC](/bn/subject/610209/jsp-servlet-php-and-jdbc/)-এ কভার করা — যেটা MVC প্যাটার্ন অনুসরণ করে: Controller Stock চেক করতে আর Order Total হিসাব করতে Model-কে (DAO Layer) কল করে, তারপর Checkout Confirmation Render করার জন্য একটা View (একটা JSP বা PHP Template) বেছে নেয়, Business Logic-কে Data-Access Code আর Presentation Markup দুইটা থেকেই আলাদা রেখে।
+
+### ধাপ ৬ — পুরো বিনিময়টাই HTTPS-এর উপর চলে
+
+এই Flow-এর প্রতিটা Request — Product Page লোড করা, Cart Submit করা, Payment তথ্য Submit করা — একটা TLS-সুরক্ষিত সংযোগের উপর দিয়ে যায়, [Web Application Security](/bn/subject/610209/web-application-security/)-এ বর্ণিত Handshake। বিশেষভাবে Checkout-এ এটা আপসহীন, কারণ এখানেই গ্রাহকের ব্যক্তিগত আর Payment তথ্য আসলে Transmit হয়।
+
+### ধাপ ৭ — Server-Side Validation ও Parameterized Query
+
+Checkout Form-এর Quantity Field আর যেকোনো Promo-Code Field Browser আগে যা-ই চেক করে থাকুক না কেন, Server-এ আবার Validate করা হয় — একটা কারসাজি করা Quantity বা হাতে বানানো একটা `curl` Request একটা সাধারণ Browser Submission-এর মতোই একই কড়াকড়ির মুখোমুখি হয়। Order-Insertion Query একটা `PreparedStatement` ব্যবহার করে `?` Placeholder দিয়ে, স্ট্রিং-জোড়া-দেওয়া SQL দিয়ে নয়, যাতে একটা Promo Code বা Shipping-Address Field একটা SQL-Injection Payload-এ রূপান্তরিত না হতে পারে — এই দুইটা প্রতিরক্ষাই [Web Application Security](/bn/subject/610209/web-application-security/)-এ কভার করা।
+
+### ধাপ ৮ — Payment হস্তান্তর করা হয়, সরাসরি সামলানো হয় না
+
+Controller কখনো নিজের Database-কে একটা কার্ড নম্বর Store করতে বলে না। বরং এটা গ্রাহককে এই অধ্যায়ের আগে বর্ণিত একটা Payment Gateway-তে (বা bKash-এর মতো একটা MFS Flow-তে) হস্তান্তর করে দেয়, আর সেই Provider একটা Callback বা Redirect দিয়ে Success বা Failure রিপোর্ট করা পর্যন্ত অপেক্ষা করে — সবচেয়ে বেশি-Risk-এর Data-কে (কার্ড নম্বর নিজেই) সম্পূর্ণভাবে Merchant-এর নিজের PCI-DSS Scope-এর বাইরে রেখে।
+
+### ধাপ ৯ — Store হওয়া Data Privacy Policy মেনে চলে
+
+Payment সফল হওয়ার পর, Merchant-এর নিজের Database-এ Store হওয়া Order Record শুধু যা আসলে দরকার তা-ই ধরে রাখে — Gateway থেকে সরবরাহ করা একটা Payment Reference/Status, Shipping Address, আর Order-এর বিষয়বস্তু — কোনো কাঁচা কার্ড নম্বর নয়, [Privacy, Access Control, ও Web Law](/bn/subject/610209/privacy-access-control-and-law/)-এর Data-Minimization আর Retention নীতির সাথে সামঞ্জস্যপূর্ণ। সেই Order Record-এ অ্যাক্সেসও নিজেই Authorization দিয়ে নিয়ন্ত্রিত (একজন গ্রাহক শুধু নিজের Order দেখতে পারে; একজন Support Agent-এর Role হয়তো একই অধ্যায়ের RBAC মডেল অনুযায়ী বেশি কিছু দেখতে দিতে পারে)।
+
+</Steps>
+
+নয়টা ধাপ, নয়টা Syllabus Topic, Checkout-এ একটা মাত্র HTTP Request-Response Cycle — এটাই এই পুরো বিষয়ে সবচেয়ে পরিষ্কার উদাহরণ, কেন প্রতিটা আগের অধ্যায় দরকার ছিল তার।
+
+## এই সিস্টেম হোস্ট করার জন্য PHP বনাম J2EE
+
+Syllabus স্পষ্টভাবে একটা "Case Study PHP or J2EE" চায়, কারণ উপরের সিস্টেমের একটা বাস্তব Deployment বাস্তবে এই দুইটা Infrastructure পথের যেকোনো একটা নিতে পারে। কোনোটাই সার্বজনীনভাবে "ভালো" নয় — এরা কয়েকটা বাস্তব মাত্রায় ভিন্নভাবে Trade-Off করে:
+
+| দিক | PHP | J2EE (Servlet/JSP) |
+|---|---|---|
+| Deployment মডেল | Script-বান্ধব একটা Web Server (Apache/Nginx PHP-FPM সহ) দিয়ে Serve হওয়া File; Shared Hosting সাধারণ আর সস্তা | একটা Compiled/Packaged Application, একটা Application Server-এ (Tomcat, WildFly, GlassFish) Deploy করা; সাধারণত একটা নিবেদিত Server বা VM দরকার |
+| সাধারণ Hosting খরচ/জটিলতা | কম — সস্তা Shared আর VPS Hosting দিয়ে ব্যাপকভাবে সমর্থিত, ন্যূনতম Server Configuration | বেশি — একটা Application Server Runtime, বেশি Memory, আর বেশি Deployment Tooling দরকার |
+| Startup/Iteration গতি | খুব দ্রুত — একটা `.php` File Edit করো, Page Refresh করো, সাথে সাথে পরিবর্তন দেখো | ধীর — একটা পরিবর্তন দেখার আগে সাধারণত একটা Build/Compile/Deploy ধাপ দরকার |
+| Ecosystem | বিশাল Library আর CMS Ecosystem (WordPress, Laravel আর এর মতো), সাধারণ E-Commerce প্রয়োজনের জন্য বিশাল Community | বড়, সুসংগঠিত Enterprise সিস্টেমের জন্য শক্তিশালী; সমৃদ্ধ Standard (Servlet, JSP, JDBC — ঠিক এই বিষয়টাই) আর কড়া Typing কিছু ধরনের Bug আগেই ধরে ফেলে |
+| সবচেয়ে ভালো ফিট | ছোট-থেকে-মাঝারি Store, দ্রুত Iteration, কম Budget, অথবা একটা বিদ্যমান PHP CMS-এর উপর তৈরি | বড় সিস্টেম, যেখানে কড়া Architecture, Type Safety, আর বিদ্যমান Enterprise Java সিস্টেমের সাথে Integration, শুধু Deployment-এর সহজতার চেয়ে বেশি গুরুত্বপূর্ণ |
+
+উপরের ছোট্ট Bookstore Case Study-র জন্য, দুইটা Stack-ই ঠিক একই নয়-ধাপের Flow Implement করে — Controller ধাপ (ধাপ ৫) J2EE-তে একটা Servlet অথবা PHP পথে একটা সাধারণ PHP Script, কিন্তু DAO, Database Schema, TLS প্রয়োজনীয়তা, Validation নিয়ম, আর Payment হস্তান্তর কোন ভাষা Page Render করছে তার উপর নির্ভর না করে স্থাপত্যগতভাবে অভিন্ন। এই দুইটার মধ্যে পছন্দ, বাস্তবে, নির্ভর করে Team-এর দক্ষতা, Budget, আর সিস্টেমটা কত বড় ও দীর্ঘস্থায়ী হবে তার উপর — কোন Security বা Design নীতি প্রযোজ্য তার কোনো পার্থক্যের উপর নয়।
+
+## বাস্তব উদাহরণ
+
+বাংলাদেশে চলা Daraz-ধরনের Marketplace এই Case Study-রই একটা বড়-পরিসরের সংস্করণ: একটা Relational Database-নির্ভর Product Catalog, Cart আর Checkout Logic সামলানো MVC-ধরনের Controller, পুরো সাইট জুড়ে HTTPS, আর — স্থানীয় বাজারের জন্য গুরুত্বপূর্ণভাবে — Checkout Page-এ Gateway-র মাধ্যমে Card Payment *আর* bKash/Nagad-কে সমান গুরুত্বের অপশন হিসেবে দেওয়া, কারণ গ্রাহকদের একটা বড় অংশ কার্ডের বদলে Mobile Financial Services দিয়ে Pay করে। স্থাপত্যগত গঠন উপরের নয়-ধাপের Flow-এর সাথে অভিন্ন; বড় পরিসরে আসল একমাত্র পার্থক্য হলো প্রতিটা Layer অনেক বেশি সমকালীন Traffic সামলানোর জন্য তৈরি।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- একটা কার্ড Payment-এ ছয়টা চরিত্র জড়িত: Customer, Merchant, Payment Gateway, Acquiring Bank, Card Network, আর Issuing Bank — Merchant-এর Server গ্রাহক আর Gateway-র মাঝখানে বসে, গ্রাহক আর Bank-এর সরাসরি মাঝখানে নয়।
+- Merchant-রা সরাসরি কাঁচা কার্ড নম্বর সামলানো এড়াতে একটা Payment Gateway ব্যবহার করে, যা PCI-DSS Compliance Scope নাটকীয়ভাবে কমিয়ে দেয় আর High-Risk Data-কে একজন Security Specialist-এর কাছে কেন্দ্রীভূত করে।
+- সাধারণ Payment মডেল: একটা Gateway-র মাধ্যমে Card Payment, Digital Wallet, আর — বাংলাদেশে বিশেষভাবে প্রাসঙ্গিক — bKash, Nagad, আর Rocket-এর মতো Mobile Financial Services (MFS), যা একটা কার্ডের বদলে ফোনের সাথে যুক্ত একটা Account-এর বিপরীতে Settle হয়।
+- শপিং-কার্ট-থেকে-চেকআউট Case Study এই বিষয়ের Capstone: HTTP (অধ্যায় ১) → HTML/CSS (অধ্যায় ২) → Relational Database (অধ্যায় ৪) → DAO (অধ্যায় ৬) → MVC-এর অধীনে Servlet/PHP Controller (অধ্যায় ৬/৭) → HTTPS (অধ্যায় ৮) → Server-Side Validation ও Parameterized Query (অধ্যায় ৮) → Payment Gateway/MFS হস্তান্তর → Privacy-সচেতন Data Storage (অধ্যায় ৯)।
+- Merchant-এর নিজের Database কখনোই কাঁচা কার্ড নম্বর Store করা উচিত নয় — শুধু Gateway থেকে একটা Payment Reference/Status, যা Merchant-কে সবচেয়ে ভারী PCI-DSS Scope-এর বাইরে রাখে।
+- PHP দ্রুত Iteration, কম Hosting খরচ, আর একটা বিশাল CMS Ecosystem-এর পক্ষে যায়; J2EE কড়া গঠন, Type Safety, আর বড় Enterprise সিস্টেমের সাথে ফিট-এর পক্ষে যায় — দুইটাই একই Checkout Architecture Implement করতে পারে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- Payment Flow-কে একটা সরাসরি Customer-থেকে-Bank বিনিময় হিসেবে বর্ণনা করা, Gateway, Acquiring Bank, Card Network, আর Issuing Bank চরিত্রগুলো বাদ দিয়ে।
+- এই দাবি করা যে Payment Process করতে একজন Merchant-এর কাঁচা কার্ড নম্বর Store করা "দরকার" — একটা Gateway-র পুরো উদ্দেশ্যই হলো Merchant-এর সেটা লাগে না।
+- MFS (bKash-ধরনের) Payment-কে একটা ছোট Edge Case হিসেবে ধরা, অথচ বাংলাদেশের E-Commerce বাজারে এটা একটা মূলধারার, প্রায়ই প্রাথমিক, Payment পদ্ধতি।
+- Case Study-র ধাপগুলো কোন আগের অধ্যায়/ধারণার উপর নির্ভর করে তা না বলে আলোচনা করা — এই অধ্যায়ের উদ্দেশ্যই হলো Synthesis, কোনো নতুন বিচ্ছিন্ন Topic নয়।
+- PHP বা J2EE-কে বস্তুনিষ্ঠভাবে শ্রেষ্ঠ হিসেবে উপস্থাপন করা, Iteration গতি/খরচ আর কাঠামোগত কড়াকড়ির মধ্যে একটা Trade-Off হিসেবে না দেখে।
+- এটা ভুলে যাওয়া যে Server-Side Validation আর Parameterized Query (অধ্যায় ৮) Checkout-এও প্রযোজ্য, যদিও Payment নিজেই একটা External Gateway সামলায় — Merchant-এর নিজের Form Field (Address, Quantity, Promo Code) তখনও একজন Attacker-এর নাগালের মধ্যে থাকা Input।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- Payment চরিত্র: Customer → Merchant → Payment Gateway → Acquiring Bank → Card Network → Issuing Bank।
+- Gateway থাকার কারণ হলো কাঁচা কার্ড নম্বরকে Merchant-এর নিজের সিস্টেমের বাইরে রাখা, PCI-DSS Scope ছোট করা, আর Risk-কে একজন Specialist-এর কাছে কেন্দ্রীভূত করা।
+- Payment মডেল: Card (Gateway-র মাধ্যমে), Digital Wallet, MFS (bKash/Nagad/Rocket — ফোনের সাথে যুক্ত Account, কার্ড দরকার নেই)।
+- Case-Study Flow: HTTP Request → HTML/CSS Render → Relational DB → DAO → Servlet/PHP Controller (MVC) → HTTPS → Server-Side Validation + Parameterized SQL → Gateway/MFS হস্তান্তর → Privacy-সচেতন Storage।
+- PHP: সস্তা Hosting, দ্রুত Iteration, বিশাল CMS Ecosystem। J2EE: Application-Server Deployment, বেশি গঠন/Type-Safety, বড় Enterprise সিস্টেমের জন্য বেশি শক্তিশালী ফিট। দুইটাতেই একই Security/Design নীতি প্রযোজ্য।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+Syllabus-এর নিজস্ব Capstone ধারা হিসেবে ("Case Study PHP or J2EE"), একটা বেশি-নম্বরের প্রশ্ন আশা করো, যেখানে একটা E-Commerce Transaction-কে শুরু থেকে শেষ পর্যন্ত অনুসরণ করতে বলা হবে, অথবা একটা Hosting পছন্দ হিসেবে PHP আর J2EE-র তুলনা করতে বলা হবে — দুইটারই সবচেয়ে ভালো উত্তর হলো উপরের সংখ্যায়িত Case-Study Flow ধাপে ধাপে অনুসরণ করা আর প্রতিটা ধাপের পেছনের অধ্যায়/ধারণার নাম বলা, যা ঠিক এটাই দেখায় যে তুমি একটা বিচ্ছিন্ন Topic নয়, বরং পুরো বিষয়ের উপর দখল রাখো। এই বিষয়ের জন্য কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, তাই নিচের প্রশ্নটাকে একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং প্রত্যাশিত প্যাটার্নের একটা মডেল হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={12} source="Practice question in the style of NU web-engineering papers">
+একটা Diagram সহ একটা অনলাইন কার্ড Payment-এ জড়িত চরিত্রগুলো বর্ণনা করো, আর ব্যাখ্যা করো কেন একজন Merchant সরাসরি কার্ড নম্বর সামলানোর বদলে একটা Payment Gateway ব্যবহার করে। তারপর একটা "এই বইটা কেনো" Checkout Request-কে পুরো Web Application Stack-এর মধ্য দিয়ে অনুসরণ করো, প্রতিটা ধাপে এই বিষয়ের কোন ধারণা ব্যবহৃত হচ্ছে তার নাম বলে।
+
+**উত্তরের রূপরেখা:** চরিত্র: Customer, Merchant, Payment Gateway, Acquiring Bank, Card Network, Issuing Bank, ঠিক এই Authorization ক্রমে (এই অধ্যায়ের Sequence Diagram দেখো)। একটা Gateway ব্যবহার করা হয় কারণ কাঁচা কার্ড নম্বর সরাসরি সামলালে Merchant-এর নিজের সিস্টেম পুরো PCI-DSS Scope-এর আওতায় চলে আসবে — একটা ভারী, ক্রমাগত চলতে থাকা Security-Compliance বোঝা, যা একজন Specialist-এর হাতে ছেড়ে দেওয়াই ভালো। Case-Study Trace: Product Page-এর জন্য HTTP GET (অধ্যায় ১) → HTML/CSS Rendering (অধ্যায় ২) → একটা Relational Database-এ Model করা Data (অধ্যায় ৪) → একটা DAO সেটা Retrieve করে (অধ্যায় ৬) → একটা Servlet/PHP Controller MVC Business Logic প্রয়োগ করে (অধ্যায় ৬/৭) → পুরো বিনিময়টা HTTPS-এর উপর চলে (অধ্যায় ৮) → Checkout Input Server-Side-এ Parameterized SQL দিয়ে Validate হয় (অধ্যায় ৮) → Payment স্থানীয়ভাবে Store করার বদলে একটা Gateway/MFS Provider-এর কাছে হস্তান্তর হয় → ফলস্বরূপ Order Record Data-Minimization আর Access-Control নীতি মেনে চলে (অধ্যায় ৯)।
+</QuestionCard>

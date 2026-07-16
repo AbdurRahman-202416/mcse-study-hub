@@ -1,0 +1,524 @@
+[
+  {
+    "id": "610209-q-001",
+    "text": "ওয়েবের client-server-protocol ত্রিভুজ ব্যাখ্যা করো, এবং ব্যবহারকারী ব্রাউজারে URL টাইপ করার পর থেকে পেজ রেন্ডার শুরু হওয়া পর্যন্ত (DNS resolution-সহ) যে ঘটনাগুলো ঘটে তার ক্রম বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Client-Server Model and DNS",
+    "answerOutline": "ওয়েব তিনটা সহযোগী ভূমিকার উপর দাঁড়িয়ে থাকে — client (browser) যে request পাঠায়, server (web server software) যে response দেয়, আর protocol (HTTP) যা দুই পক্ষই মেনে চলতে বাধ্য।\nইন্টারনেট হলো নিচের network infrastructure; ওয়েব হলো সেই infrastructure-এর উপর চলা একটা application, যা এই ত্রিভুজ ব্যবহার করে গড়ে ওঠে।\nকোনো HTTP exchange শুরুর আগে browser-কে URL-এর hostname-কে একটা IP address-এ রূপান্তর করতে হয়, যা করা হয় DNS — ইন্টারনেটের বিতরণকৃত address book — ব্যবহার করে।\nক্রম: (১) browser DNS দিয়ে hostname resolve করে আইপি বের করে, (২) সেই IP-তে একটা TCP connection খোলে, (৩) একটা HTTP GET request পাঠায়, (৪) server status, headers আর HTML-সহ একটা response ফেরত পাঠায়, (৫) browser HTML parse করে আর তাতে embedded প্রতিটা CSS/JS/image-এর জন্য ২-৪ ধাপ আবার চালায়।\nফলে একটা 'page load' বাস্তবে একটামাত্র exchange না, বরং দশ-বারোটা আলাদা client-server-protocol কথোপকথনের সমষ্টি।"
+  },
+  {
+    "id": "610209-q-002",
+    "text": "একটা সম্পূর্ণ HTTP request আর response-এর গঠন অংশ ধরে ধরে চিহ্নিত করে আঁকো, আর Host header ঠিক কী উদ্দেশ্যে ব্যবহৃত হয় তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTTP Message Structure",
+    "answerOutline": "Request = request line (method, path, HTTP version) + header (এক লাইনে একটা করে) + একটা ফাঁকা লাইন + ঐচ্ছিক body।\nResponse = status line (version, status code, reason phrase) + header + ফাঁকা লাইন + body।\nউদাহরণ request line: GET /notes/web-basics HTTP/1.1। উদাহরণ status line: HTTP/1.1 200 OK।\nHeader metadata বহন করে: request-এ Host, User-Agent, Accept, Cookie; response-এ Content-Type, Content-Length, Set-Cookie।\nHost জানায় এই server-এর কোন website-টার জন্য request পাঠানো হয়েছে, কারণ একটা physical server অনেকগুলো domain host করতে পারে (virtual hosting); HTTP/1.1 থেকে এটা বাধ্যতামূলক।\nফাঁকা লাইনটা নিছক সাজসজ্জা না — এটাই সেই বাধ্যতামূলক আলাদাকারী চিহ্ন, যা parser-কে বলে দেয় header শেষ, এরপর body (যদি থাকে) শুরু।"
+  },
+  {
+    "id": "610209-q-003",
+    "text": "GET, POST, PUT, PATCH আর DELETE — এই HTTP method-গুলোকে safety আর idempotency-র নিরিখে তুলনা করো, আর ব্যাখ্যা করো এই পার্থক্যটা browser আর proxy-র জন্য কেন গুরুত্বপূর্ণ।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTTP Methods",
+    "answerOutline": "Safety মানে — request server-এ কিছু বদলায় কি না? Idempotency মানে — একই request যতবারই পাঠানো হোক, শেষ state একবার পাঠানোর মতোই থাকে কি না?\nGET: safe, idempotent — নিছক retrieval।\nPOST: safe না, idempotent না — একটা 'নতুন comment post করো' request দুইবার পাঠালে সাধারণত দুইটা comment তৈরি হয়ে যায়।\nPUT: safe না, কিন্তু idempotent — একই data দিয়ে একটা resource দুইবার replace করলেও শেষ state একই থাকে।\nPATCH: safe না, সাধারণত idempotent না — 'stock ১ বাড়াও'-এর মতো partial update প্রতিবার ভিন্ন ফলাফল দেয়।\nDELETE: safe না, কিন্তু idempotent — ইতিমধ্যে delete হওয়া একটা resource আবার delete করলেও সেটা delete-ই থাকে।\nএটা গুরুত্বপূর্ণ কারণ browser/proxy network ব্যর্থ হলে চুপচাপ safe বা idempotent request আবার পাঠাতে পারে, কিন্তু কখনো একটা POST স্বয়ংক্রিয়ভাবে আবার পাঠাবে না, কারণ চুপচাপ retry করলে duplicate order তৈরি হয়ে যেতে পারে।"
+  },
+  {
+    "id": "610209-q-004",
+    "text": "প্রথম digit অনুযায়ী HTTP status code-এর পাঁচটা পরিবার লেখো, আর একটা 401 আর একটা 403 response-এর মধ্যে ব্যবহারিক পার্থক্যটা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTTP Status Codes",
+    "answerOutline": "1xx Informational — সাময়িক, application code সরাসরি খুব একটা দেখে না।\n2xx Success — request গৃহীত, বোঝা আর accept হয়েছে (যেমন 200 OK)।\n3xx Redirection — আরও একটা কাজ দরকার, সাধারণত ভিন্ন একটা URL-এ (301 স্থায়ী, 302 সাময়িক)।\n4xx Client Error — request নিজেই ভুল বা অনুমোদিত না (400, 401, 403, 404)।\n5xx Server Error — request ঠিক থাকা সত্ত্বেও server ব্যর্থ হয়েছে (500)।\n401 Unauthorized মানে 'তুমি কে আমি জানি না' — authentication অনুপস্থিত বা প্রত্যাখ্যাত, login করলে ঠিক হয়ে যায়।\n403 Forbidden মানে 'আমি জানি তুমি কে, তারপরও তোমার অনুমতি নেই' — পরিচয় প্রতিষ্ঠিত, কিন্তু credential যাই হোক না কেন অনুমতি অস্বীকার করা হয়েছে।"
+  },
+  {
+    "id": "610209-q-005",
+    "text": "HTTP-এর statelessness বলতে কী বোঝায় তা ব্যাখ্যা করো, আর একজন logged-in ব্যবহারকারীকে মনে রাখতে cookie আর session কীভাবে একসাথে কাজ করে তা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Statelessness, Cookies, and Sessions",
+    "answerOutline": "Statelessness: server প্রতিটা request-কে সম্পূর্ণ স্বাধীন হিসেবে ধরে, একই client-এর আগের কোনো request মনে রাখে না; প্রতিটা request-কে নিজের দরকারি সব তথ্য নিজেই বহন করতে হয়।\nStatelessness server-কে সহজ আর scalable রাখে — pool-এর যেকোনো server, client-ভিত্তিক shared memory ছাড়াই, যেকোনো request সামলাতে পারে।\nCookie: ছোট key-value জোড়া, যা server browser-কে Store করতে বলে (Set-Cookie response header দিয়ে) আর browser পরবর্তী প্রতিটা request-এ স্বয়ংক্রিয়ভাবে আবার পাঠায় (Cookie request header দিয়ে) — মূলত stateless request-এর ভেতর দিয়ে বয়ে চলা সাধারণ data।\nSession: server একটা random session ID তৈরি করে, আসল state নিজের কাছে সেই ID দিয়ে index করে রাখে, আর client-কে শুধু cookie-র মাধ্যমে ID-টা দেয়; পরবর্তী প্রতিটা request সেই ID নিয়ে আসে, ফলে server বুঝতে পারে 'এটা কার state।'\nএভাবে যে protocol-এর নিজস্ব কোনো স্মৃতি নেই, তার উপরেই ধারাবাহিকতার একটা illusion তৈরি হয়।"
+  },
+  {
+    "id": "610209-q-006",
+    "text": "CGI আসলে কী আর এটা কোন সমস্যার সমাধান করেছিল তা ব্যাখ্যা করো, কেন এটা এখন প্রায় পরিত্যক্ত তা বলো, আর তিনটা প্রধান web server concurrency মডেল (process-per-request, thread pool, event-driven) তুলনা করো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "CGI and Web Server Modes",
+    "answerOutline": "CGI (Common Gateway Interface): web server-কে প্রতি request-এ একটা বাহ্যিক প্রোগ্রাম চালাতে দেয়, environment variable আর standard input দিয়ে request data পাস করে, আর প্রোগ্রামের standard output HTTP response হিসেবে ফেরত পাঠায় — dynamic content-এর জন্য প্রথম standard mechanism।\nCGI অপছন্দের কারণ output ভুল বলে না, বরং কীভাবে চলে তার জন্য — প্রতি request-এ একটা নতুন OS process fork আর শেষে বন্ধ করা হয়, আর load বেশি হলে process তৈরি করা ব্যয়বহুল।\nআধুনিক server-গুলো বরং application-কে persistently চালু রাখে আর প্রতিটা request-কে সেই ইতিমধ্যে-চলমান process-এর ভেতরে একটা সস্তা unit (thread, coroutine, callback) হিসেবে সামলায়।\nProcess-per-request (Apache prefork): প্রতি request-এ নতুন OS process — isolation শক্তিশালী, memory-ভারী, context-switch overhead বেশি।\nThread pool (Apache worker): কয়েকটা process, প্রতিটাতে অনেক thread — prefork-এর চেয়ে memory কম লাগে, কিন্তু একটা thread-এর bug পুরো process-কে বিপদে ফেলতে পারে।\nEvent-driven (Nginx): কয়েকটা worker process, প্রতিটা একটা non-blocking event loop যা অনেক connection একসাথে সামলায় — concurrency বেশি, memory কম, কিন্তু handler code কখনো loop-কে block করতে পারবে না।"
+  },
+  {
+    "id": "610209-q-007",
+    "text": "HTML 4.01 থেকে XHTML 1.0 হয়ে HTML5 পর্যন্ত বিবর্তনের ধারাটা বর্ণনা করো — প্রতিটা পরিবর্তন কেন ঘটেছিল, আর সেটা কী trade-off নিয়ে এসেছিল।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "HTML Evolution",
+    "answerOutline": "HTML 4.01 (৯০-এর দশকের শেষে): SGML-এর উপর ভিত্তি করে লেখা, অগোছালো markup সহনীয় ছিল — বন্ধ না-হওয়া tag, quote ছাড়া attribute — কারণ browser-এর কাছে অনুমান করে ঠিক করে নেওয়া প্রত্যাশিত ছিল।\nXHTML 1.0 (২০০০): HTML-কে XML-এর একটা application হিসেবে নতুন করে সাজানো হলো, XML-এর কড়া well-formedness নিয়ম আমদানি করে — lowercase tag, স্পষ্ট closing, quoted attribute, সঠিক nesting। এতে XML tooling ওয়েব পেজ নির্ভরযোগ্যভাবে process করতে পারত, কিন্তু একটামাত্র বন্ধ না-হওয়া tag বা একলা একটা '&' পুরো পেজ ভেঙে দিতে পারত।\nHTML5 (২০১৪ সালের Recommendation): লেখার কড়াকড়ি কমিয়ে আনা হলো, কিন্তু browser-এর আচরণ পুরোপুরি standardize করা হলো একটা নির্দিষ্ট, deterministic parsing আর error-recovery algorithm দিয়ে, যা প্রতিটা browser-কে একইভাবে প্রয়োগ করতে হয় — অগোছালো markup সব জায়গায় একই রকম রেন্ডার হয়, ভেঙে পড়ে না।\nHTML5 আরও যোগ করল native semantic আর multimedia element (header, nav, article, video, canvas), যা XHTML-এ ছিল না।\nমোট trade-off-এর ধারা: এলোমেলো-অসামঞ্জস্যপূর্ণ থেকে কড়া-কিন্তু-ভঙ্গুর হয়ে সহনশীল-কিন্তু-নির্দিষ্টভাবে-সংজ্ঞায়িত পর্যন্ত।"
+  },
+  {
+    "id": "610209-q-008",
+    "text": "CSS box model-এর চারটা স্তর উল্লেখ করে ব্যাখ্যা করো, আর দেখাও কেন 250px width, 15px padding আর 5px border-সহ একটা element ডিফল্টভাবে 290px পর্যন্ত অনুভূমিক জায়গা দখল করতে পারে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "CSS Box Model",
+    "answerOutline": "Box model, বাইরে থেকে ভেতরে: margin (border-এর বাইরের জায়গা, box-গুলোর মাঝে), border, padding (border-এর ভেতরের জায়গা), content।\nএকটা element-এর মোট স্ক্রিন-সাইজ এই চারটা স্তরের যোগফল।\nডিফল্টভাবে box-sizing হলো content-box, অর্থাৎ CSS-এ দেওয়া width/height শুধু content box-এর জন্য প্রযোজ্য; padding আর border এর উপর যোগ হয়।\n250px content width + 15px বাম padding + 15px ডান padding + 5px বাম border + 5px ডান border = 290px মোট rendered width।\nবেশিরভাগ শিক্ষার্থীর কাছে এটা অবাক করা মনে হয়, তাই বাস্তব stylesheet প্রায়ই সব জায়গায় box-sizing: border-box সেট করে, যাতে width/height-এর সংজ্ঞা padding আর border-সহ ধরা হয়, ফলে ঘোষিত সাইজই চূড়ান্ত rendered সাইজ হয়।"
+  },
+  {
+    "id": "610209-q-009",
+    "text": "`#header .menu li.selected a` সিলেক্টরের CSS specificity হিসাব করো, আর সেটাকে `.menu a`-র সাথে তুলনা করো — দুইটাই একই element-কে টার্গেট করলে কোনটা জিতবে আর কেন।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "CSS Specificity (worked example)",
+    "answerOutline": "Specificity একটা tuple (ID, class/attribute/pseudo-class, element), বাম থেকে ডানে তুলনা করা হয়; আগের category-তে বেশি থাকলে পরের category-তে যত সংখ্যাই থাকুক তাকে হারিয়ে দেয়।\n`.menu a`: 0 ID, 1 class (.menu), 1 element (a) -> (0, 1, 1)।\n`#header .menu li.selected a`: 1 ID (#header), 2 class (.menu, .selected), 2 element (li, a) -> (1, 2, 2)।\nবাম থেকে tuple-বাই-tuple তুলনা করলে: (1, 2, 2), (0, 1, 1)-কে হারিয়ে দেয় শুধু বেশি ID (1 বনাম 0) থাকার কারণে — এখানেই তুলনা থেমে যায়; ID সংখ্যা ভিন্ন হওয়ার পর class আর element সংখ্যা আর দেখাই হয় না।\nSource order যাই হোক, দ্বিতীয় rule-টাই জিতবে, কারণ source order চেক হওয়ার আগেই specificity চেক হয়ে যায়; specificity সমান হলেই কেবল cascade stylesheet-এ পরে আসা rule-এর দিকে ফিরে যায়।"
+  },
+  {
+    "id": "610209-q-010",
+    "text": "header, nav, main আর article-এর মতো semantic HTML5 element accessibility আর SEO-র জন্য কেন গুরুত্বপূর্ণ, পুরোপুরি generic div দিয়ে বানানো একই গঠনের তুলনায়, তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Semantic HTML and Accessibility",
+    "answerOutline": "একটা div নিজে কোনো অর্থ বহন করে না, শুধু একটা generic container — এমনকি 'nav'-এর মতো class নাম দিলেও tag নিজে কিছু দাবি করে না।\nSemantic element (header, nav, main, article, footer) content আসলে কী তা দাবি করে, যা দুইটা audience দৃশ্যমান browser-এর বাইরেও নির্ভর করে।\nAccessibility: screen reader semantic element-কে navigable landmark হিসেবে দেখায়, ফলে দৃষ্টিপ্রতিবন্ধী ব্যবহারকারী পুরো পেজ ক্রমানুসারে না পড়ে সরাসরি 'main content' বা 'navigation'-এ চলে যেতে পারেন।\nSEO: search engine crawler article/h1/h2-এর ভেতরের content-কে একই text অচিহ্নিত div-এর ভেতরে থাকার চেয়ে বেশি গুরুত্ব দেয়, কারণ tag নিজেই গঠন আর গুরুত্বের সংকেত দেয়।\nদৃশ্যত একটা শুধু-div পেজ আর একটা semantic পেজ দেখতে একইরকম লাগতে পারে, কিন্তু rendering browser-এর বাইরের tool শুধু semantic ভার্সনটাই সঠিকভাবে বুঝতে পারে।"
+  },
+  {
+    "id": "610209-q-011",
+    "text": "একটা পেজের জন্য CSS Flexbox layout লেখো, যেখানে একটা sidebar আর একটা main content area থাকবে, আর 768px-এর চেয়ে সরু স্ক্রিনে সেটা single column-এ স্ট্যাক হয়ে যাবে। প্রতিটা property কী করে তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Flexbox Responsive Layout (code)",
+    "answerOutline": "Code:\n.page { display: flex; flex-wrap: wrap; gap: 1rem; }\n.sidebar { flex: 1 1 220px; }\n.content { flex: 3 1 600px; }\n@media (max-width: 768px) {\n  .sidebar, .content { flex-basis: 100%; }\n}\nব্যাখ্যা: display: flex, .page-কে একটা flex container বানায়, যা ডিফল্টভাবে child-গুলোকে একটা row-তে সাজায়।\nflex shorthand একসাথে grow, shrink আর basis (শুরুর সাইজ) সেট করে; অতিরিক্ত অনুভূমিক জায়গা থাকলে .content, .sidebar-এর চেয়ে তিনগুণ দ্রুত বাড়ে।\nflex-wrap: wrap child-গুলোকে চেপে না রেখে একটা নতুন row-এ নামতে দেয়।\nMedia query 768px-এর নিচে flex-basis-কে 100%-এ override করে, ফলে সরু স্ক্রিনে প্রতিটা box একটা পুরো-width row নেয় — একটা কার্যকর responsive layout, যেখানে চূড়ান্ত rendered সাইজে কোনো স্থির pixel width নেই।"
+  },
+  {
+    "id": "610209-q-012",
+    "text": "W3C আসলে কী, আর একটা specification-এর 'standard' হওয়া বাস্তবে কী বোঝায়? ১৯৯০-এর দশকের 'browser wars'-এ standardization-এর অভাব ডেভেলপারদের জন্য কেন সমস্যা হয়ে দাঁড়িয়েছিল?",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "W3C and Web Standards",
+    "answerOutline": "W3C (World Wide Web Consortium), ১৯৯৪ সালে Tim Berners-Lee প্রতিষ্ঠা করেন, খোলামেলা specification (HTML, CSS, XML আর আরও অনেক) তৈরি ও প্রকাশ করে, যা ঠিক করে দেয় ওয়েব কীভাবে কাজ করে — browser vendor, industry member আর স্বতন্ত্র বিশেষজ্ঞদের নিয়ে একটা প্রকাশ্য প্রক্রিয়ার মাধ্যমে।\nএকটা 'standard' (আনুষ্ঠানিকভাবে একটা Recommendation) কোনো আইন না — invalid HTML লেখার জন্য কাউকে গ্রেফতার করা হয় না — কিন্তু এটা ঠিক করে দেয় conforming software-কে ঠিক কীভাবে আচরণ করতে হবে, ফলে বিভিন্ন browser-এ পেজ একইরকম দেখায়।\n১৯৯০-এর দশকের browser wars-এর সময় vendor-রা নিজস্ব বেমানান proprietary extension ছেড়েছিল, ফলে ডেভেলপারদের 'Netscape-এ সবচেয়ে ভালো দেখায়' লিখতে হতো বা browser-ভিত্তিক আলাদা code path রাখতে হতো — কিছু বানানোর একটা ব্যয়বহুল, ভঙ্গুর পথ।\nW3C standard মেনে চলার পুরস্কার হলো cross-browser সামঞ্জস্য, দীর্ঘস্থায়িত্ব, আর accessibility/tooling compatibility।"
+  },
+  {
+    "id": "610209-q-013",
+    "text": "প্রতিটা XML document-কে অবশ্যই মেনে চলতে হবে এমন well-formedness নিয়মগুলো লেখো, আর নিচের প্রতিটা document কোন নিয়ম (যদি থাকে) ভঙ্গ করছে তা বলো: (i) `<x><y></x></y>`, (ii) `<qty unit=pcs>12</qty>`, (iii) একটা document, যার top level-এ `<library>`-এর পাশাপাশি একটা sibling `<report>`ও আছে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XML Well-Formedness",
+    "answerOutline": "Well-formedness নিয়ম: ঠিক একটা root element; প্রতিটা element ঠিকভাবে বন্ধ (matching end tag অথবা self-closing); সঠিক nesting, কোনো overlap ছাড়া; attribute value সবসময় quote করা; case-sensitive tag matching; বিশেষ character (<, >, &) entity হিসেবে escape করা।\n(i) `<x><y></x></y>` সঠিক nesting নিয়ম ভাঙে — tag-গুলো যে ক্রমে খোলে, ঠিক তার উল্টো ক্রমে বন্ধ হতে হয়; এখানে <y> বন্ধ হওয়ার আগে <x> বন্ধ হয়ে গেছে, যা overlap তৈরি করে।\n(ii) `<qty unit=pcs>12</qty>` quoted-attribute নিয়ম ভাঙে — pcs-কে অবশ্যই \"pcs\" হিসেবে লিখতে হবে।\n(iii) দুইটা top-level sibling (<library> আর <report>) থাকা single-root-element নিয়ম ভাঙে।\nতিনটাকেই একটা parser সরাসরি বাতিল করে দেবে, HTML5-এর মতো অনুমান করে ঠিক করে দেওয়ার কোনো সুযোগ ছাড়াই।"
+  },
+  {
+    "id": "610209-q-014",
+    "text": "XML Namespace কেন দরকার হয় তা ব্যাখ্যা করো, আর একটা namespace-qualified XML উদাহরণ লেখো, যেখানে একটা library vocabulary আর একটা publisher vocabulary একসাথে মিলিত হবে আর দুইটাই একটা `title` element সংজ্ঞায়িত করে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XML Namespaces",
+    "answerOutline": "সমস্যা: একটা document-এ দুইটা XML vocabulary একসাথে মেলালে tag-নামের সংঘর্ষ হতে পারে — যেমন একটা library vocabulary আর একটা publisher vocabulary দুইটাই <title> ব্যবহার করতে পারে, শুধু tag নাম দেখে আলাদা করার কোনো উপায় না রেখে।\nNamespace এটা সমাধান করে element নামের আগে একটা prefix বসিয়ে, যা xmlns দিয়ে একটা unique URI-এর সাথে bind করা থাকে।\nউদাহরণ:\n<lib:library xmlns:lib=\"http://example.com/library\" xmlns:pub=\"http://example.com/publisher\">\n  <lib:book id=\"B001\">\n    <lib:title>Introduction to Web Engineering</lib:title>\n    <pub:publisher><pub:title>Dhaka Academic Press</pub:title></pub:publisher>\n  </lib:book>\n</lib:library>\nURI-টার আসল, fetch করার-যোগ্য resource হওয়ার দরকার নেই — শুধু বিশ্বব্যাপী unique হলেই চলবে — ফলে lib:title আর pub:title-এর local part একই হলেও এরা দ্ব্যর্থহীন থেকে যায়।"
+  },
+  {
+    "id": "610209-q-015",
+    "text": "Validation mechanism হিসেবে DTD আর XML Schema (XSD)-কে syntax, data type আর namespace support-এর নিরিখে তুলনা করো, আর আজকাল XSD কেন সাধারণত পছন্দ করা হয় তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "DTD vs XSD",
+    "answerOutline": "DTD (Document Type Definition): XSD-এর আগের প্রযুক্তি, XML-এর SGML পূর্বসূরি থেকে উত্তরাধিকার সূত্রে পাওয়া; কোন element/attribute অনুমোদিত আর কীভাবে nest করবে তা ঘোষণা করে, কিন্তু কোনো প্রকৃত data-type system নেই (সবকিছুই untyped text); নিজস্ব non-XML syntax ব্যবহার করে; namespace support সীমিত ও অস্বস্তিকর।\nXSD (XML Schema): একটা W3C standard, XML দিয়েই লেখা; সমৃদ্ধ built-in data type (string, decimal, boolean, date) আর custom restriction সমর্থন করে; পূর্ণ native namespace support; complex type, extension আর include-এর মাধ্যমে reuse সমর্থন করে।\nদুইটাই শুধু validity (একটা নির্দিষ্ট schema মেনে চলা) নিয়ন্ত্রণ করে, well-formedness (basic syntax বৈধতা)-এর উপরে — একটা document well-formed হয়েও schema-র বিপরীতে invalid হতে পারে।\nXSD সাধারণত পছন্দের কারণ বাস্তব application-এর type checking দরকার (যেমন একটা price ফিল্ডে decimal-এর বদলে \"cheap\" লেখা ধরতে পারা), যা DTD একেবারেই প্রকাশ করতে পারে না।"
+  },
+  {
+    "id": "610209-q-016",
+    "text": "SAX আর DOM-কে XML processing model হিসেবে memory ব্যবহার, access pattern আর mutability-র নিরিখে তুলনা করো, আর একটা করে বাস্তব উদাহরণ দাও, যেখানে প্রতিটা স্পষ্টভাবে ভালো পছন্দ।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SAX vs DOM",
+    "answerOutline": "SAX (Simple API for XML): event-driven, streaming — parser sequentially পড়ে আর callback event (startElement, characters, endElement) fire করে, পুরো document কখনো memory-তে না রেখে। Memory ব্যবহার কম আর মোটামুটি ধ্রুবক, file size নির্বিশেষে; access শুধু সামনের দিকে; এটা read-only, document পরিবর্তন করতে পারে না।\nDOM (Document Object Model): tree-based — parser পুরো document পড়ে আর একটা in-memory node-tree বানায়, যা যেকোনো দিকে traverse, search আর modify করা যায়। Memory ব্যবহার document সাইজের সমানুপাতিক; access যেকোনো দিকে random; এটা পুরোপুরি mutable।\nSAX-এর উদাহরণ: কয়েক গিগাবাইটের একটা XML transaction log থেকে হাতেগোনা কিছু total বের করা — DOM পুরো file memory-তে load করার চেষ্টা করলে memory ফুরিয়ে যেতে পারে।\nDOM-এর উদাহরণ: একজন ব্যবহারকারীকে একটা মাঝারি সাইজের configuration file interactively browse, search আর edit করতে দেওয়া — tree-এর যেকোনো জায়গায় ঝাঁপ দিয়ে সেটা বদলানোর DOM-এর ক্ষমতাই এখানে ঠিক দরকার।\nকোনোটাই সার্বজনীনভাবে ভালো না; পছন্দ নির্ভর করে document-এর সাইজ আর modification দরকার কি না তার উপর — একটা প্রকৃত engineering trade-off।"
+  },
+  {
+    "id": "610209-q-017",
+    "text": "একটা catalog.xml file থেকে 1000 টাকার বেশি দামের product-এর নাম বের করার জন্য একটা XQuery FLWOR expression লেখো, দাম অনুযায়ী descending order-এ সাজানো, আর প্রতিটা clause ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XQuery (code)",
+    "answerOutline": "Code:\nfor $p in doc(\"catalog.xml\")//product\nwhere $p/price/@currency = \"BDT\" and $p/price > 1000\norder by $p/price descending\nreturn $p/name/text()\nব্যাখ্যা: 'for' catalog.xml-এর যেকোনো গভীরতায় থাকা প্রতিটা product element-এর সাথে $p bind করে (// যেকোনো depth-এ খোঁজে)।\n'where' filter করে, শুধু BDT-তে 1000-এর বেশি দামের product রাখে।\n'order by ... descending' বাকি থাকা ফলাফলগুলোকে দাম অনুযায়ী সাজায়, সবচেয়ে বেশি দাম আগে।\n'return' চূড়ান্ত output তৈরি করে — এখানে শুধু মিলে যাওয়া প্রতিটা product-এর name element-এর text।\nএই FLWOR (for-let-where-order by-return) গঠন XQuery-কে অনেকটা SQL কীভাবে একটা relational database query করে সেভাবেই XML data query করতে দেয়।"
+  },
+  {
+    "id": "610209-q-018",
+    "text": "একটা সম্পূর্ণ XSLT stylesheet লেখো, যা একটা product catalog XML document (root `<catalog>`, বারবার আসা `<product id=\"...\">` child-এর ভেতরে `<name>` আর `<price currency=\"...\">`) থেকে ID, name আর price তালিকাভুক্ত করা একটা HTML table তৈরি করবে। প্রতিটা XSLT instruction কী করছে তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 12,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XSLT Transformation (code-writing)",
+    "answerOutline": "Code:\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">\n  <xsl:template match=\"/catalog\">\n    <html>\n      <body>\n        <h2>Product Catalog</h2>\n        <table border=\"1\">\n          <tr><th>ID</th><th>Name</th><th>Price</th></tr>\n          <xsl:for-each select=\"product\">\n            <tr>\n              <td><xsl:value-of select=\"@id\"/></td>\n              <td><xsl:value-of select=\"name\"/></td>\n              <td><xsl:value-of select=\"price\"/> <xsl:value-of select=\"price/@currency\"/></td>\n            </tr>\n          </xsl:for-each>\n        </table>\n      </body>\n    </html>\n  </xsl:template>\n</xsl:stylesheet>\nব্যাখ্যা: <xsl:template match=\"/catalog\"> document root-এর জন্য একবার fire করে।\n<xsl:for-each select=\"product\"> প্রতিটা product child-এর উপর loop চালায়।\n<xsl:value-of select=\"...\"> একটা নির্দিষ্ট element-এর text বা attribute value output-এ টেনে আনে।\nএটা source XML-এর বিপরীতে চালালে প্রতিটা product-এর জন্য একটা করে HTML <tr> তৈরি হয়, তার id, name আর price+currency-সহ — একই underlying data সম্পূর্ণ ভিন্ন একটা presentation-এ রূপান্তরিত হয়, source-এ কিছু না বদলে।"
+  },
+  {
+    "id": "610209-q-019",
+    "text": "Server-side programming আসলে কী তা ব্যাখ্যা করো, আর static file serving আর server-side programming-এর মধ্যে তিনটা concrete পার্থক্য দাও।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Server-Side Programming Fundamentals",
+    "answerOutline": "Server-side programming এমন code, যা web server-এ (ব্যবহারকারীর browser-এ না) চলে একটা request process করতে, সাধারণত data পড়তে/লিখতে, আর HTTP response তৈরি করতে।\nStatic file serving: response = disk-এ আগে থেকে থাকা byte; প্রতি ভিজিটরের জন্য একই response; মাঝপথে database read/write করতে পারে না; দ্রুত কিন্তু নমনীয়তাহীন।\nServer-side programming: response = প্রতি request-এ code চালিয়ে তৈরি হয়; user, input, সংরক্ষিত data, সময় অনুযায়ী response বদলাতে পারে; নিয়মিত database read/write করে; নমনীয়, কিন্তু সতর্কভাবে লিখতে ও secure করতে হয়।\nউদাহরণ: প্রতিবার ভিন্ন price/stock দেখানো একটা product page, বনাম হুবহু অপরিবর্তিত থাকা একটা 'About Us' HTML file।"
+  },
+  {
+    "id": "610209-q-020",
+    "text": "Primary key আর foreign key-র সংজ্ঞা দাও, আর Users(id, name, email) আর Orders(id, user_id, product, amount, order_date) schema ব্যবহার করে ব্যাখ্যা করো Orders-এর user_id, Users-এর id-র সাথে কীভাবে সম্পর্কিত।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Primary and Foreign Keys",
+    "answerOutline": "Primary key: একটা column (বা column-এর সমষ্টি), যার মান প্রতিটা row-কে uniquely চিহ্নিত করে — কোনো দুইটা row একই মান শেয়ার করে না, আর এটা কখনো NULL হতে পারে না।\nForeign key: একটা table-এর একটা column, যা অন্য table-এর একটা row-এর primary key মান ধারণ করে, দুইটার মধ্যে একটা link তৈরি করে আর নিশ্চিত করে যে reference করা row সত্যিই আছে।\nUsers.id হলো Users-এর primary key — প্রতি ব্যবহারকারীর জন্য unique।\nOrders.user_id হলো একটা foreign key, যা Users.id-কে reference করে, ফলে প্রতিটা order ঠিক কোন ব্যবহারকারী দিয়েছে তা বলে দেয়, প্রতিটা order row-এ তার নাম আর email আবার না লিখেই।\nএটা classic one-to-many সম্পর্ক: একজন ব্যবহারকারী অনেক order দিতে পারেন, কিন্তু প্রতিটা order ঠিক একজন ব্যবহারকারীর; database এমন কোনো order insert করতে দেবে না, যার user_id-র সাথে Users-এ কোনো মিল নেই।"
+  },
+  {
+    "id": "610209-q-021",
+    "text": "Users(id, name, email) আর Orders(id, user_id, product, amount, order_date) দেওয়া থাকলে, একটা SQL JOIN query লেখো, যা 1000 টাকার বেশি প্রতিটা order-এর product আর amount, সেই order দেওয়া ব্যবহারকারীর নামসহ তালিকাভুক্ত করবে।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SQL JOIN (code-writing)",
+    "answerOutline": "Code:\nSELECT Users.name, Orders.product, Orders.amount\nFROM Orders\nJOIN Users ON Orders.user_id = Users.id\nWHERE Orders.amount > 1000;\nব্যাখ্যা: JOIN Users ON Orders.user_id = Users.id, database-কে বলে দেয় প্রতিটা Orders row-এর জন্য মিলে যাওয়া Users row খুঁজে দুইটাকে একটা result row-এ জুড়ে দিতে।\nWHERE Orders.amount > 1000 join হওয়ার পরে filter করে, শুধু যোগ্য order রাখে।\nফলাফল স্বাভাবিকভাবেই পড়া যায় (যেমন 'Rahim Uddin একটা Monitor কিনেছেন 8500.00 টাকায়'), যদিও নাম শুধু একবারই, Users-এ সংরক্ষিত আছে, Orders-এ কখনো copy করা হয়নি — JOIN-ই দুই-table normalized ডিজাইনকে query-time-এ কাজে লাগায়।"
+  },
+  {
+    "id": "610209-q-022",
+    "text": "একটা before/after উদাহরণ দিয়ে normalization ব্যাখ্যা করো: user আর order data একসাথে মেশানো একটা flat, unnormalized table দেখাও, আর split করা Users/Orders ডিজাইনের তুলনায় এটা কী কী data-integrity সমস্যা তৈরি করে তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Normalization",
+    "answerOutline": "Normalization: redundant data কমাতে table/column সাজানো, একটামাত্র flat table-এ সবকিছু বারবার না লিখে, key দিয়ে সংযুক্ত আলাদা আলাদা related table-এ তথ্য ভাগ করে।\nFlat table উদাহরণ: id, name, email, product, amount, order_date নিয়ে একটামাত্র table, যেখানে একজন ব্যবহারকারী প্রতিটা order দিলে তার নাম আর email আবার লেখা হয়।\nসমস্যা: একজন ব্যবহারকারীর email বদলাতে হলে তার প্রতিটা order row বদলাতে হবে, একটা row বাদ পড়লেই অসামঞ্জস্যের ঝুঁকি; শূন্য order থাকা একজন ব্যবহারকারীকে একেবারেই represent করা যায় না; একজন ব্যবহারকারীর শেষ order মুছে ফেললে দুর্ঘটনাক্রমে তার contact তথ্যও হারিয়ে যায়।\nUsers (id, name, email) আর Orders (id, user_id FK, product, amount, order_date)-এ ভাগ করলে তিনটাই ঠিক হয়ে যায়: প্রতিটা ব্যবহারকারীর তথ্য ঠিক একবার সংরক্ষিত থাকে, user_id দিয়ে reference করা হয়, ফলে Users-এ একটা UPDATE স্বয়ংক্রিয়ভাবে তাকে reference করা প্রতিটা order-এ প্রযোজ্য হয়ে যায়।\nপরীক্ষার জন্য মনে রাখার নিয়ম: কোনো তথ্য যদি অনেক row জুড়ে বারবার আসতে থাকে, সেটা সম্ভবত নিজের একটা আলাদা table-এ থাকা উচিত, key দিয়ে reference করা।"
+  },
+  {
+    "id": "610209-q-023",
+    "text": "Server-side code প্রতিবার database-এর সাথে কথা বলার সময় যে চারটা ধাপের Data Access Model অনুসরণ করে তা বর্ণনা করো, আর শেষ ধাপ বাদ দিলে বাস্তবে কী পরিণতি হয় তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "The Data Access Model",
+    "answerOutline": "ধাপ ১ - একটা connection খোলা: database server-এ authenticate করে একটা live connection পাওয়া; একটা connection খোলা ব্যয়বহুল, তাই বাস্তব application আগে থেকে খোলা connection-এর একটা pool রেখে পুনর্ব্যবহার করে।\nধাপ ২ - query তৈরি করা আর চালানো: একটা SQL statement বানানো, সম্ভব হলে placeholder-সহ একটা parameterized query, input সরাসরি SQL text-এ না বসিয়ে, আর connection-এর মাধ্যমে পাঠানো।\nধাপ ৩ - ফলাফল গ্রহণ ও map করা: database একটা result set ফেরত পাঠায়; application প্রতিটা row-কে একটা ব্যবহারযোগ্য data structure-এ (plain object, array, অথবা ORM-এর domain object) map করে।\nধাপ ৪ - connection ছেড়ে দেওয়া: সেটা বন্ধ করা, অথবা আরও সাধারণভাবে পুনর্ব্যবহারের জন্য pool-এ ফিরিয়ে দেওয়া।\nধাপ ৪ বাদ দেওয়া একটা classic বাস্তব bug: pool একসময় খালি connection-শূন্য হয়ে যায়, আর SQL নিজে ঠিক থাকা সত্ত্বেও পরের প্রতিটা request আটকে থাকে।"
+  },
+  {
+    "id": "610209-q-024",
+    "text": "ORM আসলে কী করে আর এটা কোন object-relational impedance mismatch সমাধান করে তা ব্যাখ্যা করো, একজন ব্যবহারকারীর order আনার জন্য raw SQL call আর সমতুল্য ORM call-এর তুলনা করে। ORM ব্যবহারের একটা trade-off বলো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Object-Relational Mapping",
+    "answerOutline": "Object-relational impedance mismatch: object-oriented application code স্বাভাবিকভাবেই object-এ চিন্তা করে (একটা User, যার .getOrders() method আছে), কিন্তু একটা relational database শুধু table, row আর key বোঝে।\nএকটা ORM application code-এর object আর database-এর row-এর মধ্যে স্বয়ংক্রিয়ভাবে অনুবাদ করে, ফলে একজন ডেভেলপার সরাসরি SQL text সামলানোর বদলে user.orders লিখতে পারেন।\nRaw SQL: SELECT Orders.id, Orders.product, Orders.amount FROM Orders WHERE Orders.user_id = 1; — ডেভেলপারকে column নাম জানতে হয়, JOIN/WHERE logic লিখতে হয়, আর হাতে প্রতিটা row map করতে হয়।\nORM (pseudocode): const user = await db.user.findUnique({ where: { id: 1 }, include: { orders: true } }); — কী চাই তা বর্ণনা করে দিলেই library SQL তৈরি করে, চালায়, আর row-কে object-এ map করে দেয়।\nTrade-off: জটিল reporting-এর জন্য generated SQL হাতে-tune করা একটা query-র চেয়ে কম efficient হতে পারে, আর যে ডেভেলপার underlying SQL কখনো শেখেননি, তিনি একটা ধীর বা ভুল query diagnose করতে পারবেন না।"
+  },
+  {
+    "id": "610209-q-025",
+    "text": "একজন ডেভেলপার plain JavaScript-এ `function calculateTotal(price, quantity) { return price * quantity; }` লিখে এটাকে `calculateTotal(10, \"3 units\")` হিসেবে call করেন। (a) JavaScript এই call নিয়ে কী করে? (b) TypeScript-এ এটা এমনভাবে লেখো, যাতে ভুলটা code চলার আগেই ধরা পড়ে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JavaScript vs TypeScript (code)",
+    "answerOutline": "(a) JavaScript dynamically typed, আর type না মেলা call-কে চলতে বাধা দেয় না। `10 * \"3 units\"`-কে বৈধ একটা সংখ্যায় coerce করা যায় না, তাই multiplication কোনো error ছাড়াই NaN ফেরত দেয় — bug চুপচাপ production পর্যন্ত পৌঁছাতে পারে, অথচ \"3\"-এর মতো একটা পরিষ্কার numeric string দিয়ে একই call করলে coercion সফল হয়ে ভুলটা অন্যভাবে লুকিয়ে যেত।\n(b) TypeScript ভার্সন:\nfunction calculateTotal(price: number, quantity: number): number {\n  return price * quantity;\n}\nconst total = calculateTotal(10, \"3 units\");\n// Compile error: Argument of type 'string' is not assignable to parameter of type 'number'.\nType annotation compiler-কে code চলার আগেই মেলে না-এমন call প্রত্যাখ্যান করতে বাধ্য করে, ফলে bug লেখার সময়েই ধরা পড়ে, run-time-এ না।"
+  },
+  {
+    "id": "610209-q-026",
+    "text": "useState ব্যবহার করে একটা minimal React functional component লেখো, যা একটা click counter বাস্তবায়ন করবে, আর এটা সমতুল্য plain-JavaScript DOM manipulation পদ্ধতি থেকে কীভাবে আলাদা তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "React Components (code-writing)",
+    "answerOutline": "Code:\nimport { useState } from 'react';\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <div>\n      <p>Clicks: {count}</p>\n      <button onClick={() => setCount(count + 1)}>Click me</button>\n    </div>\n  );\n}\nexport default Counter;\nব্যাখ্যা: useState(0), 0 থেকে শুরু হওয়া একটা state ঘোষণা করে, বর্তমান মান আর একটা setter ফেরত দেয়।\nsetCount(count + 1) call করা সরাসরি DOM ছুঁয়ে দেখে না; এটা React-কে বলে state বদলেছে, আর React Counter function আবার চালায় আর real DOM-এর শুধু দরকারি অংশটুকু update করে।\nএটা plain-JavaScript DOM manipulation থেকে আলাদা (document.getElementById + addEventListener + হাতে textContent সেট করা), যেখানে ডেভেলপারকে element select করে হাতে update instruction লিখতে হয়; React-এ ডেভেলপার শুধু বর্তমান state অনুযায়ী UI কেমন দেখাবে তা বর্ণনা করেন, আর সেই প্রতিশ্রুতি রক্ষার কাজ React স্বয়ংক্রিয়ভাবে করে।"
+  },
+  {
+    "id": "610209-q-027",
+    "text": "Node.js-এর event loop আর non-blocking I/O মডেল ব্যাখ্যা করো, আর কেন এটা একটামাত্র thread দিয়েও অনেক concurrent connection দক্ষভাবে সামলাতে পারে তা বলো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Node.js Event Loop",
+    "answerOutline": "Traditional server মডেল প্রায়ই প্রতি request-এ একটা thread বরাদ্দ করে, ফলে একটা ধীর disk read বা database call-এর জন্য অপেক্ষারত thread কিছু না করেই memory দখল করে বসে থাকে।\nNode.js JavaScript-কে একটা main thread-এ চালায়; সাধারণত block করে দিত এমন কোনো operation-এ (file read, database query, network wait) পৌঁছালে সেই operation হস্তান্তর করে দেয় আর সাথে সাথে অন্য pending request process করতে চলে যায়।\nধীর operation শেষ হলে, এর callback queue-তে যোগ হয় আর event loop পালা এলে সেটা তুলে নেয়।\nএই কারণেই Node.js প্রতি connection-এ আলাদা thread ছাড়াই বড় সংখ্যক একসাথে চলা, I/O-ভারী connection ভালোভাবে সামলায় — এটা সমান্তরালে বেশি কাজ করছে না, শুধু কখনো অলসভাবে বসে অপেক্ষা করছে না।\nভুল ধারণা এড়ানো দরকার: Node.js 'একসাথে অনেক request সামলায়' বলে multi-threaded না — concurrency আসে কখনো block না করা থেকে, সমান্তরাল thread থেকে না।"
+  },
+  {
+    "id": "610209-q-028",
+    "text": "Node-এর built-in http module দিয়ে একটা minimal REST API endpoint `GET /api/products` ডিজাইন করো, যা সঠিক status code-সহ একটা JSON array ফেরত দেবে, আর অন্য যেকোনো path-এর জন্য একটা 404 JSON error দেবে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "REST API with Node http module (code)",
+    "answerOutline": "Code:\nconst http = require('http');\nconst products = [{ id: 1, name: 'Wireless Mouse' }, { id: 2, name: 'USB Keyboard' }];\nconst server = http.createServer((req, res) => {\n  if (req.url === '/api/products' && req.method === 'GET') {\n    res.writeHead(200, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify(products));\n    return;\n  }\n  res.writeHead(404, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify({ error: 'Not Found' }));\n});\nserver.listen(3000);\nব্যাখ্যা: একটা GET /api/products request একটা JSON array body-সহ 200 OK ফেরত দেয়; অন্য যেকোনো path/method একটা JSON error body-সহ 404 Not Found ফেরত দেয় — URL resource চিহ্নিত করে, HTTP method action চিহ্নিত করে, আর status code ও JSON body ফলাফল বর্ণনা করে, এটাই মূল REST প্যাটার্ন।"
+  },
+  {
+    "id": "610209-q-029",
+    "text": "Responsive UI design-এর পেছনে mobile-first নীতি আর flexible-layout নীতি বলো, আর কেন আগে desktop-এর জন্য ডিজাইন করে পরে mobile সাপোর্ট জুড়ে দেওয়াকে খারাপ চর্চা ধরা হয় তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Responsive Design Principles",
+    "answerOutline": "Mobile-first design: সবচেয়ে ছোট স্ক্রিনের জন্য প্রথমে base CSS লেখা, তারপর media query দিয়ে বড় স্ক্রিনের জন্য ধাপে ধাপে layout জটিলতা যোগ করা — desktop-এর জন্য ডিজাইন করে পরে mobile-এ চেপে ঢোকানোর বদলে।\nFlexible layout: স্থির pixel width-এর বদলে relative unit (%, rem, CSS Grid-এ fr, Flexbox-এ flex-grow) ব্যবহার করা, যাতে component নির্দিষ্ট width-এ ভেঙে না গিয়ে বিভিন্ন স্ক্রিন সাইজে মসৃণভাবে resize হয়।\nDesktop-প্রথম-তারপর-retrofit খারাপ চর্চা, কারণ যোগ করা জটিলতা (অতিরিক্ত column, প্রশস্ত navigation, শুধু-hover interaction) পরে mobile-এর জন্য খুলে ফেলতে হয়, যা সহজ থেকে শুরু করে বড় স্ক্রিনে ধাপে ধাপে জটিলতা যোগ করার চেয়ে বেশি ভুল-প্রবণ, যেখানে জায়গা যোগ করার মতো বেশি থাকে।"
+  },
+  {
+    "id": "610209-q-030",
+    "text": "Classic 3-tier web architecture (Presentation, Business, Data) এঁকে ব্যাখ্যা করো, আর এই নিয়মের গুরুত্ব বলো যে একটা layer কখনো তার ঠিক পাশের neighbor ছাড়া অন্য কারো সাথে সরাসরি কথা বলে না।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Three-Tier Architecture",
+    "answerOutline": "Presentation Layer: UI render করে, input সামলায়, HTTP জগৎ আর Business Layer-এর মধ্যে অনুবাদ করে।\nBusiness Layer: validation, business rule, হিসাব, workflow orchestration ধরে রাখে — এমন নিয়ম, যা ওয়েব interface না থাকলেও থাকত।\nData Layer: database, file, বাহ্যিক service — প্রকৃত persistence।\nপ্রবাহ: browser -> Presentation -> Business -> Data -> আবার Business -> Presentation -> browser।\n'Layer skip না করা' নিয়ম (Presentation কখনো সরাসরি Data-র সাথে কথা বলে না; Data কখনো Business-এর অস্তিত্ব জানে না) এই architecture-কে শুধু নাম-কে-layered না রেখে সত্যিকারের layered রাখে — এটা নিশ্চিত করে প্রতিটা layer (যেমন database migrate করা, বা UI নতুন করে ডিজাইন করা) সরাসরি না-ছোঁয়া অন্য layer-কে বদলাতে বাধ্য না করেই বদলানো বা replace করা যায়।"
+  },
+  {
+    "id": "610209-q-031",
+    "text": "'এই order-টা কি free delivery-র যোগ্য' এই উদাহরণ ব্যবহার করে ঠিক কী Presentation Layer-এ থাকে আর কী Business Layer-এ থাকে তা ব্যাখ্যা করো, আর এই সীমারেখা ভুল করলে যে bug হতে পারে তার একটা বর্ণনা দাও।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Presentation vs Business Layer",
+    "answerOutline": "Presentation Layer-এর কাজ: Business Layer-কে জিজ্ঞাসা করা 'এই order কি যোগ্য?' আর উত্তরটা render করা (একটা badge, একটা highlight করা button) — নিয়মটা নিজে কখনো ভেতরে রাখা যাবে না।\nBusiness Layer-এর কাজ: qualifiesForFreeDelivery(order)-এর মতো একটা method থাকা, যা order-এর মোট আর সক্রিয় কোনো promotion যাচাই করে একটা সরল হ্যাঁ/না ফেরত দেয়, HTML বা HTTP সম্পর্কে কোনো ধারণা ছাড়াই।\nPresentation-এ যা থাকবে না: discount অনুমোদিত কি না তা নিজে ঠিক করা, সরাসরি SQL চালানো, বা Business Layer-এর হিসাবের থেকে স্বাধীনভাবে মোট আবার হিসাব করা।\nসীমারেখা ভাঙার bug: presentation layer যদি নিজে থেকে মোট আবার হিসাব করে (business rule duplicate করে) Business Layer-কে জিজ্ঞাসা না করে, তাহলে পেজে একটা মোট দেখাতে পারে অথচ business layer আরেকটা মোট charge করতে পারে — একই নিয়ম দুই জায়গায় প্রয়োগ (আর ধীরে ধীরে আলাদা হয়ে যাওয়া) হলে ঠিক এই ধরনের bug হয়।"
+  },
+  {
+    "id": "610209-q-032",
+    "text": "MVC design pattern ব্যাখ্যা করো, একটা request Controller, Model আর View-এর মধ্য দিয়ে কীভাবে যায় তা trace করো, আর কেন Controller-কে 'যতটা সম্ভব কম logic' রাখতে বলা হয় তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "MVC Pattern",
+    "answerOutline": "Model: application data আর business logic ধরে রাখে — J2EE/PHP-ধরনের app-এ, business-layer service object আর data-layer DAO-র একটা মিশ্রণ; একটা web request ঘটছে কি না তা নিয়ে কোনো ধারণাই রাখে না।\nView: Model-এর data client-এর জন্য render করা template (HTML, JSON, XML); শুধু display logic থাকা উচিত, কখনো business rule না।\nController: আসা request গ্রহণ করে, parameter বের করে/হালকা validate করে, উপযুক্ত Model operation call করে, আর ফলাফল দেখাতে কোন View বেছে নেবে তা ঠিক করে।\nRequest trace: আসা HTTP request -> Controller -> Model call করে (business logic + data) -> Model ফলাফল data ফেরত দেয় -> Controller একটা View বেছে ও populate করে -> View rendered output তৈরি করে -> HTTP response।\nController ইচ্ছাকৃতভাবে পাতলা রাখা হয় কারণ এটা একজন coordinator, worker না — এটা Model আর View-এর মধ্যে ট্র্যাফিক পরিচালনা করে, নিজে business কাজ বা rendering কাজ করে না, ঠিক এই কারণেই এটাকে 'processor' না বলে 'controller' বলা হয়।"
+  },
+  {
+    "id": "610209-q-033",
+    "text": "Command design pattern ব্যাখ্যা করো, আর নিচের pseudocode Controller-টা, যা একটা ক্রমবর্ধমান if/else chain ব্যবহার করে, Command pattern দিয়ে নতুন করে লেখো: `if (action == \"add\") { ... } else if (action == \"remove\") { ... }`।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Command Pattern",
+    "answerOutline": "Command pattern: একটা request-কে (একটা action, তার দরকারি data-সহ) একটা স্বতন্ত্র object হিসেবে encapsulate করে, যা একটা common interface প্রয়োগ করে, সাধারণত একটামাত্র execute() method দিয়ে — ফলে একটা Controller একটা লম্বা conditional chain-এর বদলে একটা uniform interface দিয়ে অনেক operation trigger করতে পারে।\nনতুন করে লেখা:\ninterface Command { execute(request: HttpRequest): HttpResponse; }\nclass AddToCartCommand implements Command { execute(request) { /* add logic */ return Response.redirectTo(\"/cart\"); } }\nclass RemoveFromCartCommand implements Command { execute(request) { /* remove logic */ return Response.redirectTo(\"/cart\"); } }\nclass CartController {\n  commands = new Map([[\"add\", new AddToCartCommand()], [\"remove\", new RemoveFromCartCommand()]]);\n  handleRequest(request) {\n    const command = this.commands.get(request.getParameter(\"action\"));\n    return command ? command.execute(request) : Response.notFound();\n  }\n}\nসুবিধা: প্রতিটা command স্বাধীনভাবে test করা আর পুনর্ব্যবহার করা যায়, আর নতুন একটা action যোগ করা মানে ক্রমবর্ধমান একটা conditional edit করা না, বরং একটা নতুন class যোগ করা।"
+  },
+  {
+    "id": "610209-q-034",
+    "text": "Service Locator pattern আর J2EE-তে এর ঐতিহাসিক ভূমিকা ব্যাখ্যা করো, আর কেন আজকের বেশিরভাগ framework এর বদলে Dependency Injection পছন্দ করে তা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Service Locator vs Dependency Injection",
+    "answerOutline": "Service Locator pattern: service/resource (একটা database connection factory, একটা mail service, একটা remote business object) খোঁজার কাজ একটামাত্র registry object-এর পেছনে কেন্দ্রীভূত করে, ফলে client code নিজে construct বা lookup না করে locator-কে নাম দিয়ে service চায়; সাধারণত ফলাফল cache করে রাখে, কারণ lookup (যেমন JNDI) ব্যয়বহুল হতে পারে।\nJ2EE যুগে resource lookup ধীর আর verbose ছিল বলে এটা সত্যিই কাজে লাগত, আর legacy codebase পড়ার জন্য এখনো জানা দরকার।\nঅসুবিধা: ServiceLocator.getService(...) call করা code তার dependency method body-র ভেতরে লুকিয়ে রাখে খোলাখুলি ঘোষণা না করে, ফলে test করা কঠিন হয়ে যায় (locator পার না হয়ে একটা fake service সহজে বসানো যায় না) আর এক নজরে বোঝাও কঠিন হয়ে যায়।\nDependency Injection: একটা class তার দরকারি service ঘোষণা করে (সাধারণত constructor parameter হিসেবে), আর একটা framework স্বয়ংক্রিয়ভাবে সেগুলো inject করে দেয়, dependency দৃশ্যমান আর বদলানোর-যোগ্য করে তোলে — এটাই আজ Spring, ASP.NET Core আর বেশিরভাগ আধুনিক framework ডিফল্টভাবে পছন্দ করে।"
+  },
+  {
+    "id": "610209-q-035",
+    "text": "DAO (Data Access Object) pattern ব্যাখ্যা করো, একটা UserDAO interface আর তার একটা JDBC-ভিত্তিক implementation দেখাও, আর পরে database technology বদলে গেলে বাকি application-এর কী হয় তা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "DAO Pattern",
+    "answerOutline": "DAO pattern: সব persistence logic — SQL statement, connection handling, result-set mapping — একটা interface-এর পেছনে আলাদা করে রাখে, ফলে business layer শুধু সেই interface-এর method-গুলোর (findById, save) উপর নির্ভর করে, underlying database technology-র উপর কখনো না।\nউদাহরণ:\ninterface UserDAO { findById(id: number): User | null; save(user: User): void; }\nclass JdbcUserDAO implements UserDAO {\n  findById(id) {\n    const conn = ConnectionPool.getConnection();\n    const stmt = conn.prepareStatement(\"SELECT * FROM users WHERE id = ?\");\n    stmt.setInt(1, id);\n    const rs = stmt.executeQuery();\n    return rs.next() ? User.fromResultSet(rs) : null;\n  }\n}\nপরে database বদলে গেলে (যেমন relational থেকে NoSQL-এ), শুধু UserDAO প্রয়োগ করা একটা নতুন class লিখলেই চলে; userDAO.findById(...) call করা business-layer-এর প্রতিটা class অপরিবর্তিত compile আর চলতে থাকে, কারণ সে শুধু interface-এর উপর নির্ভর করেছিল, concrete implementation-এর উপর না।"
+  },
+  {
+    "id": "610209-q-036",
+    "text": "একটা Servlet আসলে কী তা ব্যাখ্যা করো, এর lifecycle বর্ণনা করো, আর একটা minimal Servlet-এর doGet() method লেখো, যা একটা 'name' request parameter পড়ে একটা HTML greeting লিখবে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Servlets (code)",
+    "answerOutline": "একটা Servlet হলো একটা Java class, যা একটা servlet container-এর (যেমন Tomcat) ভেতরে চলে আর doGet()/doPost()-এর মতো lifecycle method প্রয়োগ করে সরাসরি HTTP request সামলায়। Container class load করে, একবার init() call করে, তারপর অ্যাপ্লিকেশন যতক্ষণ চলে ততক্ষণ মিলে যাওয়া প্রতিটা request doGet()/doPost()-এ route করে, আর shutdown-এ destroy() call করে।\nCode:\n@WebServlet(\"/hello\")\npublic class HelloServlet extends HttpServlet {\n  protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {\n    String name = request.getParameter(\"name\");\n    if (name == null || name.isEmpty()) { name = \"Guest\"; }\n    response.setContentType(\"text/html\");\n    PrintWriter out = response.getWriter();\n    out.println(\"<html><body><h1>Hello, \" + name + \"!</h1></body></html>\");\n  }\n}\n@WebServlet(\"/hello\") URL /hello-কে এই class-এর সাথে map করে; পুরো পেজের প্রতিটা HTML লাইন Java string হিসেবে হাতে বানাতে আর escape করতে হয়, যা একটা পূর্ণাঙ্গ পেজের জন্য দ্রুত অগোছালো হয়ে যায় — ঠিক এই সমস্যাই JSP সমাধান করে।"
+  },
+  {
+    "id": "610209-q-037",
+    "text": "JSP আর Servlet-এর মধ্যে সম্পর্ক ব্যাখ্যা করো, আর Servlet ইতিমধ্যে HTML output তৈরি করতে পারা সত্ত্বেও JSP কেন চালু করা হয়েছিল তা বলো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JSP and Servlets",
+    "answerOutline": "JavaServer Pages (JSP) একটা পেজকে মূলত সাধারণ HTML হিসেবে লেখার সুযোগ দেয়, সাথে dynamic content-এর জন্য ছোট embedded Java block আর বিশেষ tag।\nএকটা JSP file কখনো সরাসরি চলে না — প্রথমবার request হলেই servlet container সেটাকে একটা সাধারণ Servlet class-এ compile করে ফেলে, আর সেই তৈরি হওয়া Servlet-ই প্রতিটা পরবর্তী request-এ চলে। অর্থাৎ JSP, Servlet থেকে ভিন্ন কোনো runtime technology না, শুধু একে লেখার একটা বন্ধুত্বপূর্ণ উপায়।\nJSP চালু হয়েছিল কারণ পুরো একটা HTML পেজ একটা Servlet-এর ভেতরে out.println(...) call-এর সারি হিসেবে লেখা ক্লান্তিকর, ভুল-প্রবণ, আর যার কাজ Java programming না, page design, তার জন্য কষ্টদায়ক।\nJSP ভারসাম্য উল্টে দেয়: HTML গঠন HTML হিসেবেই লেখা হয়, আর শুধু সত্যিকারের dynamic অংশগুলো Java-তে বেরিয়ে আসে (<% %> scriptlet, <%= %> expression), ফলে page লেখকরা Java string concatenation-এর বদলে HTML-এর মতো template লিখতে পারেন।"
+  },
+  {
+    "id": "610209-q-038",
+    "text": "Server-side scripting-এর দুইটা সমান্তরাল পথ হিসেবে PHP-কে JSP/Servlet-এর সাথে language, runtime, typing আর সাধারণ hosting/ecosystem-এর নিরিখে তুলনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "PHP vs JSP/Servlet",
+    "answerOutline": "Language: JSP/Servlet Java ব্যবহার করে; PHP নিজস্ব একটা scripting language।\nRuntime: JSP/Servlet JVM-এর উপর একটা servlet container-এ (যেমন Tomcat) চলে; PHP নিজের interpreter-এ চলে, সাধারণত Apache/Nginx-এর ভেতরে একটা module বা FastCGI দিয়ে।\nTyping: JSP/Servlet statically typed (compiled); PHP dynamically typed (interpreted)।\nসাধারণ hosting: JSP/Servlet-এর enterprise/J2EE application server দরকার, বড় enterprise আর banking system-এ সাধারণ; PHP সস্তা, ব্যাপকভাবে পাওয়া shared hosting-এ চলে, ছোট-মাঝারি site-এ খুবই সাধারণ।\nEcosystem: JSP/Servlet-এর আছে J2EE (Servlet, JDBC, EJB, Spring) শক্তিশালী enterprise tooling-সহ; PHP-র আছে Composer, Laravel, WordPress আর একটা বিশাল CMS ecosystem।\nDatabase access: JSP/Servlet-এর জন্য JDBC; PHP-র জন্য PDO বা database-নির্দিষ্ট extension।\nকোনোটাই objectively শ্রেয় না — পছন্দ নির্ভর করে team-এর দক্ষতা, hosting environment আর existing infrastructure-এর উপর।"
+  },
+  {
+    "id": "610209-q-039",
+    "text": "একটা login check এভাবে লেখা হয়েছে: `String sql = \"SELECT id FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\";`, তারপর `Statement.executeQuery()` call করা হয়। এটাকে JDBC-র PreparedStatement দিয়ে নতুন করে লেখো, যাতে এটা SQL injection থেকে নিরাপদ হয়, আর ঠিক কেন এই rewrite কাজ করে তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JDBC PreparedStatement (code-writing)",
+    "answerOutline": "নিরাপদ rewrite:\npublic boolean isValidLogin(String username, String password) throws SQLException {\n  String sql = \"SELECT id FROM users WHERE username = ? AND password = ?\";\n  try (Connection conn = ConnectionPool.getConnection();\n       PreparedStatement stmt = conn.prepareStatement(sql)) {\n    stmt.setString(1, username);\n    stmt.setString(2, password);\n    try (ResultSet rs = stmt.executeQuery()) {\n      return rs.next();\n    }\n  }\n}\nকেন কাজ করে: SQL text (? placeholder-সহ) database-এ পাঠানো আর compile হয় parameter মান বসানোর আগেই; মানগুলো এরপর শুধু pure data হিসেবে bind হয়, কখনো SQL syntax হিসেবে না।\nমূল string-concatenated ভার্সনে, একজন attacker username-এ `admin'--` দিলে query-র আসল গঠন বদলে যায় (-- এর পরের সবকিছু comment হয়ে যায়), password check ছাড়াই admin হিসেবে login করিয়ে দেয়।\nPreparedStatement দিয়ে, একই input শুধু একটা literal string হিসেবে ধরা হয় username column-এর সাথে তুলনা করার জন্য, ফলে attacker যেকোনো character লিখুক না কেন, query-র অর্থ কখনো বদলাতে পারে না।"
+  },
+  {
+    "id": "610209-q-040",
+    "text": "Servlet, JSP (বা একটা PHP template), আর একটা JDBC-ভিত্তিক DAO — এই তিনটা কীভাবে layered architecture-এর MVC আর DAO প্যাটার্নের সাথে মেলে তা ব্যাখ্যা করো, একটা request শুরু থেকে শেষ পর্যন্ত trace করে।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Mapping Servlets/JSP/JDBC to MVC and DAO",
+    "answerOutline": "Controller হিসেবে Servlet: doGet()/doPost() request parameter পড়ে, business layer-কে (Model) call করে, আর পরে কোন page/View দেখাবে তা ঠিক করে।\nView হিসেবে JSP: মূলত HTML হিসেবে লেখা, display-ধর্মী tag-সহ, Controller আগেই এনে রাখা data-র উপর loop চালায়, নিজের কোনো business logic ছাড়াই; একটা PHP template PHP stack-এ ঠিক একই ভূমিকা পালন করে।\nModel-এর অংশ হিসেবে JDBC-ভিত্তিক DAO: একটা DAO implementation (যেমন JdbcUserDAO) Connection/PreparedStatement/ResultSet ব্যবহার করে persistence-কে একটা interface-এর পেছনে আলাদা রাখে; business-layer service নিচে JDBC বা SQL জড়িত আছে তা না জেনেই DAO-র method call করে।\nশুরু-থেকে-শেষ trace: request Controller-রূপী একটা Servlet-এ পৌঁছায় -> Controller business-layer service call করে -> service JDBC-ভিত্তিক DAO দিয়ে database-এ পৌঁছায় -> ফলাফল View-রূপী একটা JSP-কে render করার জন্য দেওয়া হয় -> HTTP response client-এ ফিরে যায়।"
+  },
+  {
+    "id": "610209-q-041",
+    "text": "SQL নিজে সঠিক হওয়া সত্ত্বেও JDBC-র Connection, PreparedStatement আর ResultSet object বন্ধ বা ফেরত না দেওয়া কেন একটা গুরুতর bug তা ব্যাখ্যা করো, আর এটা ঠেকানোর আধুনিক Java idiom-টা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 4,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "JDBC Resource Management",
+    "answerOutline": "প্রতিটা খোলা Connection, PreparedStatement আর ResultSet সত্যিকারের resource ধরে রাখে (একটা database-side connection slot, buffered result-এর জন্য memory)।\nএগুলো বন্ধ/release করতে ভুলে গেলে, বাস্তব traffic-এ connection pool ধীরে ধীরে খালি connection-শূন্য হয়ে যায়, যদিও প্রতিটা আলাদা query সঠিক ছিল — শেষমেশ পরের প্রতিটা request একটা মুক্ত connection-এর জন্য আটকে থাকে।\nআধুনিক idiom হলো try-with-resources: `try (Connection conn = ...; PreparedStatement stmt = ...) { ... }`, যা block শেষ হলে — স্বাভাবিকভাবে হোক বা exception দিয়ে — স্বয়ংক্রিয়ভাবে প্রতিটা resource বন্ধ করে দেয়, হাতে finally block মনে রাখার দরকার থাকে না।"
+  },
+  {
+    "id": "610209-q-042",
+    "text": "TLS handshake ধাপে ধাপে বর্ণনা করো, আর একটা digital certificate একটা website সম্পর্কে আসলে কী প্রমাণ করে (আর কী প্রমাণ করে না) তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SSL/TLS Handshake",
+    "answerOutline": "ClientHello: browser সমর্থিত TLS version আর cipher suite ঘোষণা করে, সাথে একটা random সংখ্যা, যা পরে key তৈরিতে ব্যবহৃত হবে।\nServerHello + Certificate: server একটা cipher suite বেছে নেয় আর তার digital certificate পাঠায়, যাতে তার public key থাকে আর যা একটা বিশ্বস্ত Certificate Authority (CA) স্বাক্ষর করেছে।\nKey exchange: browser আর server asymmetric cryptography (server-এর public/private key pair) ব্যবহার করে একটা symmetric session key নিয়ে একমত হয়, সেই key কখনো network-এ সরাসরি না পাঠিয়েই।\nEncrypted communication: এখান থেকে প্রতিটা HTTP request/response দ্রুত symmetric session key দিয়ে encrypt হয়; asymmetric cryptography শুধু handshake-এর সংক্ষিপ্ত সময়ে ব্যবহৃত হয়, কারণ এটা হিসাবের দিক থেকে ব্যয়বহুল।\nCertificate কী প্রমাণ করে: পরিচয় — 'এটা সত্যিই example.com, একটা বিশ্বস্ত CA দ্বারা প্রত্যয়িত।' কী প্রমাণ করে না: site-এর content বা উদ্দেশ্য বিশ্বাসযোগ্য — একটা phishing site তার নিজের প্রতারণামূলক domain-এর জন্য একদম বৈধ certificate রাখতে পারে।"
+  },
+  {
+    "id": "610209-q-043",
+    "text": "Network-level security আর application-level security-কে একটা করে উদাহরণ দিয়ে আলাদা করো, আর ব্যাখ্যা করো কেন পুরোপুরি HTTPS-secured একটা site তারপরও সহজেই compromise হতে পারে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Network-Level vs Application-Level Security",
+    "answerOutline": "Network-level security (SSL/TLS/HTTPS) browser আর server-এর মধ্যে চলাচল করা সময়ে data-কে রক্ষা করে — transit-এ confidentiality, integrity আর server authentication।\nApplication-level security application-কে নিজে যে data পায় তা থেকে রক্ষা করে — SQL injection, XSS, form tampering সবই এই level-এর ব্যর্থতা।\nএকটা site পুরোপুরি HTTPS-এ চলতে পারে (network-level security সম্পূর্ণ থাকা সত্ত্বেও) আর তারপরও একটামাত্র unescaped form field বা string-concatenated SQL query দিয়ে ভেঙে পড়তে পারে, কারণ TLS শুধু পাইপটা রক্ষা করে, তার ভেতর দিয়ে কী বয়ে যাচ্ছে তা না।\nApplication-level-এর প্রতিটা দুর্বলতার একই মূল কারণ: application এমন data বিশ্বাস করেছে (form field, URL parameter, cookie বা header থেকে) যা validate, escape বা parameterize না করা পর্যন্ত শত্রু হিসেবে ধরা উচিত ছিল।"
+  },
+  {
+    "id": "610209-q-044",
+    "text": "একটা login query এভাবে বানানো হয়েছে: `\"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"`। (a) একজন attacker username হিসেবে `admin'--` দিলে query-টা কেমন দেখাবে তা দেখাও। (b) এটা কীভাবে attacker-কে login করিয়ে দেয় তা ব্যাখ্যা করো। (c) query-টা নিরাপদভাবে নতুন করে লেখো।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "SQL Injection Identification and Fix (code)",
+    "answerOutline": "(a) Concatenated query হয়ে যায়: SELECT * FROM users WHERE username = 'admin'--' AND password = ''\n(b) বেশিরভাগ SQL dialect-এ -- একটা line comment শুরু করে, ফলে -- এর পর থেকে সবকিছু বাদ পড়ে যায়। Database আসলে চালায়: SELECT * FROM users WHERE username = 'admin' — এটা যেকোনো password দেওয়া হোক না কেন admin row ফেরত দেয়, attacker-কে আসল password না জেনেই admin হিসেবে login করিয়ে দেয়।\n(c) নিরাপদ rewrite:\nString query = \"SELECT * FROM users WHERE username = ? AND password = ?\";\nPreparedStatement stmt = connection.prepareStatement(query);\nstmt.setString(1, username);\nstmt.setString(2, password);\nResultSet rs = stmt.executeQuery();\nএই ভার্সনে একই payload `admin'--`-কে username column-এর বিপরীতে তুলনা করা একটা literal string হিসেবে ধরা হয়, কোনো মিল পাওয়া যায় না, আর login ব্যর্থ হয়।"
+  },
+  {
+    "id": "610209-q-045",
+    "text": "Client-side form validation বাস্তবে কেন কোনো নিরাপত্তা দেয় না তা একটা curl উদাহরণ দিয়ে ব্যাখ্যা করো, আর server-এ সবসময় আবার যাচাই করতে হবে এমন নিয়মটা বলো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Form Tampering and Server-Side Validation",
+    "answerOutline": "Client-side validation (HTML-এর required attribute, JavaScript check, maxlength, সীমাবদ্ধ dropdown) তাৎক্ষণিক feedback দিয়ে user experience উন্নত করে, কিন্তু পুরোপুরি browser-এর ভেতরে চলে, যা user সম্পূর্ণ নিয়ন্ত্রণ করেন — DOM edit করে বা browser পুরোপুরি এড়িয়ে গিয়েও এটা বাইপাস করা যায়।\nউদাহরণ: curl -X POST https://shop.example.com/checkout -d \"productId=42&quantity=1&price=0.01\" — এখানে কোনো browser বা form জড়িতই ছিল না; server নিজে দাম যাচাই না করে submit করা price বিশ্বাস করলে, attacker এক টাকায় একটা পুরো-দামের পণ্য কিনে ফেলতে পারে।\nনিয়ম: client-side validation user experience-এর জন্য; server-side validation নিরাপত্তার জন্য। টাকা, অনুমতি বা মালিকানা প্রভাবিত করে এমন প্রতিটা field server-এ আবার যাচাই করতে হবে, client যা পাঠিয়েছে তা বিশ্বাস না করে server-এর নিজের data থেকে authoritative মান (যেমন price) বের করে।"
+  },
+  {
+    "id": "610209-q-046",
+    "text": "Stored XSS আর reflected XSS-এর মধ্যে পার্থক্য করো, প্রতিটার একটা করে code উদাহরণ দিয়ে, আর প্রতিটা ক্ষেত্রে কে ক্ষতিগ্রস্ত হয় তা বলো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Stored vs Reflected XSS",
+    "answerOutline": "Stored XSS: payload application-এর নিজস্ব data-তে (যেমন একটা comment field) স্থায়ীভাবে সংরক্ষিত হয় আর সেই পেজের ভবিষ্যতের প্রতিটা viewer-কে আক্রমণ করে।\nউদাহরণ: $comment = $_POST['comment']; saveCommentToDatabase($productId, $comment); তারপর পরে echo \"<div>\" . $c . \"</div>\"; — <script>...</script> সম্বলিত একটা comment পরে পেজ load করা প্রতিটা visitor-এর জন্য চালু হয়ে যায়।\nReflected XSS: payload শুধু request-এই থাকে (যেমন একটা URL query parameter) আর সাথে সাথে একই response-এ echo হয়ে যায়; কিছুই সংরক্ষিত হয় না।\nউদাহরণ: $term = $_GET['q']; echo \"<p>Search results for: \" . $term . \"</p>\"; — attacker-কে একজন নির্দিষ্ট ভুক্তভোগীকে search.php?q=<script>...</script>-এর মতো একটা craft করা link-এ ক্লিক করাতে হবে।\nকে ক্ষতিগ্রস্ত: stored XSS ওই পেজ দেখা প্রতিটা visitor-কে অনির্দিষ্টকাল ধরে আক্রান্ত করে; reflected XSS শুধু craft করা link-এ ক্লিক করা ব্যক্তিকেই প্রভাবিত করে।"
+  },
+  {
+    "id": "610209-q-047",
+    "text": "XSS-এর সমাধান হিসেবে output encoding ব্যাখ্যা করো, আর কেন এটা data প্রথম receive হওয়ার সময় না করে, HTML-এ লেখার ঠিক মুহূর্তে প্রয়োগ করতে হয় তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "XSS Output Encoding",
+    "answerOutline": "Output encoding (escaping), HTML-এর বিশেষ character (<, >, &, \", ')-কে নিরীহ entity-তে রূপান্তর করে, একটা মান পেজে লেখার ঠিক আগে।\nউদাহরণ ঠিক করা: echo \"<div class='comment'>\" . htmlspecialchars($c, ENT_QUOTES, 'UTF-8') . \"</div>\"; — সংরক্ষিত payload <script>...</script> এখন হুবহু নিষ্ক্রিয় text &lt;script&gt;...&lt;/script&gt; হিসেবে রেন্ডার হয়, text হিসেবে দেখা যায়, code হিসেবে কখনো চলে না।\nInput-এর বদলে output-এ কেন encode করতে হয়: একটা মান হয়তো অন্য কোনো উদ্দেশ্যে (যেমন একটা database lookup বা তুলনা logic) তার raw রূপে দরকার হতে পারে, আর ভিন্ন ভিন্ন output context (HTML body, HTML attribute, URL, JavaScript string)-এর প্রতিটার নিজস্ব ভিন্ন encoding নিয়ম দরকার — receive হওয়ার সময় একবার sanitize করে সব জায়গায় নিরাপদ ধরে নিলে এটা মিস হয়ে যায়, তাই যেখানে মান সত্যিকারে লেখা হচ্ছে তার যতটা সম্ভব কাছে encoding হতে হবে।"
+  },
+  {
+    "id": "610209-q-048",
+    "text": "Privacy নিরাপত্তা (security) থেকে কেন আলাদা একটা বিষয়, এমন একটা system-এর উদাহরণ দিয়ে ব্যাখ্যা করো, যেটা পুরোপুরি secure অথচ privacy-invasive।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Privacy vs Security",
+    "answerOutline": "Security data-কে অননুমোদিত প্রবেশ থেকে রক্ষা করে — যার ঢোকার কথা না, সে কি ঢুকতে পারছে?\nPrivacy নিয়ন্ত্রণ করে যাদের সত্যিই অনুমতি ছিল তাদের হাতে data নিয়ে কী ঘটে তা — কতটা সংগ্রহ করা হচ্ছে, কতদিন রাখা হচ্ছে, কার সাথে শেয়ার করা হচ্ছে, আর যার সম্পর্কে data সে কখনো সম্মতি দিয়েছিল কি না।\nউদাহরণ: একটা social media platform প্রতিটা connection-এ TLS ব্যবহার করতে পারে, প্রতিটা password একটা শক্তিশালী algorithm দিয়ে hash করতে পারে, আর SQL injection ও XSS থেকে সম্পূর্ণ নিরাপদ থাকতে পারে — অথচ তারপরও প্রতিটা click track করতে পারে, location data বিজ্ঞাপনদাতাদের কাছে বিক্রি করতে পারে, বা একটা delete request-এর পরও message অনির্দিষ্টকাল ধরে রেখে দিতে পারে। কোনোটাই technical অর্থে security ব্যর্থতা না, কারণ প্রতিটা কাজ একজন অনুমোদিত পক্ষ (platform নিজে) তার নিজস্ব বৈধ access দিয়েই করেছে — আর ঠিক এই ফাঁকটাই privacy বন্ধ করে।"
+  },
+  {
+    "id": "610209-q-049",
+    "text": "P3P কোন সমস্যা সমাধান করতে চেয়েছিল আর এটা কীভাবে কাজ করার কথা ছিল তা ব্যাখ্যা করো, আর কেন এটা এখন শুধু syllabus-ভিত্তিক একটা legacy topic তা ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "P3P (Platform for Privacy Preferences)",
+    "answerOutline": "সমস্যা: privacy policy লম্বা, ঘন আইনি ভাষায় লেখা, আর 'accept' করার আগে প্রায় কেউই পড়ে না।\nP3P যেভাবে কাজ করার কথা ছিল: একটা W3C standard, যা site-কে তাদের privacy চর্চা একটা machine-readable XML format-এ প্রকাশ করতে দেয়, ফলে একটা compliant browser স্বয়ংক্রিয়ভাবে site-এর ঘোষিত চর্চাকে ব্যবহারকারীর নিজস্ব privacy পছন্দের সাথে তুলনা করে সতর্ক করতে বা block করতে পারত, ব্যবহারকারীকে কোনো আইনি document না পড়িয়েই।\nকেন এটা legacy: গ্রহণযোগ্যতা সবসময় কম ছিল — খুব কম site-ই P3P policy প্রকাশ করত, আর শুধু একটা প্রধান browser (early Internet Explorer) অর্থপূর্ণভাবে এটা কার্যকর করেছিল। W3C-এর P3P working group বন্ধ হওয়ার সময়, industry ততদিনে সরাসরি, regulation-চালিত consent banner-এর দিকে সরে গিয়েছিল (GDPR-এর মতো আইন দিয়ে বাধ্যতামূলক), machine-to-machine negotiation-এর বদলে, যা user কখনো দেখতেই পায় না।\nএটা syllabus-এ থেকে যায় কারণ এটা একটা প্রকৃত, বারবার ফিরে আসা ধারণা তুলে ধরে — privacy-পছন্দ মেলানো স্বয়ংক্রিয় করা — যদিও নির্দিষ্ট standard-টা টিকে থাকেনি।"
+  },
+  {
+    "id": "610209-q-050",
+    "text": "একটা team ব্যবহারকারীর data সামলানোর সময় যে চারটা ধারণাগত নীতি মেনে চলা উচিত — data minimization, purpose limitation, retention limit আর breach notification — তা তালিকাভুক্ত করে ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Data Handling Principles",
+    "answerOutline": "Data minimization: ঘোষিত উদ্দেশ্যের জন্য সত্যিই দরকারি তথ্যটুকুই সংগ্রহ করা — একটা newsletter signup-এ phone number আর home address চাওয়া দরকারের চেয়ে বেশি সংগ্রহ করা, আর প্রতিটা অতিরিক্ত field breach হলে অতিরিক্ত দায়।\nPurpose limitation: একটা কারণে (order process করা) সংগ্রহ করা data নতুন সম্মতি ছাড়া অন্য কিছুর জন্য (advertiser-কে বিক্রি করা) চুপচাপ ব্যবহার করা উচিত না।\nRetention limit: data 'যদি লাগে' ভেবে চিরকাল রাখা উচিত না — একটা নীতি বলে দেওয়া উচিত প্রতিটা category কতদিন রাখা হবে আর কীভাবে/কখন মুছে ফেলা হবে।\nBreach notification: data তারপরও exposed হয়ে গেলে কী হবে তার একটা procedure — ক্ষতিগ্রস্ত ব্যবহারকারীদের (আর প্রায়ই regulator-কে) কত দ্রুত জানাতে হবে, আর notification-এ কী থাকতে হবে।"
+  },
+  {
+    "id": "610209-q-051",
+    "text": "Authentication আর authorization-এর মধ্যে পার্থক্য করো, আর একটা উদাহরণ দিয়ে দেখাও কীভাবে একটা system authentication পাশ করেও authorization-এ ব্যর্থ হতে পারে।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Authentication vs Authorization",
+    "answerOutline": "Authentication উত্তর দেয় 'তুমি কে?' — কোনো access দেওয়ার আগে একটা পরিচয় যাচাই করা, সাধারণত username/password, একটা token, বা একটা biometric factor দিয়ে।\nAuthorization উত্তর দেয় 'তোমার কী করার অনুমতি আছে?' — authentication সফল হওয়ার পরে চালানো হয়, এখন-জানা পরিচয়টার নির্দিষ্ট একটা action বা data-র জন্য অনুমতি আছে কি না তা যাচাই করে।\nAuthentication পাশ করেও authorization ব্যর্থ হওয়ার উদাহরণ: একজন সাধারণ logged-in customer একটা URL-এর orderId parameter বদলে অন্য একজন customer-এর order দেখে ফেলেন, কারণ server শুধু চেক করেছিল user logged in কি না (authentication), কিন্তু এই নির্দিষ্ট user সত্যিই এই নির্দিষ্ট order-এর মালিক কি না তা কখনো চেক করেনি (authorization)।\nদুইটা check-ই দরকার, একটা অন্যটার বিকল্প না — ভাঙা authentication attacker-কে অন্য কারো হয়ে login করতে দেয়; ভাঙা authorization একজন ইতিমধ্যে বৈধ user-কে এমন কিছু করতে দেয় যা তার করার কথা না।"
+  },
+  {
+    "id": "610209-q-052",
+    "text": "Role-Based Access Control (RBAC) ব্যাখ্যা করো, আর একটা document-management system-এ Admin, Editor আর Viewer role-এর জন্য একটা permission table ডিজাইন করো, তারপর ব্যাখ্যা করো কেন per-user permission assignment-এর চেয়ে RBAC ভালোভাবে scale করে।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Role-Based Access Control",
+    "answerOutline": "RBAC: একটা authorization model, যেখানে permission আলাদা আলাদা user-এর বদলে role-এর সাথে যুক্ত থাকে; user-কে এক বা একাধিক role দেওয়া হয়, আর একজন user কিছু করতে পারবে কি না তা যাচাই মানে তার role কী অনুমতি দেয় তা lookup করা।\nউদাহরণ permission table:\nDocument দেখা: Admin হ্যাঁ, Editor হ্যাঁ, Viewer হ্যাঁ।\nDocument content edit করা: Admin হ্যাঁ, Editor হ্যাঁ, Viewer না।\nDocument delete করা: Admin হ্যাঁ, Editor না, Viewer না।\nUser role পরিচালনা করা: Admin হ্যাঁ, Editor না, Viewer না।\nকেন এটা scale করে: এমন একজন নতুন user যোগ করা যে edit করবে কিন্তু কখনো delete করবে না, একটা এক-লাইনের assignment ('এই user-কে Editor role দাও'), আলাদা আলাদা permission flag হাতে বেছে নেওয়ার বদলে; permission প্রতিটা role-এর জন্য একবারই সংজ্ঞায়িত হয়, আর 'এই user কী করতে পারে' audit করা মানে 'তার কোন role(গুলো) আছে' দেখা, হাজার হাজার আলাদা user-permission জোড়ার একটা বিশাল table-এর চেয়ে অনেক সহজ।"
+  },
+  {
+    "id": "610209-q-053",
+    "text": "Session-based আর token-based (JWT) authorization-কে ধারণাগত স্তরে তুলনা করো, access বাতিল করার trade-off-সহ।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Session-Based vs Token-Based Auth",
+    "answerOutline": "Session-based: login-এর পর, server একটা session record তৈরি করে (memory-তে, বা একটা database/cache-এ) আর browser-কে cookie-র মাধ্যমে একটা ছোট opaque session ID দেয়; পরবর্তী প্রতিটা request সেই cookie বহন করে, আর server session record lookup করে বোঝে কে request করছে। Session data নিজে server-এই থাকে।\nToken-based (JWT): login-এর পর, server একটা signed token দেয়, যা client সংরক্ষণ করে আর প্রতিটা request-এ পাঠায় (সাধারণত Authorization: Bearer <token>)। Token নিজেই তার claim বহন করে (identity, role, issued-at, expiry) সরাসরি, আর cryptographically signed বলে একই signing key বিশ্বাসকারী যেকোনো server শেয়ার করা কোনো session store ছাড়াই এটা verify করতে পারে — একাধিক service-এ ব্যবহৃত API-র জন্য কাজে লাগে।\nTrade-off: session-based auth-এ access তাৎক্ষণিকভাবে বাতিল করা সহজ (session record মুছে ফেলা); একটা signed token expire না হওয়া পর্যন্ত বৈধ থেকে যায় server 'চাইলেও', যদি না আলাদা infrastructure (একটা revocation list) যোগ করা হয়। বিমূর্তভাবে কোনোটাই 'বেশি secure' না — পছন্দ নির্ভর করে system-এর গঠনের উপর, আর দুইটাই HTTPS transport protection-এর উপর নির্ভরশীল, কারণ চুরি যাওয়া session cookie আর চুরি যাওয়া bearer token সমান বিপজ্জনক।"
+  },
+  {
+    "id": "610209-q-054",
+    "text": "একটা অনলাইন card payment-এ জড়িত ছয়টা actor-এর নাম বলো আর তাদের মধ্য দিয়ে একটা transaction trace করো, প্রতিটা actor-এর ভূমিকা ব্যাখ্যা করে।",
+    "provenance": "practice",
+    "marks": 10,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Online Payment Actors",
+    "answerOutline": "Customer: যিনি টাকা দিচ্ছেন, একটা card বা অন্য payment instrument ব্যবহার করে।\nMerchant: যে ব্যবসা পণ্য বিক্রি করছে, website/checkout page চালাচ্ছে।\nPayment gateway: একটা technical মধ্যস্থতাকারী, যে checkout page থেকে payment তথ্য নিয়ে authorization-এর জন্য নিরাপদভাবে সামনে পাঠায়।\nAcquiring bank: merchant-এর নিজের bank, merchant-এর হয়ে টাকা গ্রহণ করে আর card network-এ authorization request শুরু করে।\nCard network: scheme (Visa, Mastercard ইত্যাদি), যা bank-গুলোর মধ্যে transaction route করে, rail সরবরাহ করে।\nIssuing bank: customer-এর নিজের bank, যা customer-এর account/limit-এর বিপরীতে transaction আসলে অনুমোদন বা বাতিল করে।\nTrace: customer merchant checkout-এ card তথ্য জমা দেন -> merchant payment gateway-তে পাঠায় (raw card number কখনো নিজে সংরক্ষণ করে না) -> gateway acquiring bank-এ একটা authorization request পাঠায় -> acquiring bank সেটা card network-এর মাধ্যমে route করে -> card network issuing bank-এর কাছে authorization চায় -> issuing bank অনুমোদন/বাতিল করে -> ফলাফল একই chain দিয়ে merchant হয়ে শেষে customer-এর কাছে ফেরে, সাধারণত এক-দুই সেকেন্ডে।"
+  },
+  {
+    "id": "610209-q-055",
+    "text": "Merchant-রা কেন সরাসরি card number সামলানোর বদলে একটা payment gateway ব্যবহার করে তা PCI-DSS-এর প্রসঙ্গ টেনে ব্যাখ্যা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Payment Gateways and PCI-DSS",
+    "answerOutline": "একটা payment gateway merchant-এর checkout page থেকে payment তথ্য নিয়ে নিরাপদভাবে acquiring bank-এ authorization-এর জন্য পাঠায়, ফলে merchant-এর নিজের server-কে কখনো raw card number receive, process বা store করতে হয় না।\nPCI-DSS (Payment Card Industry Data Security Standard): card data সংরক্ষণ, process বা transmit করা যেকোনো organization-কে মানতে হবে এমন নিরাপত্তা প্রয়োজনীয়তার একটা সেট — network security, encryption, access control, নিয়মিত audit। Raw card number ছোঁয় এমন যেকোনো system এর আওতায় পড়ে।\nকারণ ১ - compliance-এর ভার: PCI-DSS মানা ব্যয়বহুল আর নিরবচ্ছিন্ন (নিয়মিত audit, কড়া network segmentation, ক্রমাগত monitoring)। একটা gateway এমন একটা বিশেষজ্ঞ প্রতিষ্ঠান বানায়, যার পুরো ব্যবসাই এই standard মেনে চলা, তাই card entry তার hosted form দিয়ে route করলে merchant-এর নিজস্ব compliance scope অনেক ছোট হয়ে যায়।\nকারণ ২ - নিরাপত্তা: merchant-এর নিজের e-commerce codebase-এও এই বিষয়ের অন্য অংশে আলোচিত SQL-injection/XSS-ধরনের bug থাকতে পারে; একই ত্রুটি এমন একটা system-এ যেটা raw card number-ও সংরক্ষণ করে, তা বিপর্যয়কর, তাই ঝুঁকিপূর্ণ data একটা hardened বিশেষজ্ঞের কাছে কেন্দ্রীভূত করলে সামগ্রিক ঝুঁকি কমে।"
+  },
+  {
+    "id": "610209-q-056",
+    "text": "বাংলাদেশের e-commerce market-এ bKash, Nagad, Rocket-এর মতো Mobile Financial Services (MFS)-এর গুরুত্ব ব্যাখ্যা করো, আর একটা card payment-এর তুলনায় একটা MFS payment গঠনগতভাবে checkout flow-এ কীভাবে বসে তা বর্ণনা করো।",
+    "provenance": "practice",
+    "marks": 6,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Mobile Financial Services",
+    "answerOutline": "Mobile Financial Services একজন customer-কে সরাসরি তার phone number-এর সাথে যুক্ত mobile-money account থেকে টাকা পাঠাতে, গ্রহণ করতে আর পণ্যের দাম দিতে দেয়, প্রথাগত bank card না থেকেও।\nবাংলাদেশে গুরুত্ব: জনসংখ্যার বড় অংশের জন্য mobile-money-র প্রসার card ownership-এর চেয়ে অনেক বেশি, ফলে অনেক স্থানীয় অনলাইন দোকানের জন্য MFS integration কোনো ঐচ্ছিক বাড়তি সুবিধা না, বাস্তব প্রয়োজনীয়তা।\nসাধারণ flow: customer তাদের mobile app-এ একটা PIN দিয়ে অথবা একটা USSD/SMS flow-এর মাধ্যমে payment নিশ্চিত করেন, তারপর MFS provider merchant-এর system-কে সফল বা ব্যর্থ হওয়ার কথা জানায়।\nগঠনগত অবস্থান: merchant-এর application-architecture-এর দৃষ্টিকোণ থেকে, MFS ঠিক একটা card gateway-র মতোই ভূমিকা পালন করে — checkout page একটা বাহ্যিক payment ধাপে হস্তান্তর করে দেয়, আর application একটা pass/fail ফলাফলের জন্য অপেক্ষা করে সেটা রেকর্ড করে; শুধু নির্দিষ্ট provider আর integration-এর খুঁটিনাটি বদলায়, flow-এর সামগ্রিক গঠন না।"
+  },
+  {
+    "id": "610209-q-057",
+    "text": "একটা সম্পূর্ণ 'বই কেনা' shopping-cart-থেকে-checkout flow পুরো web application stack জুড়ে trace করো, প্রতিটা ধাপে এই বিষয়ের কোন concept ব্যবহৃত হচ্ছে তা নাম ধরে বলো।",
+    "provenance": "practice",
+    "marks": 16,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "Capstone Case Study Trace",
+    "answerOutline": "ধাপ ১: browser product page-এর জন্য একটা HTTP GET request পাঠায় — HTTP request/response cycle।\nধাপ ২: server CSS দিয়ে সাজানো একটা HTML document ফেরত দেয় — HTML/CSS আর web standards।\nধাপ ৩: বইটার title, price আর stock count একটা relational database-এ row হিসেবে থাকে — foreign key দিয়ে যুক্ত products/orders/order_items table-সহ normalized schema।\nধাপ ৪: application code কখনো ভেতরে raw SQL লেখে না; একটা DAO (যেমন ProductDao.findById) SQL/JDBC একটা পরিষ্কার interface-এর পেছনে লুকিয়ে রাখে — DAO pattern।\nধাপ ৫: একটা 'Add to Cart'/'Checkout' request একটা Controller (Servlet বা PHP script) সামলায় MVC মেনে — Controller Model-কে (DAO layer) call করে stock আর total check করতে, তারপর ফলাফল দেখাতে একটা View বেছে নেয়।\nধাপ ৬: পুরো exchange HTTPS-এর উপর দিয়ে চলে, TLS handshake আগে সম্পন্ন হয়ে — network-level security।\nধাপ ৭: checkout form-এর quantity/promo-code field client check যাই বলুক server-এ আবার validate হয়, আর order-insertion query placeholder-সহ একটা PreparedStatement ব্যবহার করে — server-side validation আর SQL-injection প্রতিরোধ।\nধাপ ৮: payment সরাসরি না সামলে একটা gateway বা MFS provider-এর কাছে হস্তান্তর করা হয়; Controller একটা pass/fail ফলাফলের জন্য অপেক্ষা করে সেটা রেকর্ড করে, card number merchant-এর নিজস্ব PCI-DSS scope-এর বাইরে রেখে।\nধাপ ৯: সংরক্ষিত order record-এ শুধু দরকারি জিনিস থাকে (payment reference/status, shipping address, order-এর বিষয়বস্তু, কোনো raw card number না), আর এতে access authorization/RBAC দিয়ে নিয়ন্ত্রিত — privacy আর access control।\nনয়টা ধাপ, নয়টা syllabus topic, checkout-এ একটামাত্র request-response cycle।"
+  },
+  {
+    "id": "610209-q-058",
+    "text": "PHP আর J2EE (Servlet/JSP)-কে একটা e-commerce system host করার infrastructure পছন্দ হিসেবে deployment model, hosting খরচ, iteration গতি আর সাধারণ best fit-এর নিরিখে তুলনা করো।",
+    "provenance": "practice",
+    "marks": 8,
+    "source": "AI-generated practice question, MCSE 610209",
+    "topic": "PHP vs J2EE Infrastructure",
+    "answerOutline": "Deployment model: PHP file একটা script-বান্ধব web server (Apache/Nginx PHP-FPM-সহ) সরাসরি পরিবেশন করে, আর shared hosting সাধারণ; J2EE একটা compiled/packaged application, যা একটা application server-এ (Tomcat, WildFly, GlassFish) deploy করা হয়, সাধারণত একটা dedicated server বা VM দরকার হয়।\nHosting খরচ/জটিলতা: PHP কম খরচের, সস্তা shared/VPS hosting-এ ন্যূনতম configuration নিয়ে সহজে সমর্থিত; J2EE বেশি খরচের, একটা application-server runtime, বেশি memory আর বেশি deployment tooling দরকার।\nIteration গতি: PHP-তে খুব দ্রুত পরিবর্তন করা যায় — একটা .php file edit করে refresh করলেই বদল দেখা যায়; J2EE ধীর, সাধারণত বদল দেখার আগে একটা build/compile/deploy ধাপ দরকার।\nEcosystem: PHP-র বিশাল CMS/library ecosystem আছে (WordPress, Laravel); J2EE-র সমৃদ্ধ standard আছে (Servlet, JSP, JDBC), আর কড়া typing আগেই কিছু bug ধরে ফেলে, বড় enterprise system-এর জন্য শক্তিশালী।\nBest fit: PHP ছোট-মাঝারি দোকান, দ্রুত iteration আর কম বাজেটের জন্য উপযুক্ত; J2EE বড় system-এর জন্য উপযুক্ত, যেখানে কড়া architecture, type safety আর existing enterprise Java system-এর সাথে integration, deployment সহজতার চেয়ে বেশি গুরুত্বপূর্ণ। কোনোটাই objectively শ্রেয় না — দুইটা দিয়েই হুবহু একই checkout architecture বাস্তবায়ন করা যায়।"
+  }
+]

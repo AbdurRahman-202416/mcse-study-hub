@@ -1,0 +1,17 @@
+{
+  "code": "610209",
+  "slug": "web-application-engineering",
+  "title": "ওয়েব অ্যাপ্লিকেশন ইঞ্জিনিয়ারিং (Web Application Engineering)",
+  "semester": 1,
+  "credits": 4,
+  "marks": 100,
+  "classHours": 60,
+  "description": "বাস্তব ওয়েব অ্যাপ্লিকেশন ইঞ্জিনিয়ারিং করা — HTTP ও ওয়েব আর্কিটেকচার, HTML/CSS স্ট্যান্ডার্ড, XML ফ্যামিলি, সার্ভার-সাইড প্রোগ্রামিং ও ডেটা অ্যাক্সেস প্যাটার্ন, MVC ও লেয়ার্ড ডিজাইন, সিকিউরিটি, প্রাইভেসি ও ই-কমার্স।",
+  "outline": "Introduction to Web and Web application, Web Essential: Client, Server and Protocols, HTTP request and Response Message, Web Application, CGI, Web server mode, logging. HTML/XHTML, CSS, W3C standard, XML, XML Schema, XML Tag, XML Structure, XML Namespace, XML processing, SAX, Document Object Model, XML Query, XSLT, Document transformation using XSLT, Server Side Programming, Relation database overview, SQL, Database Design, Data Access Model, Object Relational Mapping, Design Pattern, Presentation Layer Design, Business Layer Design, JSP and Servlet or PHP, JDBC, MVC model, Web tier, Command Design Pattern, Service Locator Pattern, Data Access Object Pattern, Persistent communication, Web Application Security: Policy, Network-level Security: SSL, Application-level Security, SQL-injection, Form modification, cross site scripting, Privacy: P3P, Policies, Procedures, Access Control, Authorization and Laws, E-Commerce Payment Systems, Web Application infrastructure: Case Study PHP or J2EE.",
+  "books": [
+    "Casteleyn, Daniel, Dolog, Matera — Engineering Web Applications (Springer)",
+    "Kappel, Proll, Reich & Retschitzegger — Web Engineering, 1st ed. (Wiley, 2006)"
+  ],
+  "hasContent": true,
+  "icon": "Globe"
+}

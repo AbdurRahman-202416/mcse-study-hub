@@ -1,0 +1,916 @@
+[
+  {
+    "id": "610209-quiz-001",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "\"ইন্টারনেট\" আর \"ওয়েব\" — এই দুইটা পরিভাষার সম্পর্ক নিয়ে নিচের কোনটা সবচেয়ে সঠিক ব্যাখ্যা?",
+    "options": [
+      "দুইটাই আসলে একই জিনিসের ভিন্ন নাম",
+      "ওয়েব হলো ফিজিক্যাল তার-নেটওয়ার্ক, আর ইন্টারনেট তার উপর তৈরি একটা অ্যাপ্লিকেশন",
+      "ইন্টারনেট হলো অন্তর্নিহিত নেটওয়ার্ক ইনফ্রাস্ট্রাকচার, আর ওয়েব হলো সেই নেটওয়ার্কের উপর চলা একটা HTTP-ভিত্তিক অ্যাপ্লিকেশন",
+      "ইন্টারনেট শুধু Email বহন করে, ওয়েব শুধু HTTP বহন করে"
+    ],
+    "answerIndex": 2,
+    "answerText": "ইন্টারনেট হলো অন্তর্নিহিত নেটওয়ার্ক ইনফ্রাস্ট্রাকচার, আর ওয়েব হলো সেই নেটওয়ার্কের উপর চলা একটা HTTP-ভিত্তিক অ্যাপ্লিকেশন",
+    "explanation": "ইন্টারনেট হলো Router, Cable, Addressing-সহ অবকাঠামো; ওয়েব হলো সেই অবকাঠামোর উপর HTTP-ভাষী Client আর Server নিয়ে গড়া একটা সার্ভিস মাত্র।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-002",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: DNS Resolution আসলে HTTP প্রোটোকলের নিজের একটা ধাপ।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "HTTP এক্সচেঞ্জ শুরুর আগেই DNS Hostname-কে IP অ্যাড্রেসে রূপান্তর করে দেয় — এটা একটা সম্পূর্ণ আলাদা ধাপ, HTTP-র অংশ নয়।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-003",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "কোন HTTP Method Idempotent, অথচ \"Safe\" বলে গণ্য হয় না?",
+    "options": [
+      "GET",
+      "POST",
+      "PUT",
+      "HEAD"
+    ],
+    "answerIndex": 2,
+    "answerText": "PUT",
+    "explanation": "PUT সার্ভারে স্টেট বদলায় (তাই Safe না), কিন্তু একই PUT যতবারই পাঠানো হোক Resource শেষ পর্যন্ত একই State-এ থাকে (তাই Idempotent)। GET আর HEAD দুইটাই Safe ও Idempotent; POST কোনোটাই না।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-004",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একজন User সঠিক Login Credential দিয়েও 403 Forbidden Response পান। এর সবচেয়ে সম্ভাব্য অর্থ কী?",
+    "options": [
+      "Server জানেই না User কে",
+      "User-এর Credential ভুল বলে বাতিল হয়েছে",
+      "Server জানে User কে, কিন্তু তাকে এই কাজটা করার অনুমতি নেই",
+      "অনুরোধ করা Resource-টাই নেই"
+    ],
+    "answerIndex": 2,
+    "answerText": "Server জানে User কে, কিন্তু তাকে এই কাজটা করার অনুমতি নেই",
+    "explanation": "403 মানে \"আমি জানি তুমি কে, তবু তোমার অনুমতি নেই\" — 401-এর বিপরীতে, যেখানে Authentication নিজেই ব্যর্থ হয় বা অনুপস্থিত থাকে।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-005",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "এক বাক্যে ব্যাখ্যা করো HTTP-কে \"Stateless\" বলার মানে কী।",
+    "answerText": "Server আগের কোনো Request মনে রাখে না; প্রতিটা নতুন Request-এ Server-এর প্রয়োজনীয় সব তথ্য নতুন করে পাঠাতে হয়।",
+    "explanation": "Statelessness Server-কে সহজ আর Scalable রাখে; Cookie আর Session হলো এর উপর বসানো Application-Level সমাধান, HTTP-র মূল Stateless চরিত্র বদলায় না।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-006",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Response-এ Set-Cookie হেডার আর একটা Session ID মিলে আসলে কী অর্জন করে?",
+    "options": [
+      "HTTP নিজেই Stateful হয়ে যায়",
+      "Server নিজের সংরক্ষিত আসল State-টা খুঁজে বের করতে পারে, যার Key হলো Client প্রতি Request-এ ফেরত পাঠানো ID",
+      "এটা HTTP সংযোগ Encrypt করে দেয়",
+      "এটা Browser-কে পেজ Cache করতে বাধ্য করে"
+    ],
+    "answerIndex": 1,
+    "answerText": "Server নিজের সংরক্ষিত আসল State-টা খুঁজে বের করতে পারে, যার Key হলো Client প্রতি Request-এ ফেরত পাঠানো ID",
+    "explanation": "Server নিজেই আসল State সংরক্ষণ করে, একটা Random Session ID দিয়ে Index করা; Client শুধু সেই ID ধরে রাখে আর Cookie হিসেবে ফেরত পাঠায় — মূলত Stateless একটা Protocol-এর উপর ধারাবাহিকতার ভান তৈরি করে।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-007",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "ক্লাসিক CGI (Common Gateway Interface) এক্সিকিউশন মডেলের প্রধান সীমাবদ্ধতা কী ছিল?",
+    "options": [
+      "এটা মোটেও Dynamic Content তৈরি করতে পারত না",
+      "প্রতিটা Request-এর জন্য আলাদা একটা নতুন OS Process Fork করতে হতো, যা লোড বাড়লে ব্যয়বহুল হয়ে যায়",
+      "এটা শুধু Static HTML File পরিবেশন করতে পারত",
+      "এটা Query String পড়তে পারত না"
+    ],
+    "answerIndex": 1,
+    "answerText": "প্রতিটা Request-এর জন্য আলাদা একটা নতুন OS Process Fork করতে হতো, যা লোড বাড়লে ব্যয়বহুল হয়ে যায়",
+    "explanation": "CGI-র Dynamic Content তৈরির ধারণা ঠিকই ছিল; প্রতি Request-এ একটা করে OS Process তৈরি ও ধ্বংস করা Scale করে না বলেই এটা প্রতিস্থাপিত হয়েছে, ভুল আউটপুট দেওয়ার কারণে নয়।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-008",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "Nginx-এর Event-Driven Concurrency মডেল মূলত কোন সমস্যার সমাধানে তৈরি হয়েছিল?",
+    "options": [
+      "শক্তিশালী Process Isolation-এর প্রয়োজন",
+      "একসাথে হাজার হাজার Connection দক্ষভাবে সামলানোর 'C10K Problem'",
+      "Server-এ কোনো Scripting Language না থাকা",
+      "XML-কে সরাসরি Support করার প্রয়োজন"
+    ],
+    "answerIndex": 1,
+    "answerText": "একসাথে হাজার হাজার Connection দক্ষভাবে সামলানোর 'C10K Problem'",
+    "explanation": "Nginx অল্প কিছু Worker Process ব্যবহার করে, প্রতিটাই একটা Non-Blocking Event Loop, ফলে প্রতি Connection-এর জন্য আলাদা Thread/Process লাগে না — বিশেষভাবে অনেক বেশি Connection দক্ষভাবে সামলানোর জন্য বানানো।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-009",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "Operations টিম দেখছে peak hour-এ হাজার হাজার ধীরগতির POST /apply Request আর 500 Error আসছে, আর Error Log বলছে Handler প্রতিটা Hit-এ একদম শুরু থেকে নিজেকে Re-initialize করছে। এখানে সবচেয়ে সম্ভাব্য Architecture কোনটা, আর সাধারণ সমাধান কী?",
+    "answerText": "একটা পুরনো ধাঁচের CGI-Style Handler, যা প্রতি Request-এ নতুন Process Fork করছে; সমাধান হলো একটা Persistent Application Process-এ Migrate করা, চাইলে সামনে একটা Event-Driven Reverse Proxy বসিয়ে।",
+    "explanation": "প্রতি Hit-এ শুরু থেকে Re-initialize হওয়াটাই CGI-Style Process-Per-Request Handler-এর চিহ্ন; সমাধান হলো প্রতি Request-এ একটা Process না বানিয়ে একটা Persistent Application Process রাখা।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-quiz-010",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "HTML 4.01 আর XHTML 1.0-এর মধ্যে দর্শনগত মূল পার্থক্য কী?",
+    "options": [
+      "HTML 4.01 কঠোর ছিল, XHTML নমনীয় ছিল",
+      "HTML 4.01 ছিল ঢিলেঢালা SGML-ভিত্তিক আর ক্ষমাশীল; XHTML HTML-কে কঠোর XML হিসেবে নতুন করে সাজিয়েছিল",
+      "দুইটা আসলে একই, শুধু নাম আলাদা",
+      "XHTML এমন Semantic Element যোগ করেছিল যা HTML 4.01-এ ছিল না"
+    ],
+    "answerIndex": 1,
+    "answerText": "HTML 4.01 ছিল ঢিলেঢালা SGML-ভিত্তিক আর ক্ষমাশীল; XHTML HTML-কে কঠোর XML হিসেবে নতুন করে সাজিয়েছিল",
+    "explanation": "XHTML 1.0 XML-এর কঠোর Well-Formedness নিয়ম আমদানি করেছিল, যেখানে একটা মাত্র Unclosed Tag পুরো পেজ ভেঙে দিতে পারত — HTML 4.01-এর ক্ষমাশীল SGML-ভিত্তিক Parsing-এর বিপরীতে।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-011",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: HTML5-এ Author-দের অবশ্যই XHTML-এর মতোই কঠোর, XML-সদৃশ, বৈধ Markup লিখতে হয়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "HTML5 Authoring-এর কঠোরতা শিথিল করেছে, কিন্তু Browser-এর Parsing/Error-Recovery আচরণ একদম নির্দিষ্টভাবে সংজ্ঞায়িত করেছে, ফলে সামান্য ত্রুটিপূর্ণ Markupও সব Conforming Browser-এ একইভাবে Render হয়, পেজ ভেঙে যাওয়ার বদলে।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-012",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একটা Element-এর `width: 300px`, চারদিকে `padding: 20px`, আর চারদিকে `border: 2px` আছে, আর Default `box-sizing: content-box` চালু। এর মোট Rendered Width কত হবে?",
+    "options": [
+      "300px",
+      "322px",
+      "340px",
+      "344px"
+    ],
+    "answerIndex": 3,
+    "answerText": "344px",
+    "explanation": "300 (Content) + 20 + 20 (বাম+ডান Padding) + 2 + 2 (বাম+ডান Border) = 344px, কারণ Content-Box Sizing-এ ঘোষিত Width-এর উপর Padding আর Border আলাদাভাবে যোগ হয়।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-013",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "`#sidebar .widget ul li.active a` আর `.widget a` — কোন Selector-এর Specificity বেশি, আর কেন?",
+    "options": [
+      "`.widget a`, কারণ এটা সরল দেখায়",
+      "`#sidebar .widget ul li.active a`, কারণ এতে একটা ID Selector আছে",
+      "দুইটা সমান, তাই Source Order সিদ্ধান্ত নেবে",
+      "কোনোটাই না — Nested Selector-এ Specificity প্রযোজ্য নয়"
+    ],
+    "answerIndex": 1,
+    "answerText": "#sidebar .widget ul li.active a, কারণ এতে একটা ID Selector আছে",
+    "explanation": "Specificity একটা Tuple (ID, Class, Element সংখ্যা) হিসেবে বাম থেকে ডানে তুলনা করা হয়; একটা ID অন্য Selector-এর যেকোনো সংখ্যক অতিরিক্ত Class বা Element-কে হারিয়ে দেয়, তাই Source Order নির্বিশেষে ID-সহ Selector-ই জেতে।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-014",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "div-এর বদলে header, nav, article-এর মতো Semantic HTML5 Element ব্যবহারের দুইটা বাস্তব কারণ বলো।",
+    "answerText": "Accessibility (Screen Reader এগুলোকে নেভিগেবল Landmark হিসেবে চিনতে পারে) আর SEO (Search Crawler অর্থপূর্ণভাবে ট্যাগ করা Content-কে বেশি গুরুত্ব দেয়)।",
+    "explanation": "একটা div-এর নিজস্ব কোনো অর্থ নেই; Semantic Element স্পষ্ট করে বলে Content-টা আসলে কী, আর Assistive Technology ও Search Engine দুইটাই এর উপর নির্ভর করে।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-015",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "একটা Flex Container-এ `.sidebar { flex: 1 1 200px; }` আর `.content { flex: 3 1 600px; }` দেওয়া আছে, আর পাশে কিছুটা ফাঁকা জায়গা আছে। কোন Element সেই ফাঁকা জায়গা দখল করতে বেশি দ্রুত বাড়বে?",
+    "answerText": ".content, .sidebar-এর চেয়ে তিনগুণ দ্রুত হারে বাড়বে",
+    "explanation": "Flex Shorthand-এর প্রথম সংখ্যাটা Grow Factor; .content-এর Grow Factor 3 আর .sidebar-এর 1, তাই অতিরিক্ত জায়গার তিনগুণ বেশি অংশ .content দখল করে।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-016",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "একটা W3C Specification-এর আনুষ্ঠানিক \"Recommendation\" স্তরে পৌঁছানোর অর্থ কী?",
+    "options": [
+      "এটা আইনগতভাবে বলবৎযোগ্য একটা আইন হয়ে যায়",
+      "এটা Standard প্রক্রিয়ার শেষ ধাপ, যা Interoperable আচরণ সংজ্ঞায়িত করে আর Browser Vendor-রা একইভাবে Implement করতে প্রতিশ্রুতিবদ্ধ হয়",
+      "এর মানে শুধু একটা Browser Vendor এটা Support করে",
+      "এর মানে Specification আর কখনো Update হবে না"
+    ],
+    "answerIndex": 1,
+    "answerText": "এটা Standard প্রক্রিয়ার শেষ ধাপ, যা Interoperable আচরণ সংজ্ঞায়িত করে আর Browser Vendor-রা একইভাবে Implement করতে প্রতিশ্রুতিবদ্ধ হয়",
+    "explanation": "Recommendation কোনো আইন নয় — অবৈধ HTML লিখলে কাউকে গ্রেপ্তার করা হয় না — কিন্তু এটা আচরণ এতটাই নির্দিষ্টভাবে সংজ্ঞায়িত করে যে সব Conforming Browser-এ পেজ একইভাবে Render হয়।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-017",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: margin, padding, আর border-এর মতো CSS Property ডিফল্টভাবে Parent থেকে Child-এ Inherit হয়।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "বেশিরভাগ Layout-সম্পর্কিত Property (margin, padding, border, width) ডিফল্টভাবে Inherit হয় না; শুধু কিছু Text-সম্পর্কিত Property (color, font-family) হয়।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-quiz-018",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "নিচের কোনটা XML-এর Well-Formedness নিয়মের মধ্যে পড়ে না?",
+    "options": [
+      "ঠিক একটাই Root Element থাকা",
+      "Attribute-এর মান অবশ্যই Quote-এ থাকা",
+      "Element আর Attribute-এর নাম অবশ্যই HTML-এর Tag Set-এর মতো একটা পূর্বনির্ধারিত Vocabulary মেনে চলা",
+      "Tag-গুলো সঠিকভাবে Nested হওয়া, কোনো Overlap ছাড়া"
+    ],
+    "answerIndex": 2,
+    "answerText": "Element আর Attribute-এর নাম অবশ্যই HTML-এর Tag Set-এর মতো একটা পূর্বনির্ধারিত Vocabulary মেনে চলা",
+    "explanation": "XML Extensible — Author নিজের Tag Vocabulary নিজেই ঠিক করে। Well-Formedness শুধু Syntax-এর নিয়ম নিয়ে (Root Element, Closing, Nesting, Quoting, Escaping), কোনো স্থির Vocabulary ব্যবহার নিয়ে না।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-019",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "নিচের XML-টা কি Well-Formed? `<a><b></a></b>`",
+    "answerText": "না",
+    "explanation": "Tag-গুলো যে ক্রমে খোলা হয়েছে ঠিক তার উল্টো ক্রমে বন্ধ হতে হয়; এখানে `<a>`-এর পরে `<b>` বন্ধ হয়েছে, যা সঠিক Nesting নিয়ম (Overlapping Tag) ভঙ্গ করে।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-020",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "`xmlns:cat=\"http://example.com/catalog\"`-এ URI-টাকে শুধু গ্লোবালি ____ হতে হবে, বাস্তবে Fetch করা যায় এমন একটা Resource হতে হবে না।",
+    "answerText": "Unique",
+    "explanation": "Namespace URI শুধুমাত্র একটা Unique Identifier হিসেবে কাজ করে; এটাকে বাস্তবে Fetch করা যায় এমন কোনো ওয়েব Resource-এ Resolve হতে হয় না।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-021",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "XML Namespace কেন দরকার হয়?",
+    "options": [
+      "XML File-কে ছোট করার জন্য",
+      "একই Document-এ ভিন্ন ভিন্ন XML Vocabulary মেলালে Tag-নামের সংঘর্ষ ঠেকানোর জন্য",
+      "একটা XML Document Well-Formed কিনা যাচাই করার জন্য",
+      "XML-কে স্বয়ংক্রিয়ভাবে HTML-এ রূপান্তর করার জন্য"
+    ],
+    "answerIndex": 1,
+    "answerText": "একই Document-এ ভিন্ন ভিন্ন XML Vocabulary মেলালে Tag-নামের সংঘর্ষ ঠেকানোর জন্য",
+    "explanation": "Namespace একটা URI-ভিত্তিক Identifier দিয়ে Element/Attribute-এর নামকে Qualify করে, ফলে ভিন্ন Vocabulary থেকে আসা একই নামের Tag (যেমন দুইটা ভিন্ন <name> Element) কোনো দ্বন্দ্ব ছাড়াই একসাথে থাকতে পারে।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-022",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "DTD আর XSD-এর মধ্যে পার্থক্য কোনটা সঠিকভাবে বলে?",
+    "options": [
+      "DTD XML-এ লেখা আর সমৃদ্ধ Data Type রাখে; XSD নিজের আলাদা Non-XML Syntax ব্যবহার করে",
+      "DTD-র নিজস্ব কোনো প্রকৃত Data-Type System নেই আর এটা নিজের আলাদা Syntax ব্যবহার করে; XSD নিজেই XML-এ লেখা আর সমৃদ্ধ Data Type রাখে",
+      "দুইটা কার্যত অভিন্ন, শুধু File Extension আলাদা",
+      "XSD Namespace-যুক্ত Document Validate করতে পারে না"
+    ],
+    "answerIndex": 1,
+    "answerText": "DTD-র নিজস্ব কোনো প্রকৃত Data-Type System নেই আর এটা নিজের আলাদা Syntax ব্যবহার করে; XSD নিজেই XML-এ লেখা আর সমৃদ্ধ Data Type রাখে",
+    "explanation": "DTD XSD-র আগের প্রযুক্তি, SGML থেকে উত্তরাধিকার সূত্রে পাওয়া — নিজের আলাদা Syntax, Untyped Text Content। XSD নিজেই XML, সমৃদ্ধ Built-in Type আর পূর্ণ Namespace Support-সহ।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-023",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "কয়েক গিগাবাইটের একটা বিশাল XML Export থেকে শুধু কয়েকটা Total বের করার জন্য কোন XML Processing মডেল সবচেয়ে উপযুক্ত?",
+    "options": [
+      "DOM, কারণ এটা Random Access দেয়",
+      "SAX, কারণ এটা Document-কে Stream করে, প্রায় স্থির-নিম্ন Memory ব্যবহার করে",
+      "XQuery, কারণ এটা Native Code-এ Compile হয়",
+      "XSLT, কারণ এটা সবচেয়ে দ্রুত Document রূপান্তর করে"
+    ],
+    "answerIndex": 1,
+    "answerText": "SAX, কারণ এটা Document-কে Stream করে, প্রায় স্থির-নিম্ন Memory ব্যবহার করে",
+    "explanation": "SAX Event-Driven আর কেবল সামনের দিকে চলে, পুরো Document কখনো Memory-তে রাখে না — একবার প্রসেস করা বিশাল File-এর জন্য আদর্শ। DOM পুরো File Memory-তে লোড করার চেষ্টা করবে আর Memory শেষ করে ফেলতে পারে।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-024",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "SAX-এ নেই এমন একটা সক্ষমতা DOM-এর আছে — একটা বলো।",
+    "answerText": "DOM Document Tree-তে Random Access আর সরাসরি পরিবর্তন করতে দেয়; SAX শুধু সামনের দিকে চলে আর Read-Only।",
+    "explanation": "DOM একটা পূর্ণ, In-Memory, Mutable Tree তৈরি করে; SAX শুধু ক্রমিক, একমুখী Callback Event Fire করে, কিছুই পরিবর্তন করতে পারে না।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-025",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "XQuery-র FLWOR গঠনটা আসলে কী বোঝায়?",
+    "options": [
+      "For-Loop-While-Or-Return",
+      "For-Let-Where-Order by-Return",
+      "Find-List-Where-Output-Result",
+      "Filter-Lookup-Write-Output-Read"
+    ],
+    "answerIndex": 1,
+    "answerText": "For-Let-Where-Order by-Return",
+    "explanation": "FLWOR = for-let-where-order by-return, XQuery যে গঠন ব্যবহার করে XML Data Query করতে, ধারণাগতভাবে SQL যেভাবে একটা Relational Database Query করে তার কাছাকাছি।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-026",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "XSLT-এর মূল উদ্দেশ্য কী?",
+    "options": [
+      "XML Data Query করা আর ফলাফল Filter করা",
+      "Template Matching-এর মাধ্যমে একটা XML Document-কে অন্য একটা ফরম্যাটে, যেমন HTML-এ, রূপান্তর করা",
+      "একটা XML Document-এর গঠন Validate করা",
+      "সংরক্ষণের জন্য XML File Compress করা"
+    ],
+    "answerIndex": 1,
+    "answerText": "Template Matching-এর মাধ্যমে একটা XML Document-কে অন্য একটা ফরম্যাটে, যেমন HTML-এ, রূপান্তর করা",
+    "explanation": "XSLT Template দিয়ে Source Document-এ Pattern মেলায় আর প্রতিটা Match-এর জন্য কী Output তৈরি হবে তা নির্ধারণ করে, প্রায়শই XML-কে HTML-এ রূপান্তরের কাজে ব্যবহৃত হয়।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-quiz-027",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Static File Serving আর Server-Side Programming-এর মূল সংজ্ঞাগত পার্থক্য কী?",
+    "options": [
+      "Static Serving সবসময় HTTPS-এ দ্রুত হয়",
+      "Server-Side Programming প্রতি Request-এ কোড চালিয়ে এমন একটা Response তৈরি করে যা বদলাতে পারে; Static Serving সব Visitor-কে একই File ফেরত দেয়",
+      "Server-Side Programming কখনো Database ব্যবহার করতে পারে না",
+      "Static File HTTP-এর মাধ্যমে পরিবেশন করা যায় না"
+    ],
+    "answerIndex": 1,
+    "answerText": "Server-Side Programming প্রতি Request-এ কোড চালিয়ে এমন একটা Response তৈরি করে যা বদলাতে পারে; Static Serving সব Visitor-কে একই File ফেরত দেয়",
+    "explanation": "Static File Serving Disk-এ থাকা Byte অপরিবর্তিতভাবে ফেরত দেয়; Server-Side Programming প্রতি Request-এ কোড চালায়, ফলে User, Input বা সংরক্ষিত Data অনুযায়ী Response বদলাতে পারে।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-028",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: একটা Table-এর Foreign Key অবশ্যই এমন একটা Primary Key মানকে নির্দেশ করবে যা Referenced Table-এ সত্যিই আছে।",
+    "answerBool": true,
+    "answerText": "সত্য",
+    "explanation": "Foreign Key এমন একটা সংযোগ তৈরি করে যা Referential Integrity প্রয়োগ করে — Referenced Row-টা অবশ্যই থাকতে হবে, ঠিক এই কারণেই Database একটা অস্তিত্বহীন id-কে নির্দেশ করা INSERT আটকে দেয়।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-029",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "Users(id, name, email) আর Orders(id, user_id, product, amount) থাকা অবস্থায়, এই Query-তে সমস্যাটা কী: `UPDATE Users SET email = 'new@example.com';`",
+    "answerText": "এতে কোনো WHERE Clause নেই, তাই এটা শুধু একজন নির্দিষ্ট User-এর না, Users Table-এর প্রতিটা সারির email বদলে দেবে।",
+    "explanation": "WHERE Clause ছাড়া UPDATE (আর DELETE) Table-এর প্রতিটা সারিতে প্রভাব ফেলে — এটা বাস্তবে সবচেয়ে সাধারণ আর ক্ষতিকর SQL ভুলগুলোর একটা।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-030",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Normalization আসলে কোন সমস্যার সমাধান করে?",
+    "options": [
+      "এটা কোনো WHERE Clause ছাড়াই Query চালানো সম্ভব করে",
+      "Key দিয়ে সংযুক্ত সম্পর্কিত Table-এ তথ্য ভাগ করে Redundant, পুনরাবৃত্ত Data কমায়",
+      "এটা Foreign Key-র প্রয়োজনীয়তা দূর করে",
+      "এটা SQL-কে স্বয়ংক্রিয়ভাবে একটা ORM-এ রূপান্তর করে"
+    ],
+    "answerIndex": 1,
+    "answerText": "Key দিয়ে সংযুক্ত সম্পর্কিত Table-এ তথ্য ভাগ করে Redundant, পুনরাবৃত্ত Data কমায়",
+    "explanation": "Normalization ভাগাভাগি তথ্য (যেমন একজন User-এর নাম/ইমেইল)-কে তার নিজস্ব Table-এ সরিয়ে নেয়, একটা Key দিয়ে Reference করা হয়, প্রয়োজন হওয়া প্রতিটা সারিতে সেটা পুনরাবৃত্তি করার বদলে।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-031",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Data Access Model-এর চারটা ধাপ ক্রম অনুযায়ী লেখো।",
+    "answerText": "একটা Connection খোলা, একটা Query Execute করা, ফলাফল Map করা, তারপর Connection ছেড়ে দেওয়া (Release)।",
+    "explanation": "JDBC, PDO, বা কোনো Node.js Driver — অন্তর্নিহিত প্রযুক্তি যাই হোক না কেন, প্রতিটা Database Interaction এই ক্রমই মেনে চলে; Release ধাপ বাদ দিলে সময়ের সাথে Connection Pool ফুরিয়ে যায়।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-032",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "ORM যে \"Object-Relational Impedance Mismatch\" সমাধান করে, সেটা আসলে কী?",
+    "options": [
+      "HTTP আর HTTPS-এর মধ্যেকার অমিল",
+      "Object-Oriented কোড যেভাবে স্বাভাবিকভাবে চিন্তা করে (Object, Method) আর একটা Relational Database যা শুধু বোঝে (Table, Row, Key) তার মধ্যেকার অমিল",
+      "SQL আর NoSQL Database-এর মধ্যেকার অমিল",
+      "Client-Side আর Server-Side Validation-এর মধ্যেকার অমিল"
+    ],
+    "answerIndex": 1,
+    "answerText": "Object-Oriented কোড যেভাবে স্বাভাবিকভাবে চিন্তা করে (Object, Method) আর একটা Relational Database যা শুধু বোঝে (Table, Row, Key) তার মধ্যেকার অমিল",
+    "explanation": "একটা ORM স্বয়ংক্রিয়ভাবে Application-এর Object আর Database-এর Row-এর মধ্যে অনুবাদ করে, ফলে ডেভেলপার SQL Text আর Manual Row-Mapping সরাসরি সামলানোর বদলে user.orders লিখতে পারে।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-033",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: ORM ব্যবহার করলে অন্তর্নিহিত SQL কখনোই বোঝার দরকার পড়ে না।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "ORM ভেতরে ভেতরে SQL-ই তৈরি করে; কোনো Slow বা ভুল Query নির্ণয় করতে হলে সেই Generated SQL পড়ে বোঝাটাই লাগবে।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-quiz-034",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "প্লেইন JavaScript-এর উপর TypeScript কী যোগ করে?",
+    "options": [
+      "একটা নতুন Runtime যা Browser-এর JavaScript Engine প্রতিস্থাপন করে",
+      "ঐচ্ছিক Static Type Annotation, যা কোড চলার আগেই একটা Compiler যাচাই করে",
+      "স্বয়ংক্রিয় Database Access",
+      "বিল্ট-ইন HTML Rendering"
+    ],
+    "answerIndex": 1,
+    "answerText": "ঐচ্ছিক Static Type Annotation, যা কোড চলার আগেই একটা Compiler যাচাই করে",
+    "explanation": "TypeScript হলো JavaScript-এর একটা Superset যা Compile-Time Type Checking যোগ করে, তারপর চলার জন্য সাধারণ JavaScript-এ Transpile হয়।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-035",
+    "type": "code",
+    "difficulty": "medium",
+    "prompt": "প্লেইন JavaScript-এ `function calculateTotal(price, quantity) { return price * quantity; }` থাকলে, `calculateTotal(10, \"3 units\")` কী রিটার্ন করবে?",
+    "answerText": "NaN, কোনো Error না দেখিয়ে",
+    "explanation": "\"3 units\"-কে গুণের জন্য বৈধ সংখ্যায় রূপান্তর করা যায় না, তাই JavaScript চুপচাপ NaN ফেরত দেয়, কোনো Type Error না তুলেই — ঠিক এই ধরনের Bug ধরার জন্যই TypeScript-এর Compile-Time চেক বানানো হয়েছে।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-036",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "useState ব্যবহার করা একটা React Component-কে কী Re-render করতে বাধ্য করে?",
+    "options": [
+      "State Variable সরাসরি Mutate করা (যেমন count = count + 1)",
+      "useState-এর ফেরত দেওয়া Setter Function কল করা (যেমন setCount(count + 1))",
+      "পুরো পেজ Reload করা",
+      "একটা নতুন CSS Class যোগ করা"
+    ],
+    "answerIndex": 1,
+    "answerText": "useState-এর ফেরত দেওয়া Setter Function কল করা (যেমন setCount(count + 1))",
+    "explanation": "React শুধু তখনই Re-render করতে জানে যখন Setter Function কল হয়; Variable সরাসরি Mutate করলে React-কে কোনো পরিবর্তনের কথা জানানো হয় না।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-037",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: Node.js একাধিক Thread জুড়ে Request সমান্তরালে চালিয়ে উচ্চ Concurrency অর্জন করে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Node.js একটা মূল Thread আর একটা Non-Blocking Event Loop ব্যবহার করে; Concurrency আসে ধীরগতির I/O-তে কখনো Block না হওয়া থেকে, সমান্তরাল Thread থেকে না।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-038",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "Node.js Event Loop যখন একটা Database Query-র মতো ধীরগতির Operation-এর মুখোমুখি হয়, তখন কী করে?",
+    "answerText": "সেই Operation অন্য কারো হাতে হস্তান্তর করে, বাকি অপেক্ষমাণ কাজ প্রসেস করতে এগিয়ে যায়, আর Operation শেষ হলে একটা Queue-তে থাকা Callback চালায়।",
+    "explanation": "এই কারণেই একটা Thread প্রতি Connection-এ আলাদা Thread ছাড়াই অনেক I/O-নির্ভর Connection একসাথে সামলাতে পারে।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-039",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "একটা REST API-তে সফলভাবে নতুন একটা Resource তৈরি করা (POST) Request সাধারণত কী ফেরত দেওয়া উচিত?",
+    "options": [
+      "200 OK",
+      "201 Created",
+      "302 Found",
+      "404 Not Found"
+    ],
+    "answerIndex": 1,
+    "answerText": "201 Created",
+    "explanation": "REST API-র উচিত আসলে যা ঘটেছে তার সাথে মিলে যাওয়া Status Code ফেরত দেওয়া; 201 Created নির্দিষ্টভাবে বোঝায় নতুন একটা Resource সফলভাবে তৈরি হয়েছে।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-040",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Responsive UI-তে \"Mobile-First\" ডিজাইনের মানে কী?",
+    "options": [
+      "শুধু একটা Mobile App বানানো, কোনো Website না",
+      "সবচেয়ে ছোট Screen-এর জন্য প্রথমে Base CSS লেখা, তারপর বড় Screen-এর জন্য Media Query দিয়ে ধাপে ধাপে জটিলতা যোগ করা",
+      "প্রথমে Desktop-এর জন্য ডিজাইন করে পরে Mobile-এর জন্য ফিচার বাদ দেওয়া",
+      "শুধু Fixed Pixel Width ব্যবহার করা"
+    ],
+    "answerIndex": 1,
+    "answerText": "সবচেয়ে ছোট Screen-এর জন্য প্রথমে Base CSS লেখা, তারপর বড় Screen-এর জন্য Media Query দিয়ে ধাপে ধাপে জটিলতা যোগ করা",
+    "explanation": "Mobile-First Desktop-এর জন্য ডিজাইন করে পরে ছোট Screen-এর জন্য জটিলতা ছেঁটে ফেলার তুলনামূলক ভুল-প্রবণ প্রক্রিয়া এড়ায়।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-quiz-041",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "ক্লাসিক 3-Tier ওয়েব Architecture-এ Layer-গুলোর মধ্যে যোগাযোগের কঠোর নিয়মটা কী?",
+    "options": [
+      "পারফরম্যান্সের জন্য যেকোনো Layer সরাসরি যেকোনো Layer-কে Call করতে পারে",
+      "একটা Layer শুধু তার ঠিক পাশের Layer-এর সাথে কথা বলে — Presentation কখনো সরাসরি Data-র সাথে কথা বলে না",
+      "Data Layer-কে অবশ্যই ফলাফল Render করতে Presentation Layer-কে Call করতে হবে",
+      "কোনো বাধ্যবাধকতা নেই; Layering শুধু নামকরণের একটা রীতি"
+    ],
+    "answerIndex": 1,
+    "answerText": "একটা Layer শুধু তার ঠিক পাশের Layer-এর সাথে কথা বলে — Presentation কখনো সরাসরি Data-র সাথে কথা বলে না",
+    "explanation": "এই \"Layer টপকানো যাবে না\" নিয়মটাই Architecture-কে শুধু নামে না, সত্যিকারভাবে Layered রাখে, প্রতিটা Layer-কে স্বাধীনভাবে বদলাতে দেয়।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-042",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: একটা Discount দেওয়া যাবে কিনা সেই সিদ্ধান্ত Presentation Layer-এ নেওয়া উচিত।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Discount Eligibility-র মতো Business Rule আর সিদ্ধান্ত Business Layer-এ থাকে; Presentation Layer শুধু তাকে দেওয়া উত্তরটা দেখায়।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-043",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "MVC-তে কোন Component Request গ্রহণ করে, Business Logic কল করে, আর একটা View বেছে নেওয়ার দায়িত্বে থাকে?",
+    "options": [
+      "Model",
+      "View",
+      "Controller",
+      "DAO"
+    ],
+    "answerIndex": 2,
+    "answerText": "Controller",
+    "explanation": "Controller হলো সমন্বয়কারী — এটা ইচ্ছাকৃতভাবে যতটা সম্ভব কম Logic রাখে, নিজে Business বা Rendering-এর কাজ না করে Model আর View-এর মধ্যে ট্রাফিক পরিচালনা করে।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-044",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "একটা Controller-এ একটা 'action' Request Parameter-এর উপর ভিত্তি করে বিশাল if/else Block Dispatch করছে, আর নতুন Feature যোগ হওয়ার সাথে সাথে এটা আরও বাড়ছে। কোন Design Pattern এই সমস্যাটা সরাসরি সমাধান করে?",
+    "answerText": "Command Pattern",
+    "explanation": "Command Pattern প্রতিটা Action-কে একটা সাধারণ execute() Interface Implement করা নিজস্ব Class-এ পরিণত করে, Conditional Chain-এর বদলে একটা Lookup Table দিয়ে যার মধ্য দিয়ে Controller Dispatch করে।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-045",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "Service Locator Pattern-এর কোন সমালোচনার কারণে আধুনিক Framework-গুলো Dependency Injection-কে বেশি পছন্দ করে?",
+    "options": [
+      "Service Locator Runtime-এ ধীরগতির",
+      "Service Locator একটা Class-এর Dependency-গুলো Method Body-র ভেতরে লুকিয়ে রাখে, ফলে Test করা আর বোঝা কঠিন হয়ে যায়",
+      "Service Locator Lookup Cache করতে পারে না",
+      "Service Locator শুধু Relational Database-এর সাথে কাজ করে"
+    ],
+    "answerIndex": 1,
+    "answerText": "Service Locator একটা Class-এর Dependency-গুলো Method Body-র ভেতরে লুকিয়ে রাখে, ফলে Test করা আর বোঝা কঠিন হয়ে যায়",
+    "explanation": "Dependency Injection Dependency-গুলোকে স্পষ্টভাবে দেখায় (সাধারণত Constructor Parameter হিসেবে), ফলে Test-এর জন্য Fake দিয়ে সহজেই বদলানো যায় — Service Locator-এর লুকানো Internal Lookup-এর বিপরীতে।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-046",
+    "type": "short",
+    "difficulty": "medium",
+    "prompt": "ভবিষ্যতে Database Technology বদলে গেলে DAO Pattern-এর মূল সুবিধাটা কী?",
+    "answerText": "শুধু DAO-র Concrete Implementation-এর জন্য একটা নতুন Class লাগে; DAO Interface-এর Method (findById, save) কল করা Business Layer-এর প্রতিটা Class অপরিবর্তিত থেকেই Compile ও Run হতে থাকে।",
+    "explanation": "Business Layer শুধু DAO Interface-এর Method-এর উপর নির্ভর করে, কখনো অন্তর্নিহিত Database Technology-র উপর না, তাই Database বদলাতে শুধু একটা নতুন Implementation Class লাগে।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-quiz-047",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "একটা JSP File আর একটা Servlet-এর মধ্যে সম্পর্ক কী?",
+    "options": [
+      "এই দুইটা সম্পূর্ণ Unrelated প্রযুক্তি",
+      "একটা JSP চলার আগে Servlet Container সেটাকে একটা সাধারণ Servlet Class-এ Compile করে দেয়",
+      "Servlet হলো JSP-র একটা সরলীকৃত সংস্করণ",
+      "JSP পুরোপুরি একটা Servlet Container-এর প্রয়োজনীয়তা দূর করে দেয়"
+    ],
+    "answerIndex": 1,
+    "answerText": "একটা JSP চলার আগে Servlet Container সেটাকে একটা সাধারণ Servlet Class-এ Compile করে দেয়",
+    "explanation": "একটা JSP File কখনো সরাসরি চলে না — প্রথমবার Request এলে Container সেটাকে একটা Servlet-এ Compile করে দেয়, আর সেই Generated Servlet-ই প্রতিটা পরবর্তী Request-এ চলে।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-048",
+    "type": "truefalse",
+    "difficulty": "easy",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: PHP, Servlet আর JSP-র মতোই Java Virtual Machine-এ চলে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "PHP নিজস্ব একটা Interpreter-এ চলে, সাধারণত একটা Module বা FastCGI-এর মাধ্যমে Apache/Nginx-এর ভেতরে — Servlet/JSP যে JVM-এ চলে তার থেকে সম্পূর্ণ স্বাধীন।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-049",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Database-এ Connect করা আর Query চালানোর প্রায় সব কাজ কোন তিনটা JDBC Interface করে?",
+    "options": [
+      "Socket, Stream, Buffer",
+      "Connection, PreparedStatement, ResultSet",
+      "Request, Response, Session",
+      "Model, View, Controller"
+    ],
+    "answerIndex": 1,
+    "answerText": "Connection, PreparedStatement, ResultSet",
+    "explanation": "Connection Database-এর সাথে খোলা একটা লিংক বোঝায়, PreparedStatement একটা চালানোর জন্য প্রস্তুত Parameterized SQL Statement, আর ResultSet Query থেকে ফেরত পাওয়া সারিগুলো।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-050",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "এই JDBC কোডে সমস্যা কোথায়: `Statement stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(\"SELECT * FROM users WHERE username = '\" + username + \"'\");`",
+    "answerText": "এটা Unvalidated User Input String Concatenation দিয়ে SQL বানাচ্ছে, ফলে SQL Injection-এর জন্য ঝুঁকিপূর্ণ।",
+    "explanation": "Attacker-নিয়ন্ত্রিত username এমন Character Inject করতে পারে যা Query-র অর্থ সম্পূর্ণ বদলে দেয়; সমাধান হলো একটা ? Placeholder-সহ PreparedStatement আর setString() দিয়ে মান Bind করা।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-051",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Java/PHP ওয়েব প্রযুক্তির সাথে MVC-র ম্যাপিংয়ে, কোনটা View-এর ভূমিকা পালন করে?",
+    "options": [
+      "একটা Servlet-এর doGet() Method",
+      "JDBC-নির্ভর একটা DAO",
+      "একটা JSP Page বা PHP Template, যা আগে থেকেই আনা Data Render করে",
+      "ConnectionPool"
+    ],
+    "answerIndex": 2,
+    "answerText": "একটা JSP Page বা PHP Template, যা আগে থেকেই আনা Data Render করে",
+    "explanation": "JSP/PHP Template মূলত HTML হিসেবে লেখা হয়, সাথে Display-কেন্দ্রিক Tag, যা Controller আগে থেকে এনে রাখা Data-র উপর Loop করে, নিজের কোনো Business Logic ছাড়াই।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-052",
+    "type": "fillblank",
+    "difficulty": "easy",
+    "prompt": "একটা ____ হলো একটা প্রি-কম্পাইলড SQL Statement, যাতে Placeholder Parameter থাকে, যার মান Compile-এর পর আলাদাভাবে Bind করা হয়, SQL Text-এর সাথে Concatenate করার বদলে।",
+    "answerText": "PreparedStatement",
+    "explanation": "Database Bound Parameter-কে কঠোরভাবে শুধু Data হিসেবে গণ্য করে, কখনো SQL Syntax হিসেবে না, তাই PreparedStatement SQL Injection ঠেকানোর প্রমিত পদ্ধতি।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-quiz-053",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "Network-Level Security (SSL/TLS) কী রক্ষা করে, যা Application-Level Security করে না?",
+    "options": [
+      "Client আর Server-এর মাঝখানে চলাচলের সময় Data-কে রক্ষা করে",
+      "SQL Injection-এর মতো ক্ষতিকর Input থেকে Application-কে রক্ষা করে",
+      "দুর্বল Password থেকে রক্ষা করে",
+      "Server-Side Validation-এর প্রয়োজনীয়তা দূর করে"
+    ],
+    "answerIndex": 0,
+    "answerText": "Client আর Server-এর মাঝখানে চলাচলের সময় Data-কে রক্ষা করে",
+    "explanation": "TLS Transport-কে সুরক্ষিত করে (Confidentiality, Integrity, Server Authentication); Application নিজে পাওয়া Data নিরাপদে সামলাচ্ছে কিনা সে ব্যাপারে এটা কিছু বলে না।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-054",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একটা TLS Certificate আসলে কী প্রমাণ করে?",
+    "options": [
+      "সাইটের Content বিশ্বাসযোগ্য আর প্রতারণামুক্ত",
+      "সংযোগটা সবচেয়ে দ্রুত উপলব্ধ Cipher ব্যবহার করছে",
+      "Server-এর পরিচয় — একটা বিশ্বস্ত CA সাক্ষ্য দিচ্ছে যে এই Domain সেটাই যা এটা দাবি করছে",
+      "সাইটে কোনো Security Bug নেই"
+    ],
+    "answerIndex": 2,
+    "answerText": "Server-এর পরিচয় — একটা বিশ্বস্ত CA সাক্ষ্য দিচ্ছে যে এই Domain সেটাই যা এটা দাবি করছে",
+    "explanation": "Certificate পরিচয় প্রমাণ করে, Content-এর বিশ্বাসযোগ্যতা না — একটা Phishing সাইটও নিজের প্রতারণামূলক Domain-এর জন্য একদম বৈধ একটা Certificate রাখতে পারে।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-055",
+    "type": "code",
+    "difficulty": "hard",
+    "prompt": "একটা Login Query `\"SELECT * FROM users WHERE username='\" + user + \"'\"` হিসেবে বানানো হয়েছে। একজন Attacker username হিসেবে `admin'--` টাইপ করেন। Database আসলে কী Execute করে, আর কী ঘটে?",
+    "answerText": "SELECT * FROM users WHERE username='admin' (বাকি অংশ -- দিয়ে Comment হয়ে যায়); Attacker কোনো Password যাচাই ছাড়াই admin হিসেবে Login করে ফেলেন।",
+    "explanation": "SQL-এ -- একটা Line Comment শুরু করে, তার পরের সবকিছু Database বাদ দিয়ে দেয়, ফলে WHERE Clause কার্যত শুধু username='admin' হয়ে যায়, Password Check সম্পূর্ণ বাইপাস হয়ে যায়।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-056",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: Client-Side JavaScript Form Validation একাই যথেষ্ট Security সুরক্ষা।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Client-Side Validation সম্পূর্ণভাবে Browser-এর ভেতরে চলে, যেটা User পুরোপুরি নিয়ন্ত্রণ করে; curl-এর মতো একটা Tool দিয়ে এটা সম্পূর্ণ Bypass করা যায়, তাই Security-সংক্রান্ত প্রতিটা যাচাই Server-Side-এও করতে হয়।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-057",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "মাস কয়েক আগে একজন User জমা দেওয়া একটা Comment-এ এখনো একটা `<script>` Tag রয়ে গেছে, যা সেই Product Page যে কেউ লোড করলেই চলে। এটা কি Stored নাকি Reflected XSS, আর কেন?",
+    "answerText": "Stored XSS — Payload-টা Application-এর নিজস্ব Data-তে স্থায়ীভাবে সংরক্ষিত হয়ে গেছে, আর এখন একজন নির্দিষ্ট Victim-কে না, ভবিষ্যতের যেকোনো Viewer-কে আক্রমণ করছে।",
+    "explanation": "Reflected XSS-এর জন্য একটা সাজানো URL আর একজন নির্দিষ্ট Victim ক্লিক করা লাগত; এখানে Payload Database-এ থেকে যাচ্ছে আর পেজ লোড করা যে কারোর জন্যই চলছে।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-058",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Cross Site Scripting (XSS)-এর প্রমিত সমাধান কী?",
+    "options": [
+      "সবজায়গায় HTTPS ব্যবহার করা",
+      "Data HTML-এ লেখার মুহূর্তে Output Encoding (HTML-Special Character Escape করা)",
+      "একটা PreparedStatement ব্যবহার করা",
+      "Session Timeout বাড়ানো"
+    ],
+    "answerIndex": 1,
+    "answerText": "Data HTML-এ লেখার মুহূর্তে Output Encoding (HTML-Special Character Escape করা)",
+    "explanation": "Output-এর মুহূর্তে <, >, &-এর মতো Character-কে সমতুল্য Entity-তে রূপান্তর করলে (যেমন htmlspecialchars()-এর মাধ্যমে) একটা Script Payload Executable কোডের বদলে নিষ্ক্রিয় Text হিসেবে Render হয়।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-059",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "একটা লিখিত Security Policy সাধারণত অন্তত কোন তিনটা অংশ কভার করে?",
+    "answerText": "Acceptable Use, Data Handling, আর Incident Response।",
+    "explanation": "একটা Policy কোনো Technical Control না, একটা মানুষের সমঝোতা; এটা বলে দেয় কী সত্যি হতে হবে, আর Technical Mechanism (Encryption, Validation) সেটাকে বাস্তবে সত্যি করে তোলে।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-quiz-060",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একটা ওয়েব অ্যাপ্লিকেশনের প্রসঙ্গে Privacy আর Security কীভাবে আলাদা?",
+    "options": [
+      "দুইটা আসলে একই জিনিসের ভিন্ন নাম",
+      "Security অননুমোদিত Access থেকে রক্ষা করে; Privacy নির্ধারণ করে যারা সত্যিই Authorized তাদের হাতে Data নিয়ে কী ঘটবে",
+      "Privacy শুধু সরকারি ওয়েবসাইটে প্রযোজ্য",
+      "Security একটা আইনি ধারণা, আর Privacy একটা টেকনিক্যাল ধারণা"
+    ],
+    "answerIndex": 1,
+    "answerText": "Security অননুমোদিত Access থেকে রক্ষা করে; Privacy নির্ধারণ করে যারা সত্যিই Authorized তাদের হাতে Data নিয়ে কী ঘটবে",
+    "explanation": "একটা পুরোপুরি Secure সিস্টেম (শক্তিশালী TLS, Hashed Password, কোনো SQLi/XSS নেই) তবুও নিজের বৈধ Access-এর মাধ্যমেই Data বেশি সংগ্রহ, বেশি সংরক্ষণ, বা বেশি শেয়ার করে Privacy লঙ্ঘন করতে পারে।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-061",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: P3P একটা ব্যাপকভাবে গৃহীত, বর্তমানে সক্রিয়ভাবে ব্যবহৃত Browser-ভিত্তিক Privacy Negotiation Standard।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "P3P খুব কম গ্রহণযোগ্যতা পেয়েছিল আর এখন এটা একটা Legacy, শুধু Syllabus-এর টপিক — Industry স্পষ্ট, Regulation-চালিত Consent Banner-এর দিকে সরে গেছে।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-062",
+    "type": "mcq",
+    "difficulty": "easy",
+    "prompt": "\"নির্ধারিত উদ্দেশ্যের জন্য সত্যিই যা দরকার শুধু ততটুকুই সংগ্রহ করা\" — কোন Data-Handling নীতি এটা বোঝায়?",
+    "options": [
+      "Purpose Limitation",
+      "Data Minimization",
+      "Retention Limits",
+      "Breach Notification"
+    ],
+    "answerIndex": 1,
+    "answerText": "Data Minimization",
+    "explanation": "Data Minimization মানে সংগ্রহ করা প্রতিটা অতিরিক্ত Field (যেমন Newsletter Signup-এ একটা Phone Number) Database কখনো Breach হলে একটা বাড়তি দায়।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-063",
+    "type": "scenario",
+    "difficulty": "medium",
+    "prompt": "একজন Login করা Customer একটা URL-এর orderId Parameter বদলে অন্য একজন Customer-এর Order সফলভাবে দেখে ফেলেন। এখানে কোন যাচাই ব্যর্থ হয়েছে?",
+    "answerText": "Authorization — Server যাচাই করেছিল User Login করা আছে কিনা (Authentication), কিন্তু কখনো যাচাই করেনি এই নির্দিষ্ট User সত্যিই সেই নির্দিষ্ট Order-এর মালিক কিনা।",
+    "explanation": "Authentication আর Authorization আলাদা আলাদা যাচাই; একটা সিস্টেম একটায় পাস করে আরেকটায় ফেল করতে পারে, আর এটা একটা প্রচলিত Broken-Authorization উদাহরণ।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-064",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Role-Based Access Control (RBAC)-এ একজন নতুন User-কে সাধারণত কীভাবে Permission-এর একটা সেট দেওয়া হয়?",
+    "options": [
+      "সেই User-এর জন্য আলাদাভাবে কয়েক ডজন Permission Flag Configure করে",
+      "একটা বা একাধিক পূর্বনির্ধারিত Role Assign করে, যার প্রতিটার সাথে Permission জোড়া লাগানো আছে",
+      "ডিফল্টভাবে User-কে Administrator Access দিয়ে",
+      "RBAC নতুন User যোগ করা Support করে না"
+    ],
+    "answerIndex": 1,
+    "answerText": "একটা বা একাধিক পূর্বনির্ধারিত Role Assign করে, যার প্রতিটার সাথে Permission জোড়া লাগানো আছে",
+    "explanation": "Permission প্রতি Role একবারই সংজ্ঞায়িত হয়; নতুন User যোগ করা মানে আলাদা আলাদা Permission Flag বেছে নেওয়ার বদলে এক লাইনের একটা Role Assignment, যা বড় স্কেলে Audit করা অনেক সহজ।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-065",
+    "type": "mcq",
+    "difficulty": "hard",
+    "prompt": "Session-Based Auth আর Token-Based (JWT) Auth-এর মধ্যে মূল বাস্তব Trade-off কী?",
+    "options": [
+      "Session-Based Auth কখনো Cookie ব্যবহার করতে পারে না",
+      "Session-Based Auth-এ Server-Side Record মুছে সাথে সাথে Revoke করা যায়; একটা Signed JWT অতিরিক্ত Revocation Infrastructure না থাকলে Expiry পর্যন্ত বৈধ থেকে যায়",
+      "JWT কোনো User তথ্য বহন করতে পারে না",
+      "Session-Based Auth সবসময় Network-এ দ্রুত"
+    ],
+    "answerIndex": 1,
+    "answerText": "Session-Based Auth-এ Server-Side Record মুছে সাথে সাথে Revoke করা যায়; একটা Signed JWT অতিরিক্ত Revocation Infrastructure না থাকলে Expiry পর্যন্ত বৈধ থেকে যায়",
+    "explanation": "Session Data Server-এ থাকে বলে তা সাথে সাথে Revoke করা যায়; JWT-র Claim টোকেনের ভেতরেই Signed থাকে, তাই বাড়তি একটা Revocation List না থাকলে সেটা Expiry পর্যন্ত বৈধ থেকে যায়।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-quiz-066",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Merchant-রা সরাসরি Card Number সামলানোর বদলে একটা Payment Gateway কেন ব্যবহার করে?",
+    "options": [
+      "Gateway Web Browser-এর জন্য বাধ্যতামূলক",
+      "এটা Merchant-এর PCI-DSS Compliance-এর পরিধি ছোট করে দেয় আর ঝুঁকিপূর্ণ Card Data একজন Security বিশেষজ্ঞের হাতে কেন্দ্রীভূত করে",
+      "Gateway Checkout Page দ্রুত Load করায়",
+      "এটা Checkout Page-এ HTTPS-এর প্রয়োজনীয়তা দূর করে দেয়"
+    ],
+    "answerIndex": 1,
+    "answerText": "এটা Merchant-এর PCI-DSS Compliance-এর পরিধি ছোট করে দেয় আর ঝুঁকিপূর্ণ Card Data একজন Security বিশেষজ্ঞের হাতে কেন্দ্রীভূত করে",
+    "explanation": "সরাসরি PCI-DSS মেনে চলা ব্যয়বহুল আর চলমান একটা প্রক্রিয়া; Gateway-র Hosted Form দিয়ে Card Entry নিলে Merchant-এর নিজের Server আসল Card Number কখনো দেখতেই পায় না।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-067",
+    "type": "short",
+    "difficulty": "easy",
+    "prompt": "বাংলাদেশের E-Commerce বাজারে গুরুত্বপূর্ণ দুইটা Mobile Financial Services (MFS) প্রোভাইডারের নাম বলো।",
+    "answerText": "bKash, Nagad (অথবা Rocket)।",
+    "explanation": "MFS Customer-কে ফোন নম্বরের সাথে যুক্ত একটা Mobile-Money Account থেকে সরাসরি Payment করতে দেয়, কোনো প্রচলিত Bank Card ছাড়াই — বাংলাদেশে Mobile-Money-র ব্যাপক ব্যবহারের কারণে এটা খুবই গুরুত্বপূর্ণ।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-068",
+    "type": "truefalse",
+    "difficulty": "medium",
+    "prompt": "সত্য/মিথ্যা যাচাই করো: Case Study-র Checkout Flow-এ Merchant-এর নিজের Database Customer-এর আসল Card Number ভবিষ্যতে ব্যবহারের জন্য সংরক্ষণ করে রাখে।",
+    "answerBool": false,
+    "answerText": "মিথ্যা",
+    "explanation": "Order Record শুধু Gateway থেকে পাওয়া একটা Payment Reference/Status সংরক্ষণ করে — কখনো আসল Card Number না — যা Merchant-কে সবচেয়ে ভারী PCI-DSS পরিধির বাইরে রাখে।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-069",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "Checkout Case Study-তে, findById()-এর মতো একটা পরিষ্কার Method-এর পেছনে SQL/JDBC Call লুকিয়ে রাখে Design-Patterns অধ্যায়ের কোন Pattern?",
+    "options": [
+      "Command Pattern",
+      "Service Locator Pattern",
+      "DAO Pattern",
+      "Singleton Pattern"
+    ],
+    "answerIndex": 2,
+    "answerText": "DAO Pattern",
+    "explanation": "একটা DAO (যেমন ProductDao) Persistence Logic-কে একটা Interface-এর পেছনে আলাদা করে রাখে, ফলে বাকি Application কখনো সরাসরি Database-এর বিস্তারিতের উপর নির্ভর করে না।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-quiz-070",
+    "type": "mcq",
+    "difficulty": "medium",
+    "prompt": "একটা ছোট-থেকে-মাঝারি E-Commerce Store-এর জন্য কোন Infrastructure সাধারণত দ্রুত Iteration আর কম Hosting খরচ দেয় — PHP নাকি J2EE?",
+    "options": [
+      "J2EE, কারণ এটা একটা Application Server ব্যবহার করে",
+      "PHP, কারণ Shared Hosting সস্তা আর কোনো পরিবর্তন দেখতে Compile/Deploy ধাপ লাগে না",
+      "খরচ আর Iteration Speed-এ দুইটাই অভিন্ন",
+      "কোনোটাই না — দুইটারই একটা Dedicated Cloud Provider লাগে"
+    ],
+    "answerIndex": 1,
+    "answerText": "PHP, কারণ Shared Hosting সস্তা আর কোনো পরিবর্তন দেখতে Compile/Deploy ধাপ লাগে না",
+    "explanation": "PHP File সরাসরি একটা Script-বান্ধব Web Server পরিবেশন করে, ফলে সস্তা Shared/VPS Hosting-এ Edit-Refresh ধাঁচের Iteration সম্ভব হয়, অন্যদিকে J2EE-তে একটা Application Server আর একটা Build/Deploy ধাপ লাগে।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  }
+]

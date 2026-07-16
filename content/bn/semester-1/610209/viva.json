@@ -1,0 +1,158 @@
+[
+  {
+    "id": "610209-viva-001",
+    "question": "এক কথায় বলো, Internet আর Web-এর মধ্যে পার্থক্য কোথায়?",
+    "answer": "Internet হলো Router, Cable আর Addressing দিয়ে গড়া বিশ্বব্যাপী একটা Network — তার নিচের অবকাঠামো। Web হলো সেই Network-এর উপর দাঁড় করানো একটা Application, যেখানে Client, Server আর HTTP মিলে একটা Shared Protocol হিসেবে কাজ করে।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-002",
+    "question": "GET-কে 'Safe' বলা হয় কিন্তু POST-কে না কেন?",
+    "answer": "Safe মানে Request Server-এর State বদলায় না। GET শুধু Data নিয়ে আসে, কিছু পরিবর্তন করে না; কিন্তু POST সাধারণত নতুন কিছু তৈরি করে বা বদলে দেয় (যেমন একটা Order Place করা), তাই এটা Safe না।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-003",
+    "question": "401 আর 403-এর মধ্যে Practical পার্থক্যটা কী?",
+    "answer": "401 Unauthorized মানে Server জানেই না তুমি কে — Login করলেই এটা ঠিক হয়ে যায়। 403 Forbidden মানে Server ঠিকই জানে তুমি কে, তবুও তোমাকে অনুমতি দেওয়া হচ্ছে না।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-004",
+    "question": "CSS Specificity-তে একটা ID Selector কেন সবসময় যেকোনো সংখ্যক Class Selector-কে হারিয়ে দেয়?",
+    "answer": "Specificity একটা Tuple হিসেবে বাম থেকে ডানে তুলনা হয় — (ID সংখ্যা, Class সংখ্যা, Element সংখ্যা)। ID-র সংখ্যায় পার্থক্য থাকলে সেটাই আগে সিদ্ধান্ত হয়ে যায়, Class বা Element গোনার দরকারই পড়ে না, তাই একটা বাড়তি ID সবসময় জিতে যায়।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-005",
+    "question": "Well-formed হতে হলে একটা XML Document-এ ঠিক একটা Root Element থাকতেই হবে কেন?",
+    "answer": "XML-এর Well-formedness Rule অনুযায়ী গোটা Document-কে ধরে রাখার জন্য একটা মাত্র Top-Level Element লাগবে। দুইটা Sibling Top-Level Element থাকলে কোনো একক Structural Container থাকে না, আর একটা Strict Parser সেটা Reject করতে বাধ্য।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-006",
+    "question": "User Input দিয়ে String জোড়া লাগিয়ে সরাসরি একটা SQL Query বানানো কেন বিপজ্জনক?",
+    "answer": "User-এর Input তখন SQL-এর Text-এরই অংশ হয়ে যায়, তাই একজন Attacker এমন Character ঢুকিয়ে দিতে পারেন (যেমন ' OR '1'='1) যা Query-র প্রকৃত অর্থটাই বদলে দেয় — এটাই SQL Injection-এর মূল কারণ।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-007",
+    "question": "Node.js মাত্র একটা Thread দিয়ে হাজার হাজার Concurrent Connection কীভাবে সামলায়?",
+    "answer": "এটা কখনো ধীর কোনো Operation-এর জন্য Block করে বসে থাকে না; বরং সেটা হস্তান্তর করে অন্য Pending কাজে চলে যায়, আর Operation শেষ হলে একটা Queued Callback চালায় — Concurrency আসে অপেক্ষা না করা থেকে, Parallel Thread থেকে না।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-008",
+    "question": "MVC-তে Controller-কে কেন 'যতটা সম্ভব কম Logic' রাখতে বলা হয়?",
+    "answer": "Controller একজন Coordinator, কোনো Worker না — এটা Request থেকে Input বের করে আনে, Business Logic-এর জন্য Model-কে Call করে, আর Render করার জন্য একটা View বেছে নেয়, কিন্তু নিজে কখনো Business-এর কাজ বা Rendering করে না।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-009",
+    "question": "একটা TLS Certificate আসলে কী প্রমাণ করে, আর এটা নিয়ে সাধারণ ভুল ধারণাটা কী?",
+    "answer": "এটা Server-এর পরিচয় প্রমাণ করে — একটা বিশ্বস্ত CA সাক্ষ্য দিচ্ছে যে এই Domain সত্যিই যা দাবি করছে তাই। ভুল ধারণাটা হলো এটাকে ধরে নেওয়া যে এর মানে সাইটের Content বা উদ্দেশ্যও বিশ্বাসযোগ্য — সেটা এটা কখনোই প্রমাণ করে না।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-010",
+    "question": "Client-Side JavaScript Form Validation-কে কেন Real Security ধরা হয় না?",
+    "answer": "এটা সম্পূর্ণভাবে Browser-এর ভেতরে চলে, যা User নিজেই পুরোপুরি নিয়ন্ত্রণ করেন; curl-এর মতো একটা Tool দিয়ে Browser আর তার ভেতরের যেকোনো Check সম্পূর্ণ এড়িয়ে সরাসরি একটা Raw HTTP Request পাঠানো যায়।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-011",
+    "question": "Stored XSS আর Reflected XSS কাদের প্রভাবিত করে সেই দিক থেকে কীভাবে আলাদা?",
+    "answer": "Stored XSS-এর Payload অ্যাপ্লিকেশনের নিজের Data-তেই সংরক্ষিত হয়ে যায়, তাই সেই পাতা দেখা প্রতিটা ভবিষ্যৎ Visitor আক্রান্ত হন। Reflected XSS শুধু একটা সাজানো URL-এ বেঁচে থাকে, আর তার জন্য নির্দিষ্ট একজন ভুক্তভোগীর সেই Link-এ ক্লিক করা লাগে।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-012",
+    "question": "সম্পূর্ণ Secure একটা System কি স্বয়ংক্রিয়ভাবেই Privacy-respecting হয়ে যায়? কেন বা কেন না?",
+    "answer": "না — একটা System খুব শক্তিশালী TLS রাখতে পারে, Password Hash করে রাখতে পারে, SQLi আর XSS থেকে সম্পূর্ণ মুক্ত থাকতে পারে, তবুও দরকারের চেয়ে বেশি Data সংগ্রহ করতে পারে, বেশি দিন ধরে রাখতে পারে, বা বিক্রি করে দিতে পারে — কারণ এই প্রতিটা কাজ একজন Authorized ব্যক্তিই নিজের বৈধ Access ব্যবহার করে করেছেন।",
+    "category": "viva"
+  },
+  {
+    "id": "610209-viva-013",
+    "question": "Client-Server-Protocol মডেলটা ব্যাখ্যা করো, আর একটা উদাহরণসহ HTTP Request আর Response-এর গঠন বর্ণনা করো।",
+    "answer": "Web তিনটা জিনিসের উপর দাঁড়িয়ে থাকে: একজন Client (Browser) যে Request করে, একজন Server (Web Server Software) যে Response দেয়, আর একটা Protocol (HTTP) যা দুইজনেই মেনে চলে। একটা Request = Request Line (Method, Path, Version) + Header + একটা ফাঁকা লাইন + ঐচ্ছিক Body, যেমন Host Header-সহ 'GET /page HTTP/1.1'। একটা Response = Status Line (Version, Code, Reason) + Header + ফাঁকা লাইন + Body, যেমন 'HTTP/1.1 200 OK'-এর পর Content-Type আর HTML Body।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-014",
+    "question": "SAX আর DOM-কে XML Processing Model হিসেবে তুলনা করো, আর প্রতিটার জন্য একটা করে পরিস্থিতি বলো যেখানে সেটাই বেশি উপযুক্ত।",
+    "answer": "SAX: Event-Driven, Streaming, প্রায় স্থির Memory ব্যবহার করে, শুধু সামনের দিকে এগোয়, Read-Only — খুব বড় একটা File থেকে এক-Pass-এ Data বের করার জন্য সবচেয়ে ভালো। DOM: পুরো Tree Memory-তে রাখে, আকারের সমানুপাতিক Memory লাগে, যেকোনো জায়গায় সরাসরি যাওয়া যায়, Mutable — ছোট আকারের Document-এ Interactive Navigation, Search বা Edit দরকার হলে সবচেয়ে ভালো। কোনোটাই সবসময় সেরা না; Document-এর আকার আর Modification দরকার কিনা তার উপর নির্ভর করে বেছে নিতে হয়।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-015",
+    "question": "Users(id, name, email) আর Orders(id, user_id, product, amount) — 'Karima Begum'-এর 1000-এর বেশি Amount-এর প্রতিটা Order-এর Product আর Amount বের করার একটা SQL Query লেখো, আর JOIN-টা ব্যাখ্যা করো।",
+    "answer": "SELECT Orders.product, Orders.amount FROM Orders JOIN Users ON Orders.user_id = Users.id WHERE Users.name = 'Karima Begum' AND Orders.amount > 1000; JOIN user_id আর id-এর সম্পর্ক ব্যবহার করে Orders-এর প্রতিটা Row-কে তার সংশ্লিষ্ট Users Row-এর সাথে মিলিয়ে দেয়, তাই নাম Users Table-এ মাত্র একবার সংরক্ষিত থাকা সত্ত্বেও Query সেই নাম দিয়ে Filter করতে পারে।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-016",
+    "question": "একটা Login Query বানানো হয়েছে এভাবে: \"SELECT * FROM users WHERE username='\" + user + \"' AND password='\" + pass + \"'\"। username হিসেবে admin'-- দিলে কী ঘটবে দেখাও, আর এটাকে নিরাপদভাবে নতুন করে লেখো।",
+    "answer": "Query হয়ে যায় SELECT * FROM users WHERE username='admin'--' AND password='...' ; -- বাকি অংশটুকু Comment করে দেয়, তাই এটা কার্যত চলে WHERE username='admin' হিসেবে, কোনো Password Check ছাড়াই Attacker Login হয়ে যান। নিরাপদ পুনর্লিখন: PreparedStatement stmt = connection.prepareStatement(\"SELECT * FROM users WHERE username = ? AND password = ?\"); stmt.setString(1, user); stmt.setString(2, pass); ResultSet rs = stmt.executeQuery(); — Bound করা মানগুলো সবসময় শুধু Data হিসেবেই গণ্য হয়, কখনো SQL Syntax হিসেবে না।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-017",
+    "question": "MVC Pattern ব্যাখ্যা করো, আর একটা 'View Product' Request Controller, Model, View দিয়ে কীভাবে যায় সেটা Trace করো।",
+    "answer": "Model Data আর Business Logic নিজের কাছে রাখে; View সেটা Render করে; Controller সমন্বয় করে। Trace: Request প্রথমে একটা Controller-এ আসে (যেমন একটা Servlet-এর doGet()), যেটা Product-এর id বের করে, ProductService.getProductById() (Model)-কে Call করে, ফলাফল পায়, আর সেটা Render করার জন্য একটা View (যেমন product-detail.jsp) বেছে নেয় — Controller নিজে কখনো Price Calculate করে না বা সরাসরি Database Touch করে না।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-018",
+    "question": "TLS Handshake ধাপে ধাপে ব্যাখ্যা করো, আর শেষমেশ এটা কী অর্জন করে বলো।",
+    "answer": "ClientHello (Browser তার Supported Version আর Cipher ঘোষণা করে) → ServerHello + Certificate (Server একটা Cipher বেছে নেয়, তার CA-Signed Certificate পাঠায়) → Key Exchange (দুই পক্ষই Network দিয়ে না পাঠিয়েই একটা Shared Symmetric Session Key বের করে নেয়) → Encrypted Communication (এরপর থেকে সব HTTP Traffic সেই Session Key দিয়ে চলে)। এটা সংযোগের জন্য Confidentiality, Integrity আর Server Authentication নিশ্চিত করে।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-019",
+    "question": "একটা Online Card Payment-এর Actor আর Flow Trace করো, আর একজন Merchant কেন সরাসরি নিজে না সামলে একটা Payment Gateway ব্যবহার করেন তা ব্যাখ্যা করো।",
+    "answer": "Customer → Merchant-এর Checkout → Payment Gateway → Acquiring Bank → Card Network → Issuing Bank, আর Approval অথবা Decline একই পথ ধরে ফিরে আসে। Gateway ব্যবহার করার কারণ হলো, Card Number সরাসরি নিজে সামলাতে গেলে Merchant-এর নিজের System পুরোপুরি PCI-DSS Compliance-এর আওতায় চলে আসত — যেটা একটা ব্যয়বহুল, চলমান দায়িত্ব, যা সেই Standard মেনে চলাই যাদের একমাত্র ব্যবসা এমন একটা Specialist-এর হাতে ছেড়ে দেওয়াই বুদ্ধিমানের কাজ।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-020",
+    "question": "একটা Document System-এ Admin, Editor আর Viewer Role-এর জন্য একটা Permission Table বানাও, আর RBAC কীভাবে Access Check করে তা ব্যাখ্যা করো।",
+    "answer": "View: তিনটা Role-ই হ্যাঁ। Edit: Admin আর Editor হ্যাঁ, Viewer না। Delete: শুধু Admin। Role পরিচালনা: শুধু Admin। RBAC প্রতিটা আলাদা User-এর জন্য একটা করে Permission List রাখার বদলে, User-এর Assigned Role কী অনুমতি দেয় সেটা দেখেই Access Check করে — User সংখ্যা বাড়লেও এই পদ্ধতি পরিষ্কারভাবে Scale করে।",
+    "category": "expected"
+  },
+  {
+    "id": "610209-viva-021",
+    "question": "একটা Software Engineering Interview-এ তোমাকে বলা হলো MVC এমন একজন Teammate-কে বুঝিয়ে বলতে যিনি এই Pattern চেনেন না। কীভাবে বলবে?",
+    "answer": "আমি বলব MVC মূলত তিন ধরনের Code — Data/Rule, Rendering, আর Request Coordination — একসাথে জড়িয়ে যাওয়া থেকে ঠেকানোর জন্যই আছে। Model Data আর Business Rule নিজের কাছে রাখে, একটা Web Request হচ্ছে সেটাও জানে না; View শুধু যা দেওয়া হয় তাই Render করে; Controller একটা পাতলা Coordinator, যে Request পড়ে, Model-এর কাছে যা দরকার তা চায়, আর ফলাফল একটা View-এর হাতে তুলে দেয়। আমি এটাও যোগ করব যে ঠিক এই কারণেই 'Total-টা ভুল আসছে' ধরনের একটা Bug Report শুনলেই Template-এ না গিয়ে Model-এই খুঁজতে হবে বোঝা যায় — এই Separation নিজেই Debug করার জায়গাটা সংকুচিত করে দেয়।",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-022",
+    "question": "একটা Backend Interview-এ জিজ্ঞেস করা হলো, শুধু 'PreparedStatement ব্যবহার করো' বলার বাইরে গিয়ে একটা নতুন Codebase-এ SQL Injection কীভাবে ঠেকাবে।",
+    "answer": "আমি বলব মূল নিয়মটা হলো: User Input কখনোই SQL Text-এরই অংশ হতে দেওয়া যাবে না, একটা Parameterized Query-র মাধ্যমে সবসময় শুধু Data হিসেবে Bind করতে হবে (Java-তে PreparedStatement, অন্য Stack-এ সমতুল্য Parameter Binding) — কখনো String Concatenation না, আর হাতে Escaping-কেও প্রধান প্রতিরক্ষা হিসেবে ধরা যাবে না, কারণ Ad-Hoc Escaping ভঙ্গুর, আর Attacker-রা এটা পাশ কাটানোর উপায় খুঁজে বের করেই ফেলেন। আমি এটাও বলব এটা একবারের একটা Fix না, পুরো Team-এর Code-Review Convention হতে হবে, কারণ Codebase-এর যেকোনো একটা জায়গায় একটা String-Concatenated Query থেকে গেলেই একই Vulnerability আবার খুলে যায়।",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-023",
+    "question": "একজন Interviewer জিজ্ঞেস করলেন, তোমার বানানো একটা REST API Endpoint-এ Client এমন একটা Resource চাইলে যেটা আসলে নেই, তখন সেটা কেমন Behave করা উচিত। কীভাবে উত্তর দেবে, আর এটা HTTP সম্পর্কে তোমার বোঝাপড়ার কী দেখায়?",
+    "answer": "আমি 404 Not Found ফেরত দেব, সাথে কী পাওয়া যায়নি তার বর্ণনাসহ একটা JSON Error Body — খালি বা null Payload দিয়ে 200 OK না — কারণ Status Code সবসময় আসলে যা ঘটেছে তার সাথে মিলতে হবে, নিজে একটা কাস্টম In-Body Error Scheme বানানোর বদলে প্রমিত HTTP Status-Code Vocabulary-ই ব্যবহার করা উচিত। এটা দেখায় যে আমি বুঝি REST-এ HTTP Status Code নিজেই API Contract-এর অংশ, শুধু Plumbing না — Client আর Monitoring Tool Body Parse না করেই Success আর Failure আলাদা করতে এর উপর ভরসা করে।",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-024",
+    "question": "একটা Security-Focused Interview-এ জিজ্ঞেস করা হলো: 'আমাদের Checkout Form-এ একটা Hidden Price Field আছে যেটা Client ফেরত পাঠায় — এটা দেখে তোমার প্রথম দুশ্চিন্তা কী হবে?' কীভাবে উত্তর দেবে?",
+    "answer": "আমার প্রথম দুশ্চিন্তা হলো এটা ঠিক সেই Form-Tampering প্যাটার্ন, যেখানে Server শেষমেশ Security বা টাকা-সংক্রান্ত কোনো কিছুর জন্য Client-Supplied Data-কেই বিশ্বাস করে বসে থাকে — একজন User সেই Hidden Field Edit করতে পারেন, অথবা curl দিয়ে পুরো Form-ই এড়িয়ে গিয়ে নিজের পছন্দমতো একটা Price জমা দিতে পারেন। এটা আমি ঠিক করব Server নিজেই Checkout-এর সময় নিজের Database থেকে সেই Product-এর Authoritative Price খুঁজে বের করে, Client যা-ই Price পাঠাক না কেন সেটা উপেক্ষা করে দিয়ে — কারণ Client-Side Validation আর Hidden Field কখনোই একটা Security Boundary না।",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-025",
+    "question": "একজন Interviewer জিজ্ঞেস করলেন, একজন Junior Developer URL Edit করে অন্যের Order দেখতে পারছিলেন এমন একটা Bug ধরিয়ে দিলে, তাকে Authentication আর Authorization-এর পার্থক্যটা কীভাবে বোঝাবে।",
+    "answer": "আমি বলব তার Code ঠিকভাবে Authentication Check করেছিল (User Login করা আছে) কিন্তু Authorization বাদ দিয়ে গিয়েছিল (এই User-ই কি আসলে এই নির্দিষ্ট Order-এর মালিক)। আমি দেখিয়ে দেব এগুলো দুইটা আলাদা Check, দুটোই Pass করতে হবে, আর সমাধান হলো Order-এর মালিক আর বর্তমানে Login করা User-এর id মিলিয়ে একটা Ownership Check যোগ করা, যেকোনো Order-এর Data ফেরত দেওয়ার আগে — শুধু 'Login করা আছে' মানেই 'সবকিছু দেখার অনুমতি আছে' এমনটা ধরে না নিয়ে।",
+    "category": "interview"
+  },
+  {
+    "id": "610209-viva-026",
+    "question": "একটা E-commerce Infrastructure Interview-এ জিজ্ঞেস করা হলো, বাংলাদেশ-কেন্দ্রিক একটা Storefront-এর জন্য তোমার Team শুধু Card না, সাথে bKash/MFS Payment-ও কেন যোগ করার সিদ্ধান্ত নিয়েছিল।",
+    "answer": "আমি বলব বাংলাদেশে অনেক বড় একটা জনগোষ্ঠীর জন্য Mobile-Money ব্যবহারের হার Card থাকার হারের চেয়ে অনেক বেশি, তাই MFS-কে ঐচ্ছিক ধরলে সেটা একটা ছোটখাটো Edge Case না, বরং সম্ভাব্য Customer-দের একটা বড় অংশকেই বাদ দেওয়া হয়ে যেত। Architecture-এর দিক থেকে আমি যোগ করব যে MFS ঠিক Card Gateway-র মতোই Integrate হয় — Checkout পাতা একটা বাইরের Payment ধাপের হাতে কাজ তুলে দেয় আর একটা Pass বা Fail ফলাফলের জন্য অপেক্ষা করে — তাই দুটোই Support করা মূলত একটা Integration আর Testing খরচ, Checkout Flow-এর কোনো নতুন Design না।",
+    "category": "interview"
+  }
+]

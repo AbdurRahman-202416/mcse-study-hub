@@ -1,0 +1,241 @@
+---
+title: HTML, CSS, এবং W3C ওয়েব স্ট্যান্ডার্ড
+slug: html-css-and-web-standards
+order: 2
+description: HTML কীভাবে একটা পেজ গঠন করে আর CSS কীভাবে সেটাকে সাজায়, HTML কেন XHTML-এর কঠোরতা পেরিয়ে HTML5-তে বিবর্তিত হলো, আর CSS-এর Box Model, Specificity আর W3C Standard বাস্তব-জগতের পেজ বানানোকে কীভাবে গড়ে তোলে।
+objectives:
+  - HTML (গঠন) আর CSS (উপস্থাপনা)-এর মধ্যে দায়িত্বের বিভাজন ব্যাখ্যা করতে পারা
+  - HTML থেকে XHTML হয়ে HTML5 পর্যন্ত বিবর্তনের ধারা অনুসরণ করতে এবং প্রতিটা পরিবর্তন কেন হলো তা ব্যাখ্যা করতে পারা
+  - একটা Semantic HTML5 Document লিখতে এবং Semantic Markup কেন গুরুত্বপূর্ণ তা ব্যাখ্যা করতে পারা
+  - CSS Box Model ডায়াগ্রামসহ ব্যাখ্যা করতে পারা
+  - একটা নির্দিষ্ট CSS Selector-এর Specificity হিসাব করতে পারা
+  - Standard-প্রণয়নকারী সংস্থা হিসেবে W3C-এর ভূমিকা এবং বাস্তবে Standard মেনে চলা কেন গুরুত্বপূর্ণ তা ব্যাখ্যা করতে পারা
+prerequisites:
+  - Web Fundamentals and HTTP
+tags: [html, xhtml, html5, css, box-model, specificity, cascade, flexbox, w3c, web-standards]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-engineering references (MDN Web Docs conventions; W3C specifications) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+---
+
+একটা ওয়েব পেজ আসলে দুইটা আলাদা Document একসাথে কাজ করে তৈরি: HTML বলে পেজে *কী আছে* আর সেটা কীভাবে সাজানো, আর CSS বলে সেই Content দেখতে *কেমন*। এই অধ্যায়ে দুই অংশই গড়ে তোলা হবে — Markup Language-এর ইতিহাস আর গঠন, আর Styling Language-এর Box Model, Selector, আর Cascade — আর শেষ হবে কেন এই দুটোরই ভিত্তি হওয়া W3C Standard গুরুত্বপূর্ণ, যাতে পেজ প্রতিটা Browser-এ একইভাবে কাজ করে। এটা ঘন, Vocabulary-ভারী বিষয় আর "Define করো ও উদাহরণ দাও" ধরনের প্রশ্নের একটা নির্ভরযোগ্য উৎস।
+
+## সহজ ভাষায়
+
+HTML-কে একটা বাড়ির কঙ্কাল আর লেবেল-লাগানো আসবাবপত্র হিসেবে ভাবো — এটা রান্নাঘর, এটা একটা দরজা, এটা একটা জানালা — আর CSS হলো Interior Decorator, যে রং, ফাঁকা জায়গা, আর Layout ঠিক করে, প্রতিটা ঘর আসলে *কী* তা না বদলিয়ে। এই দুইটা কাজ আলাদা রাখলে একই HTML কঙ্কাল সম্পূর্ণভাবে নতুন করে সাজানো যায় (একটা নতুন CSS File দিয়ে) তার গঠন স্পর্শ না করেই, আর Styling Load না হলেও গঠন অর্থবহ থেকে যায়। <Bn>HTML হলো একটি পাতার কাঠামো — কোনটা শিরোনাম, কোনটা অনুচ্ছেদ। CSS হলো সেই কাঠামোর সাজসজ্জা — রং, আকার, বিন্যাস। দুটো আলাদা থাকলে পাতা বদলানো সহজ হয়।</Bn>
+
+## গঠন বনাম উপস্থাপনা: কেন আলাদা রাখা হয়
+
+<Definition term="HTML">HTML (HyperText Markup Language) হলো Markup Language যা Web Content-কে অর্থবহ, Nested Element-এ গঠন করে — Heading, Paragraph, List, Link, Section — Tag ব্যবহার করে, সেই Content দেখতে কেমন হওয়া উচিত তা নির্ধারণ না করেই।</Definition>
+
+<Definition term="CSS">CSS (Cascading Style Sheets) হলো Style-Sheet Language যা বর্ণনা করে HTML Element-গুলো কীভাবে উপস্থাপন করা উচিত — রং, Font, ফাঁকা জায়গা, আর Layout — Markup থেকে আলাদা File-এ রাখা হয় যাতে গঠন আর উপস্থাপনা প্রতিটাই স্বাধীনভাবে বদলাতে পারে।</Definition>
+
+শুরুর দিকের Web Page দুটোকে অবাধে মিশিয়ে ফেলত — একটা `<font color="red">` Tag একদম Content-এর ভেতরে, Table-ভিত্তিক Layout শুধু Visual Positioning-এর জন্য বানানো। একটা মাত্র পেজের জন্য এটা কাজ করে কিন্তু আসল Scale-এ এটা ভেঙে পড়ে: শ-খানেক পেজের একটা Site নতুন করে সাজাতে গেলে শ-খানেক পেজ Edit করতে হয়, Screen Reader "আসল Content" খুঁজে পেতে Presentational জঞ্জালের মধ্যে হিমশিম খায়, আর Search Engine একটা Heading আর Decorative Text-এর মধ্যে পার্থক্য করতে পারে না। গঠন (HTML) থেকে উপস্থাপনা (CSS)-কে আলাদা করলে তিনটাই ঠিক হয়ে যায়: একটা ভাগ করা CSS File পুরো Site একসাথে নতুন করে সাজাতে পারে, Assistive Technology আসল Structural অর্থ দিয়ে Navigate করতে পারে, আর Markup কোনো Styling Load হওয়ার আগেও নিজে থেকেই অর্থবহ থাকে।
+
+## HTML থেকে XHTML হয়ে HTML5
+
+HTML নিজেই একটা গুরুত্বপূর্ণ দর্শনগত পরিবর্তনের মধ্য দিয়ে গেছে, যা Syllabus নির্দিষ্টভাবে উল্লেখ করে। **HTML 4.01** (১৯৯০-এর দশকের শেষদিকে) SGML-এর বিরুদ্ধে লেখা হয়েছিল, একটা নমনীয় Markup Meta-Language যা অনেক অগোছালোভাবে লেখা সহ্য করত — Unclosed Tag, Unquoted Attribute, অসংগত Casing — কারণ Browser-দের অনুমান করে সামলে নেবে বলে ধরে নেওয়া হতো।
+
+**XHTML 1.0** (২০০০) HTML-কে **XML**-এর একটা Application হিসেবে নতুন করে সাজাল, XML-এর অনেক বেশি কঠোর Well-Formedness নিয়মগুলো সরাসরি Web Markup-এ নিয়ে এলো: প্রতিটা Tag Lowercase হতেই হবে, প্রতিটা Element স্পষ্টভাবে বন্ধ করতেই হবে (খালি Element-ও, যেমন `<br />`), প্রতিটা Attribute-এর মান Quote-এ থাকতেই হবে, আর Element-গুলো ঠিকভাবে Nest হতে হবে, কোনো Overlap ছাড়া। এই কঠোরতা সেই যুগে অনেক গুরুত্বপূর্ণ ছিল যেখান থেকে এই Syllabus টানা হয়েছে: XML Tooling (Parser, Validator, এই বিষয়েরই XML অধ্যায়ে কভার করা একই Technology) তখন সরাসরি আর নির্ভরযোগ্যভাবে Web Page Process করতে পারত, কারণ একটা Well-Formed XHTML Document, তার গঠন অনুযায়ীই, একটা Well-Formed XML। বিনিময়টা ছিল নির্মম: কঠোর XML Parsing নিয়মের অধীনে, একটা মাত্র Unclosed Tag বা একটা ভুল করে Escape না-করা `&` পুরো পেজটাকেই একদম Render হতে না দিয়ে ব্যর্থ করে দিতে পারত, ধীরে-সুস্থে খারাপ হওয়ার বদলে।
+
+**HTML5** (২০১৪ সালের একটা W3C Recommendation, যা ২০০০-এর দশক জুড়ে তৈরি হয়েছিল) Authoring-এর জন্য সেই কঠোরতা কিছুটা কমিয়ে নিল, কিন্তু *Browser*-দের আচরণ পুরোপুরি প্রমিত রেখেই। Author-দের আর XML-Strict Markup লেখা বাধ্যতামূলক নয় — HTML5 একটা নির্দিষ্ট, নিশ্চিত Parsing আর Error-Recovery Algorithm সংজ্ঞায়িত করে যা প্রতিটা Conforming Browser-কে একইভাবে প্রয়োগ করতে হয়, তাই সামান্য বিকৃত Markup-ও সব জায়গায় একইভাবে Render হয়, একটা ছোট ভুলে পেজ মারা না গিয়ে। HTML5 XHTML-এ না-থাকা Native Semantic আর Multimedia Element-ও (`<header>`, `<nav>`, `<article>`, `<video>`, `<canvas>`) যোগ করল, যা Developer-রা এতদিন সাধারণ `<div>` Soup দিয়ে ঢেকে রাখছিলেন সেই ফাঁকগুলো সরাসরি পূরণ করে।
+
+| Version | Syntax-এর কঠোরতা | মূল ধারণা |
+|---|---|---|
+| HTML 4.01 | নমনীয় (SGML-ভিত্তিক) | Browser বিকৃত Markup থেকে অনুমান/সামলে নেয় |
+| XHTML 1.0 | কঠোর (XML-ভিত্তিক) | Markup বৈধ XML; একটা ভুল পুরো পেজ ভেঙে দিতে পারে |
+| HTML5 | সহনশীল কিন্তু নিখুঁতভাবে সংজ্ঞায়িত | প্রতিটা Browser-এ ভুলগুলো একইভাবে সামলানো হয়; Native Semantic Element যোগ হয়েছে |
+
+## একটা আসল HTML5 Document
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web Application Engineering — Sample Page</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Web Application Engineering</h1>
+    <nav>
+      <ul>
+        <li><a href="#syllabus">Syllabus</a></li>
+        <li><a href="#chapters">Chapters</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h2>HTML, CSS, and Web Standards</h2>
+      <p>This chapter covers document structure, styling, and the standards that keep both consistent across browsers.</p>
+    </article>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 MCSE Study Hub</p>
+  </footer>
+</body>
+</html>
+```
+
+লক্ষ্য করো `<!DOCTYPE html>` — HTML5-এর ইচ্ছাকৃতভাবে ন্যূনতম Doctype, শুধু Browser-কে Legacy Quirks Mode-এর বদলে Standards Mode-এ Render করতে বলার জন্য যথেষ্ট। Body তৈরি হয়েছে **Semantic Element** দিয়ে — `<header>`, `<nav>`, `<main>`, `<article>`, `<footer>` — একই অর্থ বোঝানো Class Name-সহ সাধারণ `<div>`-এর বদলে। Semantic Markup দুইটা বাস্তব, প্রায়োগিক কারণে গুরুত্বপূর্ণ:
+
+- **Accessibility** — Screen Reader এই Element-গুলোকে Navigable Landmark হিসেবে প্রকাশ করে, যাতে একজন দৃষ্টি-প্রতিবন্ধী User পুরো পেজ ধারাবাহিকভাবে পড়ার বদলে সরাসরি "Main Content" বা "Navigation"-এ চলে যেতে পারেন।
+- **SEO (Search Engine Optimization)** — Search Engine-এর Crawler `<article>`/`<h1>`/`<h2>`-এর ভেতরের Content-কে একটা Unlabeled `<div>`-এর ভেতরের একই Text-এর চেয়ে বেশি গুরুত্ব দিয়ে বিচার করে, কারণ Tag নিজেই দাবি করে Content আসলে *কী*।
+
+## CSS Box Model
+
+<Definition term="Box Model">CSS Box Model হলো সেই আয়তাকার Layout Model যা দিয়ে প্রতিটা HTML Element Render হয়: একটা Content Area, যাকে ঘিরে থাকে Padding (Border-এর ভেতরের ফাঁকা জায়গা), একটা Border, আর Margin (Border-এর বাইরের ফাঁকা জায়গা, এই Box আর তার প্রতিবেশীর মাঝখানে)। একটা Element-এর মোট Screen-এ দেখানো আকার হলো এই চারটা Layer-এর যোগফল।</Definition>
+
+<Figure caption="The CSS box model: content sits innermost, surrounded outward by padding, border, and margin. Total rendered width/height is the sum of every layer.">
+<svg viewBox="0 0 600 400" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the CSS box model showing nested rectangles for margin, border, padding, and content, labeled from outside in">
+  <rect x="20" y="20" width="560" height="360" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6,4" />
+  <text x="30" y="45" fontSize="13" fontWeight="700" fill="currentColor">margin</text>
+
+  <rect x="70" y="70" width="460" height="260" fill="#94a3b8" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="80" y="95" fontSize="13" fontWeight="700" fill="#ffffff">border</text>
+
+  <rect x="100" y="100" width="400" height="200" fill="#facc15" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="110" y="122" fontSize="13" fontWeight="700" fill="#1f2937">padding</text>
+
+  <rect x="150" y="140" width="300" height="120" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+  <text x="300" y="195" textAnchor="middle" fontSize="14" fontWeight="700" fill="#ffffff">content</text>
+  <text x="300" y="215" textAnchor="middle" fontSize="12" fill="#ffffff">width x height</text>
+</svg>
+</Figure>
+
+ডিফল্টভাবে (`box-sizing: content-box`), CSS-এ তুমি যে `width`/`height` বসাও তা শুধু **Content** Box-এই প্রযোজ্য হয় — Padding আর Border তার উপরে যোগ হয়, তাই `20px` Padding আর `2px` Border-সহ একটা `width: 300px` Element আসলে `300 + 20 + 20 + 2 + 2 = 344px` অনুভূমিক জায়গা দখল করে। এটা প্রায় প্রতিটা শিক্ষার্থীকে অন্তত একবার অবাক করে, আর তাই বাস্তবের Stylesheet প্রায়ই সবখানে `box-sizing: border-box` বসিয়ে দেয়, যা `width`/`height`-কে Padding আর Border-সহ পুনর্সংজ্ঞায়িত করে, যাতে ঘোষিত আকারটাই *শেষ পর্যন্ত* Render হওয়া আকার হয়।
+
+## CSS Selector, Specificity, আর Cascade
+
+CSS Rule **Selector** ব্যবহার করে Element Target করে, আর যখন একাধিক Rule একই Element-কে পরস্পরবিরোধী Declaration দিয়ে Target করে, Browser-কে সিদ্ধান্ত নিতে হয় কোনটা জিতবে। এই সিদ্ধান্ত একটা নির্দিষ্ট, হিসাবযোগ্য Ranking মেনে চলে, যাকে বলে **Specificity**।
+
+<Definition term="Specificity">Specificity হলো সেই Algorithm যা Browser ব্যবহার করে সিদ্ধান্ত নেয় কোন CSS Rule জিতবে যখন একাধিক Rule একই Element-কে পরস্পরবিরোধী Property মান দিয়ে Target করে। এটা হিসাব করা হয় একটা Tuple হিসেবে, যা প্রথমে ID Selector, তারপর Class/Attribute/Pseudo-Class Selector, তারপর Element/Pseudo-Element Selector গোনে — আগের একটা Category-তে বেশি সংখ্যা সবসময় পরের Category-র যেকোনো সংখ্যাকে ছাড়িয়ে যায়।</Definition>
+
+মৌলিক Selector-এর ধরন, সবচেয়ে কম থেকে সবচেয়ে বেশি Specificity Weight পর্যন্ত:
+
+| Selector-এর ধরন | উদাহরণ | Specificity Weight |
+|---|---|---|
+| Element (Type) | `p`, `nav`, `li` | 0, 0, 1 |
+| Class, Attribute, Pseudo-Class | `.intro`, `[type="text"]`, `:hover` | 0, 1, 0 |
+| ID | `#sidebar` | 1, 0, 0 |
+| Inline Style | Element-এর নিজের উপর `style="..."` | উপরের সবকিছুকে ছাড়িয়ে যায় |
+| `!important` | `!important` চিহ্নিত যেকোনো Declaration | Inline Style-সহ সবকিছুকে Override করে |
+
+**Worked উদাহরণ।** একই Link-এর জন্য প্রতিযোগী দুইটা Rule তুলনা করো:
+
+```css
+.widget a {
+  color: blue;
+}
+
+#sidebar .widget ul li.active a {
+  color: red;
+}
+```
+
+প্রতিটা Selector-এর (ID, Class, Element) গোনো:
+
+- `.widget a` → 0 ID, 1 Class (`.widget`), 1 Element (`a`) → Specificity `(0, 1, 1)`
+- `#sidebar .widget ul li.active a` → 1 ID (`#sidebar`), 2 Class (`.widget`, `.active`), 3 Element (`ul`, `li`, `a`) → Specificity `(1, 2, 3)`
+
+বাম দিক থেকে Tuple-বাই-Tuple তুলনা করলে, `(1, 2, 3)` জিতে যায় `(0, 1, 1)`-এর বিরুদ্ধে, কারণ এতে বেশি ID আছে (1 বনাম 0) — তুলনা সেখানেই থেমে যায়; ID-এর সংখ্যা আলাদা হয়ে গেলে Class আর Element-এর সংখ্যা পরীক্ষা করারই দরকার পড়ে না। Link **লাল** হয়ে Render হবে, Stylesheet-এ কোন Rule পরে লেখা হয়েছে তা নির্বিশেষে — Source Order দেখার আগেই Specificity যাচাই করা হয়।
+
+যখন দুইটা Rule-এর Specificity সত্যিকার অর্থে সমান হয়, **Cascade** তখন **Source Order**-এ ফিরে যায়: Stylesheet-এ (অথবা পরের `<link>`/`<style>` Block-এ) পরে আসা Rule জেতে। বিরোধ সমাধানের বাইরেও, Cascade *Origin*-ও বিবেচনা করে — Browser-এর ডিফল্ট Style, Author Style, আর User Style Layer করা থাকে, আর সাধারণত Author Style Browser-এর ডিফল্টকে হারিয়ে দেয়।
+
+**Inheritance** একটা আলাদা, সরল Mechanism: কিছু CSS Property (`color`, `font-family`, `font-size`, `line-height`) স্বয়ংক্রিয়ভাবে একটা Parent Element থেকে তার Child-এ চলে যায়, যদি না বেশি Specific একটা Rule সেগুলোকে Override করে, অথচ বেশিরভাগ Layout-সম্পর্কিত Property (`margin`, `padding`, `border`, `width`) ডিফল্টভাবে Inherit **হয় না** — একটা `<div>` স্বয়ংক্রিয়ভাবে তার Parent-এর Border নেয় না, শুধু এই কারণে যে সে তার Parent-এর Text Color নিয়েছে।
+
+## Flexbox দিয়ে একটা Responsive Layout
+
+```css
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sidebar {
+  flex: 1 1 200px;   /* grow 1, shrink 1, base width 200px */
+}
+
+.content {
+  flex: 3 1 600px;   /* grow 3, shrink 1, base width 600px */
+}
+
+@media (max-width: 600px) {
+  .sidebar,
+  .content {
+    flex-basis: 100%; /* stack full-width on narrow screens */
+  }
+}
+```
+
+`display: flex` `.page`-কে একটা Flex Container বানিয়ে দেয়, যা ডিফল্টভাবে তার সরাসরি Child-গুলোকে এক Row-তে সাজায়। প্রতিটা Child-এর `flex` Shorthand একসাথে তিনটা জিনিস ঠিক করে দেয়: এটা কতটা আগ্রহ নিয়ে বাড়তি জায়গা পূরণ করতে **বাড়ে** (grow), চাপে পড়লে কতটা আগ্রহ নিয়ে **সংকুচিত** হয় (shrink), আর বাড়া/সংকোচনের আগে তার শুরুর (**Basis**) আকার। এখানে `.content` `.sidebar`-এর চেয়ে তিনগুণ দ্রুত বাড়ে যখনই কোনো বাড়তি অনুভূমিক জায়গা থাকে, তাই একটা চওড়া Viewport Sidebar-কে একটা সরু Column দেয় আর Content বেশিরভাগ চওড়াই পায়। `@media (max-width: 600px)` Query তারপর সরু Screen-এ `flex-basis`-কে `100%`-এ Override করে, তাই `flex-wrap: wrap` প্রতিটা Box-কে তার নিজের পূর্ণ-চওড়া Row-তে ফেলে দেয় — শেষ Render হওয়া আকারে কোথাও কোনো নির্দিষ্ট Pixel Width ছাড়াই একটা কার্যকর, ন্যূনতম Responsive দুই-Column-থেকে-Stacked Layout।
+
+## W3C আর বাস্তবে "Standard" মানে কী
+
+<Definition term="W3C">World Wide Web Consortium (W3C) হলো আন্তর্জাতিক Standard-প্রণয়নকারী সংস্থা, ১৯৯৪ সালে Tim Berners-Lee প্রতিষ্ঠা করেছিলেন, যা HTML, CSS, XML আর আরও অনেক Open Specification তৈরি ও প্রকাশ করে যা ওয়েব কীভাবে কাজ করে তা নির্ধারণ করে, একটা Public Process-এর মাধ্যমে যাতে Browser Vendor, Industry Member, আর স্বাধীন বিশেষজ্ঞরা জড়িত।</Definition>
+
+একটা W3C "Standard" (আনুষ্ঠানিকভাবে একটা **Recommendation**, Working Draft আর Candidate Recommendation Review-এর পরের চূড়ান্ত পর্যায়) কারো মানতেই হবে এমন কোনো আইন না — অবৈধ HTML লেখার জন্য কাউকে গ্রেপ্তার করা যাবে না। যা এটাকে গুরুত্বপূর্ণ করে তোলে তা হলো **Interoperability**: একটা Specification নিখুঁতভাবে বর্ণনা করে Conforming Software-কে ঠিক কীভাবে আচরণ করতে হবে, তাই একটা Spec অনুযায়ী লেখা পেজ Chrome, Firefox, Safari, বা Edge — যেখানেই খোলা হোক না কেন — একইরকম Render হয়। Standardization-এর এই যুগ পরিণত হওয়ার আগে, ১৯৯০-এর দশকের "Browser Wars"-এ Vendor-রা একে অপরের সাথে বেমানান Proprietary Extension প্রকাশ করত, আর Developer-দের প্রায়ই "Netscape-এ সবচেয়ে ভালো দেখা যায়" লিখতে হতো অথবা প্রতিটা Browser-এর জন্য আলাদা Code Path রক্ষণাবেক্ষণ করতে হতো — যেকোনো কিছু বানানোর একটা ব্যয়বহুল, ভঙ্গুর উপায়।
+
+বাস্তব Engineering কাজে W3C Standard অনুসরণ করলে তিনটা বাস্তব সুবিধা পাওয়া যায়: **Cross-Browser Consistency** (একবার লিখে সব জায়গায় ঠিকভাবে Render হয়, প্রতিটা Browser-এর জন্য আলাদা Test আর Patch করার বদলে), **দীর্ঘায়ু** (Standard-Compliant Code Browser Update হওয়ার সাথে সাথেও কাজ করতে থাকে, কারণ Vendor-রা Backward-Compatible Standard সমর্থনে প্রতিশ্রুতিবদ্ধ থাকে), আর **Accessibility আর Tooling Compatibility** (Screen Reader, Validator, আর Search Engine নিজেরাও একই Specification-এর বিরুদ্ধে তৈরি, তাই Compliant Markup পুরো চারপাশের Ecosystem সঠিকভাবে বোঝে, শুধু Browser নয়)।
+
+## বাস্তব উদাহরণ
+
+একটা ছোট বাংলাদেশি Retail ব্যবসা তাদের Product-Catalog Site পুনর্নির্মাণ করে, যখন Customer-রা অভিযোগ করেন এটা Mobile Phone-এ ব্যবহার করা যায় না, যেখান থেকে তাদের বেশিরভাগ আসল Traffic আসে। আগের পেজ বছর-খানেক আগের `<font>` Styling-সহ Table-ভিত্তিক Layout ব্যবহার করত — প্রতিটা Screen Size-এর জন্য Table হাতে-কলমে পুনর্গঠন করতে হতো, আর একটা Accessibility Audit-এর জন্য Screen-Reader Test দেখায় পেজটা দৃষ্টি-প্রতিবন্ধী User-দের জন্য Navigate-অযোগ্য ছিল, কারণ একটা Data Table Assistive Software-কে বলে না "এটা Site-এর Navigation" বনাম "এটা আসল Product List"। পুনর্নির্মাণে Table-গুলো Semantic HTML5 (`<header>`, `<nav>`, `<main>`, প্রতিটা Product-এর জন্য `<article>`) দিয়ে বদলানো হয়, সব Presentation একটা একক External Stylesheet-এ সরানো হয়, আর পেজ ঠিক উপরে দেখানো মতোই Flexbox দিয়ে সাজানো হয় — Desktop-এ Filter-এর একটা Sidebar Product Grid-এর পাশে, Phone-এ `max-width: 600px` Media Query-এর অধীনে এক Column-এ Stack হয়ে। পুনর্নির্মাণের সময় একটা Specificity Bug-ও সামনে আসে: একটা সবুজ "in stock" Label বসানো `.product-card` Class Rule চুপচাপ হেরে যাচ্ছিল আগের Stylesheet-এর একটা পুরনো `#catalog .label` ID-ভিত্তিক Rule-এর কাছে; উপরে ব্যবহৃত একই Tuple পদ্ধতিতে Specificity আবার হিসাব করলে ঠিক কেন এটা ঘটছিল তা বোঝা যায়, আর সমাধান হলো `!important`-এর দিকে না গিয়ে নতুন Rule-এর Specificity বাড়ানো।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- HTML গঠন আর অর্থ সংজ্ঞায়িত করে; CSS উপস্থাপনা সংজ্ঞায়িত করে — আলাদা রাখা হয় যাতে যেকোনো একটা স্বাধীনভাবে বদলাতে পারে আর Styling ছাড়াও Content অর্থবহ থাকে।
+- HTML বিবর্তিত হয়েছে HTML 4.01 (নমনীয়, SGML) → XHTML 1.0 (কঠোর, XML-ভিত্তিক, একটা ভুলে পেজ ভেঙে যায়) → HTML5 (সহনশীল কিন্তু নিখুঁতভাবে সংজ্ঞায়িত Parsing, সাথে Native Semantic Element)।
+- Semantic Element (`header`, `nav`, `main`, `article`, `footer`) Accessibility (Screen-Reader Landmark) আর SEO (Crawler অর্থবহ Tag-কে বেশি গুরুত্ব দেয়) উন্নত করে।
+- Box Model, বাইরে থেকে ভেতরে: Content → Padding → Border → Margin; ডিফল্ট `content-box` Sizing ঘোষিত Width-এর উপর Padding/Border যোগ করে।
+- Specificity হিসাব হয় (ID, Class/Attribute/Pseudo-Class, Element) হিসেবে, বাম থেকে ডানে তুলনা করা হয়; Inline Style আর `!important` সব Selector-কে ছাড়িয়ে যায়।
+- Specificity সমান হলে, Cascade Source Order-এ ফিরে যায় (পরের Rule জেতে); Inheritance কিছু Property (color, font) স্বয়ংক্রিয়ভাবে Child-এ পাঠায়, কিন্তু Layout Property নয়।
+- Flexbox-এর `flex: grow shrink basis` সাথে `flex-wrap` আর Media Query মিলে কোনো নির্দিষ্ট Pixel Width ছাড়াই Responsive Layout বানায়।
+- W3C Open Recommendation প্রকাশ করে যা Interoperable আচরণ নির্ধারণ করে; বাস্তবে "Standard" মানে "প্রতিটা Conforming Browser-এ একইভাবে Render হয়," আর এটাই Standard-Compliant Code-কে দীর্ঘমেয়াদে রক্ষণাবেক্ষণযোগ্য করে তোলে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- বলা যে XHTML "শুধু ভিন্ন একটা Doctype-সহ HTML" — আসল পার্থক্যটা হলো প্রয়োগ করা XML Well-Formedness, যেখানে একটা মাত্র Unclosed Tag পুরো পেজ ভেঙে দিতে পারে।
+- দাবি করা যে HTML5 Standard/কঠোরতা সম্পূর্ণভাবে পরিত্যাগ করেছে — এটা নিখুঁতভাবে Error Recovery সংজ্ঞায়িত করে যাতে Browser অসম্পূর্ণ Markup-এও একইভাবে আচরণ করে; এটা "যা খুশি চলবে" হয়ে যায়নি।
+- আসল `<nav>` Element-এর বদলে `"nav"` নামের একটা Class-সহ `<div>` ব্যবহার করা — দেখতে একই কিন্তু আসল Semantic Markup-এর Accessibility/SEO সুবিধা হারায়।
+- ভুলে যাওয়া যে ডিফল্ট Box-Sizing ঘোষিত Width-এর উপর Padding আর Border যোগ করে — যা "আমার 300px Box কীভাবে যেন 300px-এর চেয়ে চওড়া" ধরনের Bug তৈরি করে।
+- বাম থেকে ডানে ID/Class/Element Tuple তুলনার বদলে *মোট* Selector গুনে Specificity হিসাব করা — একটা বাড়তি ID সবসময় যেকোনো সংখ্যক বাড়তি Class বা Element-কে হারায়।
+- একটা Specificity লড়াই জেতার জন্য `!important`-এর দিকে যাওয়া, কেন হেরে যাওয়া Rule হারল তা না বুঝেই — `!important` একটা শেষ উপায়, যা ভবিষ্যতের Override-কে কঠিন করে তোলে, প্রথম সমাধান নয়।
+- ধরে নেওয়া যে Inheritance প্রতিটা CSS Property-তে প্রযোজ্য — margin, padding, আর border-এর মতো Layout Property ডিফল্টভাবে Inherit হয় না, শুধু নির্দিষ্ট কিছু Text-সম্পর্কিত Property হয়।
+- W3C "Standard"-কে আইনগতভাবে বাধ্যতামূলক হিসেবে ধরা, Browser Vendor-রা যা সঙ্গতিপূর্ণভাবে প্রয়োগ করতে বেছে নেয় এমন Interoperable আচরণের একটা সংজ্ঞা হিসেবে না ধরে।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- HTML = গঠন, CSS = উপস্থাপনা, ইচ্ছাকৃতভাবে আলাদা রাখা হয়।
+- HTML 4.01 (নমনীয়) → XHTML 1.0 (কঠোর, XML-ভিত্তিক) → HTML5 (সহনশীল Parsing, নিখুঁতভাবে সংজ্ঞায়িত, Native Semantic Element)।
+- Semantic Element Accessibility (Screen-Reader Landmark) আর SEO-তে সহায়তা করে।
+- Box Model বাইরে থেকে ভেতরে: Margin, Border, Padding, Content; ডিফল্ট Sizing ঘোষিত Width-এর উপর Padding+Border যোগ করে।
+- Specificity Tuple: (ID, Class/Attr/Pseudo-Class, Element), বাম থেকে ডানে তুলনা করা হয়; Inline > যেকোনো Selector; `!important` সব Override করে।
+- Cascade Tie-Break: Source Order। Inheritance: কিছু Text Property Inherit করে; Layout Property সাধারণত করে না।
+- Flexbox: `display: flex` + `flex: grow shrink basis` + `flex-wrap` + Media Query = Responsive Layout।
+- W3C = Standard-প্রণয়নকারী সংস্থা; "Standard" মানে সব Conforming Browser জুড়ে Interoperable আচরণ।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় Syllabus Outline-এর "HTML/XHTML, CSS, W3C Standard" ধারাটা সম্পূর্ণভাবে উত্তর দেয়। একটা Definition-এবং-উদাহরণ প্রশ্ন আশা করো যা অন্তত এই দুইটা কভার করে: HTML বনাম XHTML বনাম HTML5-এর পার্থক্য, Box Model ডায়াগ্রাম, একটা Specificity হিসাব, অথবা W3C-এর উদ্দেশ্য। স্মৃতি থেকে একটা ছোট Semantic HTML5 কঙ্কাল লেখা আর হাতে করে একটা অপরিচিত Selector-এর Specificity হিসাব করার অনুশীলন করো — দুটোই সাধারণ, নির্দিষ্ট প্রশ্নের আকার। যেহেতু 610209 বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং প্রত্যাশিত প্যাটার্নের একটা Practice নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={10} source="Practice question in the style of NU web-engineering papers">
+HTML, XHTML, আর HTML5-এর মধ্যে পার্থক্য ব্যাখ্যা করো। একটা ডায়াগ্রামসহ CSS Box Model বর্ণনা করো, আর `#nav ul li.active a:hover` Selector-টার Specificity হিসাব করো।
+
+**উত্তরের রূপরেখা:** HTML 4.01 নমনীয়ভাবে SGML-ভিত্তিক ছিল আর বিকৃত Markup সহ্য করত; XHTML 1.0 HTML-কে কঠোর XML হিসেবে নতুন করে সাজাল, যেখানে একটা Unclosed Tag বা Unquoted Attribute পুরো পেজ ভেঙে দিতে পারত; HTML5 Authoring-এর কঠোরতা শিথিল করল অথচ Browser Parsing/Error-Recovery আচরণ নিখুঁতভাবে সংজ্ঞায়িত করল এবং Native Semantic Element যোগ করল। Box Model: Content, Padding, Border, Margin, বাইরে থেকে ভেতরে, ডিফল্ট Sizing ঘোষিত Width-এর উপর Padding আর Border যোগ করে। `#nav ul li.active a:hover`-এর Specificity: 1 ID (`#nav`), 2 Class/Pseudo-Class (`.active`, `:hover`), 3 Element (`ul`, `li`, `a`) → `(1, 2, 3)`।
+</QuestionCard>

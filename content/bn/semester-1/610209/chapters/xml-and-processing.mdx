@@ -1,0 +1,301 @@
+---
+title: XML এবং XML Processing
+slug: xml-and-processing
+order: 3
+description: XML আসলে কী এবং কেন এর অস্তিত্ব দরকার, Interoperability বজায় রাখা Well-Formedness Rule আর Namespace, DTD বনাম XML Schema Validation, SAX বনাম DOM Processing, এবং XQuery ও XSLT দিয়ে XML Query আর Transform করা।
+objectives:
+  - XML কেন আছে এবং "Self-Describing, Platform-Independent Data" বলতে কী বোঝায় তা ব্যাখ্যা করতে পারা
+  - একটা XML Document সঠিক Syntax কিনা বিচার করতে Well-Formedness Rule প্রয়োগ করতে পারা
+  - XML Namespace কেন আছে তা ব্যাখ্যা করতে এবং একটা Namespace-Qualified উদাহরণ লিখতে পারা
+  - Validation পদ্ধতি হিসেবে DTD আর XML Schema (XSD) তুলনা করতে পারা
+  - Memory ব্যবহার, Access Pattern আর Use Case অনুযায়ী SAX আর DOM Processing মডেল তুলনা করতে পারা
+  - একটা সহজ XQuery Expression এবং XML-কে HTML-এ রূপান্তরকারী একটা সহজ XSLT Stylesheet লিখতে পারা
+prerequisites:
+  - HTML, CSS, and W3C Web Standards
+tags: [xml, namespace, xsd, dtd, sax, dom, xquery, xslt, well-formedness, w3c]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-engineering references (W3C XML/XSLT specifications) following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content and code examples
+---
+
+XML এই Syllabus-এর সবচেয়ে ঘন বিষয় — একটা মাত্র Markup Language থেকে জন্ম নেয় সম্পর্কিত Standard-এর একটা গোটা পরিবার: Namespace, Schema, দুইটা প্রতিদ্বন্দ্বী Processing মডেল, একটা Query Language, আর একটা Transformation Language — আর এই Subject এদের সবকটার সাথে পরিচিতি আশা করে। এই অধ্যায় সেই পরিবারটাকে ঠিক সেই ক্রমে ধরে, যে ক্রমে একজন বাস্তব Engineer এগুলোর মুখোমুখি হয়: XML আসলে কী আর কেন এটা এভাবে দেখতে, যে কড়া Syntax Rule একে নির্ভরযোগ্য করে তোলে, Namespace ও Schema কীভাবে বড় Document-কে দ্ব্যর্থহীন আর বৈধ রাখে, এবং সবশেষে Program আসলে XML পড়ার দুইটা উপায় (SAX আর DOM) এবং একে Query আর নতুন রূপ দেওয়ার দুইটা উপায় (XQuery আর XSLT)। এই অধ্যায় থেকেই এই Subject-এ সবচেয়ে বেশি সংখ্যক Definition আর Worked-Example প্রশ্ন আসার কথা।
+
+## সহজ ভাষায়
+
+XML হলো ডেটাকে Text হিসেবে লেখার একটা পদ্ধতি, যাতে *Structure* আর *অর্থ* দুটোই একসাথে বহন হয় — `<price currency="BDT">850</price>`-এর মতো একটা Tag শুধু একটা সংখ্যা বলে না, এটা এটাও বলে যে জিনিসটা কী আর কোন Unit-এ, আলাদা কোনো Manual ছাড়াই যা Format ব্যাখ্যা করে দেয়। যেহেতু এই Structure শুধুই Label করা, Nested Text, তাই এটা পরোয়া করে না কোন Programming Language, Database, বা Operating System এটা পড়ছে — যেকোনো Platform-এর যেকোনো XML Parser যেকোনো Well-Formed XML Document বুঝতে পারবে। এই অধ্যায়ের বাকি সবকিছু — Namespace, Schema, SAX, DOM, XQuery, XSLT — একটাই বাস্তব সমস্যা সমাধানের জন্য আছে, যা বড় Scale-এ XML ব্যবহার শুরু হলে দেখা দেয়: কীভাবে একে Validate করবে, দক্ষভাবে Process করবে, এতে Search করবে, বা একে অন্য কিছুতে রূপান্তর করবে। <Bn>XML হলো টেক্সট আকারে ডেটা লেখার একটি পদ্ধতি, যেখানে ট্যাগগুলো নিজেই বলে দেয় প্রতিটি অংশ কী বোঝায়। এটি self-describing — অর্থাৎ কোনো আলাদা ব্যাখ্যা ছাড়াই বোঝা যায়।</Bn>
+
+## XML আসলে কী এবং কেন এর অস্তিত্ব দরকার
+
+<Definition term="XML">XML (eXtensible Markup Language) হলো একটা W3C-Standardized Markup Language, যা Nested, Labeled Element আর Attribute ব্যবহার করে Structured, Self-Describing ডেটাকে Text হিসেবে Encode করে। এটা Platform- আর Application-Independent: যেকোনো System-এর যেকোনো Conforming Parser কী এটা তৈরি করেছে তা আগে থেকে না জেনেও যেকোনো Well-Formed XML Document পড়তে পারে।</Definition>
+
+XML আসার আগে, ভিন্ন System-এর মধ্যে Structured ডেটা আদান-প্রদান করা (ধরো, একটা Supplier-এর Inventory System আর একটা Retailer-এর Ordering System-এর মধ্যে) সাধারণত মানে দাঁড়াত একটা Proprietary, প্রায়ই Binary, Format নিয়ে একমত হওয়া, যা শুধু জড়িত দুইটা System-ই বুঝত — ভঙ্গুর, Undocumented, আর চোখে দেখে Debug করা কঠিন। XML এই সমস্যা সমাধান করেছে **Text-Based** হয়ে (বিশেষ কোনো Tool ছাড়াই পড়া আর সম্পাদনা করা যায়), **Self-Describing** হয়ে (Tag নামগুলো অর্থ বহন করে — `<price>` বলে দেয় মানটা কী), **Hierarchical** হয়ে (বাস্তব জগতের Nested ডেটা স্বাভাবিকভাবেই প্রকাশ করে, যেমন একটা Product যার একটা নাম, একটা দাম, আর একটা Stock Flag আছে), আর **Extensible** হয়ে (HTML-এর নির্দিষ্ট Tag সেটের বিপরীতে, XML তোমাকে যেকোনো Domain-এর জন্য নিজের Tag Vocabulary সংজ্ঞায়িত করতে দেয়)।
+
+এখানে একটা ছোট Product Catalog দেওয়া হলো, যা পুরো অধ্যায়জুড়ে চলমান উদাহরণ হিসেবে ব্যবহৃত হবে:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <product id="P001">
+    <name>Wireless Mouse</name>
+    <price currency="BDT">850</price>
+    <inStock>true</inStock>
+  </product>
+  <product id="P002">
+    <name>Mechanical Keyboard</name>
+    <price currency="BDT">3200</price>
+    <inStock>false</inStock>
+  </product>
+</catalog>
+```
+
+প্রথম লাইনের **XML Declaration** XML Version আর Character Encoding জানায়। `<catalog>` একমাত্র **Root Element**, যেটার ভেতরে দুইটা `<product>` Element আছে, প্রতিটার একটা `id` **Attribute** আর তিনটা **Child Element** আছে। লক্ষ্য করো, Tag নাম ছাড়া অন্য কোনো Machine-Readable Metadata-তে কোথাও লেখা নেই যে "এটা একটা Online Store-এর Product Catalog" — XML-এর Self-Describing স্বভাবটা আসলে শুধুই একটা Convention, যেখানে Author-রা অর্থপূর্ণভাবে Tag-এর নাম দেয়, এটা কোনো Technical Guarantee নয়।
+
+## Well-Formedness: প্রতিটা XML Document-কে যে Syntax Rule মানতে হয়
+
+একটা XML Document তখনই **Well-Formed** হয়, যখন এটা নিচের প্রতিটা Rule মেনে চলে; একটা Parser-কে এর যেকোনোটা ভাঙা Document Reject করতেই হবে, HTML5-এর মতো কোনো Error-Recovery অনুমান করার সুযোগ ছাড়াই:
+
+- **ঠিক একটাই Root Element** — বাকি প্রতিটা Element এর ভেতরে Nest হয়; দুইটা Top-Level Element থাকা একটা Document Well-Formed নয়।
+- **প্রতিটা Element সঠিকভাবে বন্ধ হতে হবে** — হয় একটা মিলে যাওয়া End Tag দিয়ে (`<name>...</name>`), অথবা Empty Element-এর জন্য একটা Self-Closing Tag দিয়ে (`<br/>`)।
+- **সঠিক Nesting, কোনো Overlap নয়** — `<a><b></b></a>` বৈধ; `<a><b></a></b>` নয়, কারণ Tag-গুলো যে ক্রমে খুলেছিল তার উল্টো ক্রমে বন্ধ হতে হবে।
+- **Attribute Value সবসময় Quote-এ থাকতে হবে** — `<price currency="BDT">`, কখনো `<price currency=BDT>` নয়।
+- **Case Sensitivity** — `<Product>` আর `<product>` ভিন্ন, একে অপরের সাথে সম্পর্কহীন Tag নাম; শুরু ও শেষ Tag-কে হুবহু মিলতে হবে, Case-সহ।
+- **বিশেষ Character Escape করতে হবে** — Text Content-এর ভেতরে একটা আসল `<`, `>`, বা `&` অবশ্যই `&lt;`, `&gt;`, `&amp;` হিসেবে লিখতে হবে।
+
+এই কঠোরতা ইচ্ছাকৃত, আর এটা সেই একই Design Philosophy, যা XHTML XML থেকে ধার করেছিল (আগের অধ্যায়ে কভার করা হয়েছে): প্রতিটা Parser-কে Malformed Input নিয়ে আলাদাভাবে অনুমান করতে দেওয়ার বদলে, XML যা এই Rule-গুলো ভাঙে তা Process করতেই অস্বীকার করে, যাতে "এই Document Parse হয়" কথাটার অর্থ সব জায়গায় একই থাকে।
+
+## XML Namespace: Tag-নামের সংঘর্ষ এড়ানো
+
+<Definition term="XML Namespace">একটা XML Namespace হলো একটা প্রক্রিয়া, যা Element আর Attribute-এর নামকে একটা URI-ভিত্তিক Identifier দিয়ে Qualify করে, যাতে ভিন্ন ভিন্ন XML Vocabulary-র Tag নাম একই Document-এ একসাথে ব্যবহার করা যায়, একে অপরের সাথে সংঘর্ষ না করে, এমনকি তাদের Local নাম কাকতালীয়ভাবে একই হলেও।</Definition>
+
+Namespace যে সমস্যা সমাধান করে তা একেবারে বাস্তব: ধরো উপরের Product Catalog-এ Supplier-এর তথ্য Embed করা দরকার, আর Supplier Vocabulary-তেও কাকতালীয়ভাবে একটা `<name>` Element আছে (Supplier-এর নিজের নামের জন্য) — দুটো একসাথে মেলালে এখন Document-এ Structurally ভিন্ন দুইটা `<name>` Element থাকবে, যাদের শুধু Tag নাম দিয়ে আলাদা করার কোনো উপায় নেই। Namespace এটা ঠিক করে Element নামের আগে একটা ছোট Label বসিয়ে, যা `xmlns` Attribute দিয়ে একটা Unique URI-এর সাথে Bind করা থাকে:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<cat:catalog xmlns:cat="http://example.com/catalog"
+             xmlns:sup="http://example.com/supplier">
+  <cat:product id="P001">
+    <cat:name>Wireless Mouse</cat:name>
+    <sup:supplier>
+      <sup:name>Dhaka Tech Distributors</sup:name>
+    </sup:supplier>
+  </cat:product>
+</cat:catalog>
+```
+
+`xmlns:cat="http://example.com/catalog"` ঘোষণা করে যে `cat:something` হিসেবে লেখা যেকোনো Element Catalog Vocabulary-র অংশ; `xmlns:sup="..."` Supplier Vocabulary-র জন্য একই কাজ করে। URI নিজে কোনো আসল, Fetch করা যায় এমন Resource-কে নির্দেশ করার দরকার নেই — এটার শুধু Globally Unique হওয়া দরকার, নিছক একটা Identifier হিসেবে কাজ করে। `cat:name` আর `sup:name` এখন দ্ব্যর্থহীন, পূর্ণাঙ্গ Qualified নাম, যদিও তাদের Local অংশ (`name`) হুবহু একই; একটা Namespace-Aware Parser বা XPath Query এদের সম্পূর্ণ ভিন্ন হিসেবে গণ্য করে।
+
+## Structure Validate করা: DTD বনাম XML Schema (XSD)
+
+Well-Formed হওয়া শুধু নিশ্চিত করে যে একটা XML Document Syntax-এর দিক থেকে বৈধ — এটা কিছুই বলে না যে একটা `<catalog>`-এর ভেতরে সত্যিই `<product>` Element থাকতেই হবে কিনা, বা `price` একটা সংখ্যা হতেই হবে কিনা। সেই Structural আর Type Validation-এর কাজ করে একটা **Schema**।
+
+<Definition term="XML Schema (XSD)">XML Schema (XSD) হলো একটা W3C Standard, যা এক শ্রেণীর XML Document-এর অনুমোদিত Structure, Element/Attribute নাম, Nesting Rule, আর Data Type সংজ্ঞায়িত করে, যা নিজেই XML-এ লেখা, আর যার বিপরীতে একটা XML Document Validate করা যায়।</Definition>
+
+পুরনো প্রক্রিয়া, **Document Type Definition (DTD)**, XSD-এর আগে থেকেই আছে আর সরাসরি XML-এর SGML পূর্বপুরুষ থেকে উত্তরাধিকার সূত্রে পাওয়া: এটা কোন Element আর Attribute অনুমোদিত এবং কীভাবে Nest হয় তা ঘোষণা করে, কিন্তু এর কোনো আসল Data-Type System নেই (সবকিছুই শুধু Text) আর এটা নিজের একটা Non-XML Syntax ব্যবহার করে, নিজে XML হওয়ার বদলে।
+
+| বৈশিষ্ট্য | DTD | XSD |
+|---|---|---|
+| Syntax | নিজের Non-XML Syntax | XML-এ লেখা |
+| Data Type | নেই — সব Content শুধু Untyped Text | সমৃদ্ধ Built-in Type (String, Decimal, Boolean, Date, আর Custom Restriction) |
+| Namespace Support | সীমিত, Awkward | পূর্ণ, Native Support |
+| Reusability | ন্যূনতম | Complex Type, Extension, আর Include-এর মাধ্যমে Reuse সমর্থন করে |
+
+Product Catalog-এর Structure আর Type Validate করার একটা ছোট XSD:
+
+```xml
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="catalog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="product" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="name" type="xs:string"/>
+              <xs:element name="price">
+                <xs:complexType>
+                  <xs:simpleContent>
+                    <xs:extension base="xs:decimal">
+                      <xs:attribute name="currency" type="xs:string"/>
+                    </xs:extension>
+                  </xs:simpleContent>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="inStock" type="xs:boolean"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
+```
+
+এই Schema সুনির্দিষ্টভাবে বলে: একটা `catalog`-এর ভেতরে এক বা একাধিক `product` Element থাকে (`maxOccurs="unbounded"`), প্রতিটা `product`-এর একটা `name` (Text), একটা `price` (একটা Decimal সংখ্যা, যার একটা Required `currency` Attribute আছে), একটা `inStock` Flag (অবশ্যই `true`/`false` হতে হবে, যেকোনো Text নয়) থাকতেই হবে, আর প্রতিটা `product`-এ একটা Required `id` Attribute থাকতেই হবে। এখন একটা XML Document যান্ত্রিকভাবে এই Contract-এর বিপরীতে যাচাই করা যায় — যেমন একটা Typo হওয়া `<inStok>` Element বা `"cheap"` মানের একটা `price` ধরা পড়বে — এই ডেটা Application Code-এ পৌঁছানোর অনেক আগেই।
+
+## XML Process করা: SAX বনাম DOM
+
+একবার একটা XML Document কোনো Program-কে পড়তে হলে, দুইটা মৌলিকভাবে ভিন্ন Processing মডেল আছে, প্রতিটার আসল Trade-off সহ।
+
+<Definition term="SAX">SAX (Simple API for XML) হলো একটা Event-Driven XML Parsing মডেল: Parser Document ক্রমানুসারে পড়ে, প্রতিটা অংশের মুখোমুখি হলে Callback Event Fire করে (যেমন "Start Element," "Character Data," "End Element"), পুরো Document কখনো Memory-তে না রেখে।</Definition>
+
+<Definition term="DOM">DOM (Document Object Model) হলো একটা Tree-ভিত্তিক XML/HTML Processing মডেল: Parser পুরো Document পড়ে এবং প্রতিটা Element, Attribute, আর Text Node-কে প্রতিনিধিত্বকারী Node Object-এর একটা In-Memory Tree তৈরি করে, যা Application তারপর স্বাধীনভাবে Traverse, Search, আর পরিবর্তন করতে পারে।</Definition>
+
+<Mermaid caption="SAX streams the document as a sequence of callback events with no memory of earlier elements; DOM instead builds and holds the entire document as a navigable tree in memory." chart={`flowchart TB
+  subgraph SAX["SAX: streaming callbacks (forward-only)"]
+    direction TB
+    S0["Parser reads sequentially"] --> S1["event: startElement catalog"]
+    S1 --> S2["event: startElement product id=P001"]
+    S2 --> S3["event: characters Wireless Mouse"]
+    S3 --> S4["event: endElement product"]
+    S4 --> S5["... next product ..."]
+  end
+  subgraph DOM["DOM: full tree held in memory"]
+    direction TB
+    R["catalog"] --> P1["product id=P001"]
+    R --> P2["product id=P002"]
+    P1 --> N1["name: Wireless Mouse"]
+    P1 --> PR1["price: 850"]
+    P2 --> N2["name: Mechanical Keyboard"]
+  end
+`} />
+
+ডায়াগ্রামে দেখো: SAX Document-কে একটা Forward-Only Callback Event-এর ধারাবাহিকতা হিসেবে Stream করে, আগের কোনো Element মনে না রেখে; DOM এর বদলে পুরো Document একটা Navigable Tree হিসেবে Memory-তে তৈরি করে ও রাখে।
+
+| দিক | SAX | DOM |
+|---|---|---|
+| Processing মডেল | Event-Driven, Streaming | Tree-ভিত্তিক, পুরোপুরি Memory-তে |
+| Memory ব্যবহার | কম, File-এর আকার নির্বিশেষে মোটামুটি স্থির | বেশি, Document-এর আকারের সমানুপাতিক |
+| Access Pattern | শুধু সামনের দিকে, ক্রমানুসারে | Random Access, যেকোনো দিকে |
+| পরিবর্তন | সম্ভব নয় — শুধু Read-Only Pass | পুরোপুরি Mutable — Node যোগ, বাদ, সম্পাদনা করা যায় |
+| খুব বড় File-এ Speed | দ্রুত, বিশাল Document-এও Scale করে | ধীর, বিশাল Document-এ Memory শেষ হয়ে যেতে পারে |
+| সবচেয়ে উপযোগী | বড় File থেকে Streaming Extraction (যেমন Log File, বড় Feed) | Navigation, Search, বা In-Place Editing দরকার এমন ছোট Document |
+
+এই পছন্দ একটা আসল Engineering Trade-off, "একটা শুধু অন্যটার চেয়ে ভালো" এমন কোনো ব্যাপার নয়: একটা Multi-Gigabyte XML Export থেকে হাতেগোনা কিছু Total বের করতে হলে SAX ব্যবহার করা উচিত, কারণ DOM পুরো File একসাথে Memory-তে লোড করার চেষ্টা করবে; একটা User-কে একটা মাঝারি আকারের Configuration File Interactively Browse, Search, আর Edit করতে দিতে হলে DOM-এর Tree-এর যেকোনো জায়গায় লাফিয়ে গিয়ে বদলানোর ক্ষমতা অনেক বেশি উপযোগী। অনেক আসল Library এই কারণেই একটা Underlying SAX-স্টাইল Stream-এর উপরে DOM-এর মতো Convenience তৈরি করে।
+
+## XML Query করা: XQuery
+
+<Definition term="XSLT">XSLT (eXtensible Stylesheet Language Transformations) হলো একটা W3C Language, যা নিজেই XML-এ লেখা, একটা XML Document-কে অন্য একটা Document-এ রূপান্তর করার জন্য — সাধারণত অন্য একটা XML Dialect, HTML, বা Plain Text — Source-এ Pattern মিলিয়ে আর প্রতিটা মিলের জন্য কী Output তৈরি হবে তা নির্ধারণ করে।</Definition>
+
+Transformation-এ যাওয়ার আগে, জেনে রাখা ভালো XML-এর একটা আলাদা **Query Language**ও আছে: **XQuery** তোমাকে একটা XML Document-এ (বা এদের একটা গোটা Collection-এ) প্রশ্ন করতে দেয়, অনেকটা যেভাবে SQL একটা Relational Database Query করে, একটা `for`-`let`-`where`-`order by`-`return` (FLWOR) Structure ব্যবহার করে। Product Catalog-এর বিপরীতে একটা ছোট উদাহরণ:
+
+```xquery
+for $p in doc("catalog.xml")//product
+where $p/price/@currency = "BDT" and $p/price > 1000
+order by $p/price descending
+return $p/name/text()
+```
+
+এটা `catalog.xml`-এর যেকোনো জায়গার প্রতিটা `product` বেছে নেয় (`//product`), শুধু সেগুলো রাখে যেগুলো BDT-তে ১০০০-এর বেশি দামের, ফলাফলগুলো দাম অনুযায়ী Descending ক্রমে সাজায়, আর শুধু Product-এর নামের Text ফেরত দেয় — চলমান উদাহরণের বিপরীতে, এটা `Mechanical Keyboard` (৩২০০ BDT) ফেরত দেয়, কারণ ৮৫০ BDT-এর Wireless Mouse `> 1000` Filter-এ পড়ে না। XQuery সবচেয়ে বেশি উপযোগী যখন লক্ষ্য XML থেকে ডেটা *বের করা বা Filter করা*, XSLT-এর মূল লক্ষ্য যা — XML-কে সম্পূর্ণ ভিন্ন একটা Document-এ *নতুন রূপ দেওয়া* — তার বিপরীতে।
+
+## XML Transform করা: XSLT
+
+XSLT কাজ করে Pattern Matching দিয়ে: একটা **Stylesheet**-এ এক বা একাধিক **Template** থাকে, প্রতিটা Source Document-এর কোনো অংশের সাথে মিলে যায় আর Literal Output-এর পাশাপাশি মিলে যাওয়া Content-এর Child-দের নিয়ে কী করতে হবে তার নির্দেশনা দেয়। মূল (Namespace ছাড়া) Product Catalog-এর উপর নিচের Stylesheet প্রয়োগ করলে একটা HTML Table তৈরি হয়:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:template match="/catalog">
+    <html>
+      <body>
+        <h2>Product Catalog</h2>
+        <table border="1">
+          <tr><th>ID</th><th>Name</th><th>Price</th><th>In Stock</th></tr>
+          <xsl:for-each select="product">
+            <tr>
+              <td><xsl:value-of select="@id"/></td>
+              <td><xsl:value-of select="name"/></td>
+              <td><xsl:value-of select="price"/> <xsl:value-of select="price/@currency"/></td>
+              <td><xsl:value-of select="inStock"/></td>
+            </tr>
+          </xsl:for-each>
+        </table>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>
+```
+
+`<xsl:template match="/catalog">` Rule একবারই Fire হয়, Document-এর Root-এর জন্য; তারপর `<xsl:for-each select="product">` প্রতিটা `product` Child-এর উপর Loop চালায়, আর `<xsl:value-of select="...">` একটা নির্দিষ্ট Element-এর Text বা Attribute-এর মান Output-এ বসায়। Catalog XML-এর বিপরীতে এই Transformation চালালে পাওয়া যায়:
+
+```html
+<html>
+  <body>
+    <h2>Product Catalog</h2>
+    <table border="1">
+      <tr><th>ID</th><th>Name</th><th>Price</th><th>In Stock</th></tr>
+      <tr>
+        <td>P001</td>
+        <td>Wireless Mouse</td>
+        <td>850 BDT</td>
+        <td>true</td>
+      </tr>
+      <tr>
+        <td>P002</td>
+        <td>Mechanical Keyboard</td>
+        <td>3200 BDT</td>
+        <td>false</td>
+      </tr>
+    </table>
+  </body>
+</html>
+```
+
+এটাই ঠিক সেই Pattern যার জন্য XSLT তৈরি: একই Underlying XML ডেটা (ধরো, একটা Product Feed, যা একটা Mobile App আর একটা Web Page-এর মধ্যে ভাগ করা) সম্পূর্ণ ভিন্ন ভিন্ন উপস্থাপনায় রূপান্তরিত হতে পারে — একটা Browser-এর জন্য একটা HTML Table, একটা Partner System-এর জন্য একটা ভিন্ন XML Dialect, বা একটা Report-এর জন্য Plain Text — Source ডেটা কখনো স্পর্শ বা নকল না করেই।
+
+## বাস্তব উদাহরণ
+
+একটা বাংলাদেশি Wholesale পরিবেশক তার Master Product List একটা একক XML File হিসেবে রাখে, যা তিনটা সম্পূর্ণ ভিন্ন Consumer-এর মধ্যে ভাগ করা: একটা Internal Java-ভিত্তিক Warehouse System, একটা Partner-এর PHP-ভিত্তিক Storefront, আর একটা রাতের Reporting Job। Warehouse System-কে পুরো Catalog Interactively ঘুরতে হয় — Search, Filter, মাঝেমধ্যে File আবার লেখার আগে Stock Flag Edit করতে হয় — তাই এটা **DOM** ব্যবহার করে, পুরো (মাঝারি আকারের) File Memory-তে লোড করে। এর বিপরীতে, রাতের Reporting Job অনেক বড় একটা Historical Export-এর (একই XML পরিবারের বছরের পর বছরের Transaction Record) উপর চলে আর প্রতি Run-এ শুধু কয়েকটা Field একবার Sum করলেই চলে, তাই এটা **SAX** ব্যবহার করে, বিশাল File-টা কখনো পুরোপুরি Memory-তে না রেখেই এর মধ্য দিয়ে Stream করে। দুইটা System কোনোটাই File বিশ্বাস করার আগে, একটা **XSD** যাচাই করে যে প্রতিটা `product`-এর একটা সঠিক Well-Formed `price` আছে Currency Attribute-সহ আর একটা Boolean `inStock` Flag আছে, যাতে একটা Manual Edit থেকে আসা Malformed Entry Production Code-এ পৌঁছানোর আগেই ধরা পড়ে। শেষে, Partner Storefront আসলে সরাসরি XML Parse করতেই চায় না — একটা **XSLT** Stylesheet প্রতিটা Publish-এ একই Catalog XML-কে একটা তৈরি-ও-Embed-করার-উপযোগী HTML Product Table-এ রূপান্তর করে, ঠিক উপরে দেখানো মতো, যাতে Partner-এর Site সবসময় নিজের কোনো Custom Parsing Code ছাড়াই Latest Catalog প্রতিফলিত করে।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- XML Structured, Self-Describing, Platform-Independent ডেটাকে Nested, Labeled Text হিসেবে Encode করে; Tag নাম Convention অনুযায়ী অর্থ বহন করে, কোনো Technical বাধ্যবাধকতা দিয়ে নয়।
+- Well-Formedness Rule: একটা Root Element, প্রতিটা Tag সঠিকভাবে বন্ধ ও Nested, Quote করা Attribute Value, Case-Sensitive Tag মিলানো, Escape করা বিশেষ Character (`&lt;`, `&gt;`, `&amp;`)।
+- XML Namespace (`xmlns:prefix="URI"`) ভিন্ন Vocabulary একসাথে মেলানোর সময় Tag-নামের সংঘর্ষ ঠেকায় — URI-এর শুধু Unique হওয়া দরকার, Resolvable হওয়া নয়।
+- DTD (নিজস্ব Syntax, Untyped, দুর্বল Namespace Support) XSD-এর আগে থেকে আছে (XML-এ লেখা, সমৃদ্ধ Data Type, পূর্ণ Namespace Support, Reusable Complex Type)।
+- SAX Event-Driven, Streaming, কম Memory, শুধু সামনের দিকে, আর Read-Only — একবার Process হওয়া খুব বড় File-এর জন্য সবচেয়ে উপযোগী। DOM একটা পূর্ণ In-Memory Tree বানায় — Mutable, যেকোনো দিকে Navigable, কিন্তু বেশি Memory লাগে — Interaction দরকার এমন ছোট Document-এর জন্য সবচেয়ে উপযোগী।
+- XQuery XML ডেটা Query করে (FLWOR: for-let-where-order by-return), অনেকটা একটা Database-এর বিপরীতে SQL-এর মতো।
+- XSLT একটা XML Document-কে অন্য একটা Format-এ (প্রায়ই HTML) Template দিয়ে রূপান্তর করে, যা Source Pattern-এর সাথে মিলিয়ে Output তৈরি করে, Source ডেটা আর প্রতিটা উপস্থাপনাকে আলাদা রেখে।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- XML-কে "Self-Describing" বলা যেন এটা Parser দিয়ে বাধ্যতামূলক করা — এটা শুধু Author-দের মানা একটা নামকরণ Convention; Parser শুধু Well-Formedness নিশ্চিত করে, অর্থপূর্ণ Tag নাম নয়।
+- "ঠিক একটাই Root Element" Rule ভুলে যাওয়া — দুইটা Sibling Top-Level Element থাকা একটা Document Well-Formed নয়, প্রতিটা Tag আলাদাভাবে ঠিকমতো বন্ধ থাকলেও।
+- Attribute Value Quote না করা, বা Tag Case অমিল রাখা (`<Product>` খোলা, `</product>` বন্ধ) — দুটোই একটা Document-কে Not Well-Formed করে তোলে, আর একটা কড়া XML Parser-কে এটা সম্পূর্ণভাবে Reject করতেই হবে।
+- ধরে নেওয়া যে একটা Namespace URI-কে অবশ্যই একটা আসল, Fetch করা যায় এমন Web Resource-কে নির্দেশ করতে হবে — এটার শুধু একটা Unique String Identifier হওয়া দরকার।
+- DTD আর XSD গুলিয়ে ফেলা — DTD XML-এ লেখা নয় আর এর কোনো আসল Data Type নেই; XSD নিজেই XML আর সমৃদ্ধ Typing সমর্থন করে, যে কারণে Type Validation দরকার এমন যেকোনো কিছুর জন্য XSD পছন্দ করা হয়।
+- "Well-Formed" আর "Valid"-কে একই অর্থ বলে ধরা — Well-Formed শুধু Syntax Rule নিয়ে; Valid এর সাথে যোগ করে একটা নির্দিষ্ট DTD/XSD-এর Structural Rule মেনে চলাও।
+- DOM-কে "বেশি ক্ষমতাশালী" বলে সবসময় "ভালো" পছন্দ দাবি করা — খুব বড় Document-এ, DOM-এর পূর্ণ In-Memory Tree উপলব্ধ Memory শেষ করে দিতে পারে, যেখানে SAX File-এর আকার নিয়ে খেয়ালই করবে না।
+- XQuery আর XSLT-এর উদ্দেশ্য গুলিয়ে ফেলা — XQuery XML থেকে ডেটা Query/Filter/Extract করার জন্য; XSLT XML-কে সম্পূর্ণ ভিন্ন একটা Output Format-এ রূপান্তর করার জন্য।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- XML = Self-Describing, Platform-Independent, Text-ভিত্তিক Structured ডেটা; Extensible (Custom Tag), HTML-এর নির্দিষ্ট Vocabulary-র বিপরীতে।
+- Well-Formed Checklist: একটা Root, প্রতিটা Tag ঠিকমতো বন্ধ/Nested, Quote করা Attribute, Case-Sensitive মিল, Escape করা বিশেষ Character।
+- Namespace (`xmlns:prefix="URI"`) Vocabulary একসাথে মেলালে Tag-নামের সংঘর্ষ এড়ায়; URI শুধুই একটা Unique Identifier।
+- DTD: নিজস্ব Syntax, Untyped, দুর্বল Namespace। XSD: XML-এ লেখা, সমৃদ্ধ Type, পূর্ণ Namespace Support — আসল Validation-এর জন্য XSD পছন্দ করো।
+- SAX: Event-Driven, Streaming, কম Memory, শুধু সামনের দিকে, Read-Only — বড় File, এক-Pass Extraction।
+- DOM: পূর্ণ In-Memory Tree, Random Access, Mutable — Navigation/Editing দরকার এমন ছোট Document।
+- XQuery: XML-এর FLWOR-স্টাইল Query, XML ডেটার জন্য SQL-এর মতো।
+- XSLT: XML-কে অন্য একটা Format-এ (প্রায়ই HTML) Template-Matching Transformation, Source ডেটা আর উপস্থাপনা আলাদা রেখে।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+এই অধ্যায় একাই Syllabus Outline-এর সবচেয়ে বড় ধারার উত্তর দেয় — "XML, XML Schema, XML Tag, XML Structure, XML Namespace, XML Processing, SAX, Document Object Model, XML Query, XSLT, Document Transformation Using XSLT" — তাই এটাতে অসামঞ্জস্যপূর্ণভাবে বেশি নম্বর থাকার কথা, সম্ভবত একটা Definition/Short-Answer প্রশ্ন আর একটা লম্বা Worked প্রশ্নে (একটা Schema লেখো বা Interpret করো, SAX/DOM তুলনা করো, বা একটা XSLT Transformation ধাপে ধাপে চালাও) ভাগ হয়ে। Well-Formedness Checklist হুবহু পুনরুৎপাদন করতে, নিজের ভাষায় SAX-বনাম-DOM Trade-off ব্যাখ্যা করতে, আর হাতে-কলমে একটা ছোট XSLT Stylesheet-এর Output ধাপে ধাপে বের করতে প্রস্তুত থাকো। যেহেতু 610209 বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, নিচের প্রশ্নটাকে প্রত্যাশিত প্যাটার্নের একটা Practice নির্দেশনা হিসেবে ধরো, কোনো Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={12} source="Practice question in the style of NU web-engineering papers">
+একটা XML Document-কে কী Well-Formed করে তোলে? XML Namespace কেন দরকার তা ব্যাখ্যা করো, আর SAX আর DOM-কে XML Processing মডেল হিসেবে তুলনা করো, প্রতিটার ভালো পছন্দ হওয়ার একটা পরিস্থিতি বলে।
+
+**উত্তরের রূপরেখা:** Well-Formedness Rule-গুলো তালিকাভুক্ত করো (একটা Root, ঠিকমতো বন্ধ/Nesting, Quote করা Attribute, Case Sensitivity, Escape করা বিশেষ Character)। ব্যাখ্যা করো Namespace Vocabulary একসাথে মেলানোর সময় Tag-নামের সংঘর্ষ সমাধান করে, `xmlns:prefix="URI"` ব্যবহার করে একটা Worked উদাহরণ দিয়ে যেখানে একই নামের দুইটা Element Prefix দিয়ে আলাদা করা হয়েছে। SAX (Event-Driven, Streaming, কম Memory, Read-Only, শুধু সামনের দিকে — একবার Process হওয়া বড় File-এর জন্য সবচেয়ে উপযোগী) আর DOM (পূর্ণ In-Memory Tree, Random Access, Mutable — Navigation বা Editing দরকার এমন ছোট Document-এর জন্য সবচেয়ে উপযোগী) তুলনা করো, প্রতিটার জন্য একটা বাস্তব পরিস্থিতির নাম বলে।
+</QuestionCard>

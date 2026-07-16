@@ -1,0 +1,150 @@
+---
+title: প্রাইভেসি, অ্যাক্সেস কন্ট্রোল, আর ওয়েব আইন
+slug: privacy-access-control-and-law
+order: 9
+description: Privacy কেন Security থেকে আলাদা একটা বিষয়, পুরনো P3P স্ট্যান্ডার্ড, Access Control মডেল (Authentication বনাম Authorization, RBAC, Session বনাম Token-Based Auth), আর Data-Protection আইনের একটা ধারণাগত, আইনি-নয় এমন সারসংক্ষেপ।
+objectives:
+  - Privacy আর Security একসাথে ডেটা সুরক্ষার বিষয় হওয়া সত্ত্বেও কেন এরা আলাদা বিষয় তা ব্যাখ্যা করতে পারা
+  - P3P কোন সমস্যা সমাধান করতে চেয়েছিল আর এটা এখন কেন প্রায় পুরোপুরি একটা ঐতিহাসিক, শুধু-Syllabus-এর টপিক তা বর্ণনা করতে পারা
+  - User Data সামলানোর ধারণাগত Policy আর Procedure রূপরেখা দিতে পারা (Minimization, Retention, Breach Notification)
+  - Authentication-কে Authorization থেকে আলাদা করতে পারা আর একটা উদাহরণসহ Role-Based Access Control (RBAC) ব্যাখ্যা করতে পারা
+  - Session-Based আর Token-Based (JWT) Authorization ধারণাগতভাবে তুলনা করতে পারা
+  - সাধারণভাবে ব্যাখ্যা করতে পারা কেন বিভিন্ন Jurisdiction অনলাইন ব্যক্তিগত Data নিয়ন্ত্রণ করে
+prerequisites:
+  - Web Application Security (network-level and application-level security)
+tags: [privacy, p3p, access-control, authentication, authorization, rbac, role-based-access-control, jwt, session, data-protection, web-law]
+sources:
+  - type: ai-generated
+    citation: Compiled from standard web-privacy and access-control references following the NU syllabus outline
+  - type: official-syllabus
+    citation: NU MCSE Syllabus 2021–22, Course 610209
+  - type: ai-generated
+    citation: Bangla rewrite of the English source chapter, preserving identical technical content
+---
+
+আগের অধ্যায়ে কভার করা Security ভুল মানুষকে ভেতরে ঢুকতে বাধা দেয়। এই অধ্যায়টা একটা শান্ত, ভুলে-যাওয়া-সহজ একটা প্রশ্ন নিয়ে — এমনকি *সঠিক* মানুষদের জন্যও — একজন Login-করা, পুরোপুরি Authorized User, বা এমনকি সাইটের মালিক নিজেও — কী সংগ্রহ করা উচিত, কে সেটা দেখতে পারবে, আর একজন Engineer-এর কাছে আইন কী প্রত্যাশা করে? Privacy, Access Control, আর Web Law Syllabus-এ একসাথে গোষ্ঠীভুক্ত, কারণ এদের একটা সাধারণ Theme আছে: এদের কোনোটাই শুধু Encryption বা চতুর কোড দিয়ে সমাধান হয় না, এরা সমাধান হয় কে কী জানতে পারবে সে ব্যাপারে ইচ্ছাকৃত Design সিদ্ধান্ত দিয়ে।
+
+## সহজ ভাষায়
+
+Security জিজ্ঞাসা করে "এই মানুষটা কি আদৌ ভেতরে ঢুকতে পারবে?" Privacy একদম ভিন্ন একটা প্রশ্ন জিজ্ঞাসা করে: "এমনকি যে ব্যক্তি ঢোকার *অনুমতি আছে*, তার সম্পর্কে আমরা কী সংগ্রহ করছি, আর আর কে সেটা দেখতে পাচ্ছে?" একটা হাসপাতালের দরজার তালা হলো Security — এটা অচেনা মানুষকে হেঁটে ঢুকতে বাধা দেয়। Privacy হলো সেই নিয়ম, যা বলে যে একজন নার্স, যিনি বিল্ডিংয়ের ভেতরে থাকার জন্য পুরোপুরি Authorized, তবুও একজন Patient-এর File পড়া উচিত না, যদি না তিনি সত্যিই সেই Patient-এর চিকিৎসা করছেন। Access Control এই দুইয়ের মাঝখানে বসে: এটা সেই Mechanism (Username, Role, Permission), যা Security আর Privacy দুটোকেই লেখা-Policy না রেখে Software-এ বাস্তবায়নযোগ্য করে তোলে। <Bn>সিকিউরিটি ঠেকায় অননুমোদিত প্রবেশ; প্রাইভেসি নিয়ন্ত্রণ করে অনুমোদিত ব্যক্তিও কতটুকু তথ্য দেখতে বা ব্যবহার করতে পারবে। অ্যাক্সেস কন্ট্রোল হলো সেই নিয়মগুলো বাস্তবায়নের কৌশল — কে লগইন করতে পারবে (authentication) আর লগইন করার পর কী করতে পারবে (authorization)।</Bn>
+
+## Privacy কেন Security থেকে আলাদা একটা বিষয়
+
+এমন একটা সিস্টেম বানানো সম্ভব, যা পুরোপুরি Secure কিন্তু তবুও গভীরভাবে Privacy লঙ্ঘন করে। একটা Social Media Platform প্রতিটা সংযোগে TLS ব্যবহার করতে পারে, প্রতিটা Password একটা শক্তিশালী Algorithm দিয়ে Hash করতে পারে, আর SQL Injection ও XSS (আগের অধ্যায়ে কভার করা সবকিছু) থেকে সম্পূর্ণ মুক্ত হতে পারে — আর তবুও প্রতিটা Click Track করতে পারে, বিজ্ঞাপনদাতাদের কাছে Location Data বিক্রি করতে পারে, বা একজন User Account Delete করতে বললেও Message অনির্দিষ্টকাল ধরে রাখতে পারে। এর কোনোটাই Technical অর্থে একটা Security ব্যর্থতা না; সেই প্রতিটা কাজ একটা "Authorized" পক্ষ (Platform নিজেই) তার নিজের বৈধ Access ব্যবহার করে করেছে। ঠিক এই ফাঁকটাই Privacy পূরণ করে: Security ডেটাকে Unauthorized Access থেকে সুরক্ষা দেয়, আর Privacy নিয়ন্ত্রণ করে ডেটার কী হয় এমনকি যাদের কাছে সেই ডেটা রাখার *Authorization ছিল* তাদের হাতেও — কতটুকু সংগ্রহ করা হয়, কতদিন রাখা হয়, কার সাথে শেয়ার করা হয়, আর যার সম্পর্কে সেই ডেটা তিনি কখনো এসবে সম্মত হয়েছিলেন কিনা।
+
+<Definition term="Privacy">একটা Web Application Context-এ Privacy হলো এমন নীতি ও Control-এর একটা সমষ্টি, যা নির্ধারণ করে কোন Personal Data সংগ্রহ করা হয়, কতদিন সেটা রাখা হয়, কার সাথে শেয়ার করা হয়, আর ডেটাটা যে ব্যক্তির সম্পর্কে তাকে এই সবকিছু নিয়ে কী বলা হয় বা জিজ্ঞাসা করা হয় — এটা Security থেকে আলাদা, যা নির্ধারণ করে Unauthorized পক্ষ আদৌ এই Data Access করতে পারে কিনা।</Definition>
+
+## P3P — Platform for Privacy Preferences
+
+<Definition term="P3P">P3P (Platform for Privacy Preferences Project) ছিল একটা W3C Standard, যা Website-কে তাদের Privacy Practice একটা Machine-Readable XML Format-এ প্রকাশ করতে দিত, যাতে একটা Compliant Browser স্বয়ংক্রিয়ভাবে একটা সাইটের ঘোষিত Practice-কে একজন User-এর নিজের Privacy Preference-এর সাথে তুলনা করে সেই অনুযায়ী সতর্ক করতে বা Block করতে পারে, User-কে একটা আইনি Document না পড়িয়েই।</Definition>
+
+P3P যে সমস্যা সমাধান করতে চেয়েছিল তা বাস্তব ছিল আর আজও আছে: Privacy Policy লম্বা, ঘন আইনি ভাষায় লেখা, আর প্রায় কেউই "Accept" ক্লিক করার আগে সেগুলো পড়ে না। P3P-র ধারণা ছিল সেই তুলনাটাকে মানুষের হাত থেকে সরিয়ে Browser-এর হাতে নিয়ে যাওয়া: একটা সাইট একটা সংক্ষিপ্ত P3P Policy প্রকাশ করত, যেখানে বলা থাকত এটা কী Data সংগ্রহ করে আর কেন (যেমন, "আমরা Account শনাক্তকরণের জন্য ইমেইল ঠিকানা সংগ্রহ করি, আর তৃতীয় পক্ষের সাথে শেয়ার করি না"), আর একটা P3P-সচেতন Browser সেটাকে User একবার সেট করা Preference-এর সাথে তুলনা করতে পারত (যেমন, "যে সাইট তৃতীয় পক্ষের সাথে Data শেয়ার করে তার ব্যাপারে আমাকে সতর্ক করো") আর স্বয়ংক্রিয়ভাবে কাজ করত — সেই সাইট থেকে Cookie Allow, Warn, বা চুপচাপ Reject করত।
+
+আজকের দিনে এই টপিক আসলে কোথায় আছে সেটা সৎভাবে বলা ভালো: P3P এখন একটা **Legacy, শুধু-Syllabus-এর টপিক**, এমন কিছু না যা একজন কর্মরত Web Engineer বাস্তবে Configure করবেন বলে মনে হয়। Adoption সবসময়ই কম ছিল — খুব কম সাইট P3P Policy প্রকাশ করার ঝামেলায় গিয়েছিল, আর শুধু একটা প্রধান Browser (প্রাথমিক Internet Explorer) অর্থবহ প্রয়োগ Implement করেছিল — আর যতদিনে W3C-র P3P Working Group আনুষ্ঠানিকভাবে বন্ধ হয়ে যায়, ততদিনে ইন্ডাস্ট্রি একটা সম্পূর্ণ ভিন্ন Model-এ চলে গিয়েছিল: স্পষ্ট, Regulation-চালিত Consent Banner ("এই সাইট Cookie ব্যবহার করে — Accept / Manage Preferences"), যা EU-র ePrivacy Rule আর GDPR-এর মতো আইন দিয়ে বাধ্যতামূলক, User কখনো না দেখা একটা Machine-to-Machine Negotiation না। আধুনিক Privacy Compliance আইন আর প্রতিটা সাইটে আলাদাভাবে জোড়া লাগানো Consent-Management Platform দিয়ে চালিত, P3P যেভাবে কল্পনা করেছিল সেই ধরনের একটা যৌথ Machine-Readable Standard দিয়ে না। এটা NU Syllabus-এ থেকে গেছে কারণ এটা একটা বাস্তব ও বারবার ফিরে আসা ধারণা তুলে ধরে — Policy পড়ার জন্য মানুষের উপর নির্ভর না করে Privacy-Preference মেলানো *Automate* করা — যদিও নির্দিষ্ট Standard-টা টিকে থাকেনি।
+
+<Bn>P3P একটি পুরনো (legacy) প্রযুক্তি — এখন আর ব্যবহার হয় না, কিন্তু সিলেবাসে আছে কারণ এর মূল ধারণাটি (ব্রাউজার স্বয়ংক্রিয়ভাবে প্রাইভেসি পলিসি তুলনা করবে) গুরুত্বপূর্ণ। বর্তমানে GDPR-এর মতো আইনের কারণে কুকি consent banner ব্যবহার হয়, P3P-এর মতো স্বয়ংক্রিয় ব্রাউজার-ভিত্তিক তুলনা নয়।</Bn>
+
+## User Data সামলানোর Policy আর Procedure
+
+নির্দিষ্ট কোনো Technology ছাড়িয়ে, একটা Engineering Team-এর কাছে প্রত্যাশা করা হয় যে যখন একটা সিস্টেম Personal Data সংগ্রহ করে, তখন তারা কয়েকটা ধারণাগত নীতি মেনে চলবে:
+
+- **Data Minimization** — ঘোষিত উদ্দেশ্যের জন্য যা আসলে দরকার শুধু ততটুকুই সংগ্রহ করো। একটা Newsletter Signup Form, যেটা একটা Phone Number আর বাড়ির ঠিকানাও দাবি করে, ন্যূনতম যা দরকার তার চেয়ে বেশি সংগ্রহ করছে, আর Database কখনো Breach হলে প্রতিটা বাড়তি সংগ্রহ করা Field একটা বাড়তি দায় হয়ে যায়।
+- **Purpose Limitation** — একটা ঘোষিত কারণে (যেমন "আপনার Order Process করতে") সংগ্রহ করা Data চুপিসারে অন্য কিছুর জন্য (যেমন একজন তৃতীয় পক্ষের বিজ্ঞাপনদাতাকে বিক্রি) নতুন Consent ছাড়া ব্যবহার করা উচিত না।
+- **Retention Limits** — "যদি লাগে" ভেবে Data চিরকাল রাখা উচিত না। একটা Policy-তে বলা থাকা উচিত প্রতিটা ধরনের Data কতদিন রাখা হয়, আর মূল উদ্দেশ্যের জন্য আর দরকার না হলে সেটা কখন ও কীভাবে Delete করা হয়।
+- **Breach Notification** — Data তবুও যদি Expose হয়ে যায় তাহলে কী হয় তার একটা Procedure: প্রভাবিত User-দের (আর প্রায়ই Regulator-দের) কত দ্রুত জানাতে হবে, আর সেই Notification-এ কী তথ্য থাকতে হবে।
+
+এই চারটা ধারণা সরাসরি আগের অধ্যায়ের Security-Policy আলোচনার "Policy" Clause-এর সাথে মিলে যায় — একটা Security Policy নির্ধারণ করে *কে Data Access করতে পারে*, আর এই Privacy Procedure-গুলো নির্ধারণ করে যারা বৈধভাবে Access করতে পারেন তাদের জন্যও *Data-র কী হয়*।
+
+## Access Control: Authentication বনাম Authorization
+
+Access Control হলো সেই ব্যবহারিক Machinery, যা Security আর Privacy দুটোকেই Code-এ বাস্তবায়নযোগ্য করে তোলে, আর এটা দুটো প্রশ্নের উপর দাঁড়িয়ে আছে, যা প্রায়ই একটার সাথে আরেকটা গুলিয়ে ফেলা হয়:
+
+<Definition term="Authentication">Authentication উত্তর দেয় "তুমি কে?" — এটা একটা পরিচয় যাচাই করার Process, সাধারণত একটা Username/Password জোড়া, একটা Token, বা একটা Biometric Factor দিয়ে, কোনো Access দেওয়ার আগেই।</Definition>
+
+<Definition term="Authorization">Authorization উত্তর দেয় "তুমি কী করার অনুমতি পেয়েছ?" — এটা Authentication ইতিমধ্যে সফল হওয়ার *পরে* সম্পাদিত একটা Process, যেখানে এখন-জানা পরিচয়টার একটা নির্দিষ্ট Action করার বা একটা নির্দিষ্ট Data দেখার Permission আছে কিনা তা যাচাই করা হয়।</Definition>
+
+এই পার্থক্যটা গুরুত্বপূর্ণ, কারণ এই দুই ধরনের ব্যর্থতা সম্পূর্ণ ভিন্ন দেখায়: একটা ভাঙা Authentication সিস্টেম একজন Attacker-কে অন্য কারো হিসেবে Login করতে দেয়; একটা ভাঙা Authorization সিস্টেম একজন ইতিমধ্যে বৈধভাবে Login-করা User-কে এমন কিছু করতে দেয় যা তার করা উচিত না — উদাহরণস্বরূপ, একজন সাধারণ Login-করা Customer আবিষ্কার করেন যে একটা URL-এর `orderId` Parameter বদলালে তিনি *অন্য* একজন Customer-এর Order দেখতে পারেন, কারণ Server শুধু চেক করেছে যে User Login করা আছে (Authentication) কিন্তু কখনো চেক করেনি যে এই নির্দিষ্ট User আসলে সেই নির্দিষ্ট Order-এর মালিক কিনা (Authorization)। দুইটা Check-ই দরকার, আর কোনোটাই অন্যটার বিকল্প না।
+
+### Role-Based Access Control (RBAC)
+
+<Definition term="Role-Based Access Control (RBAC)">Role-Based Access Control হলো এমন একটা Authorization Model, যেখানে Permission আলাদা আলাদা User-এর বদলে Role-এর সাথে যুক্ত থাকে, আর User-দের এক বা একাধিক Role Assign করা হয়। একজন User কোনো Action করতে পারেন কিনা তা যাচাই করা মানে হয়ে যায় তার Role কী Permit করে সেটা খুঁজে দেখা, প্রতিটা আলাদা User-এর জন্য একটা আলাদা Permission তালিকা রক্ষণাবেক্ষণ করার বদলে।</Definition>
+
+একটা ছোট Document-Management উদাহরণ এটাকে বাস্তব করে তোলে। তিনটা Role — Admin, Editor, Viewer — একবার সংজ্ঞায়িত করা হয়, আর প্রতিটা User-কে ঠিক একটা করে Assign করা হয়:
+
+| Permission | Admin | Editor | Viewer |
+|---|---|---|---|
+| View document | Yes | Yes | Yes |
+| Edit document content | Yes | Yes | No |
+| Delete document | Yes | No | No |
+| Manage user roles | Yes | No | No |
+
+একজন নতুন User যোগ করা, যিনি Edit করতে পারবেন কিন্তু কখনো Delete করতে পারবেন না, একটা এক-লাইনের Assignment ("এই User-কে Editor Role দাও"), তাকে আলাদাভাবে চারটা Permission Flag হাতে বেছে দেওয়ার বদলে। বড় স্কেলে RBAC-এর মূল সুবিধা এটাই: Permission প্রতি-Role একবারই সংজ্ঞায়িত হয়, আর "এই User কী করতে পারে" যুক্তি সরল হয়ে যায় "তার কী Role(s) আছে"-তে, যা হাজার হাজার আলাদা User-Permission জোড়ার একটা বিস্তৃত Table-এর চেয়ে অনেক সহজে Audit করা যায়।
+
+## Authorization বাস্তবায়নের প্যাটার্ন
+
+একটা সিস্টেম একবার ঠিক করে ফেললে একজন User *কী* করতে পারেন, তবুও এটাকে ঠিক করতে হয় *কীভাবে* মনে রাখবে, প্রতিটা পরবর্তী Request-এ, সেই User কে আর Authentication-এর সময় তিনি কী প্রমাণ করেছেন — কারণ HTTP নিজেই, এই বিষয়ের একদম প্রথম অধ্যায়ে কভার করা হয়েছে যেমন, Stateless। দুইটা প্যাটার্ন প্রাধান্য পায়:
+
+- **Session-Based** — Login-এর পর, Server একটা Session Record তৈরি করে (Memory-তে, বা একটা Database/Cache-এ) আর Browser-কে একটা ছোট Opaque Session ID দেয়, সাধারণত একটা Cookie দিয়ে। প্রতিটা পরবর্তী Request সেই Cookie বহন করে, আর Server কে Request করছে তা জানতে সেই Session Record খুঁজে দেখে। Session Data নিজেই Server-এ থাকে; Client শুধু এর একটা Reference ধরে রাখে।
+- **Token-Based (যেমন JWT)** — Login-এর পর, Server একটা Sign করা Token দেয়, যেটা Client সংরক্ষণ করে আর প্রতিটা Request-এ পাঠায় (সাধারণত একটা `Authorization: Bearer <token>` Header-এ)। একটা **JWT (JSON Web Token)** নিজের Data — যাকে বলা হয় **Claims** — সরাসরি Token-এর ভেতরেই বহন করে: সাধারণত User-এর পরিচয়, তার Role(s), একটা Issued-At Time, আর একটা Expiry Time। যেহেতু Token Server দিয়ে Cryptographically Sign করা, একই Signing Key বিশ্বাস করা যেকোনো Server একটা Shared Session Store-এ কিছু খুঁজে না দেখেই এটা Verify করতে পারে, যা একটা কারণ কেন Token-Based Auth একাধিক স্বাধীন Service-এর ব্যবহার করা API-তে জনপ্রিয়।
+
+ব্যবহারিক Trade-Off: Session-Based Auth Access তাৎক্ষণিকভাবে বাতিল করা তুচ্ছ কাজ বানিয়ে দেয় (Server-এ Session Record Delete করো), যেখানে একটা Sign করা Token Expire না হওয়া পর্যন্ত বৈধ থেকে যায় এমনকি Server "চাইলেও" না, যদি না বিশেষভাবে এই Case সামলানোর জন্য অতিরিক্ত Infrastructure (একটা Revocation List) যোগ করা হয়। বিমূর্তভাবে কোনো প্যাটার্নই "বেশি Secure" না — পছন্দটা সিস্টেমের গঠনের উপর নির্ভর করে, আর দুটোই পুরোপুরি আগের অধ্যায়ের HTTPS Transport-Layer সুরক্ষার উপর নির্ভরশীল, কারণ একটা চুরি হওয়া Session Cookie আর একটা চুরি হওয়া Bearer Token, দুইটাই Intercept হলে সমান বিপজ্জনক।
+
+## Web আর Data-Protection Law — একটা ধারণাগত সারসংক্ষেপ
+
+এই অংশটা ইচ্ছাকৃতভাবে সাধারণ রাখা হয়েছে — এটা Engineering সচেতনতা, আইনি পরামর্শ না, আর কোনো বাস্তব Compliance প্রশ্ন একজন যোগ্য আইনজীবীর কাছে যাওয়া উচিত, একটা Syllabus অধ্যায়ের কাছে না। একজন Engineer-এর জন্য যা ধারণাগতভাবে বোঝা উপকারী তা হলো *কেন* গত দুই দশকে এত বেশি Jurisdiction Data-Protection আইন পাশ করেছে, কারণ এই কারণগুলোই এমন Design সিদ্ধান্ত গড়ে তোলে যা সরাসরি Code-এ দেখা যায়:
+
+- **Consent** — অনেক আইন দাবি করে যে Personal Data শুধু User-এর সচেতন সম্মতি নিয়েই সংগ্রহ ও ব্যবহার করা যাবে, আর সেই সম্মতি সাধারণত নির্দিষ্ট হতে হবে (অসম্পর্কিত Term-এর সাথে জোড়া লাগানো একটা একক "আমি সবকিছুতে সম্মত" Checkbox না)।
+- **Access আর Delete করার অধিকার** — অনেক Framework জুড়ে বারবার ফিরে আসা একটা দাবি হলো একজন ব্যক্তি জিজ্ঞাসা করতে পারেন একটা সিস্টেম তার সম্পর্কে কী Data রাখে, আর সেটা Delete করার দাবি করতে পারেন (কখনো কখনো "Right to Be Forgotten" বলা হয়)। এর একটা সরাসরি Engineering ফলাফল আছে: একটা সিস্টেমের Data Model-এর Request-এ একজন ব্যক্তির Data আসলেই খুঁজে বের করে সরিয়ে ফেলার সক্ষমতা থাকতে হবে, যা শুরু থেকে Design করে নেওয়ার চেয়ে পরে যোগ করা অনেক বেশি কঠিন।
+- **সীমান্ত-পার Transfer উদ্বেগ** — একটা দেশে একজন User সম্পর্কে Data, যা অন্য একটা দেশে শারীরিকভাবে অবস্থিত একটা Server-এ সংরক্ষিত, বাড়তি আইনি বাধ্যবাধকতা তৈরি করতে পারে, কারণ ভিন্ন ভিন্ন Jurisdiction Personal Data-র জন্য ভিন্ন ভিন্ন ন্যূনতম সুরক্ষা নির্ধারণ করে।
+
+Engineering-এর মূল শিক্ষা হলো কোনো নির্দিষ্ট আইন মুখস্থ করা না, বরং প্যাটার্নটা চিনতে পারা: এই ক্ষেত্রের আইনগুলো ধারাবাহিকভাবে একই কয়েকটা বাস্তব Practice-এর দিকে ঠেলে দেয় — Data Minimization, স্পষ্ট Consent, Deletability, আর Data শারীরিকভাবে কোথায় থাকে তা জানা — আর ঠিক এই কারণেই এই ধারণাগুলো এই অধ্যায়ের আগেই কোনো নির্দিষ্ট আইন বিবেচনা করার আগেই সাধারণ ভালো Practice হিসেবে এসেছিল।
+
+## বাস্তব উদাহরণ
+
+একটা বাংলাদেশি Ride-Sharing App প্রতিটা Trip-এর জন্য একজন Rider-এর নাম, Phone Number, আর Live GPS Location সংগ্রহ করে। এই অধ্যায়টা শুরু থেকে শেষ পর্যন্ত প্রয়োগ করলে: Authentication নিশ্চিত করে যে Login করা Rider সত্যিই তিনিই যিনি দাবি করছেন (Password বা OTP Check); Authorization নিশ্চিত করে যে একটা Driver Account শুধু তাকে Assign করা Trip দেখতে পারে, সিস্টেমের প্রতিটা Rider-এর Location History না — RBAC দিয়ে পরিষ্কারভাবে বাস্তবায়িত (Rider, Driver, Support-Agent, Admin Role, প্রতিটার ভিন্ন দৃশ্যমান Field সহ); আর Privacy নীতি মানে অ্যাপটার শুধু ততদিন সঠিক GPS Trail রাখা উচিত যতদিন Trip সংক্রান্ত বিরোধ আর Receipt-এর জন্য দরকার, চিরকাল না, আর Rider-দের স্পষ্টভাবে বলা উচিত কোন Location Data সংগ্রহ করা হচ্ছে আর কেন, খুব কম পড়া একটা Terms-of-Service Document-এর ভেতরে চাপা না দিয়ে — ঠিক সেই Spirit যা P3P একসময় Automate করার চেষ্টা করেছিল, এখন সাধারণত একটা স্পষ্ট In-App Consent Screen দিয়ে পূরণ হয়।
+
+## মূল বিষয়গুলো
+
+<KeyPoints>
+- Security Unauthorized Access থেকে সুরক্ষা দেয়; Privacy নিয়ন্ত্রণ করে যারা *Authorized* তাদের জন্যও Data-র কী হয় — দুটো আলাদা, দুটোই প্রয়োজনীয় বিষয়।
+- P3P সাইটকে Automatic Browser তুলনার জন্য Machine-Readable Privacy Policy প্রকাশ করতে দিত; এটা কম Adoption পেয়েছিল আর এখন একটা Legacy, শুধু-Syllabus-এর টপিক, Regulation-চালিত Consent Banner দিয়ে প্রতিস্থাপিত।
+- Data-Handling নীতি: Minimization (যা দরকার শুধু তা সংগ্রহ করো), Purpose Limitation, Retention Limits, আর একটা Breach-Notification Procedure।
+- Authentication = তুমি কে (পরিচয় যাচাই); Authorization = তুমি কী করতে পারো (Permission Check) — একটা সিস্টেম দুটোর যেকোনো একটায় স্বাধীনভাবে ব্যর্থ হতে পারে।
+- RBAC আলাদা আলাদা User-এর বদলে Role (Admin/Editor/Viewer ইত্যাদি)-এর সাথে Permission যুক্ত করে, যা Permission Management আর Auditing-কে Scale করায়।
+- Session-Based Auth State Server-Side সংরক্ষণ করে আর Client-কে একটা Opaque ID দেয়; Token-Based Auth (JWT) Claims সরাসরি একটা Sign করা Token-এর ভেতরে বহন করে যেটা Client ধরে রাখে।
+- Data-Protection আইন সাধারণত Consent, Data Access/Delete করার অধিকার, আর সীমান্ত-পার Transfer উদ্বেগের চারপাশে জড়ো হয় — সাধারণ Engineering সচেতনতা, আইনি পরামর্শের বিকল্প না।
+</KeyPoints>
+
+## সাধারণ ভুল
+
+<CommonMistakes>
+- "সাইট HTTPS ব্যবহার করে"-কে "সাইট Privacy সম্মান করে"-র সমতুল্য ধরা — যাওয়ার পথে Encryption সাইটটা Data পাওয়ার পর তা নিয়ে কী করে সে সম্পর্কে কিছু বলে না।
+- P3P-কে বর্তমান একটা Best Practice হিসেবে বর্ণনা করা, বাস্তবে এটা যে ঐতিহাসিক, কম-Adoption পাওয়া Standard তার বদলে।
+- Authentication-কে Authorization-এর সাথে গুলিয়ে ফেলা — যেমন ধরে নেওয়া যে একজন User Login করা আছেন বলেই, তিনি অনুমান করতে পারা যেকোনো ID-র যেকোনো Record স্বয়ংক্রিয়ভাবে দেখতে বা Edit করতে পারবেন।
+- আলাদা আলাদা প্রতি-User Permission Assign করা, প্রতি-Role না, যা User Base বাড়ার সাথে সাথে সিস্টেমকে অব্যবস্থাপনাযোগ্য করে তোলে।
+- একটা JWT-কে একটা Server-Side Session-এর মতো চুপচাপ Revoke করা যায় বলে ধরে নেওয়া — একটা Sign করা Token Expiry পর্যন্ত বৈধ থাকে, যদি না অতিরিক্ত Revocation Infrastructure থাকে।
+- "আইন কী দাবি করে" সম্পর্কে একটা নির্দিষ্ট দাবি নিশ্চিত সত্য হিসেবে উপস্থাপন করা, সাধারণ সচেতনতার বদলে — আসল Compliance সিদ্ধান্তের জন্য একজন যোগ্য আইনি মতামত দরকার।
+</CommonMistakes>
+
+## দ্রুত রিভিশন
+
+<RevisionBox>
+- Security = Unauthorized Access বন্ধ করে। Privacy = Authorized পক্ষদের জন্যও Data-র কী হয় তা নিয়ন্ত্রণ করে।
+- P3P = Machine-Readable Privacy Policy Standard, Legacy/Syllabus টপিক, বাস্তবে আইন-চালিত Consent Banner (যেমন GDPR-ধরনের Regime) দিয়ে প্রতিস্থাপিত।
+- Data Handling: Minimization, Purpose Limitation, Retention Limits, Breach Notification।
+- Authentication = তুমি কে। Authorization = তুমি কী করতে পারো। RBAC = Permission Role (Admin/Editor/Viewer)-এর সাথে যুক্ত, ব্যক্তির সাথে না।
+- Session-Based Auth = Server State রাখে, Client একটা ID রাখে। Token-Based (JWT) = Client সরাসরি Sign করা Claims (পরিচয়, Role, Expiry) রাখে।
+- ধারণাগতভাবে জানার মতো আইনি Theme: Consent, Access/Delete করার অধিকার, সীমান্ত-পার Transfer — সাধারণ সচেতনতা, আইনি পরামর্শ না।
+</RevisionBox>
+
+## পরীক্ষার প্রস্তুতি
+
+<ExamTip>
+Privacy-কে Security থেকে আলাদা করা একটা সংজ্ঞামূলক প্রশ্ন আশা করো, আর P3P নিয়ে একটা আলাদা প্রশ্ন যা নির্দিষ্টভাবে পরীক্ষা করে তুমি জানো কিনা যে এটা একটা ঐতিহাসিক/Legacy Standard, একটা জীবন্ত Technology না — এটা কোন সমস্যা সমাধান করেছিল তা বলা সাধারণত এর XML Syntax বর্ণনা করার চেয়ে বেশি নম্বর পায়। উপরের মতো একটা Role/Permission Table-সহ RBAC যেকোনো Access-Control প্রশ্নের একটা নির্ভরযোগ্য, নির্দিষ্ট উত্তর দেওয়ার উপায়। এই বিষয়ের কোনো Official Past Paper এখনো স্থানীয়ভাবে পাওয়া যায়নি, তাই নিচের প্রশ্নটাকে একটা Transcribed পরীক্ষার প্রশ্ন হিসেবে নয়, বরং কী ধরনের প্রশ্ন আশা করা যায় তার একটা নির্দেশনা হিসেবে ধরো।
+</ExamTip>
+
+<QuestionCard provenance="practice" marks={8} source="Practice question in the style of NU web-engineering papers">
+(a) একটা উদাহরণসহ Privacy-কে Security থেকে আলাদা করো। (b) P3P কোন সমস্যা সমাধান করতে চেয়েছিল, আর এটা আজ কেন ব্যাপকভাবে ব্যবহৃত হয় না? (c) Authentication-কে Authorization থেকে আলাদা করো, আর RBAC কীভাবে Authorization বাস্তবায়ন করে তা ব্যাখ্যা করো।
+
+**উত্তরের রূপরেখা:** (a) Security Unauthorized Access বন্ধ করে (যেমন একটা Login Wall); Privacy নিয়ন্ত্রণ করে একটা Authorized পক্ষ তার বৈধভাবে পাওয়া Data নিয়ে কী করে (যেমন একটা Login-করা Service কতদিন তোমার Location History রাখে)। (b) P3P সাইটকে Machine-Readable Privacy Policy প্রকাশ করতে দিত যাতে Browser স্বয়ংক্রিয়ভাবে সাইটের Practice-কে User Preference-এর সাথে তুলনা করতে পারে; কম Adoption আর Regulation-চালিত Consent Banner-এর উত্থান বাস্তবে এটাকে অপ্রচলিত করে দিয়েছে। (c) Authentication পরিচয় যাচাই করে (তুমি কে); Authorization পরিচয় জানার পর Permission যাচাই করে (তুমি কী করতে পারো)। RBAC Permission-কে Role-এর সাথে যুক্ত করে (যেমন Admin/Editor/Viewer) আর User-দের Role Assign করে, তাই Authorization Check প্রতি-User Permission Management-এর বদলে একটা Role Lookup হয়ে যায়।
+</QuestionCard>

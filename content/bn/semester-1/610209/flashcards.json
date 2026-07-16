@@ -1,0 +1,422 @@
+[
+  {
+    "id": "610209-fc-001",
+    "front": "\"ইন্টারনেট\" আর \"ওয়েব\"-এর মধ্যে পার্থক্য কী?",
+    "back": "ইন্টারনেট হলো রাউটার-কেবল দিয়ে গড়া বিশ্বব্যাপী নেটওয়ার্ক, যেটা আগে থেকেই ছিল; ওয়েব হলো সেই নেটওয়ার্কের উপর দাঁড় করানো একটা HTTP-ভিত্তিক Application, যেখানে Client আর Server একটা Protocol মেনে কথা বলে।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-002",
+    "front": "DNS আসলে কী কাজ করে, আর এটা HTTP-এর তুলনায় কখন ঘটে?",
+    "back": "DNS একটা মানুষ-পড়ার-উপযোগী Hostname-কে একটা IP অ্যাড্রেসে রূপান্তর করে; এটা ঘটে যেকোনো HTTP Request পাঠানোর আগে, HTTP-এরই অংশ হিসেবে না।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-003",
+    "front": "একটা HTTP Request-এর চারটা অংশ কী কী?",
+    "back": "Request Line (Method, Path, Version), Header-গুলো, একটা ফাঁকা লাইন, আর ঐচ্ছিক একটা Body।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-004",
+    "front": "HTTP Method-এর \"Safe\" আর \"Idempotent\" সংজ্ঞা দাও।",
+    "back": "Safe মানে Server-এ কোনো State বদলায় না। Idempotent মানে একই Request যতবারই পাঠানো হোক, Server শেষে একবার করার মতোই একই State-এ থাকে।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-005",
+    "front": "401 Unauthorized আর 403 Forbidden-এর মধ্যে পার্থক্য কী?",
+    "back": "401 মানে Server তোমাকে চিনতেই পারছে না (Login করলে ঠিক হয়ে যায়)। 403 মানে Server তোমাকে চেনে, তারপরও তোমার অনুমতি নেই।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-006",
+    "front": "HTTP-এর Statelessness বলতে কী বোঝায়?",
+    "back": "Server প্রতিটা Request-কে সম্পূর্ণ আলাদা ধরে নেয়, একই Client-এর আগের কোনো Request মনেই রাখে না; দরকারি সব তথ্য প্রতিটা Request-এর সাথেই আবার পাঠাতে হয়।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-007",
+    "front": "Cookie আর Session একসাথে কীভাবে কাজ করে?",
+    "back": "আসল State Server নিজে একটা এলোমেলো Session ID-র সাথে জুড়ে Store করে রাখে, আর Client-কে শুধু সেই ID-টা একটা Cookie হিসেবে দেয়; Client প্রতি Request-এ সেই Cookie ফেরত পাঠায় বলেই Server চিনতে পারে এটা কার State।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-008",
+    "front": "CGI কী, আর এর প্রধান সীমাবদ্ধতা কী?",
+    "back": "CGI Server-কে প্রতিটা Request-এ একটা External Program চালানোর সুযোগ দেয়, Data Environment Variable/Standard Input দিয়ে পাঠিয়ে; সমস্যা হলো প্রতি Request-এ একদম নতুন একটা OS Process Fork করা, যা বড় Scale-এ বেশ ব্যয়বহুল।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-009",
+    "front": "Access Log আর Error Log-এর পার্থক্য কী?",
+    "back": "Access Log প্রতিটা Request রেকর্ড করে (Client IP, Method, Path, Status, পাঠানো Byte) — Debugging আর Security Analysis-এর জন্য। Error Log রেকর্ড করে Server বা Application-স্তরের ব্যর্থতা আর Stack Trace।",
+    "chapterSlug": "web-fundamentals-and-http"
+  },
+  {
+    "id": "610209-fc-010",
+    "front": "HTML 4.01 থেকে XHTML হয়ে HTML5-এ বিবর্তনের ধারাটা বলো।",
+    "back": "HTML 4.01 ছিল ঢিলেঢালা, SGML-ভিত্তিক, ক্ষমাশীল। XHTML 1.0 কড়া XML নিয়ম চাপায়, একটা ভুলেই পুরো পাতা ভেঙে যায়। HTML5 লেখার সময় ক্ষমাশীল কিন্তু নিখুঁতভাবে সংজ্ঞায়িত, তাই প্রতিটা Browser-এ Error-Recovery একইরকম হয়।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-011",
+    "front": "Generic div-এর তুলনায় Semantic HTML5 Element ব্যবহারের দুইটা বাস্তব সুবিধা কী?",
+    "back": "Accessibility (Screen Reader এগুলোকে চেনার-মতো Landmark হিসেবে দেখায়) আর SEO (Crawler অর্থবহভাবে Tag করা Content-কে বেশি গুরুত্ব দেয়)।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-012",
+    "front": "CSS Box Model-এর Layer-গুলো বাইরে থেকে ভেতরে সাজাও।",
+    "back": "Margin, Border, Padding, Content।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-013",
+    "front": "box-sizing: border-box আসলে কী বদলে দেয়?",
+    "back": "এটা width/height-এর সংজ্ঞা বদলে দেয় যাতে Padding আর Border তার ভেতরেই ধরা থাকে, ফলে ঘোষিত Size-ই চূড়ান্ত Render হওয়া Size হয়ে যায় — Default Content-Box-এর মতো উপরে আলাদা করে Padding/Border যোগ হয় না।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-014",
+    "front": "CSS Specificity কীভাবে হিসাব করা আর তুলনা করা হয়?",
+    "back": "একটা Tuple হিসেবে (ID, Class/Attribute/Pseudo-Class, Element), বাম থেকে ডানে তুলনা করা হয়; আগের Category-তে বেশি থাকলে সেটা পরের যেকোনো Category-র সংখ্যাকে ছাপিয়ে যায়।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-015",
+    "front": "দুইটা CSS Rule-এর Specificity সমান হলে কে জিতবে?",
+    "back": "তখন Cascade Source Order-এর দিকে ফিরে যায় — Stylesheet-এ পরে লেখা Rule-টাই জেতে।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-016",
+    "front": "`flex: 1 1 200px`-এ তিনটা সংখ্যার অর্থ কী?",
+    "back": "Grow Factor, Shrink Factor, আর Basis (বাড়া/কমার আগে শুরুর Size)।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-017",
+    "front": "একটা W3C \"Recommendation\" আসলে কী নিশ্চয়তা দেয়?",
+    "back": "এটা কোনো আইন না — বরং Interoperable আচরণের একটা নিখুঁত সংজ্ঞা, যা Conforming Browser-গুলো একইভাবে Implement করে, ফলে পাতা সব জায়গায় একইরকম Render হয়।",
+    "chapterSlug": "html-css-and-web-standards"
+  },
+  {
+    "id": "610209-fc-018",
+    "front": "XML-এর Well-Formedness নিয়মগুলো কী কী?",
+    "back": "ঠিক একটা Root Element থাকতে হবে; প্রতিটা Tag ঠিকভাবে Close/Nest হতে হবে; Attribute-এর মান Quote-এ থাকতে হবে; Tag Matching Case-Sensitive; বিশেষ Character (<, >, &) Entity হিসেবে Escape করতে হবে।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-019",
+    "front": "DTD আর XSD-এর মধ্যে তুলনা করো।",
+    "back": "DTD নিজস্ব Non-XML Syntax ব্যবহার করে, আসল কোনো Data Type নেই, Namespace Support দুর্বল। XSD XML দিয়েই লেখা, সমৃদ্ধ Built-in Type আছে, পূর্ণ Namespace Support আর পুনর্ব্যবহারযোগ্য Complex Type দেয়।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-020",
+    "front": "একটা XML Document-এর \"Well-Formed\" আর \"Valid\" হওয়ার পার্থক্য কী?",
+    "back": "Well-Formed মানে শুধু মৌলিক Syntax নিয়ম মানা। Valid মানে এর সাথে একটা নির্দিষ্ট DTD/XSD-এর কাঠামোগত নিয়মও মানা; একটা Document Well-Formed হয়েও Invalid থাকতে পারে।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-021",
+    "front": "SAX আর DOM Processing Model তুলনা করো।",
+    "back": "SAX Event-Driven, Streaming, কম/স্থির Memory ব্যবহার করে, শুধু সামনে এগোয়, Read-Only। DOM পুরো Tree Memory-তে রাখে, Memory ব্যবহার Document-এর আকারের সমানুপাতিক, Random Access দেয়, Mutable।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-022",
+    "front": "DOM-এর বদলে কখন SAX বেছে নেওয়া উচিত?",
+    "back": "যখন একটা অনেক বড় File থেকে একবার মাত্র অল্প কিছু Data বের করতে হয় — DOM পুরো File Memory-তে লোড করতে গিয়ে Memory শেষ করে ফেলতে পারে।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-023",
+    "front": "XQuery-র FLWOR গঠন কীসের সংক্ষিপ্ত রূপ?",
+    "back": "for-let-where-order by-return — XQuery XML Data Query করতে এই Clause-গুলোর কাঠামো ব্যবহার করে, অনেকটা SQL-এর মতোই।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-024",
+    "front": "XSLT কী কাজে ব্যবহার হয়, আর XQuery-র উদ্দেশ্য থেকে এটা কীভাবে আলাদা?",
+    "back": "XSLT একটা XML Document-কে Template Matching-এর মাধ্যমে অন্য একটা Format-এ (প্রায়ই HTML) রূপান্তর করে। XQuery বরং XML থেকে Data Query/Filter/Extract করে — একটা Transformation, আরেকটা Querying।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-025",
+    "front": "একটা XSLT Stylesheet-এ `<xsl:for-each select=\"product\">` কী করে?",
+    "back": "Source Document-এর প্রতিটা product Child Element-এর উপর Loop চালায়, প্রতিটা Match-এর জন্য একবার করে ভেতরের Template Content Apply করে।",
+    "chapterSlug": "xml-and-processing"
+  },
+  {
+    "id": "610209-fc-026",
+    "front": "Static File Serving আর Server-Side Programming-এর পার্থক্য কী?",
+    "back": "Static Serving Disk-এ থাকা একই Byte প্রতিটা Visitor-কে অবিকৃতভাবে ফেরত দেয়। Server-Side Programming প্রতি Request-এ Code চালিয়ে এমন একটা Response বানায় যা User, Input বা Store করা Data অনুযায়ী বদলাতে পারে।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-027",
+    "front": "Primary Key আর Foreign Key সংজ্ঞায়িত করো।",
+    "back": "Primary Key নিজের Table-এর প্রতিটা Row-কে Uniquely চেনায়, কখনো NULL বা Duplicate হয় না। Foreign Key এমন একটা Column যা আরেকটা Table-এর Primary Key-কে Reference করে, নিশ্চিত করে যে Referenced Row সত্যিই আছে।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-028",
+    "front": "WHERE Clause ছাড়া `UPDATE Users SET email = 'x'` কেন বিপজ্জনক?",
+    "back": "এটা শুধু উদ্দিষ্ট এক User না, Table-এর প্রতিটা Row বদলে দেয় — বাস্তব জীবনে সবচেয়ে সাধারণ আর ক্ষতিকর SQL ভুলগুলোর একটা।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-029",
+    "front": "একটা SQL JOIN-এর কী শর্ত দরকার, আর ছাড়া কী হয়?",
+    "back": "JOIN-এর একটা ON Condition দরকার (যেমন Orders.user_id = Users.id); সেটা না থাকলে Database এক Table-এর প্রতিটা Row আরেক Table-এর প্রতিটা Row-এর সাথে জুড়ে দেয় (একটা Cartesian Product)।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-030",
+    "front": "এক বাক্যে Normalization সংজ্ঞায়িত করো।",
+    "back": "একটা ফ্ল্যাট Table-এ বারবার একই তথ্য না রেখে, Key দিয়ে সংযুক্ত আলাদা আলাদা Related Table-এ ভাগ করে Redundant Data কমিয়ে আনার প্রক্রিয়া।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-031",
+    "front": "Data Access Model-এর চারটা ধাপ কী কী?",
+    "back": "একটা Connection খোলা, একটা Query চালানো, ফলাফল Map করা, আর Connection ছেড়ে দেওয়া।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-032",
+    "front": "ORM যে Object-Relational Impedance Mismatch সমাধান করে সেটা কী?",
+    "back": "Object-Oriented Code স্বাভাবিকভাবে যেভাবে চিন্তা করে (Object, Method) আর একটা Relational Database যা শুধু বোঝে (Table, Row, Key) — এই দুইয়ের মধ্যেকার অমিল।",
+    "chapterSlug": "server-side-programming-and-databases"
+  },
+  {
+    "id": "610209-fc-033",
+    "front": "JavaScript-এর উপর TypeScript আসলে কী যোগ করে, আর এর Check কখন প্রয়োগ হয়?",
+    "back": "ঐচ্ছিক Static Type Annotation, যা একটা Compiler Compile Time-এ (Code চলার আগেই) যাচাই করে, তারপর আসলে চালানোর জন্য সাধারণ JavaScript-এ Transpile হয়ে যায়।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-034",
+    "front": "প্লেইন JavaScript-এ `calculateTotal(10, \"3 units\")` (price * quantity ব্যবহার করলে) কী রিটার্ন করে?",
+    "back": "চুপচাপ NaN, কোনো Error না দেখিয়েই — ঠিক এই ধরনের Bug ধরার জন্যই TypeScript-এর Compile-Time Type Check বানানো হয়েছে।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-035",
+    "front": "একটা React Component কী?",
+    "back": "একটা JavaScript Function যা Props/State নেয় আর UI-এর একটা বর্ণনা রিটার্ন করে; State বা Props বদলালে React সেই Function আবার চালিয়ে Screen নিজে থেকেই Update করে দেয়।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-036",
+    "front": "useState ব্যবহার করার সময় কী React-কে আবার Render করতে বাধ্য করে?",
+    "back": "useState থেকে ফেরত পাওয়া Setter Function-কে Call করা (যেমন setCount(count + 1)) — সরাসরি Variable বদলে দিলে React কোনো পরিবর্তনের খবরই পায় না।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-037",
+    "front": "এক বাক্যে Node.js-এর Event Loop ব্যাখ্যা করো।",
+    "back": "এটা ধীরগতির কাজ (যেমন একটা Database Query) Block না করে অন্য কারো হাতে দিয়ে দেয়, বাকি জমে থাকা কাজে চলে যায়, আর কাজটা শেষ হলে একটা Queue করা Callback চালায়।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-038",
+    "front": "Node.js কি Multi-Threaded? তাহলে এটা কীভাবে বেশি Concurrency সামলায়?",
+    "back": "না — এটা একটাই মূল Thread ব্যবহার করে; Concurrency আসে ধীর I/O-তে কখনো Block না করা থেকে, Thread জুড়ে Request Parallel-এ চালানো থেকে না।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-039",
+    "front": "এক বাক্যে একটা REST API সংজ্ঞায়িত করো।",
+    "back": "একটা Web API যা Resource-গুলোকে অনুমানযোগ্য URL-এ প্রকাশ করে, তাদের উপর Action নিতে Standard HTTP Method ব্যবহার করে, আর ফলাফল বোঝাতে Standard HTTP Status Code আর JSON-এর মতো একটা Data Format ব্যবহার করে।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-040",
+    "front": "Mobile-First Design নীতিটা কী বলে?",
+    "back": "সবচেয়ে ছোট Screen-এর জন্য প্রথমে Base CSS লেখো, তারপর Media Query দিয়ে ধাপে ধাপে বড় Screen-এর জন্য Layout-এর জটিলতা যোগ করো।",
+    "chapterSlug": "modern-web-stack"
+  },
+  {
+    "id": "610209-fc-041",
+    "front": "Classic 3-Tier Web Architecture-এর তিনটা Layer-এর নাম বলো।",
+    "back": "Presentation (UI + Input), Business (Rule, Validation, Orchestration), আর Data (Database/Persistence)।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-042",
+    "front": "Layered Architecture-এর \"No Skipping Layers\" নিয়মটা কী?",
+    "back": "একটা Layer শুধু তার ঠিক পাশের Neighbor-এর সাথেই কথা বলে — Presentation কখনো সরাসরি Data-র সাথে কথা বলে না — এটাই আসলে একটা Architecture-কে সত্যিকারভাবে Layered রাখে, শুধু নামেই না।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-043",
+    "front": "MVC-তে Controller আসলে কী করে?",
+    "back": "Request গ্রহণ করে, হালকাভাবে Input বের করে/Validate করে, Model (Business Logic) Invoke করে, আর ফলাফল দেখানোর জন্য কোন View বেছে নেবে ঠিক করে — ইচ্ছাকৃতভাবে নিজে খুব সামান্যই Logic রাখে।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-044",
+    "front": "Command Pattern একটা Controller-এর ভেতরের কোন সমস্যা সমাধান করে?",
+    "back": "ক্রমশ বড় হতে থাকা if/else Action-Dispatch Chain-এর বদলে, প্রতিটা Action-এর জন্য একটা করে Class বানায় যা একটা Common execute() Interface Implement করে, ফলে Controller শুধু ঠিক Command Object খুঁজে Call করে।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-045",
+    "front": "আধুনিক Framework-গুলো Service Locator-এর বদলে Dependency Injection কেন পছন্দ করে?",
+    "back": "Service Locator একটা Class-এর Dependency Method-এর ভেতরে লুকিয়ে রাখে, তাই Testing কঠিন হয়ে যায়; DI Dependency-গুলো স্পষ্টভাবে ঘোষণা করে (সাধারণত Constructor Parameter হিসেবে), ফলে সেগুলো দেখা আর বদলানো দুটোই সহজ হয়।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-046",
+    "front": "DAO Pattern-এর মূল সুবিধা কী?",
+    "back": "Business Layer শুধু একটা Persistence Interface-এর (findById, save) উপর নির্ভর করে, কখনো আসল Database Technology-র উপর না — তাই Database বদলালে শুধু DAO Implementation নতুন করে লিখলেই চলে।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-047",
+    "front": "J2EE Terminology-তে \"Web Tier\" বলতে কী বোঝায়?",
+    "back": "Browser-এর ঠিক পেছনে বসা HTTP-মুখী Component-গুলোর সমষ্টি (Servlet, JSP, Controller) — কার্যত Java-তে Implement করা Presentation Layer।",
+    "chapterSlug": "design-patterns-and-layered-architecture"
+  },
+  {
+    "id": "610209-fc-048",
+    "front": "একটা Servlet কী?",
+    "back": "একটা Servlet Container-এর ভেতরে চলা Java Class, যা doGet()/doPost()-এর মতো Lifecycle Method দিয়ে সরাসরি HTTP Request সামলায়; JSP-সহ বাকি সব Java Web Technology এর উপরই দাঁড়িয়ে আছে।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-049",
+    "front": "একটা JSP File আর একটা Servlet-এর মধ্যে সম্পর্ক কী?",
+    "back": "JSP কখনো সরাসরি চালানো হয় না — প্রথমবার Request হলে Servlet Container সেটাকে একটা সাধারণ Servlet Class-এ Compile করে দেয়, আর সেই তৈরি হওয়া Servlet-ই পরের প্রতিটা Request-এ চলে।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-050",
+    "front": "এক নজরে PHP আর JSP/Servlet তুলনা করো।",
+    "back": "লক্ষ্য একই (Dynamic Page), পথ ভিন্ন: PHP নিজের একটা Dynamically-Typed ভাষা, নিজস্ব Interpreter-এ চলে, Hosting সস্তা; JSP/Servlet Statically-Typed Java, JVM-এ, একটা Application Server-এর ভেতরে চলে।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-051",
+    "front": "তিনটা মূল JDBC Interface-এর নাম বলো।",
+    "back": "Connection (Database-এর সাথে খোলা সংযোগ), PreparedStatement (চালানোর জন্য প্রস্তুত Parameterized SQL), ResultSet (একটা Query থেকে ফেরত আসা Row)।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-052",
+    "front": "PreparedStatement কীভাবে SQL Injection ঠেকায়?",
+    "back": "`?` Placeholder-সহ SQL Text Parameter-এর মান জোড়ার আগেই Database Compile করে ফেলে; মানগুলো পরে শুধু Data হিসেবে Bind হয়, কখনো SQL Syntax হিসেবে না।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-053",
+    "front": "Java Stack-এ Controller, View, আর Model-এর Persistence অংশ কে কে পালন করে?",
+    "back": "Servlet = Controller। JSP (বা PHP Template) = View। একটা JDBC-নির্ভর DAO = Model-এর Persistence অংশ।",
+    "chapterSlug": "jsp-servlet-php-and-jdbc"
+  },
+  {
+    "id": "610209-fc-054",
+    "front": "Network-Level Security আর Application-Level Security-র পার্থক্য কী?",
+    "back": "Network-Level (SSL/TLS/HTTPS) ডেটাকে যাওয়ার পথে সুরক্ষা দেয়। Application-Level অ্যাপ্লিকেশনকে সে যে Input/Output সামলায় তা থেকে সুরক্ষা দেয় (SQL Injection, XSS, Form Tampering)।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-055",
+    "front": "TLS Handshake-এর চারটা ধাপ কী কী?",
+    "back": "ClientHello → ServerHello + Certificate → Key Exchange (একটা Symmetric Session Key-তে একমত হওয়া) → Encrypted Communication।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-056",
+    "front": "একটা TLS Certificate কী প্রমাণ করে, আর কী প্রমাণ করে না?",
+    "back": "এটা পরিচয় প্রমাণ করে — একটা বিশ্বস্ত CA সাক্ষ্য দেয় যে এই Domain-টা যা দাবি করছে তাই। এটা প্রমাণ করে না যে সাইটের Content বা Intention বিশ্বাসযোগ্য।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-057",
+    "front": "`admin'--` SQL Injection Payload-টা আসলে কী করে?",
+    "back": "`--` বাকি Query-কে Comment করে দেয়, তাই `WHERE username='admin'--' AND password=''` কার্যত শুধু `WHERE username='admin'` হিসেবে চলে — Attacker কোনো Password Check ছাড়াই admin হিসেবে Login করে ফেলেন।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-058",
+    "front": "Stored XSS আর Reflected XSS-এর মধ্যে পার্থক্য কী?",
+    "back": "Stored: Payload অ্যাপ্লিকেশনের Database-এ সংরক্ষিত থাকে, ভবিষ্যতের প্রতিটা Viewer-কে আঘাত করে। Reflected: Payload শুধু একটা সাজানো URL-এ থাকে, শুধু যে সেই Link-এ ক্লিক করে তাকেই আঘাত করে।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-059",
+    "front": "XSS-এর প্রমিত সমাধান কী?",
+    "back": "Output Encoding — HTML-Special Character (<, >, &, \", ')-কে সেগুলোর Entity সমতুল্যে রূপান্তর করা, শুধু প্রথম পাওয়ার সময় না, বরং যে মুহূর্তে Data HTML-এ লেখা হচ্ছে ঠিক সেই সময়।",
+    "chapterSlug": "web-application-security"
+  },
+  {
+    "id": "610209-fc-060",
+    "front": "একটা Web Application-এর প্রেক্ষাপটে Privacy আর Security-র পার্থক্য কী?",
+    "back": "Security অননুমোদিত প্রবেশ ঠেকায়। Privacy নিয়ন্ত্রণ করে যাদের সত্যিই অনুমতি আছে তাদের ক্ষেত্রেও Data-র কী হয় — কতটা সংগ্রহ, কতদিন রাখা, কার সাথে শেয়ার, কী সম্মতিতে।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-061",
+    "front": "P3P কোন সমস্যার সমাধান করতে চেয়েছিল, আর এখন কেন এটা Legacy?",
+    "back": "সাইটগুলো যাতে Machine-Readable Privacy Policy প্রকাশ করতে পারে, যাতে Browser নিজে থেকেই সেটা User-এর Preference-এর সাথে তুলনা করতে পারে; কম গ্রহণযোগ্যতার কারণে এর জায়গা নিয়েছে Regulation-চালিত Consent Banner।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-062",
+    "front": "Authentication আর Authorization-এর পার্থক্য কী?",
+    "back": "Authentication মানে তুমি কে (পরিচয় যাচাই)। Authorization মানে তুমি কী করতে পারো (অনুমতি যাচাই), যেটা Authentication সফল হওয়ার পরেই ঘটে।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-063",
+    "front": "Role-Based Access Control (RBAC) সংজ্ঞায়িত করো।",
+    "back": "Permission ব্যক্তি User-এর বদলে Role-এর (Admin, Editor, Viewer) সাথে যুক্ত থাকে; Access Check তখন হয়ে যায় User-এর Role কী Allow করে তার একটা Lookup।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-064",
+    "front": "Session-Based আর Token-Based (JWT) Authorization তুলনা করো।",
+    "back": "Session-Based: Server State ধরে রাখে, Client শুধু একটা Opaque ID রাখে; সাথে সাথে Revoke করা যায়। Token-Based: Client নিজেই Signed Claim বহন করে; Expiry পর্যন্ত বৈধ থাকে, যদি না আলাদা Revocation Infrastructure যোগ করা হয়।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-065",
+    "front": "এই অধ্যায়ের চারটা Data-Handling নীতি কী কী?",
+    "back": "Data Minimization, Purpose Limitation, Retention Limit, আর Breach Notification।",
+    "chapterSlug": "privacy-access-control-and-law"
+  },
+  {
+    "id": "610209-fc-066",
+    "front": "একটা Online Card Payment-এ ছয়টা Actor-এর নাম Authorization-এর ক্রমে বলো।",
+    "back": "Customer → Merchant → Payment Gateway → Acquiring Bank → Card Network → Issuing Bank।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-067",
+    "front": "Merchant-রা সরাসরি Card Number না সামলে কেন একটা Payment Gateway ব্যবহার করে?",
+    "back": "এতে Merchant-এর PCI-DSS Compliance-এর পরিধি ছোট হয়ে যায়, আর High-Risk Card Data নিজের হয়তো Bug-থাকা Codebase-এর বদলে একজন Security-বিশেষজ্ঞের কাছে জমা থাকে।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-068",
+    "front": "Mobile Financial Services (MFS) সংজ্ঞায়িত করো আর দুইটা বাংলাদেশি উদাহরণ দাও।",
+    "back": "এমন Payment System যেখানে গ্রাহক একটা Bank Card-এর বদলে সরাসরি Phone-এর সাথে যুক্ত একটা Mobile-Money Account থেকে টাকা দিতে পারেন; উদাহরণ: bKash, Nagad, Rocket।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-069",
+    "front": "একটা Card Payment সম্পর্কে Merchant-এর নিজের Database কী Store করে?",
+    "back": "শুধু Gateway থেকে ফেরত পাওয়া একটা Payment Reference/Status — কখনো Raw Card Number না, যাতে Merchant সবচেয়ে ভারী PCI-DSS পরিধির বাইরে থাকে।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  },
+  {
+    "id": "610209-fc-070",
+    "front": "E-Commerce Hosting-এর জন্য PHP আর J2EE তুলনা করো।",
+    "back": "PHP: সস্তা Shared Hosting, দ্রুত Edit-Refresh Iteration, বিশাল CMS Ecosystem। J2EE: Application-Server Deployment, বেশি Structure/Type-Safety, বড় Enterprise System-এর জন্য বেশি উপযোগী।",
+    "chapterSlug": "ecommerce-and-infrastructure-case-study"
+  }
+]
