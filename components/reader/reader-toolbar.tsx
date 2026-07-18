@@ -69,14 +69,18 @@ export function ReaderToolbar({
   onHelpOpenChange,
 }: ReaderToolbarProps) {
   return (
-    <div className="bg-background/85 sticky top-14 z-30 -mx-4 mb-6 border-b px-4 py-2 backdrop-blur">
-      <div className="flex items-center gap-1">
-        <Progress
-          value={progressPct}
-          aria-label={`Reading progress ${progressPct}%`}
-          className="me-3 h-1.5 flex-1"
-        />
-        <span className="text-muted-foreground me-2 w-10 text-right font-mono text-xs">
+    // Below `sm` the header carries a second row (search + language), so it is
+    // ~106px tall there and only 56px once that row collapses.
+    <div className="bg-background/85 sticky top-[105px] z-30 -mx-4 mb-6 border-b px-4 py-2 backdrop-blur sm:top-14">
+      {/* Full-width rule along the bottom edge: stays legible when the row below
+          is too narrow to spare any horizontal space for it. */}
+      <Progress
+        value={progressPct}
+        aria-label={`Reading progress ${progressPct}%`}
+        className="absolute inset-x-0 bottom-0 h-1 rounded-none"
+      />
+      <div className="flex items-center justify-end gap-1">
+        <span className="text-muted-foreground me-auto hidden font-mono text-xs sm:inline">
           {progressPct}%
         </span>
 
@@ -167,8 +171,8 @@ export function ReaderToolbar({
             <TooltipContent>Text settings</TooltipContent>
           </Tooltip>
           <PopoverContent align="end" className="w-72">
-            <div className="grid gap-5">
-              <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-5">
+              <div className="grid grid-cols-1 gap-2">
                 <div className="flex justify-between">
                   <Label htmlFor="pref-font-size">Font size</Label>
                   <span className="text-muted-foreground font-mono text-xs">
@@ -186,7 +190,7 @@ export function ReaderToolbar({
                   }
                 />
               </div>
-              <div className="grid gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <div className="flex justify-between">
                   <Label htmlFor="pref-line-height">Line height</Label>
                   <span className="text-muted-foreground font-mono text-xs">
@@ -204,7 +208,7 @@ export function ReaderToolbar({
                   }
                 />
               </div>
-              <div className="grid gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <div className="flex justify-between">
                   <Label htmlFor="pref-measure">Content width</Label>
                   <span className="text-muted-foreground font-mono text-xs">
@@ -213,7 +217,7 @@ export function ReaderToolbar({
                 </div>
                 <Slider
                   id="pref-measure"
-                  min={36}
+                  min={30}
                   max={60}
                   step={2}
                   value={[prefs.prefs.measure]}

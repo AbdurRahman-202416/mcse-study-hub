@@ -8,11 +8,23 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Bengali sits in every stack directly after its Latin counterpart. None of the
+     Latin faces carry Bengali glyphs, so the browser resolves per glyph: Latin
+     from Plex/Bricolage/Source Serif, Bengali from Noto. Mixed-script runs like
+     "নেটওয়ার্ক (Network)" — which this content is full of — set correctly from a
+     single stack, with no lang-scoped font rules needed. */
+  --font-sans:
+    var(--font-plex-sans), var(--font-bengali-sans), ui-sans-serif, system-ui,
+    sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --font-heading: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-plex-sans), sans-serif;
-  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+  --font-heading:
+    var(--font-plex-sans), var(--font-bengali-sans), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-display:
+    var(--font-bricolage), var(--font-bengali-sans), var(--font-plex-sans),
+    sans-serif;
+  --font-serif:
+    var(--font-source-serif), var(--font-bengali-sans), ui-serif, Georgia, serif;
   --font-bengali: var(--font-bengali-sans), var(--font-plex-sans), sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -346,45 +358,103 @@
 --------------------------------------------------------------------------- */
 
 :root {
-  --reader-font-size: 1rem;
+  /* Fluid base: 16px on phones, easing to 17px past ~1180px. Below 16px body
+     text fails WCAG-adjacent readability expectations, so 16px is the floor. */
+  --reader-font-base: clamp(1rem, 0.955rem + 0.19vw, 1.0625rem);
+  /* Unitless multiplier from the reader's font-size control; scales the fluid
+     base rather than replacing it, so the responsive curve survives the pref. */
+  --reader-font-scale: 1;
   --reader-line-height: 1.75;
-  --reader-measure: 45rem;
+  /* ~73 characters per line at the default size. Kept in step with
+     DEFAULT_READING_PREFS so there is no reflow when preferences hydrate. */
+  --reader-measure: 38rem;
 }
 
 .reader-prose {
-  font-size: var(--reader-font-size);
+  font-size: calc(var(--reader-font-base) * var(--reader-font-scale));
   line-height: var(--reader-line-height);
   max-width: var(--reader-measure);
+  /* Prose is dense with unbreakable technical tokens (masks, IPs, URIs). Without
+     this they push the page wider than the phone rather than wrapping. */
+  overflow-wrap: break-word;
+  /* Ragged right, not justified. Measured on this content, justifying inflates
+     the worst inter-word gap to 2.6x the natural space on English mobile and
+     3.2x on Bengali, and `hyphens: auto` cannot claw that back — there is no
+     Bengali hyphenation dictionary, and long unbreakable technical tokens
+     (2001:0db8:…, 255.255.255.240) give the justifier nothing to work with.
+     `pretty` keeps the rag even and pulls up short last lines instead. */
+  text-align: start;
+  text-wrap: pretty;
+  hyphens: manual;
 }
 
-/* Hand-tuned prose typography for MDX chapter bodies. */
+/* Bengali needs more leading than Latin: matras sit above the headline and
+   conjuncts hang below, so 1.75 collides. Scaled off the reader's own value so
+   the line-height control keeps working. Measure narrows slightly because
+   Bengali sets ~30% more characters per line at the same width. */
+.reader-prose:lang(bn) {
+  line-height: calc(var(--reader-line-height) * 1.12);
+  max-width: calc(var(--reader-measure) * 0.94);
+}
+
+/* Heading anchors must clear the sticky header + reader toolbar. That chrome is
+   taller on phones, where the header carries a second search row. */
+.reader-prose :is(h2, h3, h4) {
+  scroll-margin-top: 10rem;
+}
+@media (min-width: 40rem) {
+  .reader-prose :is(h2, h3, h4) {
+    scroll-margin-top: 6rem;
+  }
+}
+
+/* Hand-tuned prose typography for MDX chapter bodies.
+
+   Scale steps at 1.5 / 1.25 / 1.0625 em. h4 previously matched body size exactly
+   and leaned on weight alone, which read as bold text rather than a heading;
+   it now takes a real size step. Headings balance instead of wrapping one word
+   onto a lonely second line, and carry slight negative tracking, which large
+   type needs to avoid looking loose. */
+.reader-prose :is(h2, h3, h4) {
+  text-wrap: balance;
+}
 .reader-prose h2 {
   font-size: 1.5em;
   font-weight: 700;
-  line-height: 1.3;
-  margin: 2.2em 0 0.8em;
-  scroll-margin-top: 6rem;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 2.4em 0 0.75em;
+  letter-spacing: -0.014em;
 }
 .reader-prose h3 {
-  font-size: 1.2em;
+  font-size: 1.25em;
   font-weight: 600;
-  line-height: 1.35;
-  margin: 1.8em 0 0.6em;
-  scroll-margin-top: 6rem;
+  line-height: 1.3;
+  margin: 1.9em 0 0.6em;
+  letter-spacing: -0.008em;
 }
 .reader-prose h4 {
+  font-size: 1.0625em;
   font-weight: 600;
-  margin: 1.5em 0 0.5em;
-  scroll-margin-top: 6rem;
+  line-height: 1.4;
+  margin: 1.6em 0 0.45em;
 }
+
+/* Negative tracking closes up Bengali conjuncts and clips the matra, and the
+   tighter heading leading collides with the descenders. */
+.reader-prose:lang(bn) :is(h2, h3, h4) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+
 .reader-prose p {
-  margin: 0.9em 0;
+  /* Was 0.9em: paragraph gaps read as barely more than a line break against
+     1.75 leading. 1.15em separates paragraphs without floating them apart. */
+  margin-block: 1.15em;
 }
 .reader-prose ul,
 .reader-prose ol {
-  margin: 0.9em 0;
-  padding-inline-start: 1.5em;
+  margin-block: 1.15em;
+  padding-inline-start: 1.4em;
 }
 .reader-prose ul {
   list-style: disc;
@@ -393,7 +463,13 @@
   list-style: decimal;
 }
 .reader-prose li {
-  margin: 0.35em 0;
+  margin: 0.4em 0;
+  /* List items are short; `pretty` stops the last one or two words dropping to
+     a line of their own. */
+  text-wrap: pretty;
+}
+.reader-prose li::marker {
+  color: var(--muted-foreground);
 }
 .reader-prose li > ul,
 .reader-prose li > ol {
@@ -403,20 +479,29 @@
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 0.06em;
   text-decoration-color: color-mix(in oklab, var(--primary) 40%, transparent);
 }
 .reader-prose a:hover {
   text-decoration-color: var(--primary);
 }
 .reader-prose strong {
-  font-weight: 650;
+  /* Plex Sans is loaded at static weights; 650 had no face to land on and was
+     synthesised. 600 is a real weight and renders cleanly. */
+  font-weight: 600;
 }
 .reader-prose blockquote {
   border-inline-start: 3px solid var(--border);
   color: var(--muted-foreground);
   font-style: italic;
-  margin: 1.2em 0;
+  margin-block: 1.5em;
   padding-inline-start: 1em;
+}
+/* Noto Sans Bengali ships no italic, so italics here are a synthesised slant
+   that distorts the script. Bengali quotes lean on the rule and colour instead. */
+.reader-prose:lang(bn) blockquote,
+.reader-prose:lang(bn) em {
+  font-style: normal;
 }
 .reader-prose hr {
   border-color: var(--border);
@@ -424,28 +509,39 @@
   width: 40%;
 }
 .reader-prose code:not(pre code) {
+  /* Long unbreakable tokens (URIs, namespaces) must wrap rather than widen the page. */
+  overflow-wrap: break-word;
   background: var(--muted);
   border: 1px solid var(--border);
   border-radius: 0.3em;
   font-family: var(--font-mono);
   font-size: 0.875em;
+  /* Plex Mono's coding ligatures (->, =>, !=) misrepresent literal values when
+     they appear mid-sentence. */
+  font-variant-ligatures: none;
   padding: 0.1em 0.35em;
 }
 .reader-prose table {
   border-collapse: collapse;
   font-size: 0.925em;
+  /* Table copy is scanned, not read in long lines; prose leading wastes height. */
+  line-height: 1.5;
   width: 100%;
 }
 .reader-prose th {
   background: var(--muted);
   font-weight: 600;
   text-align: start;
+  /* Header labels are short — keep them off a second line where possible. */
+  text-wrap: balance;
 }
 .reader-prose th,
 .reader-prose td {
   border: 1px solid var(--border);
   padding: 0.55em 0.8em;
   vertical-align: top;
+  /* Addresses, masks and prefix lengths line up column-wise for comparison. */
+  font-variant-numeric: tabular-nums;
 }
 .reader-prose figure.code-block {
   font-size: 0.875em;

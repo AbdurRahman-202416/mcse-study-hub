@@ -49,7 +49,7 @@ export default function DashboardPage() {
         </p>
       </section>
 
-      <section className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="sm:col-span-2 lg:col-span-1">
           <ContinueReading chapterTitles={chapterTitles} />
         </div>
@@ -67,7 +67,7 @@ export default function DashboardPage() {
             View all <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {semester1
             .filter((s) => s.hasContent)
             .map((s) => (
@@ -90,7 +90,7 @@ export default function DashboardPage() {
             View all <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {semester2.slice(0, 4).map((s) => (
             <SubjectCard
               key={s.code}

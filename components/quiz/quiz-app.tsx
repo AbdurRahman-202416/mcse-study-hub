@@ -131,10 +131,10 @@ export function QuizApp({ subjectCode, subjectTitle, items }: QuizAppProps) {
   if (stage === "config") {
     return (
       <Card>
-        <CardContent className="grid gap-6 pt-2">
+        <CardContent className="grid grid-cols-1 gap-6 pt-2">
           <div>
             <h2 className="mb-3 font-semibold">Question types</h2>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {(Object.keys(TYPE_LABELS) as QuizType[]).map((t) => {
                 const n = items.filter((q) => q.type === t).length;
                 return (
@@ -170,8 +170,8 @@ export function QuizApp({ subjectCode, subjectTitle, items }: QuizAppProps) {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2">
               <Label htmlFor="quiz-difficulty">Difficulty</Label>
               <Select
                 value={difficulty}
@@ -188,7 +188,7 @@ export function QuizApp({ subjectCode, subjectTitle, items }: QuizAppProps) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
               <Label htmlFor="quiz-count">Number of questions</Label>
               <Select
                 value={String(count)}
@@ -283,11 +283,11 @@ export function QuizApp({ subjectCode, subjectTitle, items }: QuizAppProps) {
               {q.difficulty}
             </Badge>
           </div>
-          <p className="text-lg font-medium whitespace-pre-wrap">{q.prompt}</p>
+          <p className="text-lg font-medium wrap-break-word whitespace-pre-wrap">{q.prompt}</p>
 
           {/* MCQ */}
           {q.type === "mcq" && q.options ? (
-            <div className="mt-4 grid gap-2">
+            <div className="mt-4 grid grid-cols-1 gap-2">
               {q.options.map((opt, i) => {
                 const isAnswer = i === q.answerIndex;
                 const isSelected = a.selectedIndex === i;
@@ -439,7 +439,7 @@ export function QuizApp({ subjectCode, subjectTitle, items }: QuizAppProps) {
                 </p>
               ) : null}
               <p className="font-medium">Answer: {q.answerText}</p>
-              <p className="text-muted-foreground mt-1 whitespace-pre-wrap">
+              <p className="text-muted-foreground mt-1 wrap-break-word whitespace-pre-wrap">
                 {q.explanation}
               </p>
             </div>

@@ -113,7 +113,7 @@ export default async function SubjectPage({
         </div>
       ) : (
         <>
-          <section className="mb-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <section className="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {TOOLS.map((t) => (
               <Link
                 key={t.href}
@@ -144,7 +144,7 @@ export default async function SubjectPage({
               <BookMarked className="text-primary size-5" aria-hidden />
               Chapters
             </h2>
-            <ol className="grid gap-2">
+            <ol className="grid grid-cols-1 gap-2">
               {chapters.map((c) => (
                 <li key={c.slug}>
                   <Link

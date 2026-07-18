@@ -43,7 +43,7 @@ export default async function SemesterPage({
           ? "Any four papers are taken. Full study content is available for the four papers offered at our college."
           : "Any four papers are taken in the second semester, plus the project. Outlines are available now; full content is coming."}
       </p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {subjects.map((s) => (
           <SubjectCard
             key={s.code}

@@ -141,7 +141,7 @@ export function SearchClient() {
               <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
                 {label}
               </h2>
-              <ul className="grid gap-2">
+              <ul className="grid grid-cols-1 gap-2">
                 {docs.map((doc) => (
                   <li key={doc.id}>
                     <Link

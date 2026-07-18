@@ -32,8 +32,12 @@ export function QuestionBank({ questions }: { questions: Question[] }) {
 
   return (
     <div>
-      <div className="mb-4 grid gap-3 sm:flex sm:items-center">
-        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:items-center">
+        <Tabs
+          value={filter}
+          onValueChange={(v) => setFilter(v as Filter)}
+          className="min-w-0"
+        >
           <TabsList>
             <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
             <TabsTrigger value="official">
@@ -68,7 +72,7 @@ export function QuestionBank({ questions }: { questions: Question[] }) {
           No questions match.
         </p>
       ) : (
-        <ol className="grid gap-3">
+        <ol className="grid grid-cols-1 gap-3">
           {visible.map((q, i) => (
             <li key={q.id}>
               <details className="group bg-card rounded-lg border">
@@ -82,7 +86,9 @@ export function QuestionBank({ questions }: { questions: Question[] }) {
                     {i + 1}.
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium whitespace-pre-wrap">
+                    {/* Questions embed long unbreakable tokens (IPv6 addresses,
+                        masks) that would otherwise widen the page on phones. */}
+                    <span className="block font-medium wrap-break-word whitespace-pre-wrap">
                       {q.text}
                     </span>
                     <span className="mt-2 flex flex-wrap items-center gap-2">
@@ -112,7 +118,7 @@ export function QuestionBank({ questions }: { questions: Question[] }) {
                   ) : null}
                 </summary>
                 {q.answerOutline ? (
-                  <div className="text-muted-foreground border-t px-4 py-3 ps-13 text-sm whitespace-pre-wrap">
+                  <div className="text-muted-foreground border-t px-4 py-3 ps-13 text-sm wrap-break-word whitespace-pre-wrap">
                     <span className="text-foreground font-medium">
                       Answer outline:{" "}
                     </span>

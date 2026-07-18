@@ -32,7 +32,7 @@ export function BookmarksClient() {
   );
 
   return (
-    <ul className="mt-6 grid gap-2">
+    <ul className="mt-6 grid grid-cols-1 gap-2">
       {sorted.map((b) => (
         <li
           key={`${b.subjectCode}/${b.chapterSlug}`}

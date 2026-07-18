@@ -78,7 +78,7 @@ export default async function ChapterPage({
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
           {chapter.title}
         </h1>
-        <p className="text-muted-foreground mt-3 text-lg">
+        <p className="text-muted-foreground mt-3 max-w-[52ch] text-lg leading-relaxed text-pretty">
           {chapter.description}
         </p>
         <p className="text-muted-foreground mt-3 flex items-center gap-1.5 text-sm">
