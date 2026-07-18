@@ -43,7 +43,7 @@ export default async function BnRevisionPage({
         blurb="প্রতিটি অধ্যায়ের সংক্ষিপ্ত পুনরালোচনা: কী কী পারতে হবে, আর কোন টার্মগুলোর সংজ্ঞা জানতে হবে।"
         locale="bn"
       />
-      <ol className="grid gap-6">
+      <ol className="grid grid-cols-1 gap-6">
         {chapters.map((c) => {
           const terms = glossary.filter((g) => g.chapterSlug === c.slug);
           return (

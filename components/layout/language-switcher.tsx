@@ -7,10 +7,20 @@ import { localizedPath } from "@/lib/locale-path";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/content";
 
-const LABELS: Record<Locale, string> = {
-  en: "🇺🇸 English",
-  bn: "🇧🇩 বাংলা",
+/** Flag always shows; the name is dropped on narrow screens to save toolbar width. */
+const LABELS: Record<Locale, { flag: string; name: string }> = {
+  en: { flag: "🇺🇸", name: "English" },
+  bn: { flag: "🇧🇩", name: "বাংলা" },
 };
+
+function Label({ locale }: { locale: Locale }) {
+  return (
+    <>
+      {LABELS[locale].flag}
+      <span className="ms-1 hidden sm:inline">{LABELS[locale].name}</span>
+    </>
+  );
+}
 
 export function LanguageSwitcher({ className }: { className?: string }) {
   const pathname = usePathname();
@@ -33,7 +43,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             className="text-muted-foreground/40 cursor-not-allowed rounded px-2 py-1"
             title="No Bangla version of this page"
           >
-            {LABELS[locale]}
+            <Label locale={locale} />
           </span>
         ) : (
           <Link
@@ -47,7 +57,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
                 : "text-muted-foreground hover:text-foreground hover:bg-accent",
             )}
           >
-            {LABELS[locale]}
+            <Label locale={locale} />
           </Link>
         );
       })}

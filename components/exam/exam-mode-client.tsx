@@ -91,8 +91,8 @@ export function ExamModeClient({ subjects }: { subjects: ExamSubject[] }) {
   if (stage === "setup") {
     return (
       <Card className="mt-8">
-        <CardContent className="grid gap-5 pt-2">
-          <div className="grid gap-2">
+        <CardContent className="grid grid-cols-1 gap-5 pt-2">
+          <div className="grid grid-cols-1 gap-2">
             <Label htmlFor="exam-subject">Subject</Label>
             <Select value={code} onValueChange={setCode}>
               <SelectTrigger id="exam-subject">
@@ -107,7 +107,7 @@ export function ExamModeClient({ subjects }: { subjects: ExamSubject[] }) {
               </SelectContent>
             </Select>
           </div>
-          <ul className="text-muted-foreground grid gap-1 text-sm">
+          <ul className="text-muted-foreground grid grid-cols-1 gap-1 text-sm">
             <li>• 8 questions on the paper — answer any {TO_ANSWER}</li>
             <li>• 16 marks per question · 80 marks total</li>
             <li>• 4-hour countdown, just like the hall</li>
@@ -174,7 +174,7 @@ export function ExamModeClient({ subjects }: { subjects: ExamSubject[] }) {
             Time — 4 hours · Full marks — 80 · Answer any {TO_ANSWER} questions
           </p>
         </header>
-        <ol className="mt-4 grid gap-4">
+        <ol className="mt-4 grid grid-cols-1 gap-4">
           {paper.map((q, i) => {
             const isAttempted = attempted.has(q.id);
             return (
@@ -188,7 +188,7 @@ export function ExamModeClient({ subjects }: { subjects: ExamSubject[] }) {
                     isAttempted && "border-primary/50 bg-primary/5",
                   )}
                 >
-                  <p className="whitespace-pre-wrap">{q.text}</p>
+                  <p className="wrap-break-word whitespace-pre-wrap">{q.text}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <ProvenanceBadge provenance={q.provenance} />
                     <span className="text-muted-foreground font-mono text-xs">
@@ -197,7 +197,7 @@ export function ExamModeClient({ subjects }: { subjects: ExamSubject[] }) {
                     {stage === "review" && q.answerOutline ? null : null}
                   </div>
                   {stage === "review" && q.answerOutline ? (
-                    <p className="text-muted-foreground mt-3 border-t pt-3 text-sm whitespace-pre-wrap">
+                    <p className="text-muted-foreground mt-3 border-t pt-3 text-sm wrap-break-word whitespace-pre-wrap">
                       <span className="text-foreground font-medium">
                         Answer outline:{" "}
                       </span>

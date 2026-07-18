@@ -52,7 +52,7 @@ export function PlannerClient({ subjects }: PlannerClientProps) {
   }
 
   return (
-    <div className="mt-8 grid gap-6">
+    <div className="mt-8 grid grid-cols-1 gap-6">
       {/* Exam dates */}
       <Card>
         <CardHeader>
@@ -61,7 +61,7 @@ export function PlannerClient({ subjects }: PlannerClientProps) {
             Exam dates
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {subjects.map((s) => {
             const date = planner.examDates[s.code] ?? "";
             const days = date ? daysUntil(date, today) : null;
@@ -109,7 +109,7 @@ export function PlannerClient({ subjects }: PlannerClientProps) {
           <CardTitle>Study tasks</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={addTask} className="mb-4 grid gap-2 sm:flex">
+          <form onSubmit={addTask} className="mb-4 grid grid-cols-1 gap-2 sm:flex">
             <Input
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
@@ -134,7 +134,7 @@ export function PlannerClient({ subjects }: PlannerClientProps) {
               thanks.
             </p>
           ) : (
-            <ul className="grid gap-2">
+            <ul className="grid grid-cols-1 gap-2">
               {sortedTasks.map((t) => {
                 const overdue = !t.done && t.date < today;
                 return (

@@ -64,7 +64,7 @@ export function ReaderShell({
   return (
     <div
       data-mode={modes.dataMode}
-      className="mx-auto grid max-w-7xl gap-8 px-4 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem]"
+      className="mx-auto grid grid-cols-1 max-w-7xl gap-8 px-4 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem]"
     >
       {!focus ? (
         <aside className="sticky top-14 hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto py-6 pe-2 lg:block">
@@ -111,7 +111,7 @@ export function ReaderShell({
               Chapter list and on-page headings
             </SheetDescription>
           </SheetHeader>
-          <div className="grid gap-6 px-4 pb-8">
+          <div className="grid grid-cols-1 gap-6 px-4 pb-8">
             <TocRail
               headings={chapter.headings}
               onNavigate={() => setTocOpen(false)}

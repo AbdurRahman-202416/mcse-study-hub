@@ -31,13 +31,17 @@ export type ProgressMap = z.infer<typeof progressSchema>;
 export const readingPrefsSchema = z.object({
   fontSize: z.number().min(0.85).max(1.35),
   lineHeight: z.number().min(1.4).max(2.2),
-  measure: z.number().min(36).max(60),
+  // Lower bound widened to 30 so the narrower default still leaves room to
+  // tighten, and so any previously stored value stays valid.
+  measure: z.number().min(30).max(60),
 });
 export type ReadingPrefs = z.infer<typeof readingPrefsSchema>;
 export const DEFAULT_READING_PREFS: ReadingPrefs = {
   fontSize: 1,
   lineHeight: 1.75,
-  measure: 45,
+  // 45rem measured at 88 characters per line — well past the 45–75 range where
+  // the eye reliably finds the next line. 38rem lands at ~73.
+  measure: 38,
 };
 
 export const readerModesSchema = z.object({

@@ -71,7 +71,7 @@ export default async function VivaPage({
                   <AccordionTrigger className="text-left">
                     {v.question}
                   </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground whitespace-pre-wrap">
+                  <AccordionContent className="text-muted-foreground wrap-break-word whitespace-pre-wrap">
                     {v.answer}
                   </AccordionContent>
                 </AccordionItem>

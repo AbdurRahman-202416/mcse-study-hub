@@ -48,7 +48,7 @@ export function MobileNav() {
             Site navigation
           </SheetDescription>
         </SheetHeader>
-        <nav aria-label="Mobile" className="grid gap-1 px-2">
+        <nav aria-label="Mobile" className="grid grid-cols-1 gap-1 px-2">
           {LINKS.map((l) => (
             <Link
               key={l.href}

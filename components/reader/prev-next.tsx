@@ -19,7 +19,7 @@ export function PrevNext({ subjectCode, prev, next, locale = "en" }: PrevNextPro
   return (
     <nav
       aria-label="Chapter navigation"
-      className="mt-10 grid gap-3 sm:grid-cols-2"
+      className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2"
     >
       {prev ? (
         <Link

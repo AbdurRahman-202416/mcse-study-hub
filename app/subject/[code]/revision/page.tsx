@@ -39,7 +39,7 @@ export default async function RevisionPage({
         title="Revision sheet"
         blurb="One condensed pass over every chapter: what you must be able to do, and the terms you must be able to define."
       />
-      <ol className="grid gap-6">
+      <ol className="grid grid-cols-1 gap-6">
         {chapters.map((c) => {
           const terms = glossary.filter((g) => g.chapterSlug === c.slug);
           return (

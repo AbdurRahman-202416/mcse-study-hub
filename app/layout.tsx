@@ -42,7 +42,9 @@ const sourceSerif = Source_Serif_4({
 const bengaliSans = Noto_Sans_Bengali({
   variable: "--font-bengali-sans",
   subsets: ["bengali"],
-  weight: ["400", "600"],
+  // 700 matches the h1/h2 weight; without it Bengali headings get a synthesised
+  // bold, which smears the conjuncts and the matra.
+  weight: ["400", "600", "700"],
 });
 
 export const metadata: Metadata = {

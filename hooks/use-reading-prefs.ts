@@ -22,7 +22,10 @@ export function useReadingPrefs() {
   // Apply as CSS variables on the root so .reader-prose picks them up.
   React.useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--reader-font-size", `${prefs.fontSize}rem`);
+    // Unitless multiplier, not a rem size: it scales the fluid base so the
+    // responsive curve holds at every setting. Stored values are unchanged —
+    // 1 still means 100% — so existing preferences carry over as-is.
+    root.style.setProperty("--reader-font-scale", String(prefs.fontSize));
     root.style.setProperty("--reader-line-height", String(prefs.lineHeight));
     root.style.setProperty("--reader-measure", `${prefs.measure}rem`);
   }, [prefs]);
